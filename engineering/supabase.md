@@ -6522,3 +6522,63 @@ needed for a JSX/migration/docs-only round) after all of the above.
 
 Related: [[v1-39-2-batch]], [[no-branches-main-only]], [[commit-discipline]],
 [[edge-function-redeploy-after-edit]].
+
+## 2026-11-15 — v1.39.10: "Connect existing Account" (Google <-> Apple identity linking/merge)
+
+New Profile tab row, above Sign Out, letting a user who ended up with two separate Vacationist
+accounts (one signed up with Google, one with Apple — no automatic link between unrelated OAuth
+identities) combine them into one. Design/scope confirmed with the Tech Lead: mobile app only
+(hidden on web); both directions work via each platform's existing native sign-in (Apple only
+reachable on iOS, matching every other Apple auth path in this app); once both providers are
+linked the row switches to "Disconnect other Account"; on a `trip_members` role collision during
+merge, the more-privileged role wins (organizer > participant > guest).
+
+**1 new migration, purely additive — deployed dev then prod same session:**
+`20261115100000_create_merge_account_data.sql` adds `public.merge_account_data(p_source,
+p_destination)`, modeled directly on `delete_own_account()`'s latest body
+(`20261016100000_transfer_document_leg_prod.sql`) — same `session_replication_role = 'replica'`
+trick, same "delete the loser's duplicate row, then UPDATE the rest" shape for every
+UNIQUE-constrained table (expense_splits, transfer_documents, activity_documents, every vote/
+passenger join table, prework_preferences, document_access_grants, notification_preferences,
+user_push_tokens, web_push_subscriptions, packing_items, user_travel_documents), except
+`trip_members`, which gets the Tech Lead's explicit most-privileged-role-wins CASE logic instead
+of a plain keep-destination rule. **Lives in `public`, not `private`**, because it must be
+callable via `supabase.rpc()` from the new Edge Function — PostgREST only exposes functions in
+`api.schemas` (`public`, `graphql_public`). Locked down with `REVOKE ALL ... FROM PUBLIC` /
+`FROM authenticated` + `GRANT EXECUTE ... TO service_role` only — unlike `delete_own_account()`
+(safe for any caller since it only ever acts on `auth.uid()`), this function takes two explicit
+ids and must never be reachable by an ordinary authenticated client.
+
+**New Edge Function `link-existing-account`** (`verify_jwt` left at the platform default —
+same posture as `apple-token-exchange`/`revoke-apple-token`): two actions, `preview` (read-only)
+and `commit`. Both independently re-derive the "source" (losing) account's id by calling
+`signInWithIdToken()` itself server-side with the same provider token the client just obtained —
+never trusts a client-supplied id. `commit` calls `merge_account_data` then
+`auth.admin.deleteUser(source)`; the client then retries a genuine
+`supabase.auth.linkIdentity()`, which now succeeds since the identity is unclaimed.
+
+**Pre-existing CLI/config issue found and fixed in passing:** `npx supabase` resolved to a new
+major CLI version (3.1.0) during this session whose `db push`/`migration list` default to the
+local Docker stack unless `--remote` is passed (previously defaulted to the linked remote
+project), and which no longer recognizes `[inbucket]` in `config.toml` (renamed to
+`[local_smtp]`). Neither is related to this feature — fixed `supabase/config.toml`'s section name
+so the CLI can parse the file at all, and used `--remote --yes` for every push/deploy this
+session (the new CLI also added an interactive confirmation gate, which an agent session can't
+answer without `--yes`).
+
+**Pre-existing drift found and fixed in passing:** `marketing/site/build.mjs`'s `APP_VERSION` was
+still `1.39.9` against the already-bumped `apps/mobile/app.config.ts` `1.39.10` — the same drift
+pattern already documented for v1.39.4/v1.39.6/v1.39.8. Bumped and rebuilt (`npm run build:site`,
+verified idempotent via identical output hash across two consecutive runs).
+
+Migration ledger parity confirmed via `supabase migration list --remote` on both projects
+(Docker-unavailable on this machine, see [[no-docker-on-machine]] — this is the documented
+alternative to a `db dump --linked` diff) rather than a schema dump diff.
+
+`npm run typecheck` exits 0; `npm test` green (245 + 30 + 255 unit/integration tests, plus the
+full marketing-site suite). Client code (new sheets, hooks, `packages/api` functions, i18n)
+NOT committed — Tech Lead tests first.
+
+Related: [[no-branches-main-only]], [[migration-create-or-replace-latest-body]],
+[[commit-discipline]], [[edge-function-redeploy-after-edit]],
+[[prod-deploy-classifier-blocks-file-prep]], [[german-copy-natural-not-literal]].

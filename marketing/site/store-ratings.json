@@ -25,12 +25,12 @@
       }
     },
     "source": "itunes-lookup",
-    "checkedAt": "2026-09-17"
+    "checkedAt": "2026-10-28"
   },
   "playStore": {
+    "bucket": null,
     "ratingValue": 4.9,
     "ratingCount": 14,
-    "bucket": null,
     "source": "manual",
     "checkedAt": "2026-09-17"
   },

@@ -29,6 +29,9 @@ import { colors, useThemeColors, ThemedIcon, PersistentScrollView } from '@vacat
 import { isMutationBusy } from '../../src/utils/mutationStatus';
 import { GuestUpgradeBanner } from '../../src/features/profile/components/GuestUpgradeBanner';
 import { GuestUpgradeSheet } from '../../src/features/profile/components/GuestUpgradeSheet';
+import { ConnectAccountSheet } from '../../src/features/profile/components/ConnectAccountSheet';
+import { DisconnectAccountSheet } from '../../src/features/profile/components/DisconnectAccountSheet';
+import { useLinkedIdentities } from '../../src/features/auth/hooks/useUnlinkIdentity';
 import { useThemeStore } from '../../src/stores/themeStore';
 import { useToastStore } from '../../src/stores/toastStore';
 
@@ -62,6 +65,14 @@ export default function ProfileScreen() {
   const [confirmDeleteAccount, setConfirmDeleteAccount] = useState(false);
   const [upgradeSheetVisible, setUpgradeSheetVisible] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
+  const [connectAccountVisible, setConnectAccountVisible] = useState(false);
+  const [disconnectAccountVisible, setDisconnectAccountVisible] = useState(false);
+  const { data: linkedIdentities } = useLinkedIdentities();
+  const hasBothProviders =
+    Platform.OS !== 'web' &&
+    !!linkedIdentities &&
+    linkedIdentities.some((i) => i.provider === 'google') &&
+    linkedIdentities.some((i) => i.provider === 'apple');
 
   // Lock documents when the app moves to the background.
   const appStateRef = useRef<AppStateStatus>(AppState.currentState);
@@ -310,6 +321,19 @@ export default function ProfileScreen() {
           </View>
         </View>
 
+        {/* Connect/Disconnect existing account — mobile only, non-guest users only */}
+        {Platform.OS !== 'web' && !isGuest(user) && (
+          <TouchableOpacity
+            onPress={() => (hasBothProviders ? setDisconnectAccountVisible(true) : setConnectAccountVisible(true))}
+            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: tc.border }}
+          >
+            <ThemedIcon name={hasBothProviders ? 'unlink-outline' : 'link-outline'} size={18} color={colors.primary} />
+            <Text className="text-body text-primary font-semibold">
+              {hasBothProviders ? t('disconnectAccount.button') : t('connectAccount.button')}
+            </Text>
+          </TouchableOpacity>
+        )}
+
         {/* Sign out */}
         {confirmSignOut ? (
           <View className="flex-row gap-sm">
@@ -404,6 +428,18 @@ export default function ProfileScreen() {
       <GuestUpgradeSheet
         visible={upgradeSheetVisible}
         onClose={() => setUpgradeSheetVisible(false)}
+      />
+
+      <ConnectAccountSheet
+        visible={connectAccountVisible}
+        onClose={() => setConnectAccountVisible(false)}
+        onLinked={() => addToast('success', t('connectAccount.toast.success'))}
+      />
+
+      <DisconnectAccountSheet
+        visible={disconnectAccountVisible}
+        onClose={() => setDisconnectAccountVisible(false)}
+        onDisconnected={() => addToast('success', t('disconnectAccount.toast.success'))}
       />
 
       <AddTravelDocumentSheet

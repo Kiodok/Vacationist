@@ -1,5 +1,5 @@
 import { supabase } from './client';
-import type { AuthChangeEvent, Session } from '@supabase/supabase-js';
+import type { AuthChangeEvent, Session, UserIdentity } from '@supabase/supabase-js';
 
 export async function getGoogleOAuthUrl(redirectTo: string): Promise<string> {
   const { data, error } = await supabase.auth.signInWithOAuth({
@@ -172,6 +172,77 @@ export async function linkGuestWithMagicLink(email: string, redirectTo: string) 
   );
   if (error) throw error;
   return data;
+}
+
+// v1.39.10 — "Connect existing Account". Fast path: try a genuine Supabase identity link while
+// signed in as the current (destination) account. Succeeds outright if this provider identity
+// was never claimed by anyone. Returns the error code instead of throwing for
+// 'identity_already_exists' so the caller (useLinkExistingAccount.ts) can fall into the
+// merge flow — every other error is rethrown.
+export async function attemptLinkIdentity(params: {
+  provider: 'google' | 'apple';
+  token: string;
+  accessToken?: string;
+  nonce?: string;
+  captchaToken?: string;
+}): Promise<{ linked: true } | { linked: false; code: string }> {
+  const { provider, token, accessToken, nonce, captchaToken } = params;
+  const { error } = await supabase.auth.linkIdentity({
+    provider,
+    token,
+    access_token: accessToken,
+    nonce,
+    ...(captchaToken ? { options: { captchaToken } } : {}),
+  });
+  if (!error) return { linked: true };
+  if (error.code === 'identity_already_exists') return { linked: false, code: error.code };
+  throw error;
+}
+
+// Read-only preview of the account that owns this provider token, called after
+// attemptLinkIdentity() returned 'identity_already_exists'. Never trusts a client-held id —
+// the Edge Function independently re-derives ownership from the same token.
+export async function previewAccountLink(params: {
+  provider: 'google' | 'apple';
+  token: string;
+  nonce?: string;
+}): Promise<{ sourceName: string; sourceEmail: string | null; sourceCreatedAt: string; sourceTripCount: number }> {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error('No session — cannot preview account link');
+  const { data, error } = await supabase.functions.invoke('link-existing-account', {
+    body: { action: 'preview', ...params },
+    headers: { Authorization: `Bearer ${session.access_token}` },
+  });
+  if (error) throw error;
+  return data;
+}
+
+// Merges the previewed source account's data into the current account and deletes the source
+// account. The caller must follow this with a fresh attemptLinkIdentity() call to complete a
+// genuine Supabase identity link — this function only clears the way for that to succeed.
+export async function commitAccountLink(params: {
+  provider: 'google' | 'apple';
+  token: string;
+  nonce?: string;
+}): Promise<void> {
+  const { data: { session } } = await supabase.auth.getSession();
+  if (!session) throw new Error('No session — cannot commit account link');
+  const { error } = await supabase.functions.invoke('link-existing-account', {
+    body: { action: 'commit', ...params },
+    headers: { Authorization: `Bearer ${session.access_token}` },
+  });
+  if (error) throw error;
+}
+
+export async function getLinkedIdentities(): Promise<UserIdentity[]> {
+  const { data, error } = await supabase.auth.getUserIdentities();
+  if (error) throw error;
+  return data.identities;
+}
+
+export async function unlinkProviderIdentity(identity: UserIdentity): Promise<void> {
+  const { error } = await supabase.auth.unlinkIdentity(identity);
+  if (error) throw error;
 }
 
 export async function deleteOwnAccount(): Promise<void> {

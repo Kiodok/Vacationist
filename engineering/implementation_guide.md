@@ -2090,3 +2090,56 @@ the same protection to every other input-collecting sheet in the app.
   path (web has no drag gesture to test), nested sheets (e.g. `CurrencyPickerSheet` opened from a
   dirty `CreateActivitySheet`), and the Android hardware back button.
 - [ ] Staged, **not committed** — Tech Lead tests first.
+
+---
+
+## 🔗 Phase 22: "Connect existing Account" — Google <-> Apple identity linking/merge (v1.39.10)
+
+*Dependencies: Phase 1 (Auth)*
+
+A user who signs up with one provider (Google on Android) and later signs in with a different
+one (Apple on iPhone) gets two separate accounts — two disjoint sets of trips — with no automatic
+link between unrelated OAuth identities. New Profile tab row, above Sign Out, lets them combine
+the two. Confirmed with the Tech Lead: mobile app only (hidden on web); both directions work via
+each platform's existing native sign-in (Apple only reachable on iOS, same as everywhere else in
+this app); once both providers are linked the row switches to "Disconnect other Account"; on a
+`trip_members` role collision, the more-privileged role wins (organizer > participant > guest).
+
+- [x] **1. DB/RLS & Types**
+  - [x] `public.merge_account_data(p_source, p_destination)` — modeled on `delete_own_account()`'s
+    latest body, same `session_replication_role = 'replica'` + per-table dedupe-then-reassign
+    pattern for every UNIQUE-constrained table, `trip_members` special-cased for the role-upgrade
+    rule. Granted to `service_role` only, never `authenticated`.
+  - [x] Migration `20261115100000_create_merge_account_data.sql` deployed dev then prod.
+- [x] **2. Services & Hooks**
+  - [x] New Edge Function `link-existing-account` (`preview`/`commit` actions) — independently
+    re-verifies the "source" account's id server-side via its own `signInWithIdToken()` call,
+    never trusts a client-supplied id. Deployed dev then prod.
+  - [x] `packages/api/src/auth.ts`: `attemptLinkIdentity`, `previewAccountLink`,
+    `commitAccountLink`, `getLinkedIdentities`, `unlinkProviderIdentity`.
+  - [x] `apps/mobile/src/features/auth/hooks/useLinkExistingAccount.ts` (fast-path link / merge
+    state machine, reuses the existing native Apple/Google auth plumbing from
+    `useGuestUpgrade.ts`'s shared utils) and `useUnlinkIdentity.ts`.
+- [x] **3. Components & Screens**
+  - [x] `ConnectAccountSheet.tsx` (provider picker + merge preview/confirm) and
+    `DisconnectAccountSheet.tsx`, both in `apps/mobile/src/features/profile/components/`.
+  - [x] New row in `app/(tabs)/profile.tsx`, directly above Sign Out.
+  - [x] i18n: `connectAccount.*` / `disconnectAccount.*` keys in `profile.json` (en + de,
+    idiomatic German, not a calque).
+- [x] `npm run typecheck` exits 0; `npm test` green (245 + 30 + 255 unit/integration tests, plus
+  the full marketing-site suite after the unrelated version-drift fix below).
+- [x] **Found and fixed in passing, pre-existing, unrelated:** the marketing site's `APP_VERSION`
+  constant was still `1.39.9` against the already-bumped `app.config.ts` `1.39.10` (same drift
+  pattern as v1.39.4/v1.39.6/v1.39.8) — bumped and rebuilt, idempotency verified via identical
+  output hash across two consecutive `npm run build:site` runs.
+- [x] **Found and fixed in passing, pre-existing, unrelated:** `npx supabase` resolved to a new
+  major CLI version whose `db push`/`migration list` now default to the local Docker stack
+  (needs `--remote`) and which dropped support for `config.toml`'s `[inbucket]` section (renamed
+  to `[local_smtp]`) — fixed the rename so the CLI can parse the file.
+- [ ] **Not browser-verified this session** — no Chrome session connected. Still to check: all
+  four themes on the new row + both sheets, the native fast-path (identity never claimed before)
+  vs. the merge path (two pre-existing accounts) end-to-end on a physical iPhone, and the Android
+  hardware back button on the new sheets.
+- [ ] Client code (sheets, hooks, `packages/api` functions, i18n) staged, **not committed** —
+  Tech Lead tests first. Migration + Edge Function already deployed dev AND prod (Tech Lead
+  approved the prod push explicitly, since both are purely additive).

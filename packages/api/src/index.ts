@@ -35,6 +35,11 @@ export {
   signOut,
   getSession,
   onAuthStateChange,
+  attemptLinkIdentity,
+  previewAccountLink,
+  commitAccountLink,
+  getLinkedIdentities,
+  unlinkProviderIdentity,
 } from './auth';
 
 export { getUserProfile, ensureUserProfile, claimSignupAttribution, updateUserProfile, uploadAvatar, getUsersByIds } from './users';
