@@ -672,7 +672,14 @@ Switched from browser-based OAuth (expo-auth-session + expo-web-browser) to nati
   - [x] Extract hardcoded colors to `packages/ui/src/theme.ts` — `colors.*` constants, replaced across all app files
 - [x] **2. Security & Performance**
   - [x] Conduct full RLS audit on all tables — all 29 tables clean, no fixes required
-  - [x] Enable `manual_linking` in `supabase/config.toml` (required for guest upgrade flow)
+  - [x] Enable `manual_linking` in `supabase/config.toml` (required for guest upgrade flow) —
+    **correction (v1.39.11, 2026-11-16):** this only ever configured the local Docker stack.
+    Guest upgrade never actually needed it (`linkGuestWithGoogle`/`linkGuestWithApple` use
+    `signInWithIdToken`, not `linkIdentity`), and the hosted dev/prod projects' GoTrue
+    `security_manual_linking_enabled` flag was never turned on — found via Sentry
+    (`AuthApiError: Manual linking is disabled`) when v1.39.10's Connect/Disconnect feature,
+    which *does* call `linkIdentity()`/`unlinkIdentity()`, shipped broken in production. See
+    `engineering/supabase.md`'s 2026-11-16 entry.
   - [x] Implement vote rate limiting — `check_vote_rate_limit()` SECURITY DEFINER trigger; 60 votes/hour per user per trip across `activity_votes`, `accommodation_votes`, `transfer_flight_votes`; migration `20260523120000_vote_rate_limit.sql`
   - [x] Implement list virtualization — `@shopify/flash-list@2.3.1` installed; FlatList → FlashList in 9 screens (index, notifications ×2, accommodations, notes, recipes, shopping-list, recipe detail, transfer rentals); SectionList perf props (`windowSize=5`, `maxToRenderPerBatch=10`, `initialNumToRender=10`) added to 4 screens (activities, expenses, shopping, transfer); pull-to-refresh added to all 9 screens that were missing it
 - [x] **3. DevOps**

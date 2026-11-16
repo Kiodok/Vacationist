@@ -1,50 +1,38 @@
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View, Text, Pressable, Modal, ActivityIndicator, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { useQuery } from '@tanstack/react-query';
 import { useThemeColors } from '@vacationist/ui';
-import { getSession } from '@vacationist/api';
-import { useLinkedIdentities, useUnlinkIdentity } from '../../auth/hooks/useUnlinkIdentity';
+import { useUnlinkIdentity } from '../../auth/hooks/useUnlinkIdentity';
 import { SwipeToDismiss } from '../../../components/SwipeToDismiss';
+import type { UserIdentity } from '@supabase/supabase-js';
 
 interface DisconnectAccountSheetProps {
   visible: boolean;
+  // v1.39.11 — the caller (the Sign-in Methods row the user tapped) passes the exact identity
+  // to disconnect. Previously this sheet inferred "the other one" itself (first google/apple
+  // identity that wasn't the current session's provider) — that only worked by coincidence
+  // when exactly two providers existed; it silently picked the wrong identity for any account
+  // with a third (e.g. email) identity as its current session provider.
+  identity: UserIdentity | null;
   onClose: () => void;
   onDisconnected: () => void;
 }
 
-// v1.39.10 — the "Disconnect other Account" row only shows once both Google and Apple are
-// linked to this account, so "the other one" means whichever of the two is NOT the provider
-// this session is currently authenticated with — read from the session's own app_metadata
-// rather than guessed, so disconnecting never risks removing the login the user is actively
-// using right now.
-export function DisconnectAccountSheet({ visible, onClose, onDisconnected }: DisconnectAccountSheetProps) {
+export function DisconnectAccountSheet({ visible, identity, onClose, onDisconnected }: DisconnectAccountSheetProps) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('profile');
   const { t: tCommon } = useTranslation('common');
   const tc = useThemeColors();
-  const { data: identities } = useLinkedIdentities();
-  const { data: currentProvider } = useQuery({
-    queryKey: ['current-auth-provider'],
-    queryFn: async () => {
-      const session = await getSession();
-      return (session?.user.app_metadata?.provider as string | undefined) ?? null;
-    },
-  });
   const unlink = useUnlinkIdentity();
-
-  const otherIdentity = (identities ?? []).find(
-    (i) => (i.provider === 'google' || i.provider === 'apple') && i.provider !== currentProvider,
-  );
 
   function handleClose() {
     onClose();
   }
 
   async function handleConfirm() {
-    if (!otherIdentity) return;
+    if (!identity) return;
     try {
-      await unlink.mutateAsync(otherIdentity);
+      await unlink.mutateAsync(identity);
       onDisconnected();
       handleClose();
     } catch {
@@ -74,7 +62,7 @@ export function DisconnectAccountSheet({ visible, onClose, onDisconnected }: Dis
 
         <Text className="text-body text-text-primary mb-lg">
           {t('disconnectAccount.sheet.body', {
-            provider: otherIdentity ? t(`disconnectAccount.provider.${otherIdentity.provider}` as 'disconnectAccount.provider.google') : '',
+            provider: identity ? t(`disconnectAccount.provider.${identity.provider}` as 'disconnectAccount.provider.google') : '',
           })}
         </Text>
 
@@ -93,9 +81,9 @@ export function DisconnectAccountSheet({ visible, onClose, onDisconnected }: Dis
             <Text className="text-body text-text-secondary">{tCommon('button.cancel')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            disabled={unlink.isPending || !otherIdentity}
+            disabled={unlink.isPending || !identity}
             onPress={handleConfirm}
-            style={{ flex: 1, minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: tc.danger, alignItems: 'center', justifyContent: 'center', opacity: unlink.isPending || !otherIdentity ? 0.5 : 1 }}
+            style={{ flex: 1, minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: tc.danger, alignItems: 'center', justifyContent: 'center', opacity: unlink.isPending || !identity ? 0.5 : 1 }}
           >
             {unlink.isPending ? (
               <ActivityIndicator size="small" color={tc.danger} />

@@ -6,7 +6,9 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useFocusEffect } from 'expo-router';
 import * as Linking from 'expo-linking';
 import * as ImagePicker from 'expo-image-picker';
-import { uploadAvatar, updateUserProfile } from '@vacationist/api';
+import { useQuery } from '@tanstack/react-query';
+import type { UserIdentity } from '@supabase/supabase-js';
+import { uploadAvatar, updateUserProfile, getSession } from '@vacationist/api';
 import { useAuthStore } from '../../src/stores/authStore';
 import { useSignOut } from '../../src/features/auth/hooks/useSignOut';
 import { useDeleteAccount } from '../../src/features/auth/hooks/useDeleteAccount';
@@ -50,6 +52,76 @@ function openUrl(url: string) {
   }
 }
 
+// v1.39.11 — one row per provider in the "Sign-in Methods" section, replacing the old single
+// ambiguous Connect/Disconnect toggle so a user can see exactly which account is linked (by
+// email) rather than just a generic "connected" state, and manage each provider independently.
+interface SignInMethodRowProps {
+  providerKey: 'google' | 'apple';
+  identity: UserIdentity | undefined;
+  isCurrent: boolean;
+  canDisconnect: boolean;
+  onConnect: () => void;
+  onDisconnect: () => void;
+}
+
+function SignInMethodRow({ providerKey, identity, isCurrent, canDisconnect, onConnect, onDisconnect }: SignInMethodRowProps) {
+  const { t } = useTranslation('profile');
+  const tc = useThemeColors();
+  const providerLabel = t(`disconnectAccount.provider.${providerKey}` as 'disconnectAccount.provider.google');
+  const appleUnavailable = providerKey === 'apple' && Platform.OS !== 'ios' && !identity;
+  const email = identity?.identity_data?.email as string | undefined;
+
+  return (
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: 8,
+        minHeight: 48,
+        borderRadius: 12,
+        borderWidth: 1,
+        borderColor: tc.border,
+        paddingHorizontal: 12,
+      }}
+    >
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, flex: 1 }}>
+        <ThemedIcon
+          name={providerKey === 'google' ? 'logo-google' : 'logo-apple'}
+          size={18}
+          color={identity ? colors.primary : tc.textMuted}
+        />
+        <View style={{ flex: 1 }}>
+          <Text className="text-body text-text-primary">{providerLabel}</Text>
+          <Text className="text-body-small text-text-muted" numberOfLines={1}>
+            {identity
+              ? (email ?? t('signInMethods.connected'))
+              : appleUnavailable
+                ? t('signInMethods.appleIphoneOnly')
+                : t('signInMethods.notConnected')}
+          </Text>
+        </View>
+      </View>
+
+      {identity ? (
+        isCurrent ? (
+          <Text className="text-body-small text-text-muted">{t('signInMethods.current')}</Text>
+        ) : canDisconnect ? (
+          <TouchableOpacity onPress={onDisconnect} hitSlop={8}>
+            <Text className="text-body-small text-danger font-semibold">{t('signInMethods.disconnect')}</Text>
+          </TouchableOpacity>
+        ) : null
+      ) : (
+        !appleUnavailable && (
+          <TouchableOpacity onPress={onConnect} hitSlop={8}>
+            <Text className="text-body-small text-primary font-semibold">{t('signInMethods.connect')}</Text>
+          </TouchableOpacity>
+        )
+      )}
+    </View>
+  );
+}
+
 export default function ProfileScreen() {
   const { t } = useTranslation('profile');
   const { t: tCommon } = useTranslation("common");
@@ -66,13 +138,34 @@ export default function ProfileScreen() {
   const [upgradeSheetVisible, setUpgradeSheetVisible] = useState(false);
   const [avatarUploading, setAvatarUploading] = useState(false);
   const [connectAccountVisible, setConnectAccountVisible] = useState(false);
+  const [connectProviderTarget, setConnectProviderTarget] = useState<'google' | 'apple' | undefined>(undefined);
   const [disconnectAccountVisible, setDisconnectAccountVisible] = useState(false);
+  const [disconnectIdentity, setDisconnectIdentity] = useState<UserIdentity | null>(null);
   const { data: linkedIdentities } = useLinkedIdentities();
-  const hasBothProviders =
-    Platform.OS !== 'web' &&
-    !!linkedIdentities &&
-    linkedIdentities.some((i) => i.provider === 'google') &&
-    linkedIdentities.some((i) => i.provider === 'apple');
+  // v1.39.11 — read once here (not inside DisconnectAccountSheet) since both Sign-in Methods
+  // rows need it to decide per-row state. `currentProviderLoaded` guards the brief window before
+  // this resolves — until then neither row knows which identity is "current", and showing a
+  // Disconnect action on both would risk disconnecting the session's own active identity.
+  const { data: currentProvider, isSuccess: currentProviderLoaded } = useQuery({
+    queryKey: ['current-auth-provider'],
+    queryFn: async () => {
+      const session = await getSession();
+      return (session?.user.app_metadata?.provider as string | undefined) ?? null;
+    },
+  });
+  const googleIdentity = linkedIdentities?.find((i) => i.provider === 'google');
+  const appleIdentity = linkedIdentities?.find((i) => i.provider === 'apple');
+  const canDisconnectAny = currentProviderLoaded && (linkedIdentities?.length ?? 0) > 1;
+
+  function openConnect(provider: 'google' | 'apple') {
+    setConnectProviderTarget(provider);
+    setConnectAccountVisible(true);
+  }
+
+  function openDisconnect(identity: UserIdentity) {
+    setDisconnectIdentity(identity);
+    setDisconnectAccountVisible(true);
+  }
 
   // Lock documents when the app moves to the background.
   const appStateRef = useRef<AppStateStatus>(AppState.currentState);
@@ -321,17 +414,32 @@ export default function ProfileScreen() {
           </View>
         </View>
 
-        {/* Connect/Disconnect existing account — mobile only, non-guest users only */}
+        {/* Sign-in methods — mobile only, non-guest users only */}
         {Platform.OS !== 'web' && !isGuest(user) && (
-          <TouchableOpacity
-            onPress={() => (hasBothProviders ? setDisconnectAccountVisible(true) : setConnectAccountVisible(true))}
-            style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: tc.border }}
-          >
-            <ThemedIcon name={hasBothProviders ? 'unlink-outline' : 'link-outline'} size={18} color={colors.primary} />
-            <Text className="text-body text-primary font-semibold">
-              {hasBothProviders ? t('disconnectAccount.button') : t('connectAccount.button')}
-            </Text>
-          </TouchableOpacity>
+          <View className="gap-sm">
+            <Text className="text-label text-text-muted uppercase">{t('section.signInMethods')}</Text>
+            <View className="gap-sm">
+              <SignInMethodRow
+                providerKey="google"
+                identity={googleIdentity}
+                isCurrent={!!googleIdentity && currentProvider === 'google'}
+                canDisconnect={canDisconnectAny}
+                onConnect={() => openConnect('google')}
+                onDisconnect={() => googleIdentity && openDisconnect(googleIdentity)}
+              />
+              {/* Always rendered, even on Android with no Apple identity — SignInMethodRow's
+                  own appleUnavailable check shows an "iPhone only" caption instead of a Connect
+                  button in that case, rather than omitting the row (and the explanation) entirely. */}
+              <SignInMethodRow
+                providerKey="apple"
+                identity={appleIdentity}
+                isCurrent={!!appleIdentity && currentProvider === 'apple'}
+                canDisconnect={canDisconnectAny}
+                onConnect={() => openConnect('apple')}
+                onDisconnect={() => appleIdentity && openDisconnect(appleIdentity)}
+              />
+            </View>
+          </View>
         )}
 
         {/* Sign out */}
@@ -432,12 +540,14 @@ export default function ProfileScreen() {
 
       <ConnectAccountSheet
         visible={connectAccountVisible}
+        provider={connectProviderTarget}
         onClose={() => setConnectAccountVisible(false)}
         onLinked={() => addToast('success', t('connectAccount.toast.success'))}
       />
 
       <DisconnectAccountSheet
         visible={disconnectAccountVisible}
+        identity={disconnectIdentity}
         onClose={() => setDisconnectAccountVisible(false)}
         onDisconnected={() => addToast('success', t('disconnectAccount.toast.success'))}
       />

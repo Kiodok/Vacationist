@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { Platform } from 'react-native';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   attemptLinkIdentity,
   previewAccountLink,
@@ -11,6 +12,7 @@ import { tryStartAppleSignIn, endAppleSignIn } from '../utils/appleSignInGuard';
 import { performNativeAppleAuth, isAppleSignInCancelled } from '../utils/appleAuth';
 import { getConfiguredGoogleSignin } from '../utils/configureGoogleSignin';
 import { awaitAppActiveForNativePresent } from '../utils/awaitAppActive';
+import { LINKED_IDENTITIES_QUERY_KEY } from './useUnlinkIdentity';
 
 type Provider = 'google' | 'apple';
 
@@ -35,11 +37,13 @@ export function useLinkExistingAccount() {
   const [state, setState] = useState<LinkState>({ phase: 'idle' });
   const [isPending, setIsPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const queryClient = useQueryClient();
 
   const linkWithToken = useCallback(
     async (provider: Provider, token: string, nonce: string | undefined, captchaToken?: string) => {
       const result = await attemptLinkIdentity({ provider, token, nonce, captchaToken });
       if (result.linked) {
+        queryClient.invalidateQueries({ queryKey: LINKED_IDENTITIES_QUERY_KEY });
         setState({ phase: 'linked' });
         return;
       }
@@ -48,7 +52,7 @@ export function useLinkExistingAccount() {
       const preview = await previewAccountLink({ provider, token, nonce });
       setState({ phase: 'needsMerge', provider, token, nonce, preview });
     },
-    [],
+    [queryClient],
   );
 
   const connectWithGoogle = useCallback(async (captchaToken?: string) => {
@@ -127,13 +131,14 @@ export function useLinkExistingAccount() {
         }
       }
 
+      queryClient.invalidateQueries({ queryKey: LINKED_IDENTITIES_QUERY_KEY });
       setState({ phase: 'linked' });
     } catch (e: unknown) {
       setError(e instanceof Error ? e.message : 'Could not combine accounts');
     } finally {
       setIsPending(false);
     }
-  }, [state]);
+  }, [state, queryClient]);
 
   const cancelMerge = useCallback(() => setState({ phase: 'idle' }), []);
   const reset = useCallback(() => {

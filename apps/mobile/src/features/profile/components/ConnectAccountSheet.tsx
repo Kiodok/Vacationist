@@ -15,11 +15,15 @@ import { SwipeToDismiss } from '../../../components/SwipeToDismiss';
 
 interface ConnectAccountSheetProps {
   visible: boolean;
+  // v1.39.11 — when opened from a specific Sign-in Methods row, narrows the sheet to that one
+  // provider's native button instead of offering both. Omitted (e.g. legacy callers), it falls
+  // back to showing every provider that isn't already linked.
+  provider?: 'google' | 'apple';
   onClose: () => void;
   onLinked: () => void;
 }
 
-export function ConnectAccountSheet({ visible, onClose, onLinked }: ConnectAccountSheetProps) {
+export function ConnectAccountSheet({ visible, provider, onClose, onLinked }: ConnectAccountSheetProps) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('profile');
   const { t: tCommon } = useTranslation('common');
@@ -32,8 +36,8 @@ export function ConnectAccountSheet({ visible, onClose, onLinked }: ConnectAccou
     useLinkExistingAccount();
 
   const linkedProviders = new Set((identities ?? []).map((i) => i.provider));
-  const canConnectGoogle = !linkedProviders.has('google');
-  const canConnectApple = Platform.OS === 'ios' && !linkedProviders.has('apple');
+  const canConnectGoogle = (!provider || provider === 'google') && !linkedProviders.has('google');
+  const canConnectApple = (!provider || provider === 'apple') && Platform.OS === 'ios' && !linkedProviders.has('apple');
   // The only realistic way to reach "nothing to connect" is Apple being the sole missing
   // provider on a non-iOS device — Apple Sign-In has no native path outside iOS anywhere in
   // this app. Surface that explicitly rather than rendering an unexplained empty sheet.

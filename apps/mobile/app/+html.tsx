@@ -55,6 +55,18 @@ export default function Root({ children }: PropsWithChildren) {
           when the NativeWind stylesheet is injected — preventing FOUC and the
           dark-mode-resets-on-refresh bug.
         */}
+        {/*
+          Object.hasOwn is ES2022 (Chrome 93+) — Metro's web bundle ships no polyfill for it,
+          and React Navigation's internals call it unconditionally, hard-crashing the whole app
+          with "TypeError: Object.hasOwn is not a function" on older browsers (seen on Chrome
+          Mobile 90 / Android 11, Sentry REACT-NATIVE-Q). This is a blocking <head> script, so it
+          runs before the bundle evaluates. Native builds are unaffected (Hermes already has it).
+        */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `if(!Object.hasOwn){Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k);};}`,
+          }}
+        />
         <script
           dangerouslySetInnerHTML={{
             __html: `(function(){try{var t=localStorage.getItem('mmkv:theme_preference');var colorful=t===null||t==='colorful';var dark=!colorful&&(t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches));document.documentElement.classList.toggle('dark',dark);document.documentElement.classList.toggle('colorful',colorful);document.documentElement.style.backgroundColor=colorful?'#FDA444':dark?'#0F0F0F':'#FFFFFF';}catch(e){}})();`,

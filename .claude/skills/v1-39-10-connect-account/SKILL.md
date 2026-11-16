@@ -61,6 +61,13 @@ explicitly approved the prod push — both are purely additive, no existing tabl
 test of both the fast-path (never-claimed identity) and the real merge path (two pre-existing
 accounts with seeded data).
 
+**UPDATE 2026-11-16 — shipped broken, see [[v1-39-11-connect-account-fix]].** This feature
+doesn't work in production: both `linkIdentity()` and `unlinkIdentity()` throw `AuthApiError:
+Manual linking is disabled` because `security_manual_linking_enabled` was never actually enabled
+on the hosted dev/prod projects (only in local `config.toml`). v1.39.11 also replaced the single
+ambiguous Connect/Disconnect toggle row described above with a per-provider "Sign-in Methods"
+section — read that skill before touching any of the files listed here.
+
 **Found and fixed in passing (unrelated to this feature), both still relevant for future
 sessions:**
 - Marketing site's `APP_VERSION` constant (`marketing/site/build.mjs`) was lagging the

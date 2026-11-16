@@ -6582,3 +6582,51 @@ NOT committed — Tech Lead tests first.
 Related: [[no-branches-main-only]], [[migration-create-or-replace-latest-body]],
 [[commit-discipline]], [[edge-function-redeploy-after-edit]],
 [[prod-deploy-classifier-blocks-file-prep]], [[german-copy-natural-not-literal]].
+
+## 2026-11-16 — v1.39.11: root cause of v1.39.10's broken Connect/Disconnect — `security_manual_linking_enabled` never set on hosted projects
+
+v1.39.10 shipped broken in production. Sentry `REACT-NATIVE-S`: `AuthApiError: Manual linking is
+disabled`, 1 user (the Freiburg tester), release 1.39.10, `source: mutation`. GoTrue gates
+**both** `linkIdentity()` and `unlinkIdentity()` behind one flag —
+`GOTRUE_SECURITY_MANUAL_LINKING_ENABLED`, exposed on hosted Supabase projects as
+`security_manual_linking_enabled` in the Auth config (Dashboard: Authentication → Sign In /
+Providers → "Allow manual linking"). `supabase/config.toml` has had `enable_manual_linking = true`
+since the guest-upgrade build (`implementation_guide.md`'s "2. Security & Performance" checklist)
+— but **that only ever configures the local Docker stack**. It was never pushed to the hosted dev
+(`aejywkbkcwyanhyzhrle`) or prod (`fsfsqghbejwvgxujoyne`) projects, and per [[no-branches-main-only]]
+this repo deliberately never runs `supabase config push` for exactly this kind of setting (it would
+also rewrite `site_url`). The checklist item's "(required for guest upgrade flow)" note is itself
+wrong — guest upgrade's `linkGuestWithGoogle`/`linkGuestWithApple` call `signInWithIdToken()`, not
+`linkIdentity()`, so it never needed this flag and never exercised the gap. v1.39.10 was the first
+feature to actually call `linkIdentity()`/`unlinkIdentity()`, so it was the first to hit it.
+
+**Consequence beyond the literal error:** because GoTrue checks the flag before it ever checks
+whether an identity is claimed, `attemptLinkIdentity()`'s fast path can't succeed either — Connect
+was equally broken, not just Disconnect. If the Freiburg tester got as far as confirming a merge,
+`merge_account_data()` + `auth.admin.deleteUser(source)` (service-role, unaffected by this flag)
+would have succeeded while only the final re-`linkIdentity()` failed — data merged, but no
+`auth.identities` row created. Re-running Connect after the flag is enabled should self-heal that
+(fast path, identity now unclaimed).
+
+**Fix:** enable `security_manual_linking_enabled` for both hosted projects via a scoped
+Management API `PATCH /v1/projects/{ref}/config/auth` (or the Dashboard toggle) — a single-field
+change, not a `config.toml` push, so `site_url` is never touched.
+
+**Status as of 2026-11-16: APPLIED.** Tech Lead toggled "Allow manual linking" directly in the
+Dashboard for both dev (`aejywkbkcwyanhyzhrle`) and prod (`fsfsqghbejwvgxujoyne`) — this session
+never got Bash access to confirm via the Management API, so take the Dashboard state as
+authoritative, not this log. Client-side v1.39.11 changes (Sign-in Methods section showing
+per-provider state + email, explicit-identity disconnect, `mutationKey` on the unlink mutation,
+cache invalidation on link) are code-complete; **still pending a physical-device pass** (Connect
+fast path, the merge path, and Disconnect) before this can be called verified end-to-end or
+committed.
+
+Also fixed in passing: Sentry `REACT-NATIVE-Q` (`TypeError: Object.hasOwn is not a function`,
+unrelated, pre-dates v1.39.10) — `web.vacationist.app` legacy-browser crash (Chrome Mobile 90 /
+Android 11 lacks ES2022 `Object.hasOwn`; React Navigation's internals call it unconditionally).
+Fixed with a one-line guarded polyfill in `apps/mobile/app/+html.tsx`'s existing pre-mount
+`<head>` script. And `marketing/site/build.mjs`'s `APP_VERSION` was lagging `app.config.ts`
+(`1.39.10` vs `1.39.11`) — same recurring drift as v1.39.4/.6/.8/.10, rebuilt and verified
+idempotent.
+
+Related: [[no-branches-main-only]], [[commit-discipline]], [[v1-39-10-connect-account]].

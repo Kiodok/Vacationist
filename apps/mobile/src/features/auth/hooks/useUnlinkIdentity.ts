@@ -18,6 +18,10 @@ export function useLinkedIdentities() {
 export function useUnlinkIdentity() {
   const queryClient = useQueryClient();
   return useMutation({
+    // v1.39.11 — the Sentry event for the "Manual linking is disabled" AuthApiError came
+    // through tagged `mutationKey: unknown`, which cost real diagnosis time. Not added to
+    // PERSISTED_MUTATION_KEYS: identity changes must never be queued offline.
+    mutationKey: ['unlink-identity'],
     mutationFn: (identity: UserIdentity) => unlinkProviderIdentity(identity),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: LINKED_IDENTITIES_QUERY_KEY });
