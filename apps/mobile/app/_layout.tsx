@@ -92,7 +92,19 @@ onLocaleChange((loc) => {
   setDayjsLocale(loc);
   setDefaultFormatLocale(LOCALE_BCP47[loc] ?? 'en-US');
 });
-try { initI18n(storage); } catch { /* never let i18n init abort module evaluation */ } // fires the callback above with the startup locale
+// Web only: app.config.ts's web.output: 'static' prerenders every route (incl. /login,
+// /join) at build time in Node, where expo-localization has no navigator to read and
+// falls back to 'en' — while the browser resolves the visitor's real locale (device or
+// persisted). Calling initI18n synchronously here made the first client render diverge
+// from the prerendered HTML, triggering a React hydration-mismatch error (#418/#419,
+// Sentry REACT-NATIVE-T/W) that then crashed whatever was mid-flight. i18next itself
+// always boots at lng: 'en' (packages/i18n/src/instance.ts), so deferring the real
+// detection to the mount effect below keeps web's first render in sync with the
+// prerender; the real locale then applies a moment after mount (a brief EN flash for
+// non-English visitors, same trade-off every hydration-safe i18n SPA makes).
+if (Platform.OS !== 'web') {
+  try { initI18n(storage); } catch { /* never let i18n init abort module evaluation */ } // fires the callback above with the startup locale
+}
 try { initDayjs(); } catch { /* never let dayjs init abort module evaluation */ }
 
 // Synchronously prime the NativeWind color-scheme observable before the first
@@ -387,6 +399,14 @@ function RootLayoutInner() {
       : theme === 'system'
         ? (rnScheme === 'dark' ? 'dark' : 'light')
         : theme;
+
+  // Web only — see the module-scope comment near the top of this file: the real locale
+  // detection/application is deferred here, after hydration, instead of running
+  // synchronously at module scope (which diverges from the build-time prerender).
+  useEffect(() => {
+    if (Platform.OS !== 'web') return;
+    try { initI18n(storage); } catch { /* never let i18n init abort rendering */ }
+  }, []);
 
   // web.vacationist.app only — loads the Reddit Pixel once consent is (or becomes) granted.
   // No-ops on native.

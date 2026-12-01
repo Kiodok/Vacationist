@@ -26,11 +26,19 @@ export function initSentry() {
       // getComputedStyle on a node that detached before a late transitionend).
       /getComputedStyle' must be an instance of Element/,
       /Argument 1 \('element'\) to Window\.getComputedStyle/,
+      // RetryableMountingLayerException (Android Fabric): the mounting manager is
+      // internally retried and recovers on its own — "Retryable" is literally what RN
+      // calls it. Not app code, not user-visible, nothing to catch or prevent (Sentry
+      // REACT-NATIVE-V).
+      /RetryableMountingLayerException/,
     ],
-    // app:/// is the synthetic URL scheme used by IAB-injected scripts — never our code.
-    denyUrls: [
+    // app:/// is the synthetic URL scheme used by IAB-injected scripts on NATIVE — never
+    // our code there. On WEB it's the opposite: it's how Expo Router's own exported
+    // bundle reports its frames (app:///entry-*.js, app:///main.jsbundle), so this must
+    // not apply there or it silently drops our own web errors (Sentry REACT-NATIVE-T/W).
+    denyUrls: Platform.OS !== 'web' ? [
       /^app:\/\/\//,
-    ],
+    ] : undefined,
 
     // Performance tracing + CPU profiling off (v1.37.3). They add sampled
     // profilers and per-transaction span/stall/frame tracking — main-thread work
@@ -67,11 +75,15 @@ export function initSentry() {
     ] : [],
 
     beforeSend(event) {
-      // Safety net: drop any event where every stack frame is from app:/// —
-      // that's an IAB-injected script, not our bundle.
-      const frames = event.exception?.values?.[0]?.stacktrace?.frames;
-      if (frames?.length && frames.every((f) => f.abs_path === 'app:///' || f.filename === 'app:///')) {
-        return null;
+      // Safety net (NATIVE ONLY): drop any event where every stack frame is from
+      // app:/// — that's an IAB-injected script, not our bundle. On web, app:/// is our
+      // OWN exported bundle's URL scheme, so this check would drop nearly all real web
+      // errors (and did — see the denyUrls comment above).
+      if (Platform.OS !== 'web') {
+        const frames = event.exception?.values?.[0]?.stacktrace?.frames;
+        if (frames?.length && frames.every((f) => f.abs_path === 'app:///' || f.filename === 'app:///')) {
+          return null;
+        }
       }
 
       // SecureStore Keychain read while the device is locked
