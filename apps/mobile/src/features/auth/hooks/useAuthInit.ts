@@ -20,6 +20,7 @@ import { maybeTrackSignUp } from '../../consent/utils/trackSignUp';
 import { attemptRestoreSignIn, ensureRestoreKey } from '../utils/restoreCredential';
 import { markVerified, offlineWindowState, clearAuthSnapshot } from '../utils/authSnapshot';
 import { migrateKeychainAccessibility } from '../utils/keychainAccessibilityMigration';
+import { trackFeatureEvent } from '../../../utils/trackFeatureEvent';
 
 /**
  * A stand-in User for the rare case of a restored SecureStore session with no
@@ -99,6 +100,7 @@ export function useAuthInit() {
         // already-mounted trip screens are cached per trip and won't otherwise refetch).
         if (wasGuest && !profile.is_guest) {
           queryClient.invalidateQueries({ queryKey: ['trips'] });
+          trackFeatureEvent('guest_upgrade_succeeded');
         }
         setSentryUser(profile.id, profile.locale);
         await markVerified(profile.id);
@@ -277,6 +279,7 @@ export function useAuthInit() {
             saveUserToCache(profile);
             if (wasGuestBeforeChange && !profile.is_guest) {
               queryClient.invalidateQueries({ queryKey: ['trips'] });
+              trackFeatureEvent('guest_upgrade_succeeded');
             }
             setSentryUser(profile.id, profile.locale);
             void markVerified(profile.id);
