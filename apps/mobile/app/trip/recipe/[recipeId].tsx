@@ -22,6 +22,9 @@ import { isMutationBusy } from '../../../src/utils/mutationStatus';
 import { getQueryDisplayState } from '../../../src/hooks/useOfflineAwareQuery';
 import { OfflineEmptyState } from '../../../src/components/OfflineEmptyState';
 import { QueryErrorState } from '../../../src/components/QueryErrorState';
+import { GuestActionNudge } from '../../../src/features/profile/components/GuestActionNudge';
+import { GuestUpgradeSheet } from '../../../src/features/profile/components/GuestUpgradeSheet';
+import { trackFeatureEvent } from '../../../src/utils/trackFeatureEvent';
 
 export default function RecipeDetail() {
   const { t } = useTranslation('recipes');
@@ -52,6 +55,11 @@ export default function RecipeDetail() {
   const [showAddToList, setShowAddToList] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editingIngredient, setEditingIngredient] = useState<RecipeIngredient | null>(null);
+  const [showGuestUpgrade, setShowGuestUpgrade] = useState(false);
+  const openGuestUpgrade = () => {
+    trackFeatureEvent('guest_upgrade_prompted');
+    setShowGuestUpgrade(true);
+  };
 
   const kavContainerRef = useRef<View>(null);
   const [kavOffset, setKavOffset] = useState(0);
@@ -126,7 +134,7 @@ export default function RecipeDetail() {
           </Text>
         </View>
         <View className="flex-row items-center gap-xs">
-          {!isGuest && (
+          {!isGuest ? (
             <Pressable
               onPress={() => setShowAddToList(true)}
               className="p-xs"
@@ -134,6 +142,8 @@ export default function RecipeDetail() {
             >
               <ThemedIcon name="cart-outline" size={22} color={colors.primary} />
             </Pressable>
+          ) : (
+            <GuestActionNudge onPress={openGuestUpgrade} />
           )}
           {canEdit && (
             <Pressable
@@ -237,11 +247,15 @@ export default function RecipeDetail() {
           }
         />
 
-        {!isGuest && (
+        {!isGuest ? (
           <AddIngredientInput
             onAdd={handleAddIngredient}
             isPending={isMutationBusy(addIngredientMut)}
           />
+        ) : (
+          <View className="px-md py-sm">
+            <GuestActionNudge onPress={openGuestUpgrade} />
+          </View>
         )}
       </KeyboardAvoidingView>
       </View>
@@ -270,6 +284,8 @@ export default function RecipeDetail() {
           isPending={isMutationBusy(addToListMut)}
         />
       )}
+
+      <GuestUpgradeSheet visible={showGuestUpgrade} onClose={() => setShowGuestUpgrade(false)} />
     </SafeAreaView>
   );
 }

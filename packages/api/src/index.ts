@@ -31,6 +31,7 @@ export {
   exchangeAppleAuthCode,
   revokeAppleToken,
   linkGuestWithMagicLink,
+  finalizeGuestAccountUpgrade,
   deleteOwnAccount,
   signOut,
   getSession,

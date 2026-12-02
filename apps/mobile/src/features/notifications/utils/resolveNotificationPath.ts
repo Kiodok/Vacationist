@@ -38,6 +38,10 @@ export function resolveNotificationPath(
     case 'reminder':
       if (related_type === 'expense_reminder') return `/trip/${trip_id}?tab=Expenses`;
       if (related_type === 'activity_reminder') return `/trip/${trip_id}?tab=Activities${highlight}`;
+      // Guest Conversion batch (v1.40.0), Item 4 — routes to the Profile tab (where
+      // GuestUpgradeBanner already lives) rather than the trip itself, since the action
+      // this nudge asks for (upgrade the account) isn't on the trip screen.
+      if (related_type === 'guest_upgrade_nudge') return '/(tabs)/profile';
       return `/trip/${trip_id}`;
     case 'document_access_request':
       return '/(tabs)/profile';

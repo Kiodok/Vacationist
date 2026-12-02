@@ -6630,3 +6630,71 @@ Fixed with a one-line guarded polyfill in `apps/mobile/app/+html.tsx`'s existing
 idempotent.
 
 Related: [[no-branches-main-only]], [[commit-discipline]], [[v1-39-10-connect-account]].
+
+## 2026-12-02 — v1.40.0: Guest Conversion batch — `is_guest` could never flip to `false` (0% conversion root cause), + 3 nudges + instrumentation
+
+Follow-up to a 60-day sign-ups report that found 0% guest→full-account conversion. Root cause,
+found while designing the fix, was structural, not a UX problem: `trg_restrict_user_self_update`
+(`20260523195339_fix_is_guest_self_elevation.sql`) unconditionally blocks every caller — including
+a just-linked real identity — from ever changing `public.users.is_guest`, and
+`handle_new_user()` only fires `AFTER INSERT` on `auth.users`, never `UPDATE`. Linking a real
+identity (`linkGuestWithGoogle`/`linkGuestWithApple`/`linkGuestWithMagicLink`,
+`packages/api/src/auth.ts`) changed the Supabase auth session but could never change anything a
+guest-restriction check (`users.is_guest`, or `trip_members.role = 'guest'`) could see. A second,
+related bug found during the same investigation: `check_organizer_role_change()`
+(`20261007100000_multiple_trip_organizers.sql`) unconditionally rejects any `trip_members.role`
+change touching `'guest'` on either side — so even with `is_guest` fixed, an upgraded guest's
+existing trip memberships would have stayed `role = 'guest'` forever.
+
+**`20261202100000_finalize_guest_account_upgrade.sql`** — new `SECURITY DEFINER` RPC
+`public.finalize_guest_account_upgrade()` that fixes both atomically, using the same
+`session_replication_role = 'replica'` trigger-bypass pattern `delete_own_account()` already uses.
+Scoped strictly to `auth.uid()` (never another user) and gated on the caller's JWT already
+showing a real (non-anonymous) identity, so a still-anonymous session can never use it to
+self-elevate ahead of actually linking a real identity. Idempotent. Called from
+`ensureUserProfile` (`packages/api/src/users.ts`) — the one bootstrap path every auth entry point
+(`useAuthInit`'s `verifyInBackground` + `onAuthStateChange`) already calls — the moment a session
+shows a real identity on a still-guest profile. Best-effort: a failure (e.g. offline) never blocks
+app boot, it just retries next bootstrap.
+
+**`20261202110000_add_guest_upgrade_analytics_events.sql`** — additive CHECK-constraint widen
+(same `DROP`/`ADD` pattern as `20260908130000_add_product_funnel_events.sql`) adding
+`guest_upgrade_prompted` and `guest_upgrade_succeeded` to `analytics_events.event_name`, so the
+three new nudges (restriction-wall, post-contribution, end-of-trip) can be measured individually
+instead of flying blind the way the 0%-conversion finding did. Mirrored by hand in
+`packages/types/src/analytics.ts` and `supabase/functions/track-event/index.ts` — web-app-only,
+same privacy posture as the other product-funnel events (native app has zero analytics).
+
+**`20261202120000_guest_nudge_upgrade_copy_for_guests.sql`** — `CREATE OR REPLACE` on
+`private.create_guest_nudge_notifications()` (latest body: `20260924110000_notification_cron_hygiene.sql`,
+confirmed via grep per [[migration-create-or-replace-latest-body]]). The existing end-of-trip cron
+told every non-organizer "Create your own trip — it's free!", which isn't actionable for a
+still-guest recipient (a guest can't create a trip without first creating a full account).
+Function-body replace only, no schema/cron-schedule change: participants keep the exact existing
+copy and `related_type = 'guest_nudge'` (zero regression risk); guests get a new
+`related_type = 'guest_upgrade_nudge'` pointed at account creation instead, with its own dedupe key
+so a user who is a guest on one trip and a participant on another receives both independently.
+
+Client wiring landed in the same commit per [[no-branches-main-only]]: `GuestActionNudge` (new
+component) replaces a silently-hidden guest-restricted control on the Expenses (archive/restore),
+Shopping (recipe-creation FAB), Recipes (create FAB), and Recipe Detail (add-to-shopping-list,
+add-ingredient) screens; a new `GuestContributionNudgeOverlay` + `guestNudgeStore` fires once per
+trip on a guest's first vote/expense/shopping-item action (MMKV-deduped, same pattern as
+`useTutorialSeen.ts`); `NotificationItem.tsx` + `resolveNotificationPath.ts` +
+`push-notification/index.ts`'s `NOTIFICATION_TRANSLATIONS` all got a `guest_upgrade_nudge` entry
+routing to `/(tabs)/profile`. New i18n keys added in both `en`/`de` for `profile.json`
+(`guest.actionNudge`, `guest.contributionNudge.*`) and `notifications.json`
+(`type.guest_upgrade_nudge`) per [[german-copy-natural-not-literal]]. Settings.tsx's invite
+generation was deliberately **not** given a nudge — it's organizer-only, not guest-specific, so
+upgrading wouldn't unlock it. Shopping-list creation (as opposed to recipe creation) in
+`shopping.tsx` was also left alone — it was never actually guest-gated.
+
+**Status as of 2026-12-02:** migrations pushed dev → evaluated safe (additive, backwards-compatible)
+→ pushed prod, `supabase:types` regenerated, both edited Edge Functions redeployed. `npm run
+typecheck` and `npm test` both green. Client code NOT committed — Tech Lead tests first. This is a
+MINOR version bump (`finalize_guest_account_upgrade` RPC call needs the regenerated Database type;
+no native module involved) → full Play Store + App Store build, not OTA.
+
+Related: [[no-branches-main-only]], [[migration-create-or-replace-latest-body]],
+[[commit-discipline]], [[edge-function-redeploy-after-edit]], [[german-copy-natural-not-literal]],
+[[offline-ux-patterns]].

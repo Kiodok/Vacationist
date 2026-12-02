@@ -105,6 +105,13 @@ const NOTIFICATION_TRANSLATIONS: Record<string, LocaleTranslations> = {
     en: { title: 'Plan your own trip!', body: 'You helped plan "{{trip}}". Create your own trip — it\'s free!' },
     de: { title: 'Plane deine eigene Reise!', body: 'Du warst bei "{{trip}}" dabei. Starte deine eigene Reise — kostenlos!' },
   },
+  // Guest Conversion batch (v1.40.0), Item 4 — same cron as guest_nudge above, but for a
+  // still-guest recipient ("Create your own trip" isn't actionable for them without
+  // upgrading first). See 20261202120000_guest_nudge_upgrade_copy_for_guests.sql.
+  guest_upgrade_nudge: {
+    en: { title: 'Keep your trip access', body: 'Create a free account to keep access to "{{trip}}" and everything you added.' },
+    de: { title: 'Behalte deinen Reisezugriff', body: 'Erstelle ein kostenloses Konto, um Zugriff auf "{{trip}}" und alles, was du hinzugefügt hast, zu behalten.' },
+  },
   shared_packing: {
     en: { title: 'Shared Packing Update', body: '{{creator}} added "{{entity}}" for everyone in "{{trip}}".' },
     de: { title: 'Geteilte Packliste', body: '{{creator}} hat "{{entity}}" für alle in "{{trip}}" hinzugefügt.' },
@@ -186,6 +193,7 @@ function translateNotification(
     type === 'reminder' && relatedType === 'expense_reminder' ? 'expense_reminder' :
     type === 'reminder' && relatedType === 'planning_nudge' ? 'planning_nudge' :
     type === 'reminder' && relatedType === 'guest_nudge' ? 'guest_nudge' :
+    type === 'reminder' && relatedType === 'guest_upgrade_nudge' ? 'guest_upgrade_nudge' :
     type === 'reminder' && relatedType === 'review_nudge' ? 'review_nudge' :
     type === 'member_left' && context?.entity === 'removed' ? 'member_left_removed' :
     // Chat content is never stored in context_entity (see resolveChatPreview()) — it is

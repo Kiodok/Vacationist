@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 import * as Linking from 'expo-linking';
+import { useQueryClient } from '@tanstack/react-query';
 import {
   getSession,
   ensureUserProfile,
@@ -43,6 +44,7 @@ function minimalUser(id: string): User {
 }
 
 export function useAuthInit() {
+  const queryClient = useQueryClient();
   const setUser = useAuthStore((s) => s.setUser);
   const setHasSession = useAuthStore((s) => s.setHasSession);
   const setLoading = useAuthStore((s) => s.setLoading);
@@ -87,10 +89,17 @@ export function useAuthInit() {
           return;
         }
 
+        const wasGuest = useAuthStore.getState().user?.is_guest;
         const profile = await ensureUserProfile(session);
         if (!mounted) return;
         setUser(profile);
         saveUserToCache(profile);
+        // Guest Conversion batch (v1.40.0) — finalizeGuestAccountUpgrade runs inside
+        // ensureUserProfile; this just makes the UI reflect it immediately (role gates on
+        // already-mounted trip screens are cached per trip and won't otherwise refetch).
+        if (wasGuest && !profile.is_guest) {
+          queryClient.invalidateQueries({ queryKey: ['trips'] });
+        }
         setSentryUser(profile.id, profile.locale);
         await markVerified(profile.id);
         maybeTrackSignUp(profile);
@@ -260,11 +269,15 @@ export function useAuthInit() {
 
       setHasSession(true);
       setOfflineReauthRequired(false);
+      const wasGuestBeforeChange = useAuthStore.getState().user?.is_guest;
       ensureUserProfile(session)
         .then((profile) => {
           if (mounted) {
             setUser(profile);
             saveUserToCache(profile);
+            if (wasGuestBeforeChange && !profile.is_guest) {
+              queryClient.invalidateQueries({ queryKey: ['trips'] });
+            }
             setSentryUser(profile.id, profile.locale);
             void markVerified(profile.id);
             maybeTrackSignUp(profile);
@@ -284,5 +297,5 @@ export function useAuthInit() {
       linkSub.remove();
       subscription.unsubscribe();
     };
-  }, [setUser, setHasSession, setLoading, setOfflineReauthRequired, reset]);
+  }, [setUser, setHasSession, setLoading, setOfflineReauthRequired, reset, queryClient]);
 }

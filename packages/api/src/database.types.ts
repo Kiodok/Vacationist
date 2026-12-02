@@ -49,6 +49,7 @@ export type Database = {
           trip_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           accommodation_id: string
           content: string
@@ -101,6 +102,7 @@ export type Database = {
           user_id: string
           vote: string
         }
+        ComputedFields: never
         Insert: {
           accommodation_id: string
           created_at?: string
@@ -165,6 +167,7 @@ export type Database = {
           updated_at: string
           voting_open: boolean
         }
+        ComputedFields: never
         Insert: {
           auto_close?: boolean
           check_in_date?: string | null
@@ -255,6 +258,7 @@ export type Database = {
           updated_at: string
           voting_open: boolean
         }
+        ComputedFields: never
         Insert: {
           activity_date?: string | null
           auto_close?: boolean
@@ -338,6 +342,7 @@ export type Database = {
           uploaded_by: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activity_id: string
           created_at?: string
@@ -403,6 +408,7 @@ export type Database = {
           trip_id: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           activity_id: string
           content: string
@@ -455,6 +461,7 @@ export type Database = {
           user_id: string
           vote: string
         }
+        ComputedFields: never
         Insert: {
           activity_id: string
           created_at?: string
@@ -514,6 +521,7 @@ export type Database = {
           utm_source: string | null
           visitor_hash: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           event_name: string
@@ -567,6 +575,7 @@ export type Database = {
           symbol: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           code: string
           created_at?: string
@@ -598,6 +607,7 @@ export type Database = {
           emailed_at: string | null
           id: string
         }
+        ComputedFields: never
         Insert: {
           change_type: string
           created_at?: string
@@ -625,6 +635,7 @@ export type Database = {
           organizer_id: string
           trip_id: string
         }
+        ComputedFields: never
         Insert: {
           accessed_at?: string
           document_type: string
@@ -676,6 +687,7 @@ export type Database = {
           responded_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string | null
           expires_at?: string | null
@@ -721,6 +733,7 @@ export type Database = {
           requested_by: string
           trip_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           duration_minutes: number
@@ -761,6 +774,7 @@ export type Database = {
           rate: number
           source: string
         }
+        ComputedFields: never
         Insert: {
           as_of: string
           currency: string
@@ -798,6 +812,7 @@ export type Database = {
           trip_id: string
           uploaded_by: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expense_id: string
@@ -854,6 +869,7 @@ export type Database = {
           trip_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_owed: number
           amount_owed_original_currency?: number | null
@@ -929,6 +945,7 @@ export type Database = {
           updated_at: string
           updated_by: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           archived_at?: string | null
@@ -1023,6 +1040,7 @@ export type Database = {
           use_count: number
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -1080,6 +1098,7 @@ export type Database = {
           trip_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           case_type: string
           created_at?: string
@@ -1146,6 +1165,7 @@ export type Database = {
           user_id: string
           vote_update: boolean
         }
+        ComputedFields: never
         Insert: {
           activity_reminder?: boolean
           expense_change?: boolean
@@ -1211,6 +1231,7 @@ export type Database = {
           type: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           body?: string | null
           context_creator?: string | null
@@ -1270,6 +1291,7 @@ export type Database = {
           name: string
           sort_order: number
         }
+        ComputedFields: never
         Insert: {
           icon?: string | null
           id?: string
@@ -1301,6 +1323,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           category: string
           created_at?: string
@@ -1348,15 +1371,16 @@ export type Database = {
       }
       prework_preferences: {
         Row: {
-          filters: Json
+          filters: NonNullable<Json>
           id: string
           topic_id: string
           trip_id: string
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          filters?: Json
+          filters?: NonNullable<Json>
           id?: string
           topic_id: string
           trip_id: string
@@ -1364,7 +1388,7 @@ export type Database = {
           user_id: string
         }
         Update: {
-          filters?: Json
+          filters?: NonNullable<Json>
           id?: string
           topic_id?: string
           trip_id?: string
@@ -1407,6 +1431,7 @@ export type Database = {
           trip_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -1455,6 +1480,7 @@ export type Database = {
           title: string
           unit: string | null
         }
+        ComputedFields: never
         Insert: {
           id?: string
           quantity?: number | null
@@ -1492,6 +1518,7 @@ export type Database = {
           trip_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -1538,6 +1565,7 @@ export type Database = {
           purpose: string
           user_id: string | null
         }
+        ComputedFields: never
         Insert: {
           challenge: string
           created_at?: string
@@ -1575,6 +1603,7 @@ export type Database = {
           sign_count: number
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           aaguid?: string | null
           created_at?: string
@@ -1611,17 +1640,18 @@ export type Database = {
           currency: string
           id: string
           settled_by: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
           splits_count: number
           total_amount: number
           trip_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           currency: string
           id?: string
           settled_by: string
-          snapshot: Json
+          snapshot: NonNullable<Json>
           splits_count: number
           total_amount: number
           trip_id: string
@@ -1631,7 +1661,7 @@ export type Database = {
           currency?: string
           id?: string
           settled_by?: string
-          snapshot?: Json
+          snapshot?: NonNullable<Json>
           splits_count?: number
           total_amount?: number
           trip_id?: string
@@ -1674,6 +1704,7 @@ export type Database = {
           trip_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           claimed_by?: string | null
           created_at?: string
@@ -1742,6 +1773,7 @@ export type Database = {
           unit: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -1824,6 +1856,7 @@ export type Database = {
           trip_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           archived_at?: string | null
           created_at?: string
@@ -1874,6 +1907,7 @@ export type Database = {
           uploaded_by: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           file_name: string
@@ -1948,6 +1982,7 @@ export type Database = {
           trip_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           flight_id: string
@@ -1996,6 +2031,7 @@ export type Database = {
           user_id: string
           vote: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           flight_id: string
@@ -2070,6 +2106,7 @@ export type Database = {
           updated_at: string
           voting_open: boolean
         }
+        ComputedFields: never
         Insert: {
           airline?: string | null
           arrival_airport?: string | null
@@ -2177,6 +2214,7 @@ export type Database = {
           trip_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           arrival_location?: string | null
           arrival_time?: string | null
@@ -2249,6 +2287,7 @@ export type Database = {
           trip_id: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2308,6 +2347,7 @@ export type Database = {
           trip_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           booking_reference?: string | null
           company?: string | null
@@ -2381,6 +2421,7 @@ export type Database = {
           user_id: string
           vehicle_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2433,6 +2474,7 @@ export type Database = {
           trip_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -2480,6 +2522,7 @@ export type Database = {
           trip_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           joined_at?: string
@@ -2521,6 +2564,7 @@ export type Database = {
           trip_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -2567,6 +2611,7 @@ export type Database = {
           trip_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           created_by: string
@@ -2623,6 +2668,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           base_currency?: string
           budget_per_person?: number | null
@@ -2682,6 +2728,7 @@ export type Database = {
           encrypted_refresh_token: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           encrypted_refresh_token: string
@@ -2711,6 +2758,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -2752,6 +2800,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           date_of_birth?: string | null
@@ -2805,6 +2854,7 @@ export type Database = {
           timezone: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string
@@ -2854,6 +2904,7 @@ export type Database = {
           user_agent: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth_key: string
           created_at?: string
@@ -2983,8 +3034,14 @@ export type Database = {
         Args: { p_case_id: string }
         Returns: undefined
       }
-      delete_own_account: { Args: never; Returns: undefined }
-      delete_own_apple_refresh_token: { Args: never; Returns: undefined }
+      delete_own_account: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      delete_own_apple_refresh_token: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       delete_prework_topic: { Args: { p_topic_id: string }; Returns: undefined }
       delete_push_token: { Args: { p_push_token: string }; Returns: undefined }
       delete_recipe: { Args: { p_recipe_id: string }; Returns: undefined }
@@ -2997,9 +3054,13 @@ export type Database = {
         Args: { p_endpoint: string }
         Returns: undefined
       }
+      finalize_guest_account_upgrade: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
       get_chat_push_preview: { Args: { p_message_id: string }; Returns: string }
       get_latest_exchange_rates: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           as_of: string
           currency: string
@@ -3019,7 +3080,7 @@ export type Database = {
         }[]
       }
       get_my_active_grants: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           activated_at: string
           expires_at: string
@@ -3033,7 +3094,7 @@ export type Database = {
         }[]
       }
       get_my_pending_access_requests: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           duration_minutes: number
@@ -3046,7 +3107,7 @@ export type Database = {
         }[]
       }
       get_my_travel_documents: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           created_at: string
           date_of_birth: string
@@ -3062,7 +3123,7 @@ export type Database = {
         }[]
       }
       get_my_trip_cost_shares: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           amount: number
           currency: string
@@ -3075,7 +3136,10 @@ export type Database = {
           trip_title: string
         }[]
       }
-      get_own_apple_refresh_token: { Args: never; Returns: string }
+      get_own_apple_refresh_token: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       get_recipe_linked_lists: {
         Args: { p_recipe_id: string }
         Returns: {
@@ -3173,6 +3237,10 @@ export type Database = {
       }
       mark_notification_read: {
         Args: { p_notification_id: string }
+        Returns: undefined
+      }
+      merge_account_data: {
+        Args: { p_destination: string; p_source: string }
         Returns: undefined
       }
       preview_invite_token: {

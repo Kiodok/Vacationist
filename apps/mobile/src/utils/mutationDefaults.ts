@@ -179,6 +179,7 @@ import { resolveCreatedShoppingItem } from '../features/shopping/utils/shoppingI
 import { removeOptimisticExpenses } from '../features/expenses/utils/expenseCache';
 import { trackFeatureEvent } from './trackFeatureEvent';
 import { isCachedExampleTrip } from './exampleTrip';
+import { triggerGuestContributionNudge } from './triggerGuestContributionNudge';
 import {
   resolveOptimistic,
   replaceMessage,
@@ -326,6 +327,9 @@ queryClient.setMutationDefaults(['createExpense'], {
     // the hook, because createExpense is a persisted mutation that replays after a
     // cold start — a hook-level onSuccess would override this default.
     trackFeatureEvent('expense_added', { isExampleTrip: isCachedExampleTrip(tripId) });
+    // Guest Conversion batch (v1.40.0), Item 2 — same reason as the line above: a
+    // hook-level onSuccess on useCreateExpense would silently replace this one.
+    triggerGuestContributionNudge(tripId);
   },
 });
 
@@ -500,6 +504,11 @@ queryClient.setMutationDefaults(['updateShoppingItem'], {
     queryClient.invalidateQueries({ queryKey: ['shopping-lists', listId, 'items'] });
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'all-shopping-items'] });
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'shopping-lists'] });
+    // Guest Conversion batch (v1.40.0), Item 2 — fired here, not in the hook, because
+    // updateShoppingItem is a persisted mutation (setMutationDefaults above) that replays
+    // after a cold start; a hook-level onSuccess would silently override this default
+    // (QueryClient.defaultMutationOptions spreads the hook's options last).
+    triggerGuestContributionNudge(tripId);
   },
 });
 

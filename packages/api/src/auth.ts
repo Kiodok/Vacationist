@@ -174,6 +174,17 @@ export async function linkGuestWithMagicLink(email: string, redirectTo: string) 
   return data;
 }
 
+// v1.40.0 — Guest Conversion batch, Item 0. Linking a real identity (above) changes the auth
+// session but never touches public.users.is_guest or an already-joined trip's trip_members.role
+// on its own (see 20261202100000_finalize_guest_account_upgrade.sql for why). Called from
+// ensureUserProfile (packages/api/src/users.ts) the moment a session shows a real identity on a
+// still-guest profile — not from the upgrade screens directly, since the magic-link path only
+// reaches a real identity after the user returns via the emailed link, not at send-time.
+export async function finalizeGuestAccountUpgrade(): Promise<void> {
+  const { error } = await supabase.rpc('finalize_guest_account_upgrade');
+  if (error) throw error;
+}
+
 // v1.39.10 — "Connect existing Account". Fast path: try a genuine Supabase identity link while
 // signed in as the current (destination) account. Succeeds outright if this provider identity
 // was never claimed by anyone. Returns the error code instead of throwing for

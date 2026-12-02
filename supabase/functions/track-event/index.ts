@@ -37,6 +37,10 @@ const EVENT_NAMES = new Set([
   'invite_sent',
   'invite_accepted',
   'expense_added',
+  // Guest Conversion batch (v1.40.0) — mirrors the CHECK constraint added in
+  // 20261202110000_add_guest_upgrade_analytics_events.sql.
+  'guest_upgrade_prompted',
+  'guest_upgrade_succeeded',
 ]);
 
 const SURFACES = new Set(['marketing', 'web_app', 'native_app']);

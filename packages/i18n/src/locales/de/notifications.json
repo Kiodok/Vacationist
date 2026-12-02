@@ -58,6 +58,7 @@
   "type.expense_settlement": "Ausgaben beglichen",
   "type.activity_reminder": "Aktivität beginnt bald",
   "type.review_nudge": "Gefällt dir Vacationist?",
+  "type.guest_upgrade_nudge": "Behalte deinen Reisezugriff",
   "type.trip_deleted": "Reise gelöscht",
   "type.member_left": "{{name}} hat die Reise verlassen",
   "type.member_left_removed": "{{name}} wurde entfernt",

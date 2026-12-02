@@ -40,6 +40,9 @@ import { useCurrencyConversion } from '../../../src/features/currencies/hooks/us
 import { shareText, shareFile, downloadTextFile, deliverBase64File } from '../../../src/utils/share';
 import { useToastStore } from '../../../src/stores/toastStore';
 import { safeScrollToSectionLocation } from '../../../src/utils/safeListScroll';
+import { GuestActionNudge } from '../../../src/features/profile/components/GuestActionNudge';
+import { GuestUpgradeSheet } from '../../../src/features/profile/components/GuestUpgradeSheet';
+import { trackFeatureEvent } from '../../../src/utils/trackFeatureEvent';
 
 // Business summary document links are embedded in a file the user downloads and may open well
 // after the fact (e.g. handing it to an employer) — a long TTL, not the 5-minute in-app default.
@@ -649,6 +652,7 @@ function ExpenseCardWithSplits({
   const [showDetail, setShowDetail] = useState(false);
   const [showEdit, setShowEdit] = useState(false);
   const [confirmingArchive, setConfirmingArchive] = useState(false);
+  const [showGuestUpgrade, setShowGuestUpgrade] = useState(false);
 
   const canEdit =
     !expense.archived_at && (role === 'organizer' || expense.created_by === currentUserId);
@@ -659,6 +663,10 @@ function ExpenseCardWithSplits({
   const canArchiveOrRestore =
     role !== 'guest' && (role === 'organizer' || expense.created_by === currentUserId);
   const canManage = role === 'organizer';
+  // Guest Conversion batch (v1.40.0), Item 1 — only nudge when upgrading would actually unlock
+  // this specific action (their own, not-yet-archived expense); an organizer-only action staying
+  // hidden from a guest isn't something upgrading their account would change.
+  const showArchiveGuestNudge = role === 'guest' && !isArchived && expense.created_by === currentUserId;
 
   const detailContent = showDetail ? (
     <View className="border-t border-border px-md py-sm gap-sm rounded-b-md">
@@ -728,6 +736,14 @@ function ExpenseCardWithSplits({
                 </Text>
               </Pressable>
             )}
+            {showArchiveGuestNudge && (
+              <GuestActionNudge
+                onPress={() => {
+                  trackFeatureEvent('guest_upgrade_prompted');
+                  setShowGuestUpgrade(true);
+                }}
+              />
+            )}
           </View>
         )}
       </View>
@@ -749,6 +765,8 @@ function ExpenseCardWithSplits({
         onPress={() => { if (!isPendingSync) setShowDetail(!showDetail); }}
         detail={detailContent}
       />
+
+      <GuestUpgradeSheet visible={showGuestUpgrade} onClose={() => setShowGuestUpgrade(false)} />
 
       <ExpenseSplitBreakdown
         visible={showSplits}

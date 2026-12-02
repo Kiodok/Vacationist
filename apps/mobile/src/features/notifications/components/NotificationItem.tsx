@@ -114,6 +114,13 @@ const BODY_TEMPLATES: Record<string, Record<string, string>> = {
     en: '{{creator}} granted you access to their travel documents in "{{trip}}".',
     de: '{{creator}} hat dir Zugriff auf die Reisedokumente in "{{trip}}" gewährt.',
   },
+  // Guest Conversion batch (v1.40.0), Item 4 — same cron as the (untranslated, pre-existing)
+  // guest_nudge type, but for a still-guest recipient. See
+  // 20261202120000_guest_nudge_upgrade_copy_for_guests.sql.
+  guest_upgrade_nudge: {
+    en: 'Create a free account to keep access to "{{trip}}" and everything you added.',
+    de: 'Erstelle ein kostenloses Konto, um Zugriff auf "{{trip}}" und alles, was du hinzugefügt hast, zu behalten.',
+  },
 };
 
 // Several notification kinds reuse one DB type and are distinguished by the body or
@@ -129,7 +136,8 @@ type EffectiveNotificationType =
   | 'lost_found_reopened'
   | 'activity_reminder'
   | 'review_nudge'
-  | 'member_left_removed';
+  | 'member_left_removed'
+  | 'guest_upgrade_nudge';
 
 function resolveEffectiveType(notification: Notification): EffectiveNotificationType {
   // i_got_it shared packing notifications reuse type='shared_packing' but their
@@ -154,6 +162,9 @@ function resolveEffectiveType(notification: Notification): EffectiveNotification
   }
   if (notification.type === 'reminder' && notification.related_type === 'review_nudge') {
     return 'review_nudge';
+  }
+  if (notification.type === 'reminder' && notification.related_type === 'guest_upgrade_nudge') {
+    return 'guest_upgrade_nudge';
   }
   if (notification.type === 'member_left' && notification.context_entity === 'removed') {
     return 'member_left_removed';

@@ -1,5 +1,6 @@
 import { supabase } from './client';
 import { trustEmptyList } from './session';
+import { finalizeGuestAccountUpgrade } from './auth';
 import type { User, UpdateProfileInput } from '@vacationist/types';
 import type { Session } from '@supabase/supabase-js';
 
@@ -25,7 +26,23 @@ export async function ensureUserProfile(session: Session): Promise<User> {
   // trigger (20260511000001) already inserts the row server-side before the
   // client gets here. It stays as a defensive fallback in case that trigger
   // is ever removed or a row is somehow missing.
-  if (existing) return existing as User;
+  if (existing) {
+    // Guest Conversion batch (v1.40.0) — the one place every bootstrap path (loadSession's
+    // verifyInBackground + onAuthStateChange, apps/mobile/src/features/auth/hooks/useAuthInit.ts)
+    // already calls right after a session is confirmed, so it's the most reliable spot to finalize
+    // a guest upgrade regardless of which path (Google/Apple/magic-link) got here. Best-effort:
+    // never block app boot on this RPC failing (e.g. offline) — it retries next bootstrap.
+    if (existing.is_guest && !(session.user.is_anonymous ?? false)) {
+      try {
+        await finalizeGuestAccountUpgrade();
+        return { ...existing, is_guest: false } as User;
+      } catch {
+        // Leave existing as-is; the next ensureUserProfile call (next launch, next
+        // auth-state change) retries.
+      }
+    }
+    return existing as User;
+  }
 
   const metadata = session.user.user_metadata;
   const { data, error } = await supabase

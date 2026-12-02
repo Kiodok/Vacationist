@@ -17,6 +17,11 @@ export const ANALYTICS_EVENT_NAME = [
   'invite_sent',
   'invite_accepted',
   'expense_added',
+  // Guest Conversion batch (v1.40.0) — web-app surface only, same posture as the other
+  // product-funnel events below. Lets us measure which guest-upgrade nudge (restriction-wall,
+  // post-contribution, end-of-trip) actually converts.
+  'guest_upgrade_prompted',
+  'guest_upgrade_succeeded',
 ] as const;
 
 // The web-app activation-funnel events, fired via trackFeatureEvent (a subset of
@@ -26,6 +31,8 @@ export const PRODUCT_FUNNEL_EVENT = [
   'invite_sent',
   'invite_accepted',
   'expense_added',
+  'guest_upgrade_prompted',
+  'guest_upgrade_succeeded',
 ] as const;
 
 export type ProductFunnelEvent = typeof PRODUCT_FUNNEL_EVENT[number];

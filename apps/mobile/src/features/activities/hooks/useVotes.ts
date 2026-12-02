@@ -5,6 +5,8 @@ import { i18n } from '@vacationist/i18n';
 import { createOptimisticId } from '../../../utils/optimisticId';
 import { useToastStore } from '../../../stores/toastStore';
 import { useAuthStore } from '../../../stores/authStore';
+import { triggerGuestContributionNudge } from '../../../utils/triggerGuestContributionNudge';
+import { addSentryBreadcrumb } from '../../../utils/sentry';
 
 export function useActivityVotes(activityId: string) {
   return useQuery({
@@ -69,6 +71,13 @@ export function useCastVote() {
       queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activities'] });
       queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activity-votes'] });
       queryClient.invalidateQueries({ queryKey: ['activity-votes', 'trips'] });
+      // Pre-existing gap found alongside the Guest Conversion batch (v1.40.0): this hook defines
+      // its own onSuccess, which — same defaults-override mechanics as mutationDefaults.ts's
+      // comments elsewhere — fully replaces, not merges with, the ['castActivityVote'] default's
+      // onSuccess below, silently dropping its addSentryBreadcrumb call in-session (defaults only
+      // run on cold-start replay, when no hook is mounted).
+      addSentryBreadcrumb('vote', 'Activity vote cast', { tripId });
+      triggerGuestContributionNudge(tripId);
     },
     onError: (_error, { activityId }, context) => {
       if (context?.previous) {

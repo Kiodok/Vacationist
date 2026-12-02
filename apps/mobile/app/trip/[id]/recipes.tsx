@@ -18,6 +18,9 @@ import { isMutationBusy } from '../../../src/utils/mutationStatus';
 import { getQueryDisplayState } from '../../../src/hooks/useOfflineAwareQuery';
 import { OfflineEmptyState } from '../../../src/components/OfflineEmptyState';
 import { QueryErrorState } from '../../../src/components/QueryErrorState';
+import { GuestActionNudge } from '../../../src/features/profile/components/GuestActionNudge';
+import { GuestUpgradeSheet } from '../../../src/features/profile/components/GuestUpgradeSheet';
+import { trackFeatureEvent } from '../../../src/utils/trackFeatureEvent';
 
 export default function RecipesTab() {
   const theme = useResolvedTheme();
@@ -36,6 +39,7 @@ export default function RecipesTab() {
   useRecipesRealtime(tripId!);
 
   const [showCreate, setShowCreate] = useState(false);
+  const [showGuestUpgrade, setShowGuestUpgrade] = useState(false);
 
   const canCreate = role !== 'guest';
 
@@ -103,12 +107,27 @@ export default function RecipesTab() {
         </Pressable>
       )}
 
+      {/* Guest Conversion batch (v1.40.0), Item 1 — recipe creation is guest-gated; show the
+          nudge in place of the hidden FAB instead of just hiding it silently. */}
+      {!canCreate && (
+        <View className="absolute bottom-md right-md">
+          <GuestActionNudge
+            onPress={() => {
+              trackFeatureEvent('guest_upgrade_prompted');
+              setShowGuestUpgrade(true);
+            }}
+          />
+        </View>
+      )}
+
       <CreateRecipeSheet
         visible={showCreate}
         onClose={() => setShowCreate(false)}
         onSubmit={handleCreate}
         isPending={isMutationBusy(createRecipe)}
       />
+
+      <GuestUpgradeSheet visible={showGuestUpgrade} onClose={() => setShowGuestUpgrade(false)} />
     </View>
   );
 }

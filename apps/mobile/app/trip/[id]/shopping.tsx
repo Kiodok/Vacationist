@@ -29,6 +29,9 @@ import { getQueryDisplayState } from '../../../src/hooks/useOfflineAwareQuery';
 import { OfflineEmptyState } from '../../../src/components/OfflineEmptyState';
 import { QueryErrorState } from '../../../src/components/QueryErrorState';
 import { SegmentedControl } from '../../../src/components/SegmentedControl';
+import { GuestActionNudge } from '../../../src/features/profile/components/GuestActionNudge';
+import { GuestUpgradeSheet } from '../../../src/features/profile/components/GuestUpgradeSheet';
+import { trackFeatureEvent } from '../../../src/utils/trackFeatureEvent';
 
 type ViewMode = 'lists' | 'all' | 'recipes';
 
@@ -48,6 +51,7 @@ export default function ShoppingTab() {
   const user = useAuthStore((s) => s.user);
   const [showCreate, setShowCreate] = useState(false);
   const [showCreateRecipe, setShowCreateRecipe] = useState(false);
+  const [showGuestUpgrade, setShowGuestUpgrade] = useState(false);
   const [viewMode, setViewMode] = useState<ViewMode>(() =>
     view === 'recipes' ? 'recipes' : 'lists'
   );
@@ -208,6 +212,22 @@ export default function ShoppingTab() {
           <ThemedIcon name="add" size={28} color={isColorful ? colors.surfaceElevated : '#FFFFFF'} />
         </Pressable>
       )}
+
+      {/* Guest Conversion batch (v1.40.0), Item 1 — recipe creation is guest-gated (unlike
+          shopping-list creation above, which any member can do), so a guest sees the nudge here
+          instead of a hidden FAB. */}
+      {viewMode === 'recipes' && !canCreateRecipe && (
+        <View className="absolute bottom-md right-md">
+          <GuestActionNudge
+            onPress={() => {
+              trackFeatureEvent('guest_upgrade_prompted');
+              setShowGuestUpgrade(true);
+            }}
+          />
+        </View>
+      )}
+
+      <GuestUpgradeSheet visible={showGuestUpgrade} onClose={() => setShowGuestUpgrade(false)} />
 
       <CreateShoppingListSheet
         visible={showCreate}
