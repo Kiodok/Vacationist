@@ -376,6 +376,7 @@ window.VACATIONIST_I18N = {
   'getApp.hero.sub': 'Vote on activities, split expenses, and keep shared lists in sync - free to get started, on your phone.',
   'getApp.getPlay': 'Get it on Play Store',
   'getApp.getAppStore': 'Get it on App Store',
+  'getApp.continueWeb': 'Continue on Web',
   'getApp.footer.privacy': 'Privacy',
   'getApp.footer.terms': 'Terms',
   'getApp.footer.cookies': 'Cookie settings',

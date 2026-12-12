@@ -376,6 +376,7 @@ window.VACATIONIST_I18N = {
   'getApp.hero.sub': 'Stimme über Aktivitäten ab, teile Kosten auf und halte gemeinsame Listen synchron. Kostenloser Einstieg, direkt auf dem Smartphone.',
   'getApp.getPlay': 'Jetzt bei Google Play',
   'getApp.getAppStore': 'Jetzt im App Store',
+  'getApp.continueWeb': 'Im Browser öffnen',
   'getApp.footer.privacy': 'Datenschutz',
   'getApp.footer.terms': 'Nutzungsbedingungen',
   'getApp.footer.cookies': 'Cookie-Einstellungen',
