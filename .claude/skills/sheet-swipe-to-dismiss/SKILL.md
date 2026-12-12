@@ -59,8 +59,8 @@ been open since the design system was written.
   (there is no component-test harness — see [[offline-ux-patterns]] for the same constraint).
 - **Native only.** `SwipeToDismiss.web.tsx` / `SheetScrollArea.web.tsx` are plain passthroughs;
   web keeps tap-scrim / Cancel dismissal and RNGH stays out of the (already heavy) web bundle.
-- **Excluded from the gesture, by Tech Lead decision:** `ForceUpdateGate`, `OfflineReauthGate`,
-  `TutorialModal` (all deliberately non-dismissible, swallow Android back), and
+- **Excluded from the gesture, by Tech Lead decision:** `ForceUpdateGate`, `OfflineReauthGate`
+  (both deliberately non-dismissible, swallow Android back), and
   `DateTimePickerField`'s iOS tray (the native date wheel owns vertical drag). Don't add
   `<SwipeToDismiss>` to those.
 

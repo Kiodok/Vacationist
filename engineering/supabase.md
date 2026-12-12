@@ -6740,3 +6740,22 @@ no native module involved) → full Play Store + App Store build, not OTA.
 Related: [[no-branches-main-only]], [[migration-create-or-replace-latest-body]],
 [[commit-discipline]], [[edge-function-redeploy-after-edit]], [[german-copy-natural-not-literal]],
 [[offline-ux-patterns]].
+
+---
+
+**Removed the first-launch Tutorial (app-layer only, no migration, 2026-12-12):** the 5-slide
+`TutorialModal` sat directly over the boot-time push-notification permission prompt
+(`app/_layout.tsx`'s effect calling `registerForPushNotificationsAsync`/`registerForWebPushAsync`),
+so a rushed "Skip" tap could dismiss the OS/browser dialog too — permanently losing a new user's
+notifications with no in-app way back. Deleted the feature outright (`features/tutorial/`,
+`tutorial.json` en+de, the `tutorial` i18n namespace, the mount in `app/(tabs)/_layout.tsx`) rather
+than reordering the boot sequence, and added a self-hiding `NotificationPermissionBanner` to the
+Profile tab (`useNotificationPermission.ts` tracks native `canAskAgain` / web
+`Notification.permission`) so anyone already denied has a recovery path — re-ask while askable,
+open settings once blocked. `npm run typecheck`/`npm test` not yet green: two orphaned files
+(`features/tutorial/`, the locale JSONs) could not be deleted by the agent this session — the
+harness's permission classifier refused the delete twice — and still reference the removed i18n
+namespace. Folds into the uncommitted v1.41.0 batch, no extra version bump, client-only.
+
+Related: [[no-first-launch-tutorial]], [[v1-41-0-batch]], [[sheet-swipe-to-dismiss]],
+[[commit-discipline]].

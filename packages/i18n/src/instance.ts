@@ -20,7 +20,6 @@ import enAccommodationNotes from './locales/en/accommodationNotes.json';
 import enStuff from './locales/en/stuff.json';
 import enValidation from './locales/en/validation.json';
 import enSharing from './locales/en/sharing.json';
-import enTutorial from './locales/en/tutorial.json';
 import enChat from './locales/en/chat.json';
 import enConsent from './locales/en/consent.json';
 import enCostsOverview from './locales/en/costsOverview.json';
@@ -44,7 +43,6 @@ import deAccommodationNotes from './locales/de/accommodationNotes.json';
 import deStuff from './locales/de/stuff.json';
 import deValidation from './locales/de/validation.json';
 import deSharing from './locales/de/sharing.json';
-import deTutorial from './locales/de/tutorial.json';
 import deChat from './locales/de/chat.json';
 import deConsent from './locales/de/consent.json';
 import deCostsOverview from './locales/de/costsOverview.json';
@@ -70,7 +68,6 @@ const resources = {
     stuff: enStuff,
     validation: enValidation,
     sharing: enSharing,
-    tutorial: enTutorial,
     chat: enChat,
     consent: enConsent,
     costsOverview: enCostsOverview,
@@ -95,7 +92,6 @@ const resources = {
     stuff: deStuff,
     validation: deValidation,
     sharing: deSharing,
-    tutorial: deTutorial,
     chat: deChat,
     consent: deConsent,
     costsOverview: deCostsOverview,
@@ -111,7 +107,7 @@ i18n.use(initReactI18next).init({
     'common', 'auth', 'trips', 'activities', 'activityNotes', 'accommodationNotes',
     'expenses', 'accommodations', 'transfer', 'shopping', 'recipes', 'calendar',
     'prework', 'notifications', 'profile', 'notes', 'stuff', 'validation', 'sharing',
-    'tutorial', 'chat', 'consent', 'costsOverview',
+    'chat', 'consent', 'costsOverview',
   ],
   interpolation: {
     escapeValue: false,

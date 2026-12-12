@@ -3,7 +3,7 @@ import { storage } from './mmkvStorage';
 
 // Growth Loop batch (v1.41.0), Item 2.3 — frequency-capped startup banner for guests. Tracks
 // how many times the app has been cold-started, plus a snooze timestamp, same MMKV pattern as
-// useTutorialSeen.ts / guestContributionNudge.ts.
+// guestContributionNudge.ts.
 const COUNT_KEY = 'app_open_count_v1';
 const SNOOZE_KEY = 'guest_startup_banner_snoozed_until_v1';
 

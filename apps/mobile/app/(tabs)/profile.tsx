@@ -37,6 +37,7 @@ import { useLinkedIdentities } from '../../src/features/auth/hooks/useUnlinkIden
 import { useThemeStore } from '../../src/stores/themeStore';
 import { useToastStore } from '../../src/stores/toastStore';
 import { InviteFriendRow } from '../../src/features/profile/components/InviteFriendRow';
+import { NotificationPermissionBanner } from '../../src/features/notifications/components/NotificationPermissionBanner';
 
 function hexToRgba(hex: string, alpha: number): string {
   const r = parseInt(hex.slice(1, 3), 16);
@@ -303,6 +304,9 @@ export default function ProfileScreen() {
             </View>
           </View>
         </View>
+
+        {/* Notification permission recovery */}
+        <NotificationPermissionBanner />
 
         {/* Guest upgrade banner */}
         {isGuest(user) && (

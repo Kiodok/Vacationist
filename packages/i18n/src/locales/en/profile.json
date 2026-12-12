@@ -157,5 +157,10 @@
   "disconnectAccount.provider.google": "Google",
   "disconnectAccount.provider.apple": "Apple",
   "disconnectAccount.toast.success": "Account disconnected",
-  "disconnectAccount.toast.failed": "Couldn't disconnect. Please try again."
+  "disconnectAccount.toast.failed": "Couldn't disconnect. Please try again.",
+  "notificationPermission.title": "Notifications are off",
+  "notificationPermission.body": "Turn them on to get nudges and updates from your trips.",
+  "notificationPermission.enable": "Enable",
+  "notificationPermission.openSettings": "Open Settings",
+  "notificationPermission.webHint": "Allow notifications for this site in your browser settings, then reload the page."
 }

@@ -157,5 +157,10 @@
   "disconnectAccount.provider.google": "Google",
   "disconnectAccount.provider.apple": "Apple",
   "disconnectAccount.toast.success": "Konto getrennt",
-  "disconnectAccount.toast.failed": "Trennen fehlgeschlagen. Bitte versuche es erneut."
+  "disconnectAccount.toast.failed": "Trennen fehlgeschlagen. Bitte versuche es erneut.",
+  "notificationPermission.title": "Benachrichtigungen sind deaktiviert",
+  "notificationPermission.body": "Aktiviere sie, um Erinnerungen und Neuigkeiten aus deinen Reisen zu erhalten.",
+  "notificationPermission.enable": "Aktivieren",
+  "notificationPermission.openSettings": "Einstellungen öffnen",
+  "notificationPermission.webHint": "Erlaube Benachrichtigungen für diese Seite in deinen Browser-Einstellungen und lade die Seite danach neu."
 }

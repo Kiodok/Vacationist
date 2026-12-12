@@ -3,7 +3,7 @@ import { storage } from './mmkvStorage';
 
 // Guest Conversion batch (v1.40.0), Item 2 — dedupe so a guest's first vote/expense/shopping
 // action in a given trip only ever shows the "your contribution only lives on this device"
-// nudge once per trip, same MMKV pattern as useTutorialSeen.ts.
+// nudge once per trip, same MMKV pattern as appOpenCounter.ts.
 const keyFor = (tripId: string) => `guest_contribution_nudge_shown_v1:${tripId}`;
 
 export function hasShownGuestContributionNudge(tripId: string): boolean {

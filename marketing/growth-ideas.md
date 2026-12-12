@@ -92,9 +92,8 @@ restriction or take an action first. A banner at open is the only touchpoint in 
 doesn't depend on the guest doing anything beyond opening the app.
 
 **Build sketch (theoretical — not planned):** an app-open counter and a snooze timestamp in MMKV,
-same storage already used for `tutorial_seen_v1` (`useTutorialSeen.ts`) and the per-trip
-contribution-nudge dedupe (`guestContributionNudge.ts`) — no new persistence mechanism needed, just
-a new key. Shown only for `is_guest` users, likely on the tab-bar home screen rather than globally,
+same storage already used for the per-trip contribution-nudge dedupe (`guestContributionNudge.ts`)
+— no new persistence mechanism needed, just a new key. Shown only for `is_guest` users, likely on the tab-bar home screen rather than globally,
 so it doesn't fight with `GuestContributionNudgeOverlay` for the same screen space on a trip detail
 page. Would need its own `guest_upgrade_prompted` call site (the event name already exists — see
 Section 1) so Section 4's cohort analysis can tell which of the four touchpoints (wall, contribution

@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import { storage } from '../../../utils/mmkvStorage';
 
 // react-native-mmkv is native-only (JSI-based) — no web support, same reason
-// useTutorialSeen.ts branches on Platform.OS. Falls back to localStorage on web.
+// guestContributionNudge.ts branches on Platform.OS. Falls back to localStorage on web.
 //
 // Remembered PER TRIP. The first expense of a trip must open in the trip's own currency, not in
 // whatever was last picked on some other trip (device-test finding, v1.39.0 "Set1"); a later expense

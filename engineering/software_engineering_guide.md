@@ -2358,7 +2358,7 @@ It renders the `flex-1 justify-end` container + scrim + panel and owns the swipe
   Cancel-button dismissal.
 - **`max-h-[NN%]` is required** on the panel `className` (85–92%) so a tall sheet's grabber never
   goes off-screen and unreachable.
-- Excluded from the gesture by design: `ForceUpdateGate`, `OfflineReauthGate`, `TutorialModal`
+- Excluded from the gesture by design: `ForceUpdateGate`, `OfflineReauthGate`
   (non-dismissible), and the iOS tray in `DateTimePickerField` (the native date wheel owns
   vertical drag).
 
