@@ -485,6 +485,12 @@ export const createInviteSchema = z.object({
 export type InviteExpiry = (typeof INVITE_EXPIRY)[number];
 export type CreateInviteInput = z.infer<typeof createInviteSchema>;
 
+export const inviteUsersToTripSchema = z.object({
+  userIds: z.array(z.string().uuid()).min(1).max(20),
+});
+
+export type InviteUsersToTripInput = z.infer<typeof inviteUsersToTripSchema>;
+
 // --- Travel document schemas ---
 
 export const upsertTravelDocumentSchema = z.object({

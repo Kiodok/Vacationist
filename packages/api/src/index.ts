@@ -51,7 +51,7 @@ export type { TripRealtimeCallbacks } from './trips';
 export { getTripMembers, removeTripMember, leaveTrip, updateMemberRole, getCurrentMemberRole } from './members';
 export type { TripMemberWithUser } from './members';
 
-export { createInviteToken, getActiveInvites, revokeInvite, redeemInviteToken, previewInviteToken, getTripInviteStats } from './invites';
+export { createInviteToken, getActiveInvites, revokeInvite, redeemInviteToken, previewInviteToken, getTripInviteStats, getRecentCollaborators, inviteUsersToTrip } from './invites';
 
 export {
   getAllActivities,

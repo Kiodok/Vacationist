@@ -1,5 +1,12 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getActiveInvites, createInviteToken, revokeInvite, redeemInviteToken } from '@vacationist/api';
+import {
+  getActiveInvites,
+  createInviteToken,
+  revokeInvite,
+  redeemInviteToken,
+  getRecentCollaborators,
+  inviteUsersToTrip,
+} from '@vacationist/api';
 import type { CreateInviteInput } from '@vacationist/types';
 import { useToastStore } from '../../../stores/toastStore';
 import { trackFeatureEvent } from '../../../utils/trackFeatureEvent';
@@ -42,6 +49,26 @@ export function useRevokeInvite(tripId: string) {
     },
     onError: () => {
       addToast('error', 'Failed to revoke invite.');
+    },
+  });
+}
+
+export function useRecentCollaborators() {
+  return useQuery({
+    queryKey: ['recent-collaborators'],
+    queryFn: () => getRecentCollaborators(),
+    retry: 2,
+  });
+}
+
+export function useInviteUsersToTrip() {
+  const addToast = useToastStore((s) => s.addToast);
+
+  return useMutation({
+    mutationFn: ({ tripId, userIds }: { tripId: string; userIds: string[] }) =>
+      inviteUsersToTrip(tripId, userIds),
+    onError: () => {
+      addToast('warning', 'Trip created, but inviting some people failed. You can invite them from Settings.');
     },
   });
 }

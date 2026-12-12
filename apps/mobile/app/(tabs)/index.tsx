@@ -21,6 +21,13 @@ import { getQueryDisplayState } from '../../src/hooks/useOfflineAwareQuery';
 import { OfflineEmptyState } from '../../src/components/OfflineEmptyState';
 import { QueryErrorState } from '../../src/components/QueryErrorState';
 import { useStoreReviewNudge } from '../../src/hooks/useStoreReviewNudge';
+import { isGuest } from '@vacationist/types';
+import { usePostUpgradeCtaStore } from '../../src/stores/postUpgradeCtaStore';
+import { PostUpgradeBanner } from '../../src/features/profile/components/PostUpgradeBanner';
+import { GuestStartupBanner } from '../../src/features/profile/components/GuestStartupBanner';
+import { GuestUpgradeSheet } from '../../src/features/profile/components/GuestUpgradeSheet';
+import { getAppOpenCount, isGuestStartupBannerSnoozed, snoozeGuestStartupBanner } from '../../src/utils/appOpenCounter';
+import { trackFeatureEvent } from '../../src/utils/trackFeatureEvent';
 
 type TripWithCount = Trip & { member_count: number };
 type YearDivider = { __type: 'year_divider'; year: number; sectionKey: string };
@@ -64,8 +71,19 @@ export default function TripsScreen() {
   const [avatarError, setAvatarError] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const { toggle, isCollapsed } = useCollapsibleSections({ defaultCollapsed: ['completed'] });
+  const [guestUpgradeSheetVisible, setGuestUpgradeSheetVisible] = useState(false);
+  const [startupBannerDismissed, setStartupBannerDismissed] = useState(false);
+  const showPostUpgradeCta = usePostUpgradeCtaStore((s) => s.shouldShow);
+  const clearPostUpgradeCta = usePostUpgradeCtaStore((s) => s.clear);
 
   useStoreReviewNudge(trips as TripWithCount[] | undefined);
+
+  // Growth Loop batch (v1.41.0), Item 2.3 — guest-only, starting with the 3rd app open,
+  // snoozable for 2 weeks. Re-evaluated once per mount rather than reactively, since
+  // app-open count and the snooze timestamp only change on the next cold start/dismiss.
+  const showGuestStartupBanner =
+    !!user && isGuest(user) && !startupBannerDismissed &&
+    getAppOpenCount() >= 3 && !isGuestStartupBannerSnoozed();
 
   const SECTIONS = useMemo(() => [
     {
@@ -217,6 +235,27 @@ export default function TripsScreen() {
               onChangeText={setSearchQuery}
               placeholder={t('search.placeholder')}
             />
+            {showPostUpgradeCta && (
+              <PostUpgradeBanner
+                onPress={() => {
+                  clearPostUpgradeCta();
+                  router.push('/trip/create' as never);
+                }}
+                onDismiss={clearPostUpgradeCta}
+              />
+            )}
+            {!showPostUpgradeCta && showGuestStartupBanner && (
+              <GuestStartupBanner
+                onPress={() => {
+                  trackFeatureEvent('guest_upgrade_prompted');
+                  setGuestUpgradeSheetVisible(true);
+                }}
+                onDismiss={() => {
+                  snoozeGuestStartupBanner(14);
+                  setStartupBannerDismissed(true);
+                }}
+              />
+            )}
           </View>
         }
         ListEmptyComponent={
@@ -274,6 +313,11 @@ export default function TripsScreen() {
       >
         <ThemedIcon name="add" size={28} color={isColorful ? colors.surfaceElevated : '#FFFFFF'} />
       </Pressable>
+
+      <GuestUpgradeSheet
+        visible={guestUpgradeSheetVisible}
+        onClose={() => setGuestUpgradeSheetVisible(false)}
+      />
     </SafeAreaView>
   );
 }

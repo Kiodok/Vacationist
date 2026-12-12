@@ -12,6 +12,8 @@ import { createTripSchema, TRIP_DESCRIPTION_MAX_LENGTH } from '@vacationist/type
 import type { CreateTripInput } from '@vacationist/types';
 import { useCreateTrip } from '../../src/features/trips/hooks/useTrips';
 import { useCurrencies } from '../../src/features/currencies/hooks/useCurrencies';
+import { useInviteUsersToTrip } from '../../src/features/trips/hooks/useInvites';
+import { InvitePeopleSection } from '../../src/features/trips/components/InvitePeopleSection';
 import { DateTimePickerField } from '../../src/components/DateTimePickerField';
 import { getDeviceTimezone } from '../../src/utils/deviceTimezone';
 import { isMutationBusy } from '../../src/utils/mutationStatus';
@@ -21,8 +23,10 @@ export default function CreateTripScreen() {
   const { t } = useTranslation('trips');
   const router = useRouter();
   const createTrip = useCreateTrip();
+  const inviteUsersToTrip = useInviteUsersToTrip();
   const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
   const [currencyQuery, setCurrencyQuery] = useState('');
+  const [selectedInviteeIds, setSelectedInviteeIds] = useState<string[]>([]);
   const { data: currencies = [] } = useCurrencies();
   const theme = useResolvedTheme();
   const colors = useThemeColors();
@@ -60,6 +64,13 @@ export default function CreateTripScreen() {
     }
     try {
       const trip = await createTrip.mutateAsync(data);
+      if (selectedInviteeIds.length > 0) {
+        try {
+          await inviteUsersToTrip.mutateAsync({ tripId: trip.id, userIds: selectedInviteeIds });
+        } catch {
+          // onError toast already shown by the mutation — never block navigation on this.
+        }
+      }
       router.replace({ pathname: '/trip/[id]', params: { id: trip.id } } as never);
     } catch {
       // Error feedback handled by mutation onError callback
@@ -220,6 +231,8 @@ export default function CreateTripScreen() {
             />
           </View>
         </View>
+
+        <InvitePeopleSection selectedUserIds={selectedInviteeIds} onChange={setSelectedInviteeIds} />
 
         <View className="mt-md">
           <Button

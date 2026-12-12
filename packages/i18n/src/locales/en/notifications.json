@@ -63,6 +63,8 @@
   "type.member_left": "{{name}} left",
   "type.member_left_removed": "{{name}} was removed",
   "type.new_chat_message": "New chat message in {{trip}}",
+  "type.trip_invite": "Added to a trip",
+  "type.sleeper_nudge": "Ready to plan your own trip?",
   "nudge.confirmTitle": "Send nudge?",
   "nudge.confirmBody": "This will send a push notification to all trip members.",
   "nudge.confirmSend": "Send"

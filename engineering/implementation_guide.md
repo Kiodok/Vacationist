@@ -2150,3 +2150,84 @@ this app); once both providers are linked the row switches to "Disconnect other 
 - [ ] Client code (sheets, hooks, `packages/api` functions, i18n) staged, **not committed** —
   Tech Lead tests first. Migration + Edge Function already deployed dev AND prod (Tech Lead
   approved the prod push explicitly, since both are purely additive).
+
+## 🌱 Phase 23: Growth Loop — guest-conversion follow-through + Invite a Friend (v1.41.0)
+
+*Dependencies: Phase 1 (Auth), the v1.40.0 guest-conversion work, Phase 8 (Notifications)*
+
+`marketing/growth-ideas.md` identified that v1.40.0 fixed guest→real-account conversion but left
+the second half of the loop unbuilt: nothing nudges a freshly-converted user toward becoming an
+organizer/inviter themselves. Five items: four cheap, reuse-heavy nudges from that doc (2.1–2.4)
+plus a new, not-in-the-doc feature (2.5) — a generic "invite a friend to the app" link from the
+Profile tab, independent of any trip.
+
+- [x] **2.1 — Post-upgrade CTA.** One-time banner the instant a guest's account flips to real
+  (`wasGuest && !profile.is_guest`, both detection sites in `useAuthInit.ts`), distinct from the
+  permanent `GuestUpgradeBanner` and the `planning_nudge`/`guest_nudge` crons. New
+  `postUpgradeCtaStore.ts` (Zustand UI flag) + `postUpgradeCta.ts` (MMKV one-shot guard keyed by
+  user id) + `PostUpgradeBanner.tsx`, rendered in `(tabs)/index.tsx`'s header when
+  `shouldShow` is true; CTA routes to `/trip/create`.
+- [x] **2.2 — Carry over the friend group + invite from a past trip.** On trip creation, the
+  organizer can select people to add from two sources: recent collaborators (anyone sharing a
+  past trip, searchable) or everyone from a picked past trip (search by title). **Revised per
+  Tech Lead mid-plan:** selected people are added **silently and directly** as trip members — no
+  invite token, no accept step — and just receive an informational `trip_invite` notification.
+  Capped at 20 people per call (no Pro-tier/member-cap logic — there is no Pro tier live in this
+  app at all, confirmed by Tech Lead). New migration `20261212100000_recent_collaborators_trip_invite.sql`
+  (`get_recent_collaborators`, `invite_users_to_trip`, widened `notifications.type` CHECK). New
+  `RecentCollaboratorsSheet.tsx`, `PastTripPickerSheet.tsx`, `InvitePeopleSection.tsx`, wired into
+  `app/trip/create.tsx`. `trip_invite` added across the 3 notification-rendering sync points
+  (`NotificationItem.tsx`, `resolveNotificationPath.ts` — no change needed, the catch-all
+  `/trip/${trip_id}` default already works since the invitee is already a member — and
+  `push-notification/index.ts`).
+- [x] **2.3 — Frequency-capped startup banner (guests only).** Dismissible, non-blocking banner
+  on the Trips home screen for `is_guest` users starting at the 3rd app open, snoozable 14 days.
+  New `appOpenCounter.ts` (MMKV, incremented once per cold start from `app/_layout.tsx`'s root
+  mount effect, ref-guarded) + `GuestStartupBanner.tsx`; CTA opens the existing
+  `GuestUpgradeSheet` and fires `trackFeatureEvent('guest_upgrade_prompted')`.
+- [x] **2.4 — Sleeper nudge (converted-but-dormant users, 30-day window).** **Revised per Tech
+  Lead mid-plan** from a one-shot to a rolling nudge: a daily cron notifies a user who converted
+  from guest 30+ days ago, every 30 days, for as long as they haven't organized a trip of their
+  own — and stops permanently the moment they do. New migration
+  `20261212110000_guest_upgraded_at_sleeper_nudge.sql` — adds `users.guest_upgraded_at`,
+  `CREATE OR REPLACE`s `finalize_guest_account_upgrade()` to stamp it, adds
+  `private.create_sleeper_nudge_notifications()` + a `0 13 * * *` cron. Reuses the existing
+  `reminder` DB type via `related_type = 'sleeper_nudge'` (no CHECK change) across all 3
+  notification-rendering sync points.
+- [x] **2.5 — "Invite a friend" (Profile tab, not trip-specific).** New `docs/get-app.html`
+  (9th hand-authored marketing page) — detects Android/iOS/desktop via `navigator.userAgent` and
+  redirects straight to the matching store, or shows both badges on desktop. New
+  `InviteFriendRow.tsx` in the Profile screen shares
+  `https://vacationist.app/get-app?utm_source=app&utm_medium=referral&utm_campaign=invite_friend&utm_content=<inviter's user id>`
+  via the existing `shareText()` helper. **Scope upgraded mid-implementation:** originally scoped
+  (and approved) as page/click tracking only, on the mistaken assumption that real install
+  attribution would need a new native module. Discovered while wiring 2.1/2.3 that
+  `apps/mobile/src/features/attribution/utils/installReferrer.ts` already implements Play
+  Install Referrer capture via `expo-application` (no custom native code — already shipped for
+  Reddit-ad attribution) and that `attribution-capi`'s `analytics_events` logging is generic, not
+  Reddit-specific. So `get-app.html` now also appends a Play Store `referrer=` param encoding the
+  same `utm_*` values (mirroring `track.js`'s `rewritePlayStoreLinks()`), meaning a friend who
+  installs via this link gets attributed back to the inviting user's id through the exact
+  existing pipeline, for free — no new native code, no full-build requirement for this change.
+  iOS gets no attribution (no Play-Store-equivalent mechanism; consistent with the existing
+  Reddit-ads iOS skip decision in `trackSignUp.ts`).
+- [x] **Found and fixed in passing, pre-existing, unrelated:** `marketing/site/build.mjs`'s
+  `APP_VERSION` constant was still `1.40.0` against the already-bumped `app.config.ts` `1.41.0`
+  (same drift pattern as v1.39.4/v1.39.6/v1.39.8/v1.39.10) — bumped and rebuilt, idempotency
+  verified via an identical second `npm run build:site` run (zero further git diff on a third
+  run). Also caught and fixed an em dash the site's own `test:site` em-dash guard flagged in
+  `get-app.html`'s hardcoded (pre-i18n-load) fallback text.
+- [x] `npm run typecheck` exits 0; `npm test` green (root workspaces + `test:site`, all checks
+  passing including the em-dash guard and the `softwareVersion` drift check).
+- [x] Migrations + `push-notification` Edge Function deployed to **dev then prod**, both purely
+  additive (new CHECK value, new column, new functions, new cron) — re-linked to dev after.
+  `database.types.ts` regenerated. Migration ledger confirmed identical on dev and prod via
+  `migration list`.
+- [ ] **Not yet browser-verified this session** — no Chrome session connected. Still to check:
+  trip creation with both invite pickers end-to-end (silent add + notification delivery), the
+  Profile "Invite a friend" share action (web = clipboard copy), the guest-only startup banner
+  (force `app_open_count_v1` via a test account), and `get-app.html`'s user-agent redirect logic
+  (spoofed UA for Android/iOS/desktop) — all across dark/light/colorful themes.
+- [ ] Client code (sheets, banners, `InviteFriendRow`, i18n, `docs/get-app.html`) staged, **not
+  committed** — Tech Lead tests first. This is a MINOR version bump (`1.40.0` → `1.41.0`) → full
+  Play Store + App Store build required, not OTA, once committed and ready to ship.

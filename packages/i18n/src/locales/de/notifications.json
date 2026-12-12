@@ -63,6 +63,8 @@
   "type.member_left": "{{name}} hat die Reise verlassen",
   "type.member_left_removed": "{{name}} wurde entfernt",
   "type.new_chat_message": "Neue Chat-Nachricht in {{trip}}",
+  "type.trip_invite": "Zu einer Reise hinzugefügt",
+  "type.sleeper_nudge": "Bereit für deine eigene Reise?",
   "nudge.confirmTitle": "Anstoß senden?",
   "nudge.confirmBody": "Alle Reiseteilnehmer erhalten eine Push-Benachrichtigung.",
   "nudge.confirmSend": "Senden"

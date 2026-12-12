@@ -70,14 +70,7 @@ invite list) removes the single biggest piece of friction in becoming an organiz
 buildable from data that already exists — no new table, just a different default on the existing
 create-trip → invite flow.
 
-### 2.3 — Clone-the-trip as a template *(medium cost)*
-
-Lower the blank-page problem: let a converted guest start their own trip pre-populated with the
-same category structure (activity types, shopping-list shape) as the one they just experienced,
-instead of an empty form. Separate from 3.4's crowd-sourced template marketplace — this is a
-single-trip "duplicate what I just saw," no new content-moderation surface.
-
-### 2.4 — A frequency-capped startup banner *(cheap, deliberately non-blocking)*
+### 2.3 — A frequency-capped startup banner *(cheap, deliberately non-blocking)*
 
 **Mechanic.** A dismissible, snoozable banner surfaced at app open — not a modal, not blocking —
 specifically to extend reach beyond guests who happen to hit a restriction wall or make a
@@ -108,7 +101,7 @@ Section 1) so Section 4's cohort analysis can tell which of the four touchpoints
 overlay, end-of-trip, this banner) is actually driving conversions, not just that conversions
 happened.
 
-### 2.5 — A "sleeper" nudge for converted-but-dormant users *(needs data first)*
+### 2.4 — A "sleeper" nudge for converted-but-dormant users *(needs data first)*
 
 Track `guest_upgrade_succeeded` users who haven't fired `trip_created` within some window
 (14–30 days, TBD once there's a distribution to look at) and nudge them specifically. Their
@@ -150,27 +143,7 @@ specific person took one specific action.
 - `is_pro` gating is irrelevant here (no Pro tier exists — see `growth-plan-2026-q4.md`'s "two real
   gaps" section) — this is a free-tier feature regardless of monetization status.
 
-### 3.2 — Persistent "Crews" (a group entity above individual trips) — *retention, not network effect*
-
-**Mechanic.** The same friend group plans trips repeatedly today with zero continuity between
-them — every new trip starts from scratch (new member list, no memory of past preferences). A
-"Crew" would be a standing group identity: carried-over dietary/budget preferences, a packing-list
-template, a group chat that outlives any single trip's lifecycle (the trip-scoped `trip_messages`
-already exists and is encrypted — a Crew-level chat would be the same mechanism, different scope).
-
-**Be precise about what this is:** this does *not* get more valuable as the total user base grows
-— it gets more valuable as *this one group* uses it more. That's a strong retention/switching-cost
-lever (hard to leave a tool that remembers five trips' worth of your group's history), worth
-building, just not the thing the Tech Lead should expect to show up in an organic-growth chart the
-way 3.1 would.
-
-### 3.3 — Cross-trip balance history within a Crew — *same category as 3.2*
-
-If 3.2 ships, letting "who owes whom" optionally net across multiple trips with the same group is
-a natural extension and a meaningful lock-in (nobody wants to re-settle old debts by switching
-apps). Same caveat as 3.2: valuable to the group that has it, not to the wider userbase.
-
-### 3.4 — Crowd-sourced trip templates (public itinerary marketplace) — *network effect, expensive*
+### 3.2 — Crowd-sourced trip templates (public itinerary marketplace) — *network effect, expensive*
 
 **Mechanic.** Users (anonymously or with credit) publish an itinerary structure — "Group ski trip,
 5 days, Chamonix" — as a template other users can clone into their own trip. More active users
@@ -211,7 +184,7 @@ real usage:
 3. If 3.1's privacy-policy groundwork is separately worth doing (it benefits more than just this
    loop — it's useful at plain sign-up time too): start that conversation with the Tech Lead early,
    since it's a longer lead time than the engineering itself.
-4. 2.3, 2.4, 2.5, 3.2/3.3, 3.4 — all genuinely good ideas, all explicitly **not** sequenced yet; each
+4. 2.2, 2.3, 3.3 — all genuinely good ideas, all explicitly **not** sequenced yet; each
    needs its own `/plan` once there's data or a decision to build on.
 
 ## Open questions for the Tech Lead
@@ -219,7 +192,7 @@ real usage:
 - Is contact-graph matching (3.1) something the Tech Lead wants to pursue at all, given the
   privacy-policy and consent-flow lift? It's the highest-leverage idea here but also the one with
   the most non-engineering cost.
-- Should Crews (3.2/3.3) be scoped now or parked until there's evidence that the *same* friend
+- Should Crews (3.3) be scoped now or parked until there's evidence that the *same* friend
   group repeats across multiple trips often enough to justify the investment — that's itself a
   query worth running against existing `trip_members` data before writing any plan.
 - Does "a real account can belong to a Crew" interact at all with the Pro-gating spec in

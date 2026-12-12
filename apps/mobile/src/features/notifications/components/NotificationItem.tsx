@@ -121,6 +121,18 @@ const BODY_TEMPLATES: Record<string, Record<string, string>> = {
     en: 'Create a free account to keep access to "{{trip}}" and everything you added.',
     de: 'Erstelle ein kostenloses Konto, um Zugriff auf "{{trip}}" und alles, was du hinzugefügt hast, zu behalten.',
   },
+  // Growth Loop batch (v1.41.0), Item 2.2 — a direct, silent add to a trip (no invite
+  // token/accept step); this is the informational notification to the person added.
+  trip_invite: {
+    en: '{{creator}} added you to "{{trip}}".',
+    de: '{{creator}} hat dich zu "{{trip}}" hinzugefügt.',
+  },
+  // Growth Loop batch (v1.41.0), Item 2.4 — cron-driven, reuses the 'reminder' DB type
+  // (virtual sub-type via related_type, same pattern as guest_upgrade_nudge/review_nudge).
+  sleeper_nudge: {
+    en: "Ready to plan your own trip? Create one in seconds — it's free.",
+    de: 'Bereit für deine eigene Reise? Erstelle sie in wenigen Sekunden, ganz kostenlos.',
+  },
 };
 
 // Several notification kinds reuse one DB type and are distinguished by the body or
@@ -137,7 +149,8 @@ type EffectiveNotificationType =
   | 'activity_reminder'
   | 'review_nudge'
   | 'member_left_removed'
-  | 'guest_upgrade_nudge';
+  | 'guest_upgrade_nudge'
+  | 'sleeper_nudge';
 
 function resolveEffectiveType(notification: Notification): EffectiveNotificationType {
   // i_got_it shared packing notifications reuse type='shared_packing' but their
@@ -165,6 +178,9 @@ function resolveEffectiveType(notification: Notification): EffectiveNotification
   }
   if (notification.type === 'reminder' && notification.related_type === 'guest_upgrade_nudge') {
     return 'guest_upgrade_nudge';
+  }
+  if (notification.type === 'reminder' && notification.related_type === 'sleeper_nudge') {
+    return 'sleeper_nudge';
   }
   if (notification.type === 'member_left' && notification.context_entity === 'removed') {
     return 'member_left_removed';

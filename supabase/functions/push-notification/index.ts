@@ -112,6 +112,14 @@ const NOTIFICATION_TRANSLATIONS: Record<string, LocaleTranslations> = {
     en: { title: 'Keep your trip access', body: 'Create a free account to keep access to "{{trip}}" and everything you added.' },
     de: { title: 'Behalte deinen Reisezugriff', body: 'Erstelle ein kostenloses Konto, um Zugriff auf "{{trip}}" und alles, was du hinzugefügt hast, zu behalten.' },
   },
+  trip_invite: {
+    en: { title: 'Added to a trip', body: '{{creator}} added you to "{{trip}}".' },
+    de: { title: 'Zu einer Reise hinzugefügt', body: '{{creator}} hat dich zu "{{trip}}" hinzugefügt.' },
+  },
+  sleeper_nudge: {
+    en: { title: 'Ready to plan your own trip?', body: "Create one in seconds. It's free." },
+    de: { title: 'Bereit für deine eigene Reise?', body: 'Erstelle sie in wenigen Sekunden, ganz kostenlos.' },
+  },
   shared_packing: {
     en: { title: 'Shared Packing Update', body: '{{creator}} added "{{entity}}" for everyone in "{{trip}}".' },
     de: { title: 'Geteilte Packliste', body: '{{creator}} hat "{{entity}}" für alle in "{{trip}}" hinzugefügt.' },
@@ -195,6 +203,7 @@ function translateNotification(
     type === 'reminder' && relatedType === 'guest_nudge' ? 'guest_nudge' :
     type === 'reminder' && relatedType === 'guest_upgrade_nudge' ? 'guest_upgrade_nudge' :
     type === 'reminder' && relatedType === 'review_nudge' ? 'review_nudge' :
+    type === 'reminder' && relatedType === 'sleeper_nudge' ? 'sleeper_nudge' :
     type === 'member_left' && context?.entity === 'removed' ? 'member_left_removed' :
     // Chat content is never stored in context_entity (see resolveChatPreview()) — it is
     // resolved on demand right before this function is called. If that resolution came
@@ -393,6 +402,10 @@ function preferenceColumn(type: string, relatedType?: string | null): string | n
     case 'member_left':      return 'new_member';
     case 'new_chat_message': return 'new_chat_message';
     case 'document_access_granted': return null;
+    // Growth Loop batch (v1.41.0) — a direct trip add; always-on, same reasoning as
+    // document_access_request (the recipient has no notification_preferences row yet for
+    // this trip at the moment this fires, since they've just become a member).
+    case 'trip_invite':      return null;
     default:                 return null;
   }
 }

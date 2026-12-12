@@ -42,6 +42,10 @@ export function resolveNotificationPath(
       // GuestUpgradeBanner already lives) rather than the trip itself, since the action
       // this nudge asks for (upgrade the account) isn't on the trip screen.
       if (related_type === 'guest_upgrade_nudge') return '/(tabs)/profile';
+      // Growth Loop batch (v1.41.0), Item 2.4 — the CTA is "create your first trip," not
+      // this nudge's FK-only trip_id (the user's most-recently-joined trip, unrelated to
+      // the action).
+      if (related_type === 'sleeper_nudge') return '/trip/create';
       return `/trip/${trip_id}`;
     case 'document_access_request':
       return '/(tabs)/profile';

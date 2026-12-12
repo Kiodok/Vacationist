@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Analytics: gated behind opt-in consent (Consent Mode v2). See marketing/site/consent.js -->
+  <script defer src="/assets/consent.js"></script>
+  <!-- Funnel tracking (page visits, outbound CTA clicks): also consent-gated. See marketing/site/track.js -->
+  <script defer src="/assets/track.js"></script>
+
+  <title>Get the App – Vacationist</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #0F0F0F;
+      color: #F2F2F2;
+      min-height: 100vh;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 24px;
+      border-bottom: 1px solid #1E1E1E;
+    }
+    .nav-logo { font-size: 22px; font-weight: 700; color: #6C63FF; letter-spacing: -0.5px; }
+
+    .main {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 48px 24px 60px;
+      text-align: center;
+    }
+
+    .hero-eyebrow {
+      font-size: 13px;
+      font-weight: 600;
+      color: #6C63FF;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+    .hero-title {
+      font-size: 28px;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.5px;
+      margin-bottom: 12px;
+    }
+    .hero-sub {
+      font-size: 16px;
+      color: #A0A0A0;
+      line-height: 1.6;
+      margin-bottom: 36px;
+    }
+
+    .cta-badges {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-play {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: transparent;
+      border: 1px solid #6C63FF;
+      color: #6C63FF;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      transition: background 0.15s;
+      min-width: 220px;
+      white-space: nowrap;
+    }
+    .btn-play:hover { background: rgba(108,99,255,0.08); }
+
+    .spinner-inline {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 2px solid rgba(255,255,255,0.25);
+      border-top-color: #6C63FF;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      margin-bottom: 20px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .footer {
+      text-align: center;
+      padding: 24px;
+      border-top: 1px solid #1E1E1E;
+      color: #4A4A4A;
+      font-size: 13px;
+    }
+    .footer a { color: #4A4A4A; text-decoration: none; margin: 0 8px; }
+    .footer a:hover { color: #A0A0A0; }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+
+  <nav class="nav">
+    <div class="nav-logo">Vacationist</div>
+  </nav>
+
+  <!-- Redirecting state (Android/iOS) -->
+  <div class="main" id="redirecting-state" style="display:none">
+    <div class="spinner-inline"></div>
+    <p class="hero-sub" data-i18n="getApp.redirecting">Taking you to the store…</p>
+  </div>
+
+  <!-- Desktop fallback: show the pitch + both badges -->
+  <div class="main" id="desktop-state" style="display:none">
+    <div class="hero-eyebrow" data-i18n="getApp.hero.eyebrow">✈ Group Trip Planner</div>
+    <h1 class="hero-title" data-i18n="getApp.hero.title">Plan trips together with Vacationist</h1>
+    <p class="hero-sub" data-i18n="getApp.hero.sub">Vote on activities, split expenses, and keep shared lists in sync - free to get started, on your phone.</p>
+    <div class="cta-badges">
+      <a href="https://play.google.com/store/apps/details?id=com.vacationist.mobile" class="btn-play" id="play-badge">
+        <svg width="15" height="17" viewBox="0 0 20 22" fill="none" aria-hidden="true"><path d="M2 2L18 11L2 20" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="currentColor"/></svg>
+        <span data-i18n="getApp.getPlay">Get it on Play Store</span>
+      </a>
+      <a href="https://apps.apple.com/us/app/vacationist/id6800049398" class="btn-play" id="appstore-badge">
+        <svg width="15" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z" fill="currentColor"/></svg>
+        <span data-i18n="getApp.getAppStore">Get it on App Store</span>
+      </a>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <a href="https://vacationist.app/privacy-policy.html" data-i18n="getApp.footer.privacy">Privacy</a>
+    <a href="https://vacationist.app/terms-of-service.html" data-i18n="getApp.footer.terms">Terms</a>
+    <a href="#cookie-settings" data-i18n="getApp.footer.cookies">Cookie settings</a>
+    <span>© 2026 Vacationist</span>
+  </footer>
+
+  <script src="./i18n.js"></script>
+  <script>
+    (function () {
+      var params = new URLSearchParams(window.location.search);
+      var UTM_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content'];
+      var pairs = [];
+      UTM_KEYS.forEach(function (key) {
+        var v = params.get(key);
+        if (v) pairs.push(key + '=' + encodeURIComponent(v));
+      });
+
+      // Google Play preserves a custom `referrer` query param through install and hands it
+      // back to the app via Application.getInstallReferrerAsync() on first launch — the exact
+      // same mechanism marketing/site/track.js already uses to carry a Reddit ad click through
+      // to a native sign-up (see supabase/functions/attribution-capi). Reusing it here means a
+      // friend-invite link's utm_content (the inviting user's id) survives all the way to the
+      // invitee's first sign-up with zero new native code. No App Store equivalent exists, so
+      // the iOS path below carries no referrer — same limitation the Reddit-ads pipeline
+      // already accepted for iOS.
+      var referrerSuffix = pairs.length ? '&referrer=' + encodeURIComponent(pairs.join('&')) : '';
+      var playUrl = 'https://play.google.com/store/apps/details?id=com.vacationist.mobile' + referrerSuffix;
+      var appStoreUrl = 'https://apps.apple.com/us/app/vacationist/id6800049398';
+
+      document.getElementById('play-badge').href = playUrl;
+
+      var ua = navigator.userAgent || '';
+      if (/android/i.test(ua)) {
+        document.getElementById('redirecting-state').style.display = 'block';
+        window.location.replace(playUrl);
+      } else if (/iPhone|iPad|iPod/i.test(ua)) {
+        document.getElementById('redirecting-state').style.display = 'block';
+        window.location.replace(appStoreUrl);
+      } else {
+        document.getElementById('desktop-state').style.display = 'block';
+      }
+    })();
+  </script>
+</body>
+</html>

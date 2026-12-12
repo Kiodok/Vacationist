@@ -51,6 +51,7 @@ import { captureInstallReferrerOnce } from '../src/features/attribution/utils/in
 import { captureWebAttributionOnce } from '../src/features/consent/utils/webAttribution';
 import { extractInviteToken } from '../src/features/auth/utils/extractInviteToken';
 import { resolveAuthedJoinRedirect } from '../src/features/auth/utils/resolveAuthedJoinRedirect';
+import { incrementAppOpenCount } from '../src/utils/appOpenCounter';
 
 // Module-level, not a component effect — must run before AuthGate's redirect effect can send
 // an unauthenticated visitor to /login and strip rdt_cid/utm_* off the URL. No-ops on native.
@@ -177,6 +178,16 @@ function AuthGate() {
   // Android + Play Store installs only; no-ops everywhere else. See installReferrer.ts.
   useEffect(() => {
     captureInstallReferrerOnce();
+  }, []);
+
+  // Growth Loop batch (v1.41.0), Item 2.3 — once per cold start, drives the guest startup
+  // banner's "3rd open" threshold. Ref-guarded so a re-render (e.g. StrictMode double-invoke)
+  // never double-counts a single app open.
+  const appOpenCounted = useRef(false);
+  useEffect(() => {
+    if (appOpenCounted.current) return;
+    appOpenCounted.current = true;
+    incrementAppOpenCount();
   }, []);
 
   const appState = useRef(AppState.currentState);

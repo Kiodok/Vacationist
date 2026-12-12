@@ -369,6 +369,17 @@ window.VACATIONIST_I18N = {
   'join.footer.terms': 'Terms',
   'join.footer.cookies': 'Cookie settings',
 
+  // get-app.html (generic install landing page — invite-a-friend)
+  'getApp.redirecting': 'Taking you to the store…',
+  'getApp.hero.eyebrow': '✈ Group Trip Planner',
+  'getApp.hero.title': 'Plan trips together with Vacationist',
+  'getApp.hero.sub': 'Vote on activities, split expenses, and keep shared lists in sync - free to get started, on your phone.',
+  'getApp.getPlay': 'Get it on Play Store',
+  'getApp.getAppStore': 'Get it on App Store',
+  'getApp.footer.privacy': 'Privacy',
+  'getApp.footer.terms': 'Terms',
+  'getApp.footer.cookies': 'Cookie settings',
+
   // scan/android-qr (QR code landing page)
   'scan.nav.getApp': 'Get the App',
   'scan.hero.eyebrow': '✈ Group Trip Planner',

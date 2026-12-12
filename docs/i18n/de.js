@@ -369,6 +369,17 @@ window.VACATIONIST_I18N = {
   'join.footer.terms': 'Nutzungsbedingungen',
   'join.footer.cookies': 'Cookie-Einstellungen',
 
+  // get-app.html (generische Install-Landingpage - Freunde einladen)
+  'getApp.redirecting': 'Du wirst zum Store weitergeleitet …',
+  'getApp.hero.eyebrow': '✈ Gemeinsam Reisen planen',
+  'getApp.hero.title': 'Plane Reisen gemeinsam mit Vacationist',
+  'getApp.hero.sub': 'Stimme über Aktivitäten ab, teile Kosten auf und halte gemeinsame Listen synchron. Kostenloser Einstieg, direkt auf dem Smartphone.',
+  'getApp.getPlay': 'Jetzt bei Google Play',
+  'getApp.getAppStore': 'Jetzt im App Store',
+  'getApp.footer.privacy': 'Datenschutz',
+  'getApp.footer.terms': 'Nutzungsbedingungen',
+  'getApp.footer.cookies': 'Cookie-Einstellungen',
+
   // scan/android-qr (QR-Code-Landingpage)
   'scan.nav.getApp': 'App holen',
   'scan.hero.eyebrow': '✈ Gruppenreise-Planer',

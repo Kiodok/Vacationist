@@ -1,6 +1,48 @@
 # Supabase Changes Log
 
-## 2026-10-21 (latest) — Security hardening batch: 4 findings from the full-codebase security review (4 migrations)
+## 2026-12-12 (latest) — Growth Loop v1.41.0: recent-collaborator trip invites + sleeper nudge (2 migrations)
+
+Two additive, backwards-compatible migrations for the v1.41.0 Growth Loop batch (items 2.2 and
+2.4 — see `marketing/growth-ideas.md`). Applied to dev, verified via `migration list`, then
+applied to prod, then re-linked to dev, same session. `database.types.ts` regenerated from dev
+after the dev push.
+
+1. **`20261212100000_recent_collaborators_trip_invite.sql`.** Widens the `notifications.type`
+   CHECK constraint to add `'trip_invite'`. Adds `public.get_recent_collaborators(p_limit)`
+   (`SECURITY DEFINER STABLE`) — returns everyone the caller shares at least one trip with,
+   scoped entirely to the caller's own `trip_members` rows, most-recently-shared first. Adds
+   `public.invite_users_to_trip(p_trip_id, p_user_ids)` (`SECURITY DEFINER`) — organizer-only
+   (explicit check in the function body, since SECURITY DEFINER bypasses the `trip_members` RLS
+   INSERT policy entirely), caps at 20 user ids per call (defense in depth behind the client-side
+   cap), and **silently** adds each not-already-a-member user as a trip member (role mirrors
+   their current `is_guest` flag) — no invite token, no accept step, per Tech Lead decision
+   ("the invite should be silent, but the invited user gets a nudge/notification"). Each newly
+   added user gets a `trip_invite` notification informing them they were added; the existing
+   `notify_new_member` trigger separately notifies the trip's other existing members as a normal
+   side effect of the `trip_members` insert (unchanged behavior).
+2. **`20261212110000_guest_upgraded_at_sleeper_nudge.sql`.** Adds `users.guest_upgraded_at
+   TIMESTAMPTZ` (previously no durable signal existed for *when* a guest converted).
+   `CREATE OR REPLACE`s `finalize_guest_account_upgrade()` (full body carried forward from
+   `20261202100000`, the latest/only prior definition) to also stamp this column. Adds
+   `private.create_sleeper_nudge_notifications()` + a daily cron (`0 13 * * *`, offset from the
+   11:00/12:00 UTC nudge crons) that notifies a converted-but-dormant user every 30 days
+   (`related_type = 'sleeper_nudge'` under the existing `reminder` DB type — no CHECK change
+   needed) for as long as `guest_upgraded_at <= NOW() - INTERVAL '30 days'` and they have never
+   organized a trip of their own (`NOT EXISTS ... role = 'organizer'` — the permanent stop
+   condition, per Tech Lead: "after the user created the first trip on its own, this nudge should
+   not appear anymore. But until this point, it should appear each 30 days").
+
+**Edge Function (same session, both environments):** `push-notification` redeployed to dev and
+prod with `trip_invite` and `sleeper_nudge` translation entries + `preferenceColumn` case
+(`trip_invite` → always-on `null`, same reasoning as `document_access_request`).
+
+**Client (not yet committed):** new `RecentCollaboratorsSheet` / `PastTripPickerSheet` /
+`InvitePeopleSection` wired into trip creation; `NotificationItem.tsx` /
+`resolveNotificationPath.ts` updated for both new virtual types; a new `docs/get-app.html`
+landing page + `InviteFriendRow` (Profile tab) for the separate, non-trip "invite a friend to the
+app" feature (2.5) — see `v1-41-0-batch` skill for the full batch writeup.
+
+## 2026-10-21 — Security hardening batch: 4 findings from the full-codebase security review (4 migrations)
 
 A whole-app/infrastructure security review (not a diff review — three discovery agents scanned
 migrations, Edge Functions, and the client layer, each candidate finding independently

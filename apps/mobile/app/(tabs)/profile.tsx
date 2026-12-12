@@ -36,6 +36,7 @@ import { DisconnectAccountSheet } from '../../src/features/profile/components/Di
 import { useLinkedIdentities } from '../../src/features/auth/hooks/useUnlinkIdentity';
 import { useThemeStore } from '../../src/stores/themeStore';
 import { useToastStore } from '../../src/stores/toastStore';
+import { InviteFriendRow } from '../../src/features/profile/components/InviteFriendRow';
 
 function hexToRgba(hex: string, alpha: number): string {
   const r = parseInt(hex.slice(1, 3), 16);
@@ -316,6 +317,15 @@ export default function ProfileScreen() {
           <Text className="text-body text-text-primary">{t('edit.title')}</Text>
           <ThemedIcon name="chevron-forward" size={18} color="#5C5C5C" />
         </Pressable>
+
+        {/* Invite a friend — not trip-specific, any user (guest or real) can invite. */}
+        <InviteFriendRow
+          userId={user.id}
+          onShared={(result) => {
+            if (result === 'shared') addToast('success', t('inviteFriend.toast.shared'));
+            if (result === 'copied') addToast('success', t('inviteFriend.toast.copied'));
+          }}
+        />
 
         {/* Pending access request banner */}
         {pendingRequests.length > 0 && (

@@ -1,7 +1,7 @@
 import * as ExpoCrypto from 'expo-crypto';
 import { supabase } from './client';
 import { getUserIdOfflineSafe, trustEmptyList } from './session';
-import type { InviteToken, CreateInviteInput, InviteExpiry } from '@vacationist/types';
+import type { InviteToken, CreateInviteInput, InviteExpiry, RecentCollaborator } from '@vacationist/types';
 
 function getExpiresAt(expiresIn: InviteExpiry): string {
   const now = new Date();
@@ -74,6 +74,20 @@ export async function redeemInviteToken(tokenValue: string): Promise<string> {
 
   if (error) throw error;
   return data as string;
+}
+
+export async function getRecentCollaborators(limit = 30): Promise<RecentCollaborator[]> {
+  const { data, error } = await supabase.rpc('get_recent_collaborators', { p_limit: limit });
+  if (error) throw error;
+  return trustEmptyList(data as unknown as RecentCollaborator[]);
+}
+
+export async function inviteUsersToTrip(tripId: string, userIds: string[]): Promise<void> {
+  const { error } = await supabase.rpc('invite_users_to_trip', {
+    p_trip_id: tripId,
+    p_user_ids: userIds,
+  });
+  if (error) throw error;
 }
 
 export async function getTripInviteStats(

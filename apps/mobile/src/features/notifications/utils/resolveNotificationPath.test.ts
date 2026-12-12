@@ -77,6 +77,14 @@ describe('resolveNotificationPath', () => {
     });
   });
 
+  it('routes reminder with sleeper_nudge related_type to trip creation', () => {
+    expect(resolveNotificationPath(n('reminder', 'sleeper_nudge'))).toBe('/trip/create');
+  });
+
+  it('routes trip_invite to trip root (already a member by the time this exists)', () => {
+    expect(resolveNotificationPath(n('trip_invite'))).toBe(`/trip/${TRIP}`);
+  });
+
   it('routes document_access_request to profile tab (no trip_id in path)', () => {
     expect(resolveNotificationPath(n('document_access_request'))).toBe('/(tabs)/profile');
   });

@@ -72,6 +72,7 @@ export const NOTIFICATION_ICON_COLORS: Record<string, IconColorConfig> = {
   expense_settlement:       { icon: 'receipt-outline',          color: SUCCESS },
   trip_deleted:             { icon: 'trash-outline',            color: accentColors.rose },
   member_left:              { icon: 'person-remove-outline',    color: accentColors.rose },
+  trip_invite:              { icon: 'person-add-outline',       color: PRIMARY },
 };
 
 export const METADATA_ICON_COLORS: Record<string, IconColorConfig> = {

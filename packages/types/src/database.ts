@@ -73,6 +73,13 @@ export interface InviteToken {
   updated_at: string;
 }
 
+export interface RecentCollaborator {
+  user_id: string;
+  name: string;
+  avatar_url: string | null;
+  last_shared_trip_at: string;
+}
+
 export interface Activity {
   id: string;
   trip_id: string;

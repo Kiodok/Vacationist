@@ -2844,6 +2844,7 @@ export type Database = {
           avatar_url: string | null
           created_at: string
           email: string | null
+          guest_upgraded_at: string | null
           id: string
           is_guest: boolean
           locale: string | null
@@ -2859,6 +2860,7 @@ export type Database = {
           avatar_url?: string | null
           created_at?: string
           email?: string | null
+          guest_upgraded_at?: string | null
           id: string
           is_guest?: boolean
           locale?: string | null
@@ -2873,6 +2875,7 @@ export type Database = {
           avatar_url?: string | null
           created_at?: string
           email?: string | null
+          guest_upgraded_at?: string | null
           id?: string
           is_guest?: boolean
           locale?: string | null
@@ -3140,6 +3143,15 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_recent_collaborators: {
+        Args: { p_limit?: number }
+        Returns: {
+          avatar_url: string
+          last_shared_trip_at: string
+          name: string
+          user_id: string
+        }[]
+      }
       get_recipe_linked_lists: {
         Args: { p_recipe_id: string }
         Returns: {
@@ -3228,6 +3240,10 @@ export type Database = {
       get_unread_notification_count: {
         Args: { p_trip_id?: string }
         Returns: number
+      }
+      invite_users_to_trip: {
+        Args: { p_trip_id: string; p_user_ids: string[] }
+        Returns: undefined
       }
       join_vehicle: { Args: { p_vehicle_id: string }; Returns: undefined }
       leave_vehicle: { Args: { p_vehicle_id: string }; Returns: undefined }

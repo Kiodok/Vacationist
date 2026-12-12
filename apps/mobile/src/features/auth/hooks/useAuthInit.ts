@@ -21,6 +21,8 @@ import { attemptRestoreSignIn, ensureRestoreKey } from '../utils/restoreCredenti
 import { markVerified, offlineWindowState, clearAuthSnapshot } from '../utils/authSnapshot';
 import { migrateKeychainAccessibility } from '../utils/keychainAccessibilityMigration';
 import { trackFeatureEvent } from '../../../utils/trackFeatureEvent';
+import { usePostUpgradeCtaStore } from '../../../stores/postUpgradeCtaStore';
+import { hasShownPostUpgradeCta, markPostUpgradeCtaShown } from '../../../utils/postUpgradeCta';
 
 /**
  * A stand-in User for the rare case of a restored SecureStore session with no
@@ -101,6 +103,11 @@ export function useAuthInit() {
         if (wasGuest && !profile.is_guest) {
           queryClient.invalidateQueries({ queryKey: ['trips'] });
           trackFeatureEvent('guest_upgrade_succeeded');
+          // Growth Loop batch (v1.41.0), Item 2.1 — one-time "create your own trip" banner.
+          if (!hasShownPostUpgradeCta(profile.id)) {
+            markPostUpgradeCtaShown(profile.id);
+            usePostUpgradeCtaStore.getState().trigger();
+          }
         }
         setSentryUser(profile.id, profile.locale);
         await markVerified(profile.id);
@@ -280,6 +287,10 @@ export function useAuthInit() {
             if (wasGuestBeforeChange && !profile.is_guest) {
               queryClient.invalidateQueries({ queryKey: ['trips'] });
               trackFeatureEvent('guest_upgrade_succeeded');
+              if (!hasShownPostUpgradeCta(profile.id)) {
+                markPostUpgradeCtaShown(profile.id);
+                usePostUpgradeCtaStore.getState().trigger();
+              }
             }
             setSentryUser(profile.id, profile.locale);
             void markVerified(profile.id);

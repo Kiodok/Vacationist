@@ -68,6 +68,7 @@ export const NOTIFICATION_TYPE = [
   'member_left',
   'new_chat_message',
   'document_access_granted',
+  'trip_invite',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPE)[number];
 
