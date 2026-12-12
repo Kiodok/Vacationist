@@ -1373,7 +1373,7 @@ DB trigger (AFTER INSERT on notifications)
   - [x] `npm run build:site` run twice — byte-identical `docs/` tree (hash-diffed), confirming deterministic output
   - [x] Live-verified in Chrome (`npm run serve:docs`): EN + DE homepage, `/join.html`, `/scan/android-qr/` all render live App Store badges/links correctly; nav "Get the app" anchor-scrolls correctly; a real click on the App Store badge fired `app_store_click` to `track-event` (400 expected — edge function not yet redeployed, pending Tech Lead go-ahead)
 
-**Explicitly out of scope (Tech Lead decision):** no new iOS-specific QR asset (`qr-codes/android-qr` already carries both store links after this pass); no repo-side `app-store/` listing folder mirroring `play-store/` (App Store Connect metadata managed directly in ASC); no Apple Search Ads / SKAdNetwork / deferred-deep-link iOS attribution buildout.
+**Explicitly out of scope (Tech Lead decision):** no new iOS-specific QR asset (`qr-codes/android-qr` already carries both store links after this pass); no repo-side `app-store/` listing folder mirroring `play-store/` (App Store Connect metadata managed directly in ASC) - **superseded 2026-12-12**, see `.claude/skills/app-store-product-page/SKILL.md`: `app-store/listing.md` is now the source of truth, published via the App Store Connect API; no Apple Search Ads / SKAdNetwork / deferred-deep-link iOS attribution buildout.
 
 **Deployed 2026-08-17 (Tech Lead go-ahead given):** both migrations and both Edge Function redeploys (`push-notification`, `track-event`) applied to dev then prod Supabase, verified end-to-end. See `engineering/supabase.md` 2026-08-17 entry for details.
 

@@ -13,6 +13,7 @@ Vacationist went GA on the Apple App Store on 2026-08-17 (`https://apps.apple.co
 2. **Landing page download CTA**: always show two equal store badges (Play + App Store) everywhere — no user-agent detection or "primary CTA for your platform" logic. Applies to `docs/index.html`, `marketing/site/build.mjs`'s sitewide `ctaHtml()` band, `docs/join.html`.
 3. **QR code**: no new iOS-specific QR asset. The already-printed physical QR labels encode `vacationist.app/scan/android-qr` — that page keeps its URL/name and just got a real, live App Store button added next to the Play button. Do not create a `qr-codes/iOS/` directory or a `/scan/ios-qr/` page without a new Tech Lead decision (reprinting cost is the blocker).
 4. **Store listing assets**: no repo-side `app-store/` folder mirrors `play-store/` (which holds icon/feature-graphic SVGs, screenshot mockups, `listing.md`). App Store Connect metadata (subtitle, keywords, description, "What's New") is managed directly in ASC, not versioned in this repo.
+   **⚠ Superseded for metadata, 2026-12-12 - see [[app-store-product-page]].** `app-store/listing.md` now exists and is the source of truth, published via the App Store Connect API (`npm run appstore:publish`). The rest of this decision (no iOS-specific QR asset, dual store badges, store-neutral rating-nudge copy) is unaffected and still stands.
 
 **Why this matters:** a future session touching the landing page, review nudge, QR pipeline, or store listings should not re-propose "detect the visitor's platform and show one badge", "generate an iOS QR", or "add an `app-store/` folder" as if undecided — these were explicitly weighed and rejected/confirmed already.
 
@@ -24,4 +25,4 @@ Vacationist went GA on the Apple App Store on 2026-08-17 (`https://apps.apple.co
 
 **Not yet done:** `git commit`/`push` of the app code and marketing site to `main` — separate action from the Supabase deploy, still pending explicit approval per [[commit-discipline]].
 
-**How to apply:** When asked to touch the landing page CTA, the rating/review nudge, `qr-codes/`, or store listing metadata, check this skill first — the shape of the solution here was already decided, not left open.
+**How to apply:** When asked to touch the landing page CTA, the rating/review nudge, or `qr-codes/`, check this skill first — the shape of the solution here was already decided, not left open. For store listing **metadata** specifically, go to [[app-store-product-page]] instead - decision 4 above is superseded there.

@@ -41,7 +41,8 @@
     "screenshots:web": "node scripts/generate-web-screenshots.mjs",
     "assets:producthunt": "node scripts/generate-producthunt-assets.mjs",
     "assets:appstore": "node scripts/generate-appstore-creative.mjs",
-    "assets:appstore-search": "node scripts/generate-appstore-search-card.mjs"
+    "assets:appstore-search": "node scripts/generate-appstore-search-card.mjs",
+    "appstore:publish": "node scripts/appstore-publish.mjs"
   },
   "devDependencies": {
     "@google-cloud/storage": "^8.2.0",

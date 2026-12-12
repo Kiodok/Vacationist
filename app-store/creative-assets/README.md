@@ -1,30 +1,42 @@
 # App Store Connect creative assets
 
 Binary creative for the **Produktseiteninformationen → Kopfzeile / Suchergebnisse**
-placements (new in iOS 27 / iPadOS 27, GA 2026-09-14). This is **not** a listing-metadata
-folder — subtitle, keywords, description, promotional text, and "What's New" stay managed
-directly in App Store Connect, per the Phase 16 decision recorded in
-`.claude/skills/ios-app-store-rollout/SKILL.md`. Only exported image files live here.
+placements (new in iOS 27 / iPadOS 27, GA 2026-09-14/10-05). Metadata (name, subtitle,
+keywords, description, promotional text, What's New) lives in `../listing.md`, not here -
+see `.claude/skills/app-store-product-page/SKILL.md`, which **supersedes** Phase 16 decision 4
+in `.claude/skills/ios-app-store-rollout/SKILL.md` for metadata specifically (that skill's QR
+and store-badge decisions are unaffected and still stand). Only exported image files live here.
 
 ## Current contents
 
 | File | Placement | Status |
 |---|---|---|
-| `header-3840x1646.png` | Produktseiteninformationen → Kopfzeile | Generated, not yet uploaded |
-| `search-3840x2560-en.png` | Produktseiteninformationen → Suchergebnisse (en-US only) | Generated, not yet uploaded |
+| `header-3840x1646.png` | Product page header, en-US + de-DE | **Live** (placed 2026-12-12 via `npm run appstore:publish -- --assets --apply`) |
+| `search-3840x2560-en.png` | Search results card, en-US only | **Live** (placed 2026-12-12, en-US only) |
 
-The **Suchergebnisse** well only offers "Durchsuche deine genehmigten Inhalte" (Browse
-Assets) — a search-results image must already be uploaded and approved in the **Asset
-Library** before it can be selected there; it is not a drop target the way the header is. See
-"Uploading" below for the exact flow.
+Both are uploaded to the Asset Library as `CREATIVE_ASSETS`, group `DEFAULT_PROFILE` (confirmed
+live against this app's own `appAssetLibraryRefData` - see the publishing script's header
+comment for the exact spec ids). Placements are immutable: replacing either file means deleting
+its placement and creating a new one, not re-running the publish script with a changed PNG at
+the same path.
 
-`search-3840x2560-en.png` is **en-US only, not yet uploaded to de-DE**. No German screenshot
+**Found and fixed 2026-12-12, while placing these for the first time:** both assets had
+actually been uploaded already, back on 2026-10-18 (state `APPROVED`), and were live - but
+placed on the **wrong** locale (`de-DE`, not `en-US`), apparently from manual Preview-tool
+testing in the ASC UI that was never cleaned up. That meant the English-text search-results
+card had been showing on the **live German** App Store product page since at least
+2026-12-02 (confirmed via the placement's `createdDate` on the then-current, `READY_FOR_SALE`
+1.40.0 version) - a real production bug, not a repo-doc staleness issue. Removed via direct
+`DELETE /v1/appAssetLibraryPlacements/{id}` calls (confirmed this is allowed even against an
+already-approved, live version - no new submission needed to delete a placement, only to add
+one) before placing both assets correctly.
+
+`search-3840x2560-en.png` is **en-US only, no de-DE asset exists**. No German screenshot
 exists anywhere in the repo (the seeded demo trip is hard-coded English with no locale
-parameter) — producing one needs a live capture session with the Tech Lead present
+parameter) - producing one needs a live capture session with the Tech Lead present
 (`npm run web`, switch the app to Deutsch via Profile → Edit Profile → Language, capture via
 `claude-in-chrome`) plus an idiomatic German headline translation, not a literal one. Until
-then the de-DE localization keeps Apple's documented fallback (app previews/screenshots) —
-exactly today's behavior, no regression.
+then the de-DE localization keeps Apple's documented fallback (app previews/screenshots).
 
 ## Spec — product page header
 
@@ -150,7 +162,17 @@ them and parsing their layers with the `ag-psd` library:
 Both PSDs are large (40–65 MB); don't commit them — download to a scratch directory, inspect,
 delete.
 
-## Uploading
+## Uploading via the API (what actually placed the current live assets)
+
+`npm run appstore:publish -- --assets --apply` does the whole reserve → upload → commit → poll
+→ placement flow for both files in one run (see `scripts/appstore-publish.mjs` and
+`scripts/lib/ascClient.mjs`). It is idempotent: a second run detects the existing `APPROVED`
+image by file name and the existing placement, and does nothing rather than duplicating either.
+Requires `ASC_ISSUER_ID` / `ASC_KEY_ID` / `ASC_P8_PATH` in the environment - see
+`.claude/skills/app-store-product-page/SKILL.md`. Always run `--check` first; it dumps the
+live `appAssetLibraryRefData` so the placement identifiers are read from Apple, not assumed.
+
+## Uploading manually (fallback, or for a future asset the script doesn't know about)
 
 **Header** — App Store Connect → your app → **Produktseiteninformationen → Header and Search
 Results tab → Header** → drag in `header-3840x1646.png` directly, or upload it to the Asset
