@@ -6759,3 +6759,52 @@ namespace. Folds into the uncommitted v1.41.0 batch, no extra version bump, clie
 
 Related: [[no-first-launch-tutorial]], [[v1-41-0-batch]], [[sheet-swipe-to-dismiss]],
 [[commit-discipline]].
+
+---
+
+**Prod error investigation (2026-12-14) — `create-example-trip` has been silently failing its
+`activities` and `expenses` seed steps for every new signup since Sept/Oct 2026, fixed (no
+migration):** asked to investigate why prod had so many errors today. `supabase logs
+--remote=fsfsqghbejwvgxujoyne` (Postgres/PostgREST/Edge Function sources, 24h window — the CLI
+caps `--since` at 24h for hosted logs) turned up 109 Postgres errors, breaking into:
+
+1. **The real bug.** `create-example-trip`'s `activities` insert sets `reservation_required: true`
+   only on the "Sagrada Família" row (added 2026-10-03, commit `ee38a8e`); the `expenses` insert
+   sets `is_business: true` only on "Airport transfer" (added 2026-09-02, commit `c2a7891`). Both
+   columns are `NOT NULL DEFAULT FALSE` at the schema level
+   ([[migration-create-or-replace-latest-body]]-adjacent but not that trap — a new one). PostgREST's
+   bulk-array insert derives **one shared column list from the union of keys across the whole
+   array**, so a row that omits a key present on a sibling row gets an explicit `NULL` in the
+   generated `INSERT ... SELECT ... FROM json_to_recordset(...)` — and an explicit NULL overrides
+   `DEFAULT FALSE` (defaults only apply when a column is omitted from the statement entirely, not
+   when NULL is given explicitly). Because each insert is a single statement, the **entire 4-row
+   batch fails** for both `activities` and `expenses` on every signup, not just the rows missing
+   the key — confirmed by the logs: 5/5 new signups in the prior 19h failed both steps, 100%
+   reproducible, same two NOT NULL violations every time. `logIfError` swallows it (by design, so
+   it never blocks signup), which is exactly why this went unnoticed for ~2.5 months: every new
+   user's demo trip has had **zero** example activities and **zero** example expenses, silently
+   defeating the "Airport transfer is deliberately flagged is_business" comment's own stated
+   purpose (showcasing the Business-expense toggle). **Fix:** set `reservation_required: false` /
+   `is_business: false` explicitly on every row that doesn't carry `true`, so the generated column
+   list never resolves to NULL for any row. Redeployed to dev then prod
+   (`supabase functions deploy create-example-trip`, no schema change).
+2. **`APPLE_PRIVATE_KEY` on prod fails to import as PKCS8** (`DOMExceptionDataError: expected
+   valid PKCS#8 data`, `_shared/appleClientSecret.ts`'s `importApplePrivateKey`). Secret unchanged
+   since 2026-08-10 (the same date the pre-release checklist's Apple revocation item was last
+   verified — environment it was tested against is unclear). Affects `apple-token-exchange` (fails
+   non-fatally per its own contract — sign-in already succeeded via the native ID token first) and,
+   via the same shared helper/secret, almost certainly `revoke-apple-token` too — meaning
+   account-deletion Apple-token revocation has likely never actually worked in prod despite being
+   checked off. **Not fixed** — needs a real `.p8` key re-exported from Apple Developer and the
+   `APPLE_PRIVATE_KEY` secret reset on prod; out of scope for an agent to generate or guess.
+3. A one-minute burst of 93 "Not authenticated" errors (8 different trip RPCs, ~15:47–15:48 UTC
+   today) consistent with the known session-restore race ([[anon-key-fallback-guard]]) — no repeat,
+   transient, not investigated further.
+4. 5 occurrences of `invalid input syntax for type uuid: "__optimistic-..."` querying
+   `accommodation_votes`/`activity_votes` for an offline-created entity whose placeholder ID hadn't
+   been replaced by the real server ID yet — self-healing, low severity, not touched.
+
+No migration involved (function code only); `engineering/software_engineering_guide.md` unaffected.
+
+Related: [[create-example-trip-postgrest-bulk-insert-trap]], [[edge-function-redeploy-after-edit]],
+[[anon-key-fallback-guard]], [[offline-client-generated-ids]].

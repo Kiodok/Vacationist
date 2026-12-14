@@ -150,6 +150,13 @@ Deno.serve(async (req: Request) => {
           end_time: '16:00',
           status: 'planned',
           voting_open: true,
+          // Explicit false, not omitted: PostgREST's bulk insert derives one shared column
+          // list from the union of keys across the whole array (the Sagrada Família row above
+          // sets reservation_required), so an omitted key here becomes an explicit NULL in the
+          // generated INSERT — which overrides the column's DEFAULT FALSE and fails the NOT
+          // NULL constraint for the entire batch, not just this row. Cost new signups every
+          // seeded activity AND expense for ~2.5 months (2026-09 to 2026-12-14) before this fix.
+          reservation_required: false,
           created_by: userId,
         },
         {
@@ -164,6 +171,7 @@ Deno.serve(async (req: Request) => {
           end_time: '11:00',
           status: 'planned',
           voting_open: true,
+          reservation_required: false,
           created_by: userId,
         },
         {
@@ -178,6 +186,7 @@ Deno.serve(async (req: Request) => {
           end_time: '11:00',
           status: 'planned',
           voting_open: true,
+          reservation_required: false,
           created_by: userId,
         },
       ])
@@ -419,6 +428,11 @@ Deno.serve(async (req: Request) => {
           exchange_rate: 1,
           converted_amount: 120,
           related_type: 'manual',
+          // Explicit false, not omitted — see reservation_required comment on the activities
+          // insert above: the "Airport transfer" row above sets is_business, so an omitted key
+          // here becomes an explicit NULL (overriding DEFAULT FALSE) and fails the NOT NULL
+          // constraint for the whole batch, not just this row.
+          is_business: false,
           paid_by: userId,
           created_by: userId,
         },
@@ -431,6 +445,7 @@ Deno.serve(async (req: Request) => {
           exchange_rate: 1,
           converted_amount: 52,
           related_type: 'activity',
+          is_business: false,
           paid_by: userId,
           created_by: userId,
         },
@@ -443,6 +458,7 @@ Deno.serve(async (req: Request) => {
           exchange_rate: 1,
           converted_amount: 45,
           related_type: 'accommodation',
+          is_business: false,
           paid_by: userId,
           created_by: userId,
         },
