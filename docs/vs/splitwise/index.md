@@ -4,12 +4,14 @@ title: Vacationist vs. Splitwise - Which Is Better for Group Travel? (2026)
 description: An honest comparison of Vacationist and Splitwise for group trips. Splitwise wins at pure debt tracking; Vacationist adds trip planning, voting, and lists on top of expense splitting.
 lang: en
 published: 2026-07-17
-updated: 2026-09-08
+updated: 2026-12-15
 ---
 
 # Vacationist vs. Splitwise: which is better for group travel?
 
 Short answer: if all you need is expense tracking - for roommates, couples, or everyday life - Splitwise is a mature, excellent tool. If you're planning a <em>trip</em> with a group, Vacationist covers the same expense splitting <em>plus</em> everything else the trip needs: voting on activities, a shared calendar, packing lists, and accommodation management.
+
+<a class="tool-link" href="/split-calculator/">Want the settle-up math right now, without installing anything? Open the free <strong>split calculator</strong></a>
 
 ## The comparison at a glance
 

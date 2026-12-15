@@ -6,16 +6,18 @@ lang: en
 type: feature
 schema: WebPage
 date: 2026-07-17
-updated: 2026-09-08
+updated: 2026-12-15
 altPath: /de/features/expenses/
 keywords: travel expense splitting app, group travel expense app, split hotel costs app, vacation expense tracker
-related: /features/voting/, /features/transfers/, /features/analytics/, /vs/splitwise/, /blog/how-to-split-travel-expenses/, /blog/group-trip-receipts-and-expense-reports/
+related: /features/voting/, /features/transfers/, /features/analytics/, /vs/splitwise/, /blog/how-to-split-travel-expenses/, /blog/group-trip-receipts-and-expense-reports/, /split-calculator/
 breadcrumbLabel: Expense splitting
 ---
 
 # Split every cost. Know exactly who owes what.
 
 <p class="lede">Money is where group trips go wrong. Someone fronts the hotel, someone else covers dinner, three people send half-remembered PayPal requests a month later. Vacationist tracks every shared cost as it happens - so settling up takes seconds, not spreadsheets.</p>
+
+<a class="tool-link" href="/split-calculator/">Want the settle-up math right now, without installing anything? Open the free <strong>split calculator</strong></a>
 
 <figure class="app-shot">
   <img src="/assets/img/vacationist-expenses-greece.webp" alt="Vacationist expenses screen showing shared trip costs with categories and running balances" loading="lazy" decoding="async">

@@ -33,6 +33,21 @@ window.VACATIONIST_I18N = {
   'tldr.label': 'Kurz gesagt',
   'tldr.text': 'Vacationist ist kostenlos, ohne Werbung, und verschlüsselt Reisedokumente mit AES-256. Belege hängen an den Ausgaben, Bordkarten an den Flügen, privat für deine Reise. Die App wird in der Schweiz entwickelt, und jeder kann per Link einer Reise beitreten, ohne ein Konto zu erstellen. Heute verfügbar für iOS, Android und im Web.',
 
+  // Voting-Demo (Homepage-Sektion unterhalb des Heroes) — rein dekorativ, kein Backend,
+  // dieselben 5 Stufen wie apps/mobile/src/features/activities/components/VoteChip.tsx
+  'demo.eyebrow': 'Jetzt selbst ausprobieren',
+  'demo.title': 'Über eine Reise<br><em>jetzt</em> abstimmen.',
+  'demo.sub': 'Kein Konto nötig. Es wird nichts gespeichert. Das ist genau die Fünf-Stufen-Abstimmung, die deine Gruppe auf einer echten Reise nutzen würde.',
+  'demo.activity.1': 'Pasteis de Belem probieren',
+  'demo.activity.2': 'Tagesausflug nach Sintra',
+  'demo.activity.3': 'Fado-Dinnershow',
+  'demo.vote.mustdo': 'Muss sein',
+  'demo.vote.like': 'Gefällt mir',
+  'demo.vote.open': 'Offen',
+  'demo.vote.skip': 'Überspringen',
+  'demo.vote.blocker': 'Gruppen-Blocker',
+  'demo.hint': 'Kein Konto nötig. Es wird nichts gespeichert, das ist nur zum Ausprobieren.',
+
   // Floating chips
   'chip.a.main': '4 Stimmen abgegeben',
   'chip.a.sub': 'Aktivitäten · Lissabon',

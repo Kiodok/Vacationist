@@ -355,7 +355,7 @@ function webSiteLd(lang) {
    #home-updated <time> injected into both homepages (see syncEnglishHomepageAppLd
    / renderGermanHome). Previously two independently hardcoded dates that only
    stayed in sync by discipline — collapsed into one constant here. */
-const HOME_LASTMOD = '2026-09-24';
+const HOME_LASTMOD = '2026-12-15';
 const DE_HOME_LASTMOD = HOME_LASTMOD;
 
 /* ── Hand-authored pages included in the sitemap (not generated here) ── */
@@ -465,6 +465,7 @@ const FOOTER_LINKS = {
     ],
     resources: [
       ['/blog/', 'Blog'],
+      ['/changelog/', 'Changelog'],
       ['/blog/how-to-plan-a-group-trip/', 'Group trip planning guide'],
       ['/blog/best-group-travel-apps-2026/', 'Best group travel apps'],
       ['/blog/how-to-split-travel-expenses/', 'Expense splitting guide'],
@@ -508,6 +509,7 @@ const FOOTER_LINKS = {
     ],
     resources: [
       ['/de/blog/', 'Blog'],
+      ['/de/changelog/', 'Changelog'],
       ['/de/blog/how-to-plan-a-group-trip/', 'Gruppenreise-Planungs-Guide'],
       ['/de/blog/best-group-travel-apps-2026/', 'Beste Gruppenreise-Apps'],
       ['/de/blog/how-to-split-travel-expenses/', 'Reisekosten-Guide'],
@@ -1661,6 +1663,11 @@ async function main() {
   // Shared funnel-tracking script (text — same writeOut rationale as consent.js above)
   const trackJs = readFileSync(join(ROOT, 'marketing', 'site', 'track.js'), 'utf8');
   writeOut(join(DOCS_DIR, 'assets', 'track.js'), trackJs);
+
+  // Split-calculator widget script (text — same writeOut rationale as consent.js above),
+  // referenced only by /split-calculator/ and /de/split-calculator/.
+  const splitCalcJs = readFileSync(join(ROOT, 'marketing', 'site', 'split-calculator.js'), 'utf8');
+  writeOut(join(DOCS_DIR, 'assets', 'split-calculator.js'), splitCalcJs);
 
   // Self-hosted font — BINARY. Must NOT go through writeOut(): its \r\n -> \n
   // normalization would corrupt the woff2. Byte-for-byte copy keeps the build idempotent.

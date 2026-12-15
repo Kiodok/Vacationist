@@ -6,17 +6,19 @@ lang: en
 type: article
 schema: BlogPosting
 date: 2026-07-17
-updated: 2026-09-06
+updated: 2026-12-15
 altPath: /de/blog/how-to-split-travel-expenses/
 keywords: how to split travel expenses, split expenses vacation, travel expense splitting, group trip expenses
 blogIndex: true
-related: /features/expenses/, /vs/splitwise/, /blog/how-to-plan-a-group-trip/, /blog/group-trip-receipts-and-expense-reports/
+related: /features/expenses/, /vs/splitwise/, /blog/how-to-plan-a-group-trip/, /blog/group-trip-receipts-and-expense-reports/, /split-calculator/
 breadcrumbLabel: Expense splitting guide
 ---
 
 # How to split travel expenses fairly (and stay friends)
 
 <p class="lede">More friendships are strained by €40 of unresolved trip money than by €4,000 of well-tracked money. The amount was never the problem - the ambiguity is. This guide covers the whole system: what counts as shared, how to split fairly when circumstances differ, how to track without a spreadsheet-shaped second job, and how to settle up while everyone still remembers the trip fondly.</p>
+
+<a class="tool-link" href="/split-calculator/">Want the settle-up math right now, without installing anything? Open the free <strong>split calculator</strong></a>
 
 ## The three conversations to have before anyone pays anything
 

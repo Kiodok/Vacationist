@@ -10,7 +10,7 @@ date: 2026-09-20
 updated: 2026-09-20
 altPath: /de/pricing/
 keywords: is vacationist free, vacationist pricing, free group trip planner, group trip app no ads
-related: /vs/, /features/, /about/
+related: /vs/, /features/, /about/, /split-calculator/, /for/event-organizers/, /for/student-groups/
 breadcrumbLabel: Pricing
 ---
 

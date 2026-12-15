@@ -801,6 +801,34 @@
     }
     .s-head { margin-bottom: 3.5rem; }
 
+    /* ── VOTE DEMO ── */
+    .vote-demo-section { padding-top: 0; }
+    .vote-demo {
+      display: flex; flex-direction: column; gap: 0.9rem;
+      max-width: 720px; margin: 0 auto;
+    }
+    .vote-demo-row {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; padding: 1.1rem 1.3rem;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem 1.2rem;
+    }
+    .vote-demo-name { font-weight: 700; color: var(--text); flex: 1 1 180px; font-size: 0.95rem; }
+    .vote-demo-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; flex: 2 1 320px; }
+    .vote-demo-chip {
+      display: inline-flex; align-items: center; gap: 0.4rem;
+      background: var(--bg); border: 1px solid var(--border); border-radius: 999px;
+      padding: 0.42rem 0.8rem; font-size: 0.78rem; font-weight: 600; color: var(--text2);
+      cursor: pointer; font-family: inherit; transition: border-color .2s, color .2s, background .2s;
+    }
+    .vote-demo-chip:hover { border-color: var(--pri-lite); color: var(--text); }
+    .vote-demo-chip[data-vote="mustdo"].selected { background: rgba(62,207,142,.15); border-color: var(--success); color: var(--success); }
+    .vote-demo-chip[data-vote="like"].selected { background: var(--pri-dim); border-color: var(--primary); color: var(--pri-lite); }
+    .vote-demo-chip[data-vote="open"].selected { background: var(--surf-el); border-color: var(--text3); color: var(--text); }
+    .vote-demo-chip[data-vote="skip"].selected { background: rgba(245,166,35,.15); border-color: var(--warning); color: var(--warning); }
+    .vote-demo-chip[data-vote="blocker"].selected { background: rgba(255,92,92,.15); border-color: var(--danger); color: var(--danger); }
+    .vote-demo-status { flex-basis: 100%; font-size: 0.78rem; color: var(--text3); min-height: 1.1em; }
+    .vote-demo-hint { text-align: center; color: var(--text3); font-size: 0.82rem; margin-top: 1.5rem; }
+
     /* ── FEATURES ── */
     .features { background: linear-gradient(180deg, var(--bg) 0%, #0c0c13 50%, var(--bg) 100%); }
 
@@ -1315,6 +1343,53 @@
         </div>
       </div>
     </div>
+  </div>
+</section>
+
+<!-- VOTE DEMO -->
+<section class="section vote-demo-section" id="vote-demo">
+  <div class="wrap">
+    <div class="s-head reveal" style="text-align:center">
+      <div class="s-label" data-i18n="demo.eyebrow">Jetzt selbst ausprobieren</div>
+      <h2 class="s-title" data-i18n-html="demo.title" style="margin-left:auto;margin-right:auto">Über eine Reise<br><em>jetzt</em> abstimmen.</h2>
+      <p class="s-sub" data-i18n="demo.sub" style="margin-left:auto;margin-right:auto">Kein Konto nötig. Es wird nichts gespeichert. Das ist genau die Fünf-Stufen-Abstimmung, die deine Gruppe auf einer echten Reise nutzen würde.</p>
+    </div>
+    <div class="vote-demo reveal">
+      <div class="vote-demo-row" data-row="1">
+        <div class="vote-demo-name" data-i18n="demo.activity.1">Pasteis de Belem probieren</div>
+        <div class="vote-demo-chips">
+          <button type="button" class="vote-demo-chip" data-vote="mustdo"><span>⭐</span><span data-i18n="demo.vote.mustdo">Muss sein</span></button>
+          <button type="button" class="vote-demo-chip" data-vote="like"><span>👍</span><span data-i18n="demo.vote.like">Gefällt mir</span></button>
+          <button type="button" class="vote-demo-chip" data-vote="open"><span>🤷</span><span data-i18n="demo.vote.open">Offen</span></button>
+          <button type="button" class="vote-demo-chip" data-vote="skip"><span>➡️</span><span data-i18n="demo.vote.skip">Überspringen</span></button>
+          <button type="button" class="vote-demo-chip" data-vote="blocker"><span>💬</span><span data-i18n="demo.vote.blocker">Gruppen-Blocker</span></button>
+        </div>
+        <div class="vote-demo-status" data-status></div>
+      </div>
+      <div class="vote-demo-row" data-row="2">
+        <div class="vote-demo-name" data-i18n="demo.activity.2">Tagesausflug nach Sintra</div>
+        <div class="vote-demo-chips">
+          <button type="button" class="vote-demo-chip" data-vote="mustdo"><span>⭐</span><span data-i18n="demo.vote.mustdo">Muss sein</span></button>
+          <button type="button" class="vote-demo-chip" data-vote="like"><span>👍</span><span data-i18n="demo.vote.like">Gefällt mir</span></button>
+          <button type="button" class="vote-demo-chip" data-vote="open"><span>🤷</span><span data-i18n="demo.vote.open">Offen</span></button>
+          <button type="button" class="vote-demo-chip" data-vote="skip"><span>➡️</span><span data-i18n="demo.vote.skip">Überspringen</span></button>
+          <button type="button" class="vote-demo-chip" data-vote="blocker"><span>💬</span><span data-i18n="demo.vote.blocker">Gruppen-Blocker</span></button>
+        </div>
+        <div class="vote-demo-status" data-status></div>
+      </div>
+      <div class="vote-demo-row" data-row="3">
+        <div class="vote-demo-name" data-i18n="demo.activity.3">Fado-Dinnershow</div>
+        <div class="vote-demo-chips">
+          <button type="button" class="vote-demo-chip" data-vote="mustdo"><span>⭐</span><span data-i18n="demo.vote.mustdo">Muss sein</span></button>
+          <button type="button" class="vote-demo-chip" data-vote="like"><span>👍</span><span data-i18n="demo.vote.like">Gefällt mir</span></button>
+          <button type="button" class="vote-demo-chip" data-vote="open"><span>🤷</span><span data-i18n="demo.vote.open">Offen</span></button>
+          <button type="button" class="vote-demo-chip" data-vote="skip"><span>➡️</span><span data-i18n="demo.vote.skip">Überspringen</span></button>
+          <button type="button" class="vote-demo-chip" data-vote="blocker"><span>💬</span><span data-i18n="demo.vote.blocker">Gruppen-Blocker</span></button>
+        </div>
+        <div class="vote-demo-status" data-status></div>
+      </div>
+    </div>
+    <p class="vote-demo-hint" data-i18n="demo.hint">Kein Konto nötig. Es wird nichts gespeichert, das ist nur zum Ausprobieren.</p>
   </div>
 </section>
 
@@ -1870,7 +1945,7 @@
     </div>
     <p class="page-updated">
       <span data-i18n="updated.label">Zuletzt aktualisiert</span>
-      <time datetime="2026-09-24" id="home-updated">2026-09-24</time>
+      <time datetime="2026-12-15" id="home-updated">2026-12-15</time>
     </p>
   </div>
 </section>
@@ -1972,6 +2047,18 @@ const ro = new IntersectionObserver(entries => {
   entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); } });
 }, {threshold: 0.1, rootMargin: '0px 0px -36px 0px'});
 document.querySelectorAll('.reveal').forEach(el => ro.observe(el));
+
+/* ── Vote demo (homepage, decorative — no network, nothing persisted) ── */
+document.querySelectorAll('.vote-demo-row').forEach(function(row) {
+  var status = row.querySelector('[data-status]');
+  row.querySelectorAll('.vote-demo-chip').forEach(function(chip) {
+    chip.addEventListener('click', function() {
+      row.querySelectorAll('.vote-demo-chip').forEach(function(c) { c.classList.remove('selected'); });
+      chip.classList.add('selected');
+      if (status) status.textContent = chip.textContent.trim();
+    });
+  });
+});
 
 </script>
 </body>

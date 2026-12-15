@@ -4,12 +4,14 @@ title: How to Split Travel Expenses Fairly - The Complete Guide (2026)
 description: The complete guide to splitting travel expenses in a group: what counts as shared, fair methods for unequal situations, tracking systems, and settling up without awkwardness.
 lang: en
 published: 2026-07-17
-updated: 2026-09-06
+updated: 2026-12-15
 ---
 
 # How to split travel expenses fairly (and stay friends)
 
 More friendships are strained by €40 of unresolved trip money than by €4,000 of well-tracked money. The amount was never the problem - the ambiguity is. This guide covers the whole system: what counts as shared, how to split fairly when circumstances differ, how to track without a spreadsheet-shaped second job, and how to settle up while everyone still remembers the trip fondly.
+
+<a class="tool-link" href="/split-calculator/">Want the settle-up math right now, without installing anything? Open the free <strong>split calculator</strong></a>
 
 ## The three conversations to have before anyone pays anything
 

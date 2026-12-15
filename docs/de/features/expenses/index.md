@@ -4,12 +4,14 @@ title: Reisekosten teilen App - Gruppenreise-Kosten fair aufteilen | Vacationist
 description: Jede Reiseausgabe mit der Gruppe teilen - Hotels, Abendessen, Sprit, alles. Vacationist verfolgt, wer gezahlt hat, wer wem was schuldet, und rechnet mit einem Tipp ab. Kostenlos.
 lang: de
 published: 2026-07-21
-updated: 2026-09-08
+updated: 2026-12-15
 ---
 
 # Jede Ausgabe teilen. Genau wissen, wer was schuldet.
 
 Beim Geld gehen Gruppenreisen schief. Jemand streckt das Hotel vor, jemand anderes übernimmt das Abendessen, drei Leute schicken einen Monat später halb erinnerte PayPal-Anfragen. Vacationist erfasst jede gemeinsame Ausgabe, während sie passiert - so dauert das Abrechnen Sekunden, nicht Tabellenkalkulationen.
+
+<a class="tool-link" href="/de/split-calculator/">Willst du die Abrechnung sofort durchrechnen, ohne etwas zu installieren? Zum kostenlosen <strong>Reisekosten-Rechner</strong></a>
 
 <figure class="app-shot">
   <img src="/assets/img/vacationist-expenses-greece.webp" alt="Vacationist-Ausgabenbildschirm mit gemeinsamen Reisekosten nach Kategorie und laufenden Salden" loading="lazy" decoding="async">

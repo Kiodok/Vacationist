@@ -6,16 +6,18 @@ lang: de
 type: feature
 schema: WebPage
 date: 2026-07-21
-updated: 2026-09-08
+updated: 2026-12-15
 altPath: /features/expenses/
 keywords: Reisekosten teilen App, Kosten teilen Urlaub App, Hotelkosten teilen App, Urlaubsausgaben Tracker
-related: /de/features/voting/, /de/features/transfers/, /de/features/analytics/, /de/vs/splitwise/, /de/blog/how-to-split-travel-expenses/, /de/blog/group-trip-receipts-and-expense-reports/
+related: /de/features/voting/, /de/features/transfers/, /de/features/analytics/, /de/vs/splitwise/, /de/blog/how-to-split-travel-expenses/, /de/blog/group-trip-receipts-and-expense-reports/, /de/split-calculator/
 breadcrumbLabel: Kostenteilung
 ---
 
 # Jede Ausgabe teilen. Genau wissen, wer was schuldet.
 
 <p class="lede">Beim Geld gehen Gruppenreisen schief. Jemand streckt das Hotel vor, jemand anderes übernimmt das Abendessen, drei Leute schicken einen Monat später halb erinnerte PayPal-Anfragen. Vacationist erfasst jede gemeinsame Ausgabe, während sie passiert - so dauert das Abrechnen Sekunden, nicht Tabellenkalkulationen.</p>
+
+<a class="tool-link" href="/de/split-calculator/">Willst du die Abrechnung sofort durchrechnen, ohne etwas zu installieren? Zum kostenlosen <strong>Reisekosten-Rechner</strong></a>
 
 <figure class="app-shot">
   <img src="/assets/img/vacationist-expenses-greece.webp" alt="Vacationist-Ausgabenbildschirm mit gemeinsamen Reisekosten nach Kategorie und laufenden Salden" loading="lazy" decoding="async">

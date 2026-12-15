@@ -157,6 +157,23 @@ group trip planner, group vacation planning app, split travel expenses, activity
 - [Datenschutzerklärung](https://vacationist.app/de/privacy-policy/): German privacy policy.
 - [Nutzungsbedingungen](https://vacationist.app/de/terms-of-service/): German terms of service.
 
+## Tools
+
+- [Trip cost split calculator](https://vacationist.app/split-calculator/): Free, no-signup calculator that works out the fewest transfers to settle a group's costs, all client-side.
+- [Reisekosten-Rechner](https://vacationist.app/de/split-calculator/): German version of the trip cost split calculator.
+
+## For organizers
+
+- [Vacationist for event & trip organizers](https://vacationist.app/for/event-organizers/): For retreat, wedding, and offsite organizers coordinating a group that doesn't already share one chat.
+- [Vacationist für Event- und Reiseorganisatoren](https://vacationist.app/de/for/event-organizers/): German version of the event organizers page.
+- [Vacationist for university & student travel groups](https://vacationist.app/for/student-groups/): For university societies, clubs, and large student group trips.
+- [Vacationist für Hochschulgruppen und studentische Reisegruppen](https://vacationist.app/de/for/student-groups/): German version of the student groups page.
+
+## Changelog
+
+- [Changelog](https://vacationist.app/changelog/): What shipped in every Vacationist release since v1.32.0 (our first iOS release), in plain language.
+- [Changelog (Deutsch)](https://vacationist.app/de/changelog/): German version of the changelog.
+
 ## Pricing
 
 Free to use. No ads. No tracking in the app (the website loads analytics only after cookie consent). Every group travel feature is free, for groups of any size. Details: [Pricing](https://vacationist.app/pricing/) ([Preise, Deutsch](https://vacationist.app/de/pricing/)).

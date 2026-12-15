@@ -6,16 +6,18 @@ lang: de
 type: comparison
 schema: Article
 date: 2026-07-21
-updated: 2026-09-08
+updated: 2026-12-15
 altPath: /vs/splitwise/
 keywords: Vacationist vs Splitwise, Splitwise Alternative Reise, Splitwise Alternative Deutsch, Kosten teilen Urlaub App
-related: /de/alternatives/splitwise/, /de/features/expenses/, /de/blog/how-to-split-travel-expenses/
+related: /de/alternatives/splitwise/, /de/features/expenses/, /de/blog/how-to-split-travel-expenses/, /de/split-calculator/
 breadcrumbLabel: vs. Splitwise
 ---
 
 # Vacationist vs. Splitwise: Was ist besser für Gruppenreisen?
 
 <p class="lede">Kurze Antwort: Wenn du nur Ausgaben-Tracking brauchst - für die WG, als Paar oder im Alltag - ist Splitwise ein ausgereiftes, hervorragendes Werkzeug. Wenn du eine <em>Reise</em> mit einer Gruppe planst, deckt Vacationist dieselbe Kostenteilung ab <em>plus</em> alles andere, was die Reise braucht: Abstimmungen über Aktivitäten, einen gemeinsamen Kalender, Packlisten und Unterkunftsverwaltung.</p>
+
+<a class="tool-link" href="/de/split-calculator/">Willst du die Abrechnung sofort durchrechnen, ohne etwas zu installieren? Zum kostenlosen <strong>Reisekosten-Rechner</strong></a>
 
 ## Der Vergleich auf einen Blick
 

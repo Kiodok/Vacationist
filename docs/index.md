@@ -3,7 +3,7 @@ url: https://vacationist.app/
 title: Group Trip Planner - Vote & Split Expenses | Vacationist
 description: Plan group trips together: vote on activities, split travel expenses, and share packing lists. Free, and no account needed to join.
 lang: en
-updated: 2026-09-24
+updated: 2026-12-15
 ---
 
 # Plan trips together, effortlessly.

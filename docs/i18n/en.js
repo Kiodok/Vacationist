@@ -33,6 +33,21 @@ window.VACATIONIST_I18N = {
   'tldr.label': 'TL;DR',
   'tldr.text': 'Vacationist is free, has no ads, and encrypts travel documents with AES-256. Receipts attach to expenses and boarding passes to flights, kept private to your trip. It\'s built in Switzerland, and anyone can join a trip via a single link without creating an account. Available today on iOS, Android, and the web.',
 
+  // Vote demo (homepage section below the hero) — purely decorative, no backend,
+  // same 5-tier vote set as apps/mobile/src/features/activities/components/VoteChip.tsx
+  'demo.eyebrow': 'Try it yourself',
+  'demo.title': 'Vote on a trip,<br><em>right now</em>.',
+  'demo.sub': 'No signup. Nothing is saved. This is the exact five-tier voting your group would use on a real trip.',
+  'demo.activity.1': 'Pasteis de Belem tasting',
+  'demo.activity.2': 'Sintra day trip',
+  'demo.activity.3': 'Fado dinner show',
+  'demo.vote.mustdo': 'Must do',
+  'demo.vote.like': 'Like',
+  'demo.vote.open': 'Open',
+  'demo.vote.skip': 'Skip',
+  'demo.vote.blocker': 'Group blocker',
+  'demo.hint': 'No signup. Nothing is saved - this is just a feel for how voting works.',
+
   // Floating chips
   'chip.a.main': '4 votes cast',
   'chip.a.sub': 'Activities · Lisbon',

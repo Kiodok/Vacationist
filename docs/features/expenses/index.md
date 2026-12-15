@@ -4,12 +4,14 @@ title: Travel Expense Splitting App - Split Group Trip Costs Fairly | Vacationis
 description: Split every trip cost with your group - hotels, dinners, fuel, anything. Vacationist tracks who paid, who owes whom, and settles up in one tap. Free.
 lang: en
 published: 2026-07-17
-updated: 2026-09-08
+updated: 2026-12-15
 ---
 
 # Split every cost. Know exactly who owes what.
 
 Money is where group trips go wrong. Someone fronts the hotel, someone else covers dinner, three people send half-remembered PayPal requests a month later. Vacationist tracks every shared cost as it happens - so settling up takes seconds, not spreadsheets.
+
+<a class="tool-link" href="/split-calculator/">Want the settle-up math right now, without installing anything? Open the free <strong>split calculator</strong></a>
 
 <figure class="app-shot">
   <img src="/assets/img/vacationist-expenses-greece.webp" alt="Vacationist expenses screen showing shared trip costs with categories and running balances" loading="lazy" decoding="async">

@@ -6,17 +6,19 @@ lang: de
 type: article
 schema: BlogPosting
 date: 2026-07-21
-updated: 2026-09-06
+updated: 2026-12-15
 altPath: /blog/how-to-split-travel-expenses/
 keywords: Reisekosten teilen, Kosten teilen Urlaub, Reisekosten aufteilen Gruppe, Gruppenreise Kosten
 blogIndex: true
-related: /de/features/expenses/, /de/vs/splitwise/, /de/blog/how-to-plan-a-group-trip/, /de/blog/group-trip-receipts-and-expense-reports/
+related: /de/features/expenses/, /de/vs/splitwise/, /de/blog/how-to-plan-a-group-trip/, /de/blog/group-trip-receipts-and-expense-reports/, /de/split-calculator/
 breadcrumbLabel: Kostenteilungs-Guide
 ---
 
 # Reisekosten fair teilen (und Freunde bleiben)
 
 <p class="lede">Mehr Freundschaften werden durch 40 € ungeklärtes Reisegeld strapaziert als durch 4.000 € gut erfasstes Geld. Der Betrag war nie das Problem - die Unklarheit ist es. Dieser Guide behandelt das ganze System: was als gemeinsam zählt, wie man fair teilt, wenn die Umstände unterschiedlich sind, wie man trackt, ohne einen tabellenkalkulationsförmigen Zweitjob zu haben, und wie man abrechnet, solange sich alle noch gern an die Reise erinnern.</p>
+
+<a class="tool-link" href="/de/split-calculator/">Willst du die Abrechnung sofort durchrechnen, ohne etwas zu installieren? Zum kostenlosen <strong>Reisekosten-Rechner</strong></a>
 
 ## Die drei Gespräche, bevor irgendjemand irgendetwas zahlt
 

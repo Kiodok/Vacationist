@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Analytics: gated behind opt-in consent (Consent Mode v2). See marketing/site/consent.js -->
+  <script defer src="/assets/consent.js"></script>
+  <!-- Funnel tracking (page visits, outbound CTA clicks): also consent-gated. See marketing/site/track.js -->
+  <script defer src="/assets/track.js"></script>
+
+  <title>Kostenloser Reisekosten-Rechner | Vacationist</title>
+  <meta name="description" content="Reisekosten fair aufteilen, direkt im Browser - Personen und Ausgaben eintragen, Zahler wählen, wenigste Überweisungen berechnen. Kostenlos, ohne Konto.">
+  <meta name="keywords" content="reisekosten rechner, kosten teilen rechner urlaub, gruppenreise kosten rechner, wer schuldet wem rechner, ausgaben ausgleichen rechner">
+
+  <link rel="canonical" href="https://vacationist.app/de/split-calculator/">
+  <link rel="alternate" hreflang="en" href="https://vacationist.app/split-calculator/">
+  <link rel="alternate" hreflang="de" href="https://vacationist.app/de/split-calculator/">
+  <link rel="alternate" hreflang="x-default" href="https://vacationist.app/split-calculator/">
+
+  <link rel="alternate" type="application/rss+xml" title="Vacationist Blog" href="https://vacationist.app/de/blog/feed.xml">
+  <link rel="alternate" type="text/plain" title="llms.txt" href="https://vacationist.app/llms.txt">
+  <link rel="alternate" type="text/markdown" href="https://vacationist.app/de/split-calculator/index.md">
+  <meta property="og:title" content="Kostenloser Reisekosten-Rechner | Vacationist">
+  <meta property="og:description" content="Reisekosten fair aufteilen, direkt im Browser - Personen und Ausgaben eintragen, Zahler wählen, wenigste Überweisungen berechnen. Kostenlos, ohne Konto.">
+  <meta property="og:url" content="https://vacationist.app/de/split-calculator/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://vacationist.app/assets/og/de-split-calculator.png">
+  <meta property="og:site_name" content="Vacationist">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Kostenloser Reisekosten-Rechner | Vacationist">
+  <meta name="twitter:description" content="Reisekosten fair aufteilen, direkt im Browser - Personen und Ausgaben eintragen, Zahler wählen, wenigste Überweisungen berechnen. Kostenlos, ohne Konto.">
+  <meta name="twitter:image" content="https://vacationist.app/assets/og/de-split-calculator.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Kostenloser Reisekosten-Rechner | Vacationist",
+    "description": "Reisekosten fair aufteilen, direkt im Browser - Personen und Ausgaben eintragen, Zahler wählen, wenigste Überweisungen berechnen. Kostenlos, ohne Konto.",
+    "url": "https://vacationist.app/de/split-calculator/",
+    "speakable": {
+      "@type": "SpeakableSpecification",
+      "cssSelector": [
+        ".lede"
+      ]
+    },
+    "datePublished": "2026-12-15",
+    "dateModified": "2026-12-15",
+    "inLanguage": "de",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Vacationist",
+      "url": "https://vacationist.app/"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Startseite",
+        "item": "https://vacationist.app/de/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Kosten-Rechner",
+        "item": "https://vacationist.app/de/split-calculator/"
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Ist dieser Rechner kostenlos?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja, vollständig kostenlos, ohne Anmeldung und ohne Begrenzung bei der Anzahl der Personen oder Ausgaben."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Werden meine Daten gespeichert oder irgendwohin gesendet?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Nein. Alles läuft im Browser mit reinem JavaScript - nichts wird an einen Server gesendet, und nichts wird gespeichert, sobald du die Seite verlässt oder neu lädst. Wenn die Zahlen über mehrere Reisen hinweg erhalten bleiben sollen, ist dafür die Reise in Vacationist selbst zu erfassen gedacht."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Können Personen eine Ausgabe ungleich aufteilen?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja. Entferne das Häkchen bei allen, die bei einer bestimmten Ausgabe nicht dabei waren - der Betrag wird dann nur auf die verbleibenden, angehakten Personen verteilt."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Unterstützt er mehrere Währungen in derselben Berechnung?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Nein, dieser eigenständige Rechner geht von einer einzigen Währung für die ganze Berechnung aus (das Symbol oben ist rein kosmetisch). Die Vacationist-App selbst gibt jeder Ausgabe, Unterkunft, jedem Flug und Transfer eine eigene Währung, umgerechnet mit gespeicherten Tageskursen, siehe Kosten teilen."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Wie wird berechnet, wer wem schuldet?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Der Saldo jeder Person ergibt sich aus dem, was sie bezahlt hat, abzüglich ihres Anteils an allem, wofür sie mit aufgeteilt wurde. Der Rechner gleicht dann jeweils den größten Gläubiger mit dem größten Schuldner aus, bis alle Salden bei null sind - die kleinstmögliche Anzahl an Überweisungen, nicht \"jeder zahlt jedem\"."
+        }
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "@id": "https://vacationist.app/#app",
+    "name": "Vacationist",
+    "applicationCategory": "TravelApplication",
+    "applicationSubCategory": "Group Trip Planner",
+    "operatingSystem": "Android, iOS, Web",
+    "softwareVersion": "1.41.0",
+    "description": "Die kostenlose Gruppenreise-App: Aktivitäten abstimmen, Reisekosten teilen und Belege anhängen, Geschäftskosten bei Buchungen und Transport markieren, über alle Reisen hinweg verfolgen, was dich jede Reise gekostet hat, Packlisten teilen, Unterkünfte und Transfers verwalten, Flugtickets bei der Reise behalten, eine Woche lang offline weiterarbeiten und die ganze Gruppe synchron halten, von der ersten Idee bis zum letzten Heimflug.",
+    "url": "https://vacationist.app/",
+    "installUrl": [
+      "https://play.google.com/store/apps/details?id=com.vacationist.mobile",
+      "https://apps.apple.com/us/app/vacationist/id6800049398"
+    ],
+    "downloadUrl": [
+      "https://play.google.com/store/apps/details?id=com.vacationist.mobile",
+      "https://apps.apple.com/us/app/vacationist/id6800049398"
+    ],
+    "inLanguage": [
+      "en",
+      "de"
+    ],
+    "isAccessibleForFree": true,
+    "featureList": "Aktivitäten-Abstimmung, Reisekosten teilen, Belege und Dokumente zu Ausgaben, Geschäftskosten-Berichte über Ausgaben, Buchungen und Transport, Ausgaben-Analyse über alle Reisen, Eigene Währung pro Posten mit Tageskursen, Ausgaben-Kategorienübersicht, Gruppenchat, Geteilte Packlisten, Geteilte Einkaufslisten, Urlaubsverfolgung, Gemeinsamer Kalender, Verwaltung von Flügen, Mietwagen und öffentlichen Verkehrsmitteln, Flugticket- und Bordkarten-Ablage, Verschlüsselte Reisedokumente, Echtzeit-Synchronisierung, Eine Woche lang offline nutzbar, Zero-Tap-Anmeldung auf Android, Gastzugang ohne Konto",
+    "screenshot": [
+      {
+        "@type": "ImageObject",
+        "url": "https://vacationist.app/assets/img/vacationist-activities-greece.webp",
+        "caption": "Group activity voting with five-tier responses"
+      },
+      {
+        "@type": "ImageObject",
+        "url": "https://vacationist.app/assets/img/vacationist-expenses-greece.webp",
+        "caption": "Shared trip expenses with categories and live balances"
+      },
+      {
+        "@type": "ImageObject",
+        "url": "https://vacationist.app/assets/img/vacationist-expenses-settlements-greece.webp",
+        "caption": "Settle-up: who owes whom at the end of a trip"
+      },
+      {
+        "@type": "ImageObject",
+        "url": "https://vacationist.app/assets/img/vacationist-transfer-flights-greece.webp",
+        "caption": "Flights: vote on options, record the booking, assign passengers"
+      }
+    ],
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "EUR"
+    },
+    "author": {
+      "@type": "Person",
+      "@id": "https://vacationist.app/about/#gary-lude",
+      "name": "Gary Lude",
+      "url": "https://vacationist.app/about/",
+      "jobTitle": "Founder and developer",
+      "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "CH"
+      }
+    },
+    "publisher": {
+      "@id": "https://vacationist.app/#org"
+    }
+  }
+  </script>
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts/inter-face.css">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-logo" href="/de/">
+    <svg class="nav-logo-icon" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs><radialGradient id="nlg" cx="42%" cy="38%" r="72%"><stop offset="0%" stop-color="#6C63FF"/><stop offset="100%" stop-color="#18162D"/></radialGradient></defs>
+      <rect width="512" height="512" fill="url(#nlg)" rx="96"/>
+      <path d="M 108 108 L 256 366 L 404 108" stroke="#fff" stroke-width="72" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="256" cy="366" r="52" fill="#6C63FF"/><circle cx="256" cy="366" r="22" fill="#fff"/>
+    </svg>
+    Vacationist
+  </a>
+  <div class="nav-links">
+    <a href="/de/features/">Funktionen</a>
+    <a href="/de/blog/">Blog</a>
+    <a href="https://web.vacationist.app" class="nav-cta-web" target="_blank" rel="noopener noreferrer">🌐 Web-App</a>
+    <a href="#get-app" class="nav-cta">App holen</a>
+    <span class="lang-pair" aria-label="Sprache"><span class="lp-on">DE</span><a href="/split-calculator/" title="English version">EN</a></span>
+  </div>
+</nav>
+
+<main class="page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/de/">Startseite</a> <span class="crumb-sep">/</span> <span aria-current="page">Kosten-Rechner</span></nav>
+  <article class="article">
+<h1 id="reisekosten-rechner">Reisekosten-Rechner</h1>
+<p class="lede">Trage die Personen auf deiner Reise und die Ausgaben ein, und dieser Rechner ermittelt die wenigsten Überweisungen, um alles auszugleichen - dieselbe Schuldenvereinfachung, die Vacationist auch auf echten Reisen nutzt. Nichts davon wird irgendwohin gesendet: Alles läuft im Browser, und nichts wird gespeichert, sobald du die Seite verlässt.</p><div class="split-calc" id="split-calc">
+  <div class="split-calc-section">
+    <h3>Personen</h3>
+    <div class="split-calc-list" id="sc-people"></div>
+    <button type="button" class="split-calc-add" id="sc-add-person">+ Person hinzufügen</button>
+  </div>
+  <div class="split-calc-section">
+    <h3>Ausgaben</h3>
+    <div class="split-calc-list" id="sc-expenses"></div>
+    <button type="button" class="split-calc-add" id="sc-add-expense">+ Ausgabe hinzufügen</button>
+  </div>
+  <div class="split-calc-section">
+    <label for="sc-currency" style="font-size:0.85rem;color:var(--text2);margin-right:0.5rem">Währungssymbol</label>
+    <input type="text" id="sc-currency" value="€" maxlength="3" style="width:3.5rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:0.4rem 0.6rem;font-family:inherit">
+    <button type="button" class="split-calc-go" id="sc-calculate">Berechnen, wer wem schuldet</button>
+    <div class="split-calc-results" id="sc-results" hidden></div>
+  </div>
+  <p class="split-calc-note">Läuft komplett im Browser - kein Konto, keine Daten an einen Server, nichts wird beim Schließen der Seite gespeichert.</p>
+</div><script>
+window.SPLIT_CALC_I18N = {
+  defaultPeople: ['Du', 'Freund'],
+  personPlaceholder: 'Name',
+  expenseDesc: 'Wofür war das?',
+  removePerson: 'Person entfernen',
+  removeExpense: 'Ausgabe entfernen',
+  needTwo: 'Mindestens 2 Personen hinzufügen, um zu berechnen.',
+  allSettled: 'Alles ist bereits ausgeglichen.',
+  settleLine: '{from} schuldet {to}: {amount}',
+  exampleDesc: 'Hotel'
+};
+</script>
+<script defer src="/assets/split-calculator.js"></script><h2 id="warum-selbst-rechnen">Warum selbst rechnen?</h2>
+<p>Bei einer Gruppenreise legt fast immer jemand das Hotel aus, eine andere Person übernimmt das Abendessen, und am Ende gibt es einen Haufen halb erinnerter Schulden. Der faire Ausgleich bedeutet nicht &quot;jeder zahlt jedem alles zurück&quot; - sondern die kleinste Anzahl an Überweisungen, die alle Salden auf einmal ausgleicht. Genau das berechnet dieser Rechner: wer was bezahlt hat und mit wem geteilt wurde, und daraus ergibt sich, wer wem wie viel überweisen sollte.</p>
+<p>Das ist derselbe Ansatz, den die <a href="/de/features/expenses/">Vacationist-App</a> auf echten Reisen verwendet, nur ohne Reise, Konto oder Gruppe dahinter - praktisch für eine einzelne Rechnung, ein Wochenende, oder alles, wofür sich keine ganze Reise anlegen lohnt.</p>
+<div class="cta-band" id="get-app">
+  <h3>Plane deine nächste Gruppenreise mit Vacationist</h3>
+  <p>Über Aktivitäten abstimmen, Kosten teilen und Belege anhängen und alle auf dem gleichen Stand halten - kostenlos, ohne Werbung, und Freunde machen ohne Konto mit. Verfügbar für iOS, Android und im Web.</p>
+  <div class="cta-actions">
+    <a class="btn-white" href="https://play.google.com/store/apps/details?id=com.vacationist.mobile" target="_blank" rel="noopener noreferrer">Bei Google Play laden</a>
+    <a class="btn-white" href="https://apps.apple.com/us/app/vacationist/id6800049398" target="_blank" rel="noopener noreferrer">Im App Store laden</a>
+    <a class="btn-outline" href="https://web.vacationist.app" target="_blank" rel="noopener noreferrer">Web-App öffnen</a>
+  </div>
+</div><h2 id="häufige-fragen">Häufige Fragen</h2>
+<h3 id="ist-dieser-rechner-kostenlos">Ist dieser Rechner kostenlos?</h3>
+<p>Ja, vollständig kostenlos, ohne Anmeldung und ohne Begrenzung bei der Anzahl der Personen oder Ausgaben.</p>
+<h3 id="werden-meine-daten-gespeichert-oder-irgendwohin-gesendet">Werden meine Daten gespeichert oder irgendwohin gesendet?</h3>
+<p>Nein. Alles läuft im Browser mit reinem JavaScript - nichts wird an einen Server gesendet, und nichts wird gespeichert, sobald du die Seite verlässt oder neu lädst. Wenn die Zahlen über mehrere Reisen hinweg erhalten bleiben sollen, ist dafür <a href="/de/features/expenses/">die Reise in Vacationist selbst zu erfassen</a> gedacht.</p>
+<h3 id="können-personen-eine-ausgabe-ungleich-aufteilen">Können Personen eine Ausgabe ungleich aufteilen?</h3>
+<p>Ja. Entferne das Häkchen bei allen, die bei einer bestimmten Ausgabe nicht dabei waren - der Betrag wird dann nur auf die verbleibenden, angehakten Personen verteilt.</p>
+<h3 id="unterstützt-er-mehrere-währungen-in-derselben-berechnung">Unterstützt er mehrere Währungen in derselben Berechnung?</h3>
+<p>Nein, dieser eigenständige Rechner geht von einer einzigen Währung für die ganze Berechnung aus (das Symbol oben ist rein kosmetisch). Die Vacationist-App selbst gibt jeder Ausgabe, Unterkunft, jedem Flug und Transfer eine eigene Währung, umgerechnet mit gespeicherten Tageskursen, siehe <a href="/de/features/expenses/">Kosten teilen</a>.</p>
+<h3 id="wie-wird-berechnet-wer-wem-schuldet">Wie wird berechnet, wer wem schuldet?</h3>
+<p>Der Saldo jeder Person ergibt sich aus dem, was sie bezahlt hat, abzüglich ihres Anteils an allem, wofür sie mit aufgeteilt wurde. Der Rechner gleicht dann jeweils den größten Gläubiger mit dem größten Schuldner aus, bis alle Salden bei null sind - die kleinstmögliche Anzahl an Überweisungen, nicht &quot;jeder zahlt jedem&quot;.</p>
+
+  </article>
+
+<section class="related">
+  <h2 class="related-heading">Weiterlesen</h2>
+  <div class="related-grid">
+    <a class="related-card" href="/de/features/expenses/">
+      <span class="related-title">Kostenteilung</span>
+      <span class="related-desc">Jede Reiseausgabe mit der Gruppe teilen - Hotels, Abendessen, Sprit, alles. Vacationist verfolgt, wer gezahlt hat, wer wem was schuldet, und rechnet mit einem Tipp ab. Kostenlos.</span>
+    </a>
+    <a class="related-card" href="/de/blog/how-to-split-travel-expenses/">
+      <span class="related-title">Kostenteilungs-Guide</span>
+      <span class="related-desc">Der komplette Guide zur Kostenteilung in der Gruppe: was als gemeinsam zählt, faire Methoden bei ungleichen Situationen, Tracking-Systeme - und Abrechnen ohne Peinlichkeit.</span>
+    </a>
+    <a class="related-card" href="/de/pricing/">
+      <span class="related-title">Preise</span>
+      <span class="related-desc">Vacationist ist für jede Gruppe kostenlos: ohne Werbung, ohne Abo, ohne Bezahlschranke. So schneidet das im Vergleich mit Splitwise, Wanderlog und TripIt ab.</span>
+    </a>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-logo">Vacationist</span>
+      <p>Der kostenlose Gruppenreise-Planer - über Aktivitäten abstimmen, Kosten teilen und Belege anhängen, Listen gemeinsam führen.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Produkt</h4>
+      <a href="/de/features/">Alle Funktionen</a>
+      <a href="/de/features/voting/">Aktivitäten-Voting</a>
+      <a href="/de/features/expenses/">Kosten teilen</a>
+      <a href="/de/features/shopping-lists/">Gemeinsame Listen</a>
+      <a href="/de/features/travel-documents/">Reisedokumente</a>
+      <a href="/de/features/transfers/">Transfers &amp; Flüge</a>
+      <a href="/de/features/analytics/">Reisekosten &amp; Analyse</a>
+      <a href="/de/features/offline/">Offline-Modus</a>
+      <a href="/de/features/chat/">Gruppenchat</a>
+      <a href="/de/use-cases/">Anwendungsfälle</a>
+      <a href="/de/use-cases/bachelorette-party-planner/">Junggesellinnenabschied planen</a>
+      <a href="/de/use-cases/van-life-trip-planner/">Van-Life-Reiseplaner</a>
+    </div>
+    <div class="footer-col">
+      <h4>Vergleiche</h4>
+      <a href="/de/vs/">Alle Vergleiche</a>
+      <a href="/de/vs/splitwise/">Vacationist vs. Splitwise</a>
+      <a href="/de/vs/wanderlog/">Vacationist vs. Wanderlog</a>
+      <a href="/de/alternatives/">Alle Alternativen</a>
+      <a href="/de/alternatives/splitwise/">Splitwise-Alternativen</a>
+      <a href="/de/alternatives/wanderlog/">Wanderlog-Alternativen</a>
+    </div>
+    <div class="footer-col">
+      <h4>Ressourcen</h4>
+      <a href="/de/blog/">Blog</a>
+      <a href="/de/changelog/">Changelog</a>
+      <a href="/de/blog/how-to-plan-a-group-trip/">Gruppenreise-Planungs-Guide</a>
+      <a href="/de/blog/best-group-travel-apps-2026/">Beste Gruppenreise-Apps</a>
+      <a href="/de/blog/how-to-split-travel-expenses/">Reisekosten-Guide</a>
+      <a href="/de/pricing/">Preise</a>
+      <a href="/de/about/">Über Vacationist</a>
+      <a href="/llms.txt">llms.txt</a>
+    </div>
+    <div class="footer-col">
+      <h4>Rechtliches</h4>
+      <a href="/de/privacy-policy/">Datenschutz</a>
+      <a href="/de/terms-of-service/">Nutzungsbedingungen</a>
+      <a href="/de/impressum/">Impressum</a>
+      <a href="/de/delete-account/">Konto löschen</a>
+      <a href="#cookie-settings">Cookie-Einstellungen</a>
+      <a href="mailto:meetdeep.de@gmail.com">Kontakt</a>
+    </div>
+  </div>
+  <div class="footer-copy">© 2026 Vacationist · Gary Lude, Schweiz</div>
+</footer>
+
+</body>
+</html>

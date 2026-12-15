@@ -154,6 +154,29 @@ body {
 .tldr p { color: var(--text); font-size: 1rem; line-height: 1.6; margin: 0; }
 .article .tldr p { margin: 0; }
 
+/* Compact signpost to a related tool page (e.g. the split calculator) —
+   lighter than .tldr (no label) and distinct from .cta-band (the app-install
+   band every page already carries lower down via <!--CTA-->). */
+.tool-link {
+  display: block;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: 0 10px 10px 0;
+  padding: 0.85rem 1.2rem;
+  margin: 0 0 2rem;
+  color: var(--text) !important;
+  font-size: 0.92rem;
+  line-height: 1.5;
+  text-decoration: none;
+  border-bottom: 1px solid var(--border) !important;
+  transition: border-color 0.2s;
+}
+.tool-link:hover { border-color: var(--primary); }
+.tool-link strong { color: var(--pri-lite); font-weight: 600; }
+.tool-link::after { content: ' \2192'; display: inline-block; transition: transform 0.2s; }
+.tool-link:hover::after { transform: translateX(3px); }
+
 /* Single-sentence entity definition under the hero — the "X is a Y that Z"
    form LLMs reliably lift for "what is Vacationist" answers. */
 .entity-def { font-size: 0.95rem; color: var(--text3); margin-top: 0.75rem; max-width: 46ch; }
@@ -320,3 +343,53 @@ body {
   .footer-inner { grid-template-columns: repeat(2, 1fr); }
   .footer-brand { grid-column: 1 / -1; }
 }
+
+/* ── SPLIT CALCULATOR (/split-calculator/, /de/split-calculator/) ──
+   All client-side (marketing/site/split-calculator.js, copied to
+   docs/assets/split-calculator.js by build.mjs) — no network calls. */
+.split-calc {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 16px; padding: 1.5rem; margin: 2rem 0;
+}
+.split-calc h3 { color: var(--text); font-size: 1rem; font-weight: 700; margin: 0 0 0.9rem; letter-spacing: -0.01em; }
+.split-calc-section + .split-calc-section { margin-top: 1.75rem; padding-top: 1.75rem; border-top: 1px solid var(--border); }
+.split-calc-list { display: flex; flex-direction: column; gap: 0.6rem; margin-bottom: 0.9rem; }
+.split-calc-row { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.split-calc-row input[type="text"],
+.split-calc-row input[type="number"],
+.split-calc-row select {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text); font-family: inherit; font-size: 0.88rem;
+  padding: 0.5rem 0.7rem;
+}
+.split-calc-row input[type="text"] { flex: 2 1 140px; }
+.split-calc-row input[type="number"] { flex: 1 1 100px; }
+.split-calc-row select { flex: 1 1 140px; }
+.split-calc-row .split-among { flex-basis: 100%; display: flex; flex-wrap: wrap; gap: 0.6rem 1rem; font-size: 0.8rem; color: var(--text2); }
+.split-calc-row .split-among label { display: inline-flex; align-items: center; gap: 0.3rem; }
+.split-calc-remove {
+  background: none; border: 1px solid var(--border); color: var(--text3);
+  border-radius: 8px; width: 2.1rem; height: 2.1rem; cursor: pointer; font-size: 1rem; line-height: 1;
+}
+.split-calc-remove:hover { border-color: var(--danger); color: var(--danger); }
+.split-calc-add, .split-calc-go {
+  background: var(--pri-dim); border: 1px solid rgba(108,99,255,.3); color: var(--pri-lite);
+  border-radius: 8px; padding: 0.55rem 1rem; font-weight: 600; font-size: 0.85rem;
+  cursor: pointer; font-family: inherit;
+}
+.split-calc-add:hover { border-color: var(--primary); }
+.split-calc-go {
+  background: var(--primary); color: #fff; border-color: var(--primary);
+  padding: 0.65rem 1.4rem; margin-top: 0.5rem;
+}
+.split-calc-go:hover { opacity: 0.9; }
+.split-calc-results { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
+.split-calc-settlement { display: flex; flex-direction: column; gap: 0.5rem; }
+.split-calc-settlement-row {
+  display: flex; align-items: center; gap: 0.5rem;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
+  padding: 0.7rem 0.9rem; font-size: 0.9rem; color: var(--text);
+}
+.split-calc-settlement-row strong { color: var(--pri-lite); }
+.split-calc-empty { color: var(--text3); font-size: 0.85rem; }
+.split-calc-note { color: var(--text3); font-size: 0.78rem; margin-top: 1rem; }

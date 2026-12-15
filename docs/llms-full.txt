@@ -1278,6 +1278,8 @@ title: How to Split Travel Expenses Fairly - The Complete Guide (2026)
 
 More friendships are strained by €40 of unresolved trip money than by €4,000 of well-tracked money. The amount was never the problem - the ambiguity is. This guide covers the whole system: what counts as shared, how to split fairly when circumstances differ, how to track without a spreadsheet-shaped second job, and how to settle up while everyone still remembers the trip fondly.
 
+<a class="tool-link" href="/split-calculator/">Want the settle-up math right now, without installing anything? Open the free <strong>split calculator</strong></a>
+
 ## The three conversations to have before anyone pays anything
 
 Trip-money resentment is almost always a *rules* problem discovered too late. Three short conversations, held before the first booking, prevent nearly all of it:
@@ -1468,6 +1470,71 @@ Document encryption at rest with user-controlled, revocable access is exactly th
 - [GDPR Article 32 - Security of processing](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng): lists "the pseudonymisation and encryption of personal data" as an appropriate security measure.
 - [GDPR Article 17 - Right to erasure](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng): the legal basis for account and data deletion.
 - [Supabase - Available regions](https://supabase.com/docs/guides/platform/regions): confirms the Central Europe (Zurich) region trip data is stored in.
+
+---
+
+---
+url: https://vacationist.app/changelog/
+title: Vacationist Changelog - What's New
+---
+
+# Changelog
+
+What's actually shipped, release by release, in plain language - not a raw commit log. Entries below start at v1.32.0, our first iOS release, and run newest first.
+
+## v1.41.0 - December 2026
+
+Guest-conversion follow-through: a "trips you've taken together" surface that lets a converted guest start a new trip with people they've already traveled with, plus an invite-a-friend flow and smarter nudges for guests who haven't upgraded to a full account yet.
+
+## v1.40.0 - December 2026
+
+Fixed a bug that silently blocked every guest from ever converting to a full account, and added three in-app moments that invite a guest to upgrade once they've contributed to a trip.
+
+## v1.39.10 - v1.39.12 - November-December 2026
+
+Added "Connect existing Account" so a Google or Apple sign-in can be linked or merged with an existing account, fixed a bug in that same feature shortly after release, and closed out five open crash reports, including one affecting the web app's login and join pages.
+
+## v1.39.6 - v1.39.9 - October 2026
+
+Multiple organizers per trip (a trip is no longer limited to one admin), round-trip flight ticket numbers, an annual estimated-budget total in the Analytics tab, a "discard changes?" guard on every form so a stray tap can't lose what you typed, and a batch of smaller expense and offline-sync fixes.
+
+## v1.39.0 - v1.39.4 - September-October 2026
+
+A large offline-hardening pass: cached trip data and queued changes that sync automatically on reconnect, plus a per-activity currency, fixes for a false expense-reminder notification, and untypeable time fields on the web app.
+
+## v1.37.0 - v1.38.0 - September 2026
+
+The app now works for at least a week with no internet connection at all. Added swipe-down-to-dismiss on every sheet in the app, and a fix for reading the saved sign-in on a locked device.
+
+## v1.35.0 - v1.36.0 - September 2026
+
+Zero-Tap Sign-In on Android, download badges for the web app, and a pass that resolved every open stability issue reported that month.
+
+## v1.34.0 - v1.34.2 - September 2026
+
+Web push notifications, a new Analytics tab showing your own spending across every trip you've taken, a per-trip cost summary against budget, and per-item currency for accommodations and transfers.
+
+## v1.33.0 - v1.33.1 - September 2026
+
+Expense receipts and documents, a business-cost flag with a per-person expense report export, an overhaul of flights/cars/public-transport management, and a home-screen quick action to jump straight to adding an expense.
+
+## v1.32.0 - August 2026
+
+Vacationist launched on the Apple App Store, alongside Google Sign-In and Sign in with Apple, bringing the app to iOS for the first time after launching on Android.
+
+## Frequently asked questions
+
+### How often does Vacationist release updates?
+
+Multiple times a month on average. Small fixes and copy changes ship instantly over the air; new features and anything requiring App Store or Play Store review go out as a full update.
+
+### Does this page cover every single change?
+
+No - it covers what a user would actually notice (a new feature, a fixed bug, a new platform capability), not every internal fix or security hardening pass.
+
+### Where can I see the app's current version number?
+
+It's shown in the app under Profile, and on the [App Store](https://apps.apple.com/us/app/vacationist/id6800049398) and [Google Play](https://play.google.com/store/apps/details?id=com.vacationist.mobile) listing pages.
 
 ---
 
@@ -1667,6 +1734,8 @@ title: Travel Expense Splitting App - Split Group Trip Costs Fairly | Vacationis
 # Split every cost. Know exactly who owes what.
 
 Money is where group trips go wrong. Someone fronts the hotel, someone else covers dinner, three people send half-remembered PayPal requests a month later. Vacationist tracks every shared cost as it happens - so settling up takes seconds, not spreadsheets.
+
+<a class="tool-link" href="/split-calculator/">Want the settle-up math right now, without installing anything? Open the free <strong>split calculator</strong></a>
 
 <figure class="app-shot">
   <img src="/assets/img/vacationist-expenses-greece.webp" alt="Vacationist expenses screen showing shared trip costs with categories and running balances" loading="lazy" decoding="async">
@@ -2053,6 +2122,106 @@ Votes are visible to the group. In practice this keeps the process honest - the 
 ---
 
 ---
+url: https://vacationist.app/for/event-organizers/
+title: Vacationist for Event & Trip Organizers
+---
+
+# Vacationist for event & trip organizers
+
+If you organize group travel for other people - a retreat, a wedding weekend, a corporate offsite, a multi-family trip - Vacationist gives every attendee one link to vote on the plan and split the costs, without you running it through a spreadsheet and a group chat at the same time.
+
+## The part of organizing that doesn't scale
+
+You can plan an itinerary alone. What's hard is getting a group of people who don't all know each other to agree on it, pay their share, and actually show up informed. A shared doc goes stale the moment two people edit it at once; a group chat buries the final decision under forty replies; and whoever fronted the deposit ends up individually chasing everyone else for their share.
+
+## What Vacationist gives you instead
+
+- **One invite link, no accounts.** Send a single link. Attendees join and can vote, add costs, and see the plan immediately - no app-store detour, no account, nothing for them to set up.
+- **Decisions by vote, not by whoever replies first.** Put each option - a venue, an activity, a restaurant - up for a vote on a five-tier scale, from "must do" to "group blocker," so the plan reflects what the group actually wants. See [how activity voting works](/features/voting/).
+- **Costs split and visible to everyone, automatically.** Log what's been paid, split it evenly or unevenly, and every attendee can see the running balance - no more being the one person who has to ask for money. See [how expense splitting works](/features/expenses/).
+- **Shared lists for the logistics that aren't a line item.** Packing lists, shopping lists, and a shared calendar keep the small stuff visible to the whole group, not just you.
+- **It stays free.** No per-seat cost, no plan to approve, no ads - the whole app is free for a group of any size.
+
+## Who this fits
+
+Any group you're organizing travel or a multi-day event for, where the people involved aren't all one tight friend group already running on one shared WhatsApp thread:
+
+- Retreat and workshop organizers coordinating a group that's meeting for the first time
+- Wedding and bachelor/bachelorette weekend organizers wrangling guests across cities
+- Multi-family trip organizers splitting a shared house or venue
+- Corporate offsite organizers who also need [a filed expense report afterward](/use-cases/corporate-offsite-planner/)
+
+## Frequently asked questions
+
+### Does everyone I invite need to download the app and make an account?
+
+No. Anyone who joins through your invite link can vote, add costs, and see the plan as a guest, with no account. They can create a full account later if they want to keep using it, without losing anything they already added.
+
+### Is there a limit on how many people can join one trip?
+
+No - Vacationist is free for a group of any size, with no per-seat cost.
+
+### Can I run more than one event or trip through Vacationist?
+
+Yes. Each trip is its own space with its own members, votes, and costs - organize as many as you need, each with its own invite link.
+
+### I run events or trips for people professionally - is there a partnership or bulk option?
+
+Not as a built-in feature today - every trip works the same way for everyone. If you're organizing travel professionally and want to talk about what would help, reach out directly: [meetdeep.de@gmail.com](mailto:meetdeep.de@gmail.com).
+
+---
+
+---
+url: https://vacationist.app/for/student-groups/
+title: Vacationist for University & Student Travel Groups
+---
+
+# Vacationist for university & student travel groups
+
+Running a university travel society, a student club trip, or a big, loosely-connected friend group heading somewhere together? Vacationist lets everyone join with one link, vote on the plan, and split the costs - without a treasurer chasing twenty people for money.
+
+## The problem with a 20-person student trip
+
+A society or club trip has a different shape than four friends planning a weekend: more people, most of whom don't know each other well, a committee rather than one obvious organizer, and a membership that changes every semester. A group chat with twenty people in it stops being readable within a day, and whoever's holding the deposit money ends up doing the unpaid work of tracking who's settled up and who hasn't.
+
+## What Vacationist gives you instead
+
+- **One link for the whole membership.** Share it in the society group chat or the mailing list. Anyone who clicks it joins and can vote, add costs, and see the plan - no account, no app-store detour, no committee member manually adding each person.
+- **Vote on the actual decisions, not endless messages.** Destination, activities, which hostel - put the real options up for a five-tier vote (must do → group blocker) instead of letting whoever posts last win. See [how activity voting works](/features/voting/).
+- **Split costs transparently, so nobody's chasing anyone.** Log the deposit, the accommodation, the group dinner, and split it evenly or unevenly. Every member sees the running balance for themselves - the committee doesn't have to be the messenger. See [how expense splitting works](/features/expenses/).
+- **Shared packing and shopping lists** for group gear - tents, a first-aid kit, anything one person shouldn't have to remember alone. See [group camping trip planning](/use-cases/group-camping-trip/) for the same idea applied to an outdoor trip.
+- **Genuinely free**, with no per-member cost - a society running five trips a year pays nothing extra for any of them.
+
+## Who this fits
+
+Any student or youth group organizing travel for a membership bigger than one tight friend group:
+
+- University travel, hiking, or ski societies
+- Student club and association trips
+- Sports team away trips and tours
+- Any large, semester-to-semester group where membership turns over
+
+## Frequently asked questions
+
+### Does every member need to make an account?
+
+No. Anyone who joins through the invite link participates as a guest - voting, adding costs, seeing the plan - with no account required. They can create a full account later without losing anything.
+
+### Does the society or club need to pay anything?
+
+No. Vacationist is free for a group of any size - there's no per-member or per-trip cost.
+
+### Can we reuse the same trip next semester, or does it need to be recreated?
+
+Each trip is its own space, so a new trip for a new semester starts fresh with a new invite link - there's no limit on how many trips your group creates over time.
+
+### We'd want this for several society trips a year - is there anything beyond what's described here?
+
+Not as a built-in feature today - every trip works the same way for everyone, free, with no limits that would matter at this scale. If you're coordinating travel for a society or club and have a specific need, reach out: [meetdeep.de@gmail.com](mailto:meetdeep.de@gmail.com).
+
+---
+
+---
 url: https://vacationist.app/pricing/
 title: Vacationist Pricing - Free, No Ads, No Paid Tier
 ---
@@ -2107,6 +2276,80 @@ Neither. Anyone can join a trip with a single invite link and take part fully - 
 ### Where can I get Vacationist?
 
 On the [App Store](https://apps.apple.com/us/app/vacationist/id6800049398) for iOS, on [Google Play](https://play.google.com/store/apps/details?id=com.vacationist.mobile) for Android, and in the browser at [web.vacationist.app](https://web.vacationist.app).
+
+---
+
+---
+url: https://vacationist.app/split-calculator/
+title: Free Trip Cost Split Calculator - No Signup | Vacationist
+---
+
+# Trip cost split calculator
+
+Add the people on your trip and what was paid for, and this works out the fewest transfers needed to settle up - the same debt-simplification Vacationist uses for real trips. Nothing here is sent anywhere: it all runs in your browser, and nothing is saved when you leave the page.
+
+<div class="split-calc" id="split-calc">
+  <div class="split-calc-section">
+    <h3>People</h3>
+    <div class="split-calc-list" id="sc-people"></div>
+    <button type="button" class="split-calc-add" id="sc-add-person">+ Add person</button>
+  </div>
+  <div class="split-calc-section">
+    <h3>Expenses</h3>
+    <div class="split-calc-list" id="sc-expenses"></div>
+    <button type="button" class="split-calc-add" id="sc-add-expense">+ Add expense</button>
+  </div>
+  <div class="split-calc-section">
+    <label for="sc-currency" style="font-size:0.85rem;color:var(--text2);margin-right:0.5rem">Currency symbol</label>
+    <input type="text" id="sc-currency" value="€" maxlength="3" style="width:3.5rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:0.4rem 0.6rem;font-family:inherit">
+    <button type="button" class="split-calc-go" id="sc-calculate">Calculate who owes who</button>
+    <div class="split-calc-results" id="sc-results" hidden></div>
+  </div>
+  <p class="split-calc-note">Runs entirely in your browser - no account, no data sent to a server, nothing saved when you close the page.</p>
+</div>
+
+<script>
+window.SPLIT_CALC_I18N = {
+  defaultPeople: ['You', 'Friend'],
+  personPlaceholder: 'Name',
+  expenseDesc: 'What was it for?',
+  removePerson: 'Remove person',
+  removeExpense: 'Remove expense',
+  needTwo: 'Add at least 2 people to calculate.',
+  allSettled: 'Everyone is already settled up.',
+  settleLine: '{from} owes {to}: {amount}',
+  exampleDesc: 'Hotel'
+};
+</script>
+<script defer src="/assets/split-calculator.js"></script>
+
+## Why do the math by hand?
+
+A group trip almost always ends with someone fronting the hotel, someone else covering dinner, and a pile of half-remembered IOUs. The fair way to settle isn't "everyone pays everyone back for everything they covered" - it's the smallest number of transfers that clears every balance at once. That's what this calculator works out: add who paid what, and who it was split among, and it tells you exactly who should pay whom, and how much.
+
+This is the same approach the [Vacationist app](/features/expenses/) uses on real trips, just without a trip, an account, or a group behind it - a quick one-off for a single bill, a weekend, or anything you don't want to turn into a full trip just to settle.
+
+## Frequently asked questions
+
+### Is this calculator free?
+
+Yes, completely free, with no signup and no limit on how many people or expenses you add.
+
+### Does my data get saved or sent anywhere?
+
+No. Everything runs in your browser with plain JavaScript - nothing is sent to a server, and nothing is saved once you leave or refresh the page. If you want the numbers to stick around trip after trip, that's what [tracking the trip in Vacationist](/features/expenses/) itself is for.
+
+### Can people split a cost unevenly?
+
+Yes. Uncheck anyone who shouldn't be included in a particular expense - the amount is then divided only among the people still checked for that one cost.
+
+### Does it support multiple currencies in the same calculation?
+
+No - this standalone calculator assumes one currency for the whole calculation (set the symbol above, it's cosmetic only). The Vacationist app itself gives every expense, accommodation, flight, and transfer its own currency, converted with stored daily rates - see [expense splitting](/features/expenses/).
+
+### How is "who owes who" actually calculated?
+
+Each person's net balance is what they paid minus their share of everything they were included in. The calculator then matches the largest creditor against the largest debtor, repeating until every balance is zero - the fewest possible transfers, not "everyone pays everyone."
 
 ---
 
@@ -2622,6 +2865,8 @@ title: Vacationist vs. Splitwise - Which Is Better for Group Travel? (2026)
 # Vacationist vs. Splitwise: which is better for group travel?
 
 Short answer: if all you need is expense tracking - for roommates, couples, or everyday life - Splitwise is a mature, excellent tool. If you're planning a <em>trip</em> with a group, Vacationist covers the same expense splitting <em>plus</em> everything else the trip needs: voting on activities, a shared calendar, packing lists, and accommodation management.
+
+<a class="tool-link" href="/split-calculator/">Want the settle-up math right now, without installing anything? Open the free <strong>split calculator</strong></a>
 
 ## The comparison at a glance
 

@@ -4,12 +4,14 @@ title: Reisekosten fair teilen - der komplette Guide (2026)
 description: Der komplette Guide zur Kostenteilung in der Gruppe: was als gemeinsam zählt, faire Methoden bei ungleichen Situationen, Tracking-Systeme - und Abrechnen ohne Peinlichkeit.
 lang: de
 published: 2026-07-21
-updated: 2026-09-06
+updated: 2026-12-15
 ---
 
 # Reisekosten fair teilen (und Freunde bleiben)
 
 Mehr Freundschaften werden durch 40 € ungeklärtes Reisegeld strapaziert als durch 4.000 € gut erfasstes Geld. Der Betrag war nie das Problem - die Unklarheit ist es. Dieser Guide behandelt das ganze System: was als gemeinsam zählt, wie man fair teilt, wenn die Umstände unterschiedlich sind, wie man trackt, ohne einen tabellenkalkulationsförmigen Zweitjob zu haben, und wie man abrechnet, solange sich alle noch gern an die Reise erinnern.
+
+<a class="tool-link" href="/de/split-calculator/">Willst du die Abrechnung sofort durchrechnen, ohne etwas zu installieren? Zum kostenlosen <strong>Reisekosten-Rechner</strong></a>
 
 ## Die drei Gespräche, bevor irgendjemand irgendetwas zahlt
 
