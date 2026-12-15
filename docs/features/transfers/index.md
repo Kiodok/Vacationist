@@ -4,7 +4,7 @@ title: Group Transfer Planner - Flights, Cars & Tickets | Vacationist
 description: Plan every leg of a group trip - vote on flights, manage rental cars and public transport, and keep every ticket and boarding pass with the trip.
 lang: en
 published: 2026-09-03
-updated: 2026-09-08
+updated: 2026-12-15
 ---
 
 # Getting there, sorted - flights, cars, trains, and tickets.
@@ -31,7 +31,7 @@ Everything that has a date lands on the shared trip calendar automatically, so t
 
 A boarding pass is useless in a group chat from three weeks ago. In Vacationist, tickets live on the transfer:
 
-- **Flight tickets and boarding passes** - one per passenger, per flight. You upload your own, or the organizer uploads on your behalf if they did the booking. Replace it anytime the airline reissues one.
+- **Flight tickets and boarding passes** - one per passenger, per flight leg. A round-trip keeps its outbound and return ticket numbers separately, so nobody mixes up which boarding pass is for which leg. You upload your own, or the organizer uploads on your behalf if they did the booking. Replace it anytime the airline reissues one.
 - **Public transport tickets** - any trip member can add the group's train or coach tickets to the journey card, so the person holding the booking isn't the only one who can pull it up at the barrier.
 
 Uploaded tickets go into private, access-controlled storage - only your trip's members can open them, and only the person who uploaded a ticket (or the trip organizer) can replace or remove it. Images and PDFs up to 10 MB.

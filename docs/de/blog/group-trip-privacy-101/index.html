@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Analytics: gated behind opt-in consent (Consent Mode v2). See marketing/site/consent.js -->
+  <script defer src="/assets/consent.js"></script>
+  <!-- Funnel tracking (page visits, outbound CTA clicks): also consent-gated. See marketing/site/track.js -->
+  <script defer src="/assets/track.js"></script>
+
+  <title>Privatsphäre bei Gruppenreisen 101: Wer sieht was</title>
+  <meta name="description" content="Stimmen, Chat, Ausgaben, Gast-Links: Wer bei Vacationist was sehen kann, und was ein Einladungslink wirklich zeigt, bevor jemand beitritt.">
+  <meta name="keywords" content="Privatsphäre Gruppenreise, ist meine Reise App privat, wer sieht meine Reisedaten, Gruppenchat Privatsphäre Reise App">
+
+  <link rel="canonical" href="https://vacationist.app/de/blog/group-trip-privacy-101/">
+  <link rel="alternate" hreflang="en" href="https://vacationist.app/blog/group-trip-privacy-101/">
+  <link rel="alternate" hreflang="de" href="https://vacationist.app/de/blog/group-trip-privacy-101/">
+  <link rel="alternate" hreflang="x-default" href="https://vacationist.app/blog/group-trip-privacy-101/">
+
+  <link rel="alternate" type="application/rss+xml" title="Vacationist Blog" href="https://vacationist.app/de/blog/feed.xml">
+  <link rel="alternate" type="text/plain" title="llms.txt" href="https://vacationist.app/llms.txt">
+  <link rel="alternate" type="text/markdown" href="https://vacationist.app/de/blog/group-trip-privacy-101/index.md">
+  <meta property="og:title" content="Privatsphäre bei Gruppenreisen 101: Wer sieht was">
+  <meta property="og:description" content="Stimmen, Chat, Ausgaben, Gast-Links: Wer bei Vacationist was sehen kann, und was ein Einladungslink wirklich zeigt, bevor jemand beitritt.">
+  <meta property="og:url" content="https://vacationist.app/de/blog/group-trip-privacy-101/">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-15">
+  <meta property="article:modified_time" content="2026-12-15">
+  <meta property="og:image" content="https://vacationist.app/assets/og/de-blog-group-trip-privacy-101.png">
+  <meta property="og:site_name" content="Vacationist">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Privatsphäre bei Gruppenreisen 101: Wer sieht was">
+  <meta name="twitter:description" content="Stimmen, Chat, Ausgaben, Gast-Links: Wer bei Vacationist was sehen kann, und was ein Einladungslink wirklich zeigt, bevor jemand beitritt.">
+  <meta name="twitter:image" content="https://vacationist.app/assets/og/de-blog-group-trip-privacy-101.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Privatsphäre bei Gruppenreisen 101: Wer sieht was",
+    "description": "Stimmen, Chat, Ausgaben, Gast-Links: Wer bei Vacationist was sehen kann, und was ein Einladungslink wirklich zeigt, bevor jemand beitritt.",
+    "url": "https://vacationist.app/de/blog/group-trip-privacy-101/",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://vacationist.app/de/blog/group-trip-privacy-101/"
+    },
+    "speakable": {
+      "@type": "SpeakableSpecification",
+      "cssSelector": [
+        ".lede"
+      ]
+    },
+    "datePublished": "2026-12-15",
+    "dateModified": "2026-12-15",
+    "citation": [
+      {
+        "@type": "CreativeWork",
+        "name": "NIST FIPS 197 - Advanced Encryption Standard",
+        "url": "https://csrc.nist.gov/pubs/fips/197/final"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "DSGVO Art. 32 - Sicherheit der Verarbeitung",
+        "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/deu"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "DSGVO Art. 17 - Recht auf Löschung",
+        "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/deu"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "Supabase - Verfügbare Regionen",
+        "url": "https://supabase.com/docs/guides/platform/regions"
+      }
+    ],
+    "inLanguage": "de",
+    "author": {
+      "@type": "Person",
+      "@id": "https://vacationist.app/about/#gary-lude",
+      "name": "Gary Lude",
+      "url": "https://vacationist.app/about/",
+      "jobTitle": "Founder and developer",
+      "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "CH"
+      }
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Vacationist",
+      "url": "https://vacationist.app/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://vacationist.app/favicon.svg"
+      }
+    },
+    "image": "https://vacationist.app/assets/og/de-blog-group-trip-privacy-101.png"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Startseite",
+        "item": "https://vacationist.app/de/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Blog",
+        "item": "https://vacationist.app/de/blog/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Privatsphäre bei Gruppenreisen 101",
+        "item": "https://vacationist.app/de/blog/group-trip-privacy-101/"
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Kann jemand meine Stimme sehen, bevor er selbst abgestimmt hat?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ja, die Abstimmung ist in beide Richtungen transparent. Vacationist versteckt Stimmen absichtlich nicht bis alle abgestimmt haben, denn genau das erlaubt der Gruppe, einen echten Einwand (Gruppen-Blocker) früh zu erkennen, statt erst, nachdem eine Entscheidung schon feststeht."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Gibt ein Einladungslink meine Reise an jeden preis, der die URL bekommt?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Ein noch nicht geöffneter Link zeigt nur eine einfache Vorschau (Reisename und Termine), bevor jemand entscheidet, ob er beitritt, nicht den Reiseplan, nicht die Mitgliederliste und keine Ausgaben oder Dokumente. Trotzdem gilt: einen Einladungslink wie jeden teilbaren Link behandeln und nur an Personen schicken, die wirklich zur Reise sollen, denn das Annehmen gibt vollen Mitgliederzugriff."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Kann der Organisator noch sehen, was ich hinzugefügt habe, wenn ich die Reise verlasse?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Inhalte, die du als Mitglied hinzugefügt hast (abgegebene Stimmen, gesendete Nachrichten, erfasste Ausgaben), bleiben Teil der gemeinsamen Reise-Historie für die verbleibenden Mitglieder, genauso wie bei einem gemeinsamen Dokument oder einer Tabelle, die du verlassen hast. Was sofort endet, ist dein eigener zukünftiger Zugriff, und getrennt davon kannst du eine dem Organisator erteilte Dokumenten-Freigabe jederzeit widerrufen, unabhängig von deiner Mitgliedschaft."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Ist das alles DSGVO-konform?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Die Verschlüsselung sensibler Felder sowie selbst kontrollierter, widerrufbarer Zugriff sind genau die Maßnahmen, die die DSGVO in Artikel 32 als geeignet zum Schutz personenbezogener Daten nennt, und Artikel 17 gibt EU-Bürger:innen das Recht auf Löschung ihrer Daten. Die Kontolöschung bei Vacationist erfüllt das unabhängig vom Wohnsitz. Reisedaten liegen auf Supabase-Infrastruktur in der Schweiz (Zürich), unter Schweizer Datenschutzrecht. Siehe Quellen unten."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts/inter-face.css">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-logo" href="/de/">
+    <svg class="nav-logo-icon" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs><radialGradient id="nlg" cx="42%" cy="38%" r="72%"><stop offset="0%" stop-color="#6C63FF"/><stop offset="100%" stop-color="#18162D"/></radialGradient></defs>
+      <rect width="512" height="512" fill="url(#nlg)" rx="96"/>
+      <path d="M 108 108 L 256 366 L 404 108" stroke="#fff" stroke-width="72" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="256" cy="366" r="52" fill="#6C63FF"/><circle cx="256" cy="366" r="22" fill="#fff"/>
+    </svg>
+    Vacationist
+  </a>
+  <div class="nav-links">
+    <a href="/de/features/">Funktionen</a>
+    <a href="/de/blog/">Blog</a>
+    <a href="https://web.vacationist.app" class="nav-cta-web" target="_blank" rel="noopener noreferrer">🌐 Web-App</a>
+    <a href="#get-app" class="nav-cta">App holen</a>
+    <span class="lang-pair" aria-label="Sprache"><span class="lp-on">DE</span><a href="/blog/group-trip-privacy-101/" title="English version">EN</a></span>
+  </div>
+</nav>
+
+<main class="page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/de/">Startseite</a> <span class="crumb-sep">/</span> <a href="/de/blog/">Blog</a> <span class="crumb-sep">/</span> <span aria-current="page">Privatsphäre bei Gruppenreisen 101</span></nav>
+  <article class="article">
+    <p class="article-meta">Aktualisiert <time datetime="2026-12-15">2026-12-15</time></p>
+<h1 id="privatsphäre-bei-gruppenreisen-101-wer-sieht-eigentlich-was">Privatsphäre bei Gruppenreisen 101: Wer sieht eigentlich was</h1>
+<p class="lede">„Ist das sicher, das in die App einzutragen?" kommt bei fast jeder Gruppenreise auf, meistens wegen Pässen. Doch das ist die falsch gestellte Frage. Die eigentliche Frage ist, wer deine Stimme sieht, deine Nachricht, deinen Anteil am Abendessen von gestern, und ob ein Link, den du verschickst, bevor überhaupt jemand beigetreten ist, mehr preisgibt, als du vorhattest. Hier die konkrete Antwort für Vacationist, Punkt für Punkt.</p><h2 id="deine-stimme-ist-für-die-gruppe-sichtbar-nicht-anonym">Deine Stimme ist für die Gruppe sichtbar, nicht anonym</h2>
+<p>Vacationists fünfstufiges Aktivitäten-Voting (Muss sein, Gefällt mir, Offen, Auslassen, Gruppen-Blocker) ist für jedes Mitglied der Reise sichtbar, bewusst so gestaltet, jederzeit, auch während die Abstimmung noch läuft. Das ist eine bewusste Entscheidung, keine Lücke: Stimmen bis zu einem großen Reveal zu verstecken, klingt zwar privater, ermöglicht aber genau die Art von passiv-aggressiver Planung, die man vermeiden will, wenn jemand still jeden Vorschlag ablehnt und niemand weiß warum. Sichtbares Voting ist das, was die Stimme <strong>Gruppen-Blocker</strong> zu einem Frühwarnsystem macht statt zu einem heimlichen Veto. Siehe <a href="/de/features/voting/">wie das Aktivitäten-Voting funktioniert</a>.</p>
+<p>Was tatsächlich privat bleibt: Niemand außerhalb der Reise sieht jemals eine Stimme. Verlässt du die Reise, verlierst du den Zugriff auf diese Stimmen zusammen mit allem anderen.</p>
+<h2 id="der-chat-wird-verschlüsselt-gespeichert-und-bleibt-auf-die-reise-beschränkt">Der Chat wird verschlüsselt gespeichert und bleibt auf die Reise beschränkt</h2>
+<p>Nachrichten im Reise-Chat werden in der Datenbank verschlüsselt gespeichert (AES-256), mit demselben Standard, den Vacationist auch für Pass- und Ausweisangaben nutzt. Nur aktuelle Mitglieder genau dieser Reise können den Verlauf lesen, und es gibt kein „ganzen Chatverlauf exportieren&quot;, wie es bei einem weitergeleiteten Screenshot in einer allgemeinen Messenger-App möglich wäre. Siehe <a href="/de/features/chat/">wie der Reise-Chat funktioniert</a>.</p>
+<h2 id="was-ein-gast-sieht-bevor-er-mitglied-wird">Was ein Gast sieht, bevor er Mitglied wird</h2>
+<p>Wer einen Einladungslink bekommt, kann einer Reise beitreten und mitmachen (abstimmen, Ausgaben eintragen, Punkte auf der Liste abhaken), ganz ohne Konto, als Gast. Zwei verschiedene Dinge werden hier leicht vermischt:</p>
+<ul>
+<li><strong>Was der Link zeigt, bevor jemand draufklickt.</strong> Ein noch nicht geöffneter Einladungslink gibt kaum etwas preis, gerade genug für eine Vorschau (Reisename, Termine), bevor sich jemand zum Beitritt entscheidet. Er zeigt weder die Mitgliederliste noch den Reiseplan noch irgendwelche Dokumente einer Person, die ihn nie öffnet.</li>
+<li><strong>Was ein Gast nach dem Beitritt sieht.</strong> Einmal drin, sieht ein Gast dasselbe wie jedes andere Reisemitglied: den Plan, die Stimmen, die Ausgaben, den Chat. Gastzugang bedeutet, den Kontoerstellungs-Schritt zu überspringen, keine eingeschränkte Sichtbarkeitsstufe. Soll jemand bestimmtes von etwas ausgeschlossen bleiben, lautet die ehrliche Antwort: diese Person nicht zu dieser Reise einladen, eine Teil-Sichtbarkeit gibt es nicht.</li>
+</ul>
+<h2 id="ausgaben-sind-für-die-gruppe-sichtbar-dokumente-nicht">Ausgaben sind für die Gruppe sichtbar, Dokumente nicht</h2>
+<p>Genau hier zieht Vacationist bewusst eine klare Grenze. Jede Ausgabe, jede Aufteilung, jeder Saldo ist für jedes Reisemitglied sichtbar, denn genau diese Transparenz ist der Sinn gemeinsamer Kostenerfassung, und es gibt keine Möglichkeit, eine Ausgabe zu erfassen, die die Gruppe nicht sieht. <a href="/de/features/travel-documents/">Reisedokumente</a> sind das Gegenteil: verschlüsselt, standardmäßig nur für die besitzende Person sichtbar, und nur über eine temporäre, widerrufbare Freigabe mit dem Organisator teilbar, die diese Person selbst erstellt. Die ausführliche Erklärung steht im <a href="/de/blog/travel-document-safety-guide/">Leitfaden zur sicheren Dokumentenfreigabe</a>, hier wird das bewusst nicht wiederholt.</p>
+<h2 id="eine-reise-zu-verlassen-beendet-den-zugriff-auch-wirklich">Eine Reise zu verlassen beendet den Zugriff auch wirklich</h2>
+<p>Bei einem geteilten Fotoalbum oder einem langjährigen Gruppenchat gibt es keinen sauberen Ausstieg: Kopien von allem, was du je geteilt hast, bleiben auf jedem Gerät, das sie je empfangen hat. Verlässt du eine Reise bei Vacationist, endet dein Zugriff auf die Stimmen, den Chat, die Ausgaben und die Listen dieser Reise sofort. Eine temporäre Dokumenten-Freigabe, die du erteilt hast, ist davon unberührt (die wird separat verwaltet, und du kannst sie jederzeit widerrufen, unabhängig von deiner Mitgliedschaft).</p>
+<h2 id="ein-schneller-check-für-die-eigene-reise">Ein schneller Check für die eigene Reise</h2>
+<p>Bevor du einen Einladungslink weiterschickst oder etwas zu einer Reise hinzufügst, frag dich: Wäre es mir recht, wenn jedes aktuelle Mitglied das sieht, dauerhaft, solange es bei der Reise dabei ist? Bei Stimmen, Chat und Ausgaben lautet die ehrliche Antwort immer Ja, dafür sind diese Funktionen da. Für alles, was eine härtere Grenze braucht (ein Dokument, ein einzelnes privates Anliegen), gibt es genau dafür den <a href="/de/features/travel-documents/">temporären Organisator-Zugriff</a> und den sofortigen Entzug beim Verlassen der Reise.</p>
+<div class="cta-band" id="get-app">
+  <h3>Plane deine nächste Gruppenreise mit Vacationist</h3>
+  <p>Über Aktivitäten abstimmen, Kosten teilen und Belege anhängen und alle auf dem gleichen Stand halten - kostenlos, ohne Werbung, und Freunde machen ohne Konto mit. Verfügbar für iOS, Android und im Web.</p>
+  <div class="cta-actions">
+    <a class="btn-white" href="https://play.google.com/store/apps/details?id=com.vacationist.mobile" target="_blank" rel="noopener noreferrer">Bei Google Play laden</a>
+    <a class="btn-white" href="https://apps.apple.com/us/app/vacationist/id6800049398" target="_blank" rel="noopener noreferrer">Im App Store laden</a>
+    <a class="btn-outline" href="https://web.vacationist.app" target="_blank" rel="noopener noreferrer">Web-App öffnen</a>
+  </div>
+</div><h2 id="häufige-fragen">Häufige Fragen</h2>
+<h3 id="kann-jemand-meine-stimme-sehen-bevor-er-selbst-abgestimmt-hat">Kann jemand meine Stimme sehen, bevor er selbst abgestimmt hat?</h3>
+<p>Ja, die Abstimmung ist in beide Richtungen transparent. Vacationist versteckt Stimmen absichtlich nicht bis alle abgestimmt haben, denn genau das erlaubt der Gruppe, einen echten Einwand (Gruppen-Blocker) früh zu erkennen, statt erst, nachdem eine Entscheidung schon feststeht.</p>
+<h3 id="gibt-ein-einladungslink-meine-reise-an-jeden-preis-der-die-url-bekommt">Gibt ein Einladungslink meine Reise an jeden preis, der die URL bekommt?</h3>
+<p>Ein noch nicht geöffneter Link zeigt nur eine einfache Vorschau (Reisename und Termine), bevor jemand entscheidet, ob er beitritt, nicht den Reiseplan, nicht die Mitgliederliste und keine Ausgaben oder Dokumente. Trotzdem gilt: einen Einladungslink wie jeden teilbaren Link behandeln und nur an Personen schicken, die wirklich zur Reise sollen, denn das Annehmen gibt vollen Mitgliederzugriff.</p>
+<h3 id="kann-der-organisator-noch-sehen-was-ich-hinzugefügt-habe-wenn-ich-die-reise-verlasse">Kann der Organisator noch sehen, was ich hinzugefügt habe, wenn ich die Reise verlasse?</h3>
+<p>Inhalte, die du als Mitglied hinzugefügt hast (abgegebene Stimmen, gesendete Nachrichten, erfasste Ausgaben), bleiben Teil der gemeinsamen Reise-Historie für die verbleibenden Mitglieder, genauso wie bei einem gemeinsamen Dokument oder einer Tabelle, die du verlassen hast. Was sofort endet, ist dein eigener zukünftiger Zugriff, und getrennt davon kannst du eine dem Organisator erteilte Dokumenten-Freigabe jederzeit widerrufen, unabhängig von deiner Mitgliedschaft.</p>
+<h3 id="ist-das-alles-dsgvo-konform">Ist das alles DSGVO-konform?</h3>
+<p>Die Verschlüsselung sensibler Felder sowie selbst kontrollierter, widerrufbarer Zugriff sind genau die Maßnahmen, die die DSGVO in Artikel 32 als geeignet zum Schutz personenbezogener Daten nennt, und Artikel 17 gibt EU-Bürger:innen das Recht auf Löschung ihrer Daten. Die Kontolöschung bei Vacationist erfüllt das unabhängig vom Wohnsitz. Reisedaten liegen auf Supabase-Infrastruktur in der Schweiz (Zürich), unter Schweizer Datenschutzrecht. Siehe Quellen unten.</p>
+<h2 id="quellen">Quellen</h2>
+<ul>
+<li><a href="https://csrc.nist.gov/pubs/fips/197/final">NIST FIPS 197 - Advanced Encryption Standard</a>: der US-Bundesstandard, der AES-256 definiert, den oben beschriebenen Verschlüsselungsalgorithmus.</li>
+<li><a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj/deu">DSGVO Art. 32 - Sicherheit der Verarbeitung</a>: nennt „die Pseudonymisierung und Verschlüsselung personenbezogener Daten&quot; als geeignete Sicherheitsmaßnahme.</li>
+<li><a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj/deu">DSGVO Art. 17 - Recht auf Löschung</a>: die rechtliche Grundlage für Konto- und Datenlöschung.</li>
+<li><a href="https://supabase.com/docs/guides/platform/regions">Supabase - Verfügbare Regionen</a>: bestätigt die Region Zentraleuropa (Zürich), in der Reisedaten gespeichert werden.</li>
+</ul>
+
+  </article>
+
+<section class="related">
+  <h2 class="related-heading">Weiterlesen</h2>
+  <div class="related-grid">
+    <a class="related-card" href="/de/blog/travel-document-safety-guide/">
+      <span class="related-title">Reisedokumente sicher teilen</span>
+      <span class="related-desc">Der übliche Weg, wie Gruppenreisen Reisedokumente teilen - Chat-Screenshots, Fotoalben - ist der unsicherste. So funktioniert Verschlüsselung „at rest&quot; wirklich, und so macht man es richtig.</span>
+    </a>
+    <a class="related-card" href="/de/features/travel-documents/">
+      <span class="related-title">Reisedokumente</span>
+      <span class="related-desc">Reisepässe, Ausweise und Reisedokumente verschlüsselt speichern, gesichert durch eine biometrische Sperre auf deinem Gerät. Dem Organisator temporären Zugriff gewähren - und jederzeit widerrufen.</span>
+    </a>
+    <a class="related-card" href="/de/features/chat/">
+      <span class="related-title">Gruppenchat</span>
+      <span class="related-desc">Ein eigener, verschlüsselt gespeicherter Chat pro Reise, direkt neben dem Plan statt in einem parallelen WhatsApp-Thread.</span>
+    </a>
+    <a class="related-card" href="/de/use-cases/family-reunion-planner/">
+      <span class="related-title">Familientreffen planen</span>
+      <span class="related-desc">Plane ein Familientreffen ohne vierzig Gruppen-SMS am Tag. Lade jede Generation mit einem Link ein, teile Kosten nach Haushalt und stimme über Aktivitäten für alle ab.</span>
+    </a>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-logo">Vacationist</span>
+      <p>Der kostenlose Gruppenreise-Planer - über Aktivitäten abstimmen, Kosten teilen und Belege anhängen, Listen gemeinsam führen.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Produkt</h4>
+      <a href="/de/features/">Alle Funktionen</a>
+      <a href="/de/features/voting/">Aktivitäten-Voting</a>
+      <a href="/de/features/expenses/">Kosten teilen</a>
+      <a href="/de/features/shopping-lists/">Gemeinsame Listen</a>
+      <a href="/de/features/travel-documents/">Reisedokumente</a>
+      <a href="/de/features/transfers/">Transfers &amp; Flüge</a>
+      <a href="/de/features/analytics/">Reisekosten &amp; Analyse</a>
+      <a href="/de/features/offline/">Offline-Modus</a>
+      <a href="/de/features/chat/">Gruppenchat</a>
+      <a href="/de/use-cases/">Anwendungsfälle</a>
+      <a href="/de/use-cases/bachelorette-party-planner/">Junggesellinnenabschied planen</a>
+      <a href="/de/use-cases/van-life-trip-planner/">Van-Life-Reiseplaner</a>
+    </div>
+    <div class="footer-col">
+      <h4>Vergleiche</h4>
+      <a href="/de/vs/">Alle Vergleiche</a>
+      <a href="/de/vs/splitwise/">Vacationist vs. Splitwise</a>
+      <a href="/de/vs/wanderlog/">Vacationist vs. Wanderlog</a>
+      <a href="/de/alternatives/">Alle Alternativen</a>
+      <a href="/de/alternatives/splitwise/">Splitwise-Alternativen</a>
+      <a href="/de/alternatives/wanderlog/">Wanderlog-Alternativen</a>
+    </div>
+    <div class="footer-col">
+      <h4>Ressourcen</h4>
+      <a href="/de/blog/">Blog</a>
+      <a href="/de/blog/how-to-plan-a-group-trip/">Gruppenreise-Planungs-Guide</a>
+      <a href="/de/blog/best-group-travel-apps-2026/">Beste Gruppenreise-Apps</a>
+      <a href="/de/blog/how-to-split-travel-expenses/">Reisekosten-Guide</a>
+      <a href="/de/pricing/">Preise</a>
+      <a href="/de/about/">Über Vacationist</a>
+      <a href="/llms.txt">llms.txt</a>
+    </div>
+    <div class="footer-col">
+      <h4>Rechtliches</h4>
+      <a href="/de/privacy-policy/">Datenschutz</a>
+      <a href="/de/terms-of-service/">Nutzungsbedingungen</a>
+      <a href="/de/impressum/">Impressum</a>
+      <a href="/de/delete-account/">Konto löschen</a>
+      <a href="#cookie-settings">Cookie-Einstellungen</a>
+      <a href="mailto:meetdeep.de@gmail.com">Kontakt</a>
+    </div>
+  </div>
+  <div class="footer-copy">© 2026 Vacationist · Gary Lude, Schweiz</div>
+</footer>
+
+</body>
+</html>

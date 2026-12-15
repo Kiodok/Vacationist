@@ -4,7 +4,7 @@ title: Über Reise-Aktivitäten abstimmen - Gruppenentscheidungen, die funktioni
 description: Vacationists fünfstufige Aktivitäten-Abstimmung lässt die ganze Gruppe entscheiden - Muss sein, Gefällt mir, Offen, Auslassen oder Gruppen-Blocker. Schluss mit endlosen Chat-Debatten.
 lang: de
 published: 2026-07-21
-updated: 2026-09-20
+updated: 2026-12-15
 ---
 
 # Über Aktivitäten abstimmen. Schluss mit dem Streit im Gruppenchat.

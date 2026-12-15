@@ -6,7 +6,7 @@ lang: en
 type: feature
 schema: WebPage
 date: 2026-09-06
-updated: 2026-09-08
+updated: 2026-12-15
 altPath: /de/features/analytics/
 keywords: travel spending tracker, trip cost calculator, group trip budget tracker, my share of trip costs, travel expense analytics
 related: /features/expenses/, /features/transfers/, /use-cases/corporate-offsite-planner/
@@ -30,7 +30,7 @@ The trip overview has a **Trip costs** card that fills in as bookings and expens
 
 ### Every trip you've taken
 
-The **Analytics** tab, in the app's main navigation, answers the bigger question: what have group trips cost *you*? It lists every trip you're part of with your personal share of its cost, grouped by year, so you can see that 2026 was the expensive one and why.
+The **Analytics** tab, in the app's main navigation, answers the bigger question: what have group trips cost *you*? It lists every trip you're part of with your personal share of its cost, grouped by year, so you can see that 2026 was the expensive one and why. Each year's actual total also shows an **estimated-budget figure** alongside it - every trip's per-person budget for that year, added up - so you can compare what you actually spent against what you'd planned to.
 
 ## How "your share" is worked out
 

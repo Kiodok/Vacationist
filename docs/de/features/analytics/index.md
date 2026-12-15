@@ -4,7 +4,7 @@ title: Reisekosten-Tracker - Dein Anteil an jeder Reise | Vacationist
 description: Sehen, was jede Reise wirklich kostet - eine laufende Reise-Summe gegen dein Budget, plus dein eigener Anteil über alle Reisen, in deiner Währung. Kostenlos.
 lang: de
 published: 2026-09-06
-updated: 2026-09-08
+updated: 2026-12-15
 ---
 
 # Was hat mich die Reise eigentlich gekostet?
@@ -24,7 +24,7 @@ Die Reiseübersicht hat eine **Reisekosten**-Karte, die sich füllt, während Bu
 
 ### Jede Reise, die du gemacht hast
 
-Der **Analyse**-Tab in der Hauptnavigation der App beantwortet die größere Frage: Was haben Gruppenreisen *dich* gekostet? Er listet jede Reise, an der du beteiligt bist, mit deinem persönlichen Kostenanteil, nach Jahr gruppiert - so siehst du, dass 2026 das teure Jahr war, und warum.
+Der **Analyse**-Tab in der Hauptnavigation der App beantwortet die größere Frage: Was haben Gruppenreisen *dich* gekostet? Er listet jede Reise, an der du beteiligt bist, mit deinem persönlichen Kostenanteil, nach Jahr gruppiert - so siehst du, dass 2026 das teure Jahr war, und warum. Neben der tatsächlichen Summe jedes Jahres steht zusätzlich ein **geschätzter Budgetwert**: die Pro-Person-Budgets aller Reisen dieses Jahres zusammengerechnet, damit du siehst, wie die tatsächlichen Ausgaben zur ursprünglichen Planung passen.
 
 ## Wie „dein Anteil" berechnet wird
 

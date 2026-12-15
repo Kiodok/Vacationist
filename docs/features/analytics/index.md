@@ -4,7 +4,7 @@ title: Trip Cost Tracker - Your Share of Every Trip | Vacationist
 description: See what every trip actually costs - a live per-trip total against your budget, plus your own share across all your trips, converted to your currency. Free.
 lang: en
 published: 2026-09-06
-updated: 2026-09-08
+updated: 2026-12-15
 ---
 
 # What did the trip actually cost me?
@@ -24,7 +24,7 @@ The trip overview has a **Trip costs** card that fills in as bookings and expens
 
 ### Every trip you've taken
 
-The **Analytics** tab, in the app's main navigation, answers the bigger question: what have group trips cost *you*? It lists every trip you're part of with your personal share of its cost, grouped by year, so you can see that 2026 was the expensive one and why.
+The **Analytics** tab, in the app's main navigation, answers the bigger question: what have group trips cost *you*? It lists every trip you're part of with your personal share of its cost, grouped by year, so you can see that 2026 was the expensive one and why. Each year's actual total also shows an **estimated-budget figure** alongside it - every trip's per-person budget for that year, added up - so you can compare what you actually spent against what you'd planned to.
 
 ## How "your share" is worked out
 

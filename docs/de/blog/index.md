@@ -3,11 +3,12 @@ url: https://vacationist.app/de/blog/
 title: Vacationist Blog - Guides für Gruppenreisen
 description: Praktische Guides rund um Gruppenreisen: Planung, Kostenteilung, Abstimmungen und Koordination - auf Deutsch und Englisch.
 lang: de
-updated: 2026-09-08
+updated: 2026-12-15
 ---
 
 # Vacationist Blog - Guides für Gruppenreisen
 
+- [Privatsphäre bei Gruppenreisen 101: Wer sieht was](https://vacationist.app/de/blog/group-trip-privacy-101/) - Stimmen, Chat, Ausgaben, Gast-Links: Wer bei Vacationist was sehen kann, und was ein Einladungslink wirklich zeigt, bevor jemand beitritt.
 - [Belege & Ausgabenberichte für Gruppenreisen - der Guide](https://vacationist.app/de/blog/group-trip-receipts-and-expense-reports/) - Wie ihr auf einer Gruppenreise jeden Beleg behaltet, Kosten fair teilt und pro Person einen Bericht erzeugt, den ihr wirklich einreichen könnt.
 - [Musst du dein Passfoto wirklich in den Gruppenchat schicken?](https://vacationist.app/de/blog/travel-document-safety-guide/) - Der übliche Weg, wie Gruppenreisen Reisedokumente teilen - Chat-Screenshots, Fotoalben - ist der unsicherste. So funktioniert Verschlüsselung „at rest" wirklich, und so macht man es richtig.
 - [Reisekosten fair teilen - der komplette Guide (2026)](https://vacationist.app/de/blog/how-to-split-travel-expenses/) - Der komplette Guide zur Kostenteilung in der Gruppe: was als gemeinsam zählt, faire Methoden bei ungleichen Situationen, Tracking-Systeme - und Abrechnen ohne Peinlichkeit.

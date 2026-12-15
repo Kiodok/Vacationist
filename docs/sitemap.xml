@@ -109,7 +109,7 @@
   </url>
   <url>
     <loc>https://vacationist.app/blog/</loc>
-    <lastmod>2026-09-08</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/blog/"/>
@@ -165,6 +165,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/blog/group-camping-trip-planner/"/>
     <image:image>
       <image:loc>https://vacationist.app/assets/og/blog-group-camping-trip-planner.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://vacationist.app/blog/group-trip-privacy-101/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/blog/group-trip-privacy-101/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vacationist.app/de/blog/group-trip-privacy-101/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/blog/group-trip-privacy-101/"/>
+    <image:image>
+      <image:loc>https://vacationist.app/assets/og/blog-group-trip-privacy-101.png</image:loc>
     </image:image>
   </url>
   <url>
@@ -289,7 +301,7 @@
   </url>
   <url>
     <loc>https://vacationist.app/de/blog/</loc>
-    <lastmod>2026-09-08</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/blog/"/>
@@ -345,6 +357,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/blog/group-camping-trip-planner/"/>
     <image:image>
       <image:loc>https://vacationist.app/assets/og/de-blog-group-camping-trip-planner.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://vacationist.app/de/blog/group-trip-privacy-101/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/blog/group-trip-privacy-101/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vacationist.app/de/blog/group-trip-privacy-101/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/blog/group-trip-privacy-101/"/>
+    <image:image>
+      <image:loc>https://vacationist.app/assets/og/de-blog-group-trip-privacy-101.png</image:loc>
     </image:image>
   </url>
   <url>
@@ -409,7 +433,7 @@
   </url>
   <url>
     <loc>https://vacationist.app/de/features/</loc>
-    <lastmod>2026-09-20</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/features/"/>
@@ -421,7 +445,7 @@
   </url>
   <url>
     <loc>https://vacationist.app/de/features/analytics/</loc>
-    <lastmod>2026-09-08</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/features/analytics/"/>
@@ -429,6 +453,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/features/analytics/"/>
     <image:image>
       <image:loc>https://vacationist.app/assets/og/de-features-analytics.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://vacationist.app/de/features/chat/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/features/chat/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vacationist.app/de/features/chat/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/features/chat/"/>
+    <image:image>
+      <image:loc>https://vacationist.app/assets/og/de-features-chat.png</image:loc>
     </image:image>
   </url>
   <url>
@@ -469,7 +505,7 @@
   </url>
   <url>
     <loc>https://vacationist.app/de/features/transfers/</loc>
-    <lastmod>2026-09-08</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/features/transfers/"/>
@@ -493,7 +529,7 @@
   </url>
   <url>
     <loc>https://vacationist.app/de/features/voting/</loc>
-    <lastmod>2026-09-20</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/features/voting/"/>
@@ -718,7 +754,7 @@
   </url>
   <url>
     <loc>https://vacationist.app/features/</loc>
-    <lastmod>2026-09-08</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/features/"/>
@@ -730,7 +766,7 @@
   </url>
   <url>
     <loc>https://vacationist.app/features/analytics/</loc>
-    <lastmod>2026-09-08</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/features/analytics/"/>
@@ -738,6 +774,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/features/analytics/"/>
     <image:image>
       <image:loc>https://vacationist.app/assets/og/features-analytics.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://vacationist.app/features/chat/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/features/chat/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vacationist.app/de/features/chat/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/features/chat/"/>
+    <image:image>
+      <image:loc>https://vacationist.app/assets/og/features-chat.png</image:loc>
     </image:image>
   </url>
   <url>
@@ -778,7 +826,7 @@
   </url>
   <url>
     <loc>https://vacationist.app/features/transfers/</loc>
-    <lastmod>2026-09-08</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/features/transfers/"/>
@@ -802,7 +850,7 @@
   </url>
   <url>
     <loc>https://vacationist.app/features/voting/</loc>
-    <lastmod>2026-09-08</lastmod>
+    <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/features/voting/"/>

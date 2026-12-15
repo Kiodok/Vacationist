@@ -92,6 +92,7 @@ window.VACATIONIST_I18N = {
   'feat.4.href': './features/transfers/',
   'feat.5.href': './features/travel-documents/',
   'feat.6.href': './features/',
+  'feat.7.href': './features/chat/',
   'feat.8.href': './blog/group-trip-receipts-and-expense-reports/',
   'feat.more.label': 'Also worth a look',
   'feat.more.analytics': 'Trip costs & analytics',
@@ -192,6 +193,8 @@ window.VACATIONIST_I18N = {
   'faq.11.a': 'Yes. Cached trip data stays available, and changes you make offline - votes, expenses, checked-off list items - are queued and sync automatically once you\'re back online, for up to a week without a connection.',
   'faq.12.q': 'What\'s the difference between Vacationist and Splitwise?',
   'faq.12.a': 'Splitwise is a mature, focused expense-splitting app for ongoing shared costs like roommates or couples. Vacationist covers expense splitting too, plus activity voting, shared packing lists, transfer and flight management, encrypted travel documents, and no-account guest joins - built specifically for planning a group trip, not everyday shared finances.',
+  'faq.13.q': 'If I join as a guest, do I have to create an account eventually?',
+  'faq.13.a': 'No - you can stay a guest for the whole trip, voting, adding expenses, and checking off lists with no account at all. If you later decide to create a full account, everything you\'ve already added carries over; nothing is lost in the switch, and a trip isn\'t locked to one organizer either - any member can be promoted to share the planning work.',
 
   // Comparison. Every cell is sourced from the /vs/ comparison pages' own tables —
   // add a row here only if it is present (and checked) in all three of them.

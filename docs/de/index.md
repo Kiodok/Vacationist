@@ -156,6 +156,9 @@ Ja. Zwischengespeicherte Reisedaten bleiben verfügbar, und Änderungen, die du 
 ### Was unterscheidet Vacationist von Splitwise?
 Splitwise ist eine ausgereifte, fokussierte App für laufende gemeinsame Kosten, etwa unter Mitbewohnern oder in einer Beziehung. Vacationist deckt Kostenteilung ebenfalls ab, dazu Aktivitäten-Abstimmung, gemeinsame Packlisten, Transfer- und Flugverwaltung, verschlüsselte Reisedokumente und Gast-Beitritt ohne Konto: gebaut speziell für die Planung einer Gruppenreise, nicht für laufende gemeinsame Finanzen.
 
+### Muss ich irgendwann ein Konto erstellen, wenn ich als Gast beitrete?
+Nein, du kannst für die ganze Reise Gast bleiben: abstimmen, Ausgaben eintragen und Listenpunkte abhaken, ganz ohne Konto. Entscheidest du dich später für ein vollständiges Konto, bleibt alles erhalten, was du schon beigetragen hast, beim Wechsel geht nichts verloren. Und eine Reise ist auch nicht an eine einzige organisierende Person gebunden: jedes Mitglied kann zum Organisator ernannt werden, um die Planung mitzutragen.
+
 ## Vacationist im Vergleich.
 
 Splitwise, Wanderlog und TripIt können viel. Hier siehst du, wo eine Gruppenreise-App anders funktioniert, und wo die anderen weiterhin die bessere Wahl sind.

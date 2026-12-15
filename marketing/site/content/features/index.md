@@ -6,7 +6,7 @@ lang: en
 type: features-index
 schema: WebPage
 date: 2026-07-17
-updated: 2026-09-08
+updated: 2026-12-15
 altPath: /de/features/
 keywords: group trip planner features, group travel app features, collaborative trip planner
 related: /blog/how-to-plan-a-group-trip/, /vs/splitwise/, /vs/wanderlog/
@@ -47,13 +47,17 @@ A live per-trip cost total against your budget, plus an Analytics tab showing yo
 
 Read the whole plan, add expenses, and vote with no connection - for a week. Everything syncs when you're back online, and you're never logged out on a plane. [See how offline mode works.](/features/offline/)
 
+### [Group chat →](/features/chat/)
+
+A dedicated, encrypted-at-rest chat per trip - next to the plan it's about, not lost in a parallel WhatsApp thread. Edit or delete your own messages; organizers can moderate the rest. [See how trip chat works.](/features/chat/)
+
 ## And everything around them
 
-- **Guest access without an account** - send one link and the whole group is in. Nobody has to sign up to vote, edit lists, or be part of expenses.
+- **Guest access without an account** - send one link and the whole group is in. Nobody has to sign up to vote, edit lists, or be part of expenses. If a guest later decides to create a full account, they keep everything they've already added - nothing is lost in the switch.
+- **Multiple organizers per trip** - a trip isn't locked to one admin. Any member promoted to organizer gets full management rights, so a group can share the planning load instead of bottlenecking on one person.
 - **Real-time sync** - every vote, expense, and list change appears on everyone's device instantly.
 - **Shared trip calendar** - winning activities, accommodations, and transfers in one timeline everyone can see.
 - **Accommodation management** - collect options, vote on them, and keep confirmations where the group can find them. Each place keeps its own currency and can be flagged as a business cost.
-- **Group chat** - trip discussion next to the plan it's about, not lost in a parallel WhatsApp thread. Drafts survive switching tabs.
 - **Add an expense from your home screen** - a long-press shortcut on the app icon jumps straight to logging a cost for your active trip.
 - **Vacation tracker** - the whole trip and its spending at a glance.
 

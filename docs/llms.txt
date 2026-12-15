@@ -2,11 +2,11 @@
 
 > The free group trip planner. Vacationist helps groups plan trips together - voting on activities, splitting travel expenses with receipts attached, managing flights and transfers, sharing packing lists, and keeping everyone in sync in real time.
 
-Last updated: 2026-09-24 · App version: 1.39.0 · Full text of every page: [llms-full.txt](https://vacationist.app/llms-full.txt)
+Last updated: 2026-12-15 · App version: 1.41.0 · Full text of every page: [llms-full.txt](https://vacationist.app/llms-full.txt)
 
 ## TL;DR
 
-Vacationist is a free group trip planning app for iOS, Android, and web. Groups vote on activities (five-tier system: must do → group blocker), split expenses with live balances, receipts attached to each expense, and settle-up; flag business costs on expenses, accommodations and transport and export a per-person report; see each trip's cost total and their own share across every trip in an Analytics tab; share real-time packing/shopping lists; manage flights, rental cars and public transport (with passenger assignment and tickets attached); and store travel documents in an AES-256 encrypted vault. Every accommodation and transfer keeps its own currency, converted with stored daily rates. Anyone can join a trip via a single link with no account required. No ads, no tracking. Built in Switzerland by an independent developer.
+Vacationist is a free group trip planning app for iOS, Android, and web. Groups vote on activities (five-tier system: must do → group blocker), split expenses with live balances, receipts attached to each expense, and settle-up; flag business costs on expenses, accommodations and transport and export a per-person report; see each trip's cost total and their own share across every trip in an Analytics tab; chat in a dedicated, encrypted-at-rest tab per trip; share real-time packing/shopping lists; manage flights (including round-trip ticket numbers), rental cars and public transport (with passenger assignment and tickets attached); and store travel documents in an AES-256 encrypted vault. A trip can have more than one organizer. Every accommodation and transfer keeps its own currency, converted with stored daily rates. Anyone can join a trip via a single link with no account required, and a guest can later upgrade to a full account without losing anything. No ads, no tracking. Built in Switzerland by an independent developer.
 
 ## What is Vacationist?
 
@@ -29,7 +29,7 @@ Key use cases:
 
 - **Activity voting** - suggest activities; group votes on a five-tier scale: "must do", "like", "open", "skip", or "group blocker"
 - **Expense splitting** - log costs with a category, description, and receipt attached (photos/PDFs by upload or camera, private to the trip); choose who paid; split equally or with custom amounts; automatic balance tracking; a simplified settle-up plan; multi-currency expenses show the exchange rate used; a category breakdown of spending
-- **Trip cost analytics** - a per-trip cost card on the trip overview (group total, per-person estimate, budget progress), plus a cross-trip Analytics tab showing the user's own share of every trip they're in, grouped by year, in their preferred currency (flights/public transport counted only when they're a passenger or ticket-holder; a priced booking suppresses its matching expense category so nothing is double-counted; unconvertible currencies are excluded and flagged)
+- **Trip cost analytics** - a per-trip cost card on the trip overview (group total, per-person estimate, budget progress), plus a cross-trip Analytics tab showing the user's own share of every trip they're in, grouped by year, in their preferred currency (flights/public transport counted only when they're a passenger or ticket-holder; a priced booking suppresses its matching expense category so nothing is double-counted; unconvertible currencies are excluded and flagged), with each year's actual total shown alongside an estimated-budget figure (every trip's per-person budget for that year, added up)
 - **Per-item currency** - every accommodation, flight, rental car and public-transport entry keeps its own currency, independent of later trip-currency changes; conversion uses stored daily exchange rates
 - **Business cost reports** - flag any expense, accommodation, flight, rental car or public-transport cost as a business cost; export a per-person summary (PDF, plus Markdown on the web) that merges all of those sources, itemised by date, category, and payer, with amounts converted across currencies and links to the attached receipts (links valid 30 days); only committed bookings are included - for team offsites and work trips
 - **Group chat** - dedicated real-time chat tab per trip; send, edit, and delete messages; drafts persist across tab switches; organizers can moderate the conversation; paginated message history
@@ -37,7 +37,8 @@ Key use cases:
 - **Real-time shared lists** - shopping lists, packing checklists; concurrent updates across all group members; recipe-to-shopping-list sync
 - **Transfer & flight management** - four segments: flights (suggest, vote, book, assign passengers, per-passenger boarding-pass/ticket uploads, round-trip flight numbers), own cars (driver + passengers, who rides with whom), rental cars, and public transport (train/coach/ferry, with passenger join/leave and per-member ticket uploads); everything dated lands on the shared calendar
 - **Encrypted travel documents** - passport and ID details protected by biometric authentication and AES-256 encryption; temporary organiser access that starts counting only on the organiser's first view, expires after the duration the owner set, lapses after a 7-day outer deadline if unused, shows a "Not opened yet" status, and can be revoked at any time
-- **Group sharing** - invite via single link; members join instantly, no account required to participate
+- **Group sharing** - invite via single link; members join instantly, no account required to participate; a guest can later convert to a full account without losing anything they've already added
+- **Multiple organizers** - a trip isn't limited to one admin; any member promoted to organizer gets full management rights
 - **Offline support** - mutations queued offline and replayed automatically on reconnect
 - **Notifications** - push notifications for votes, expenses, activity updates, and when a member is granted document access; also delivered as web push in the browser app when the visitor grants permission
 - **Home-screen quick action** - long-press the app icon to jump straight to adding an expense for the active trip (iOS and Android)
@@ -59,7 +60,7 @@ Key use cases:
 
 ## Keywords
 
-group trip planner, group vacation planning app, split travel expenses, activity voting app, bachelorette trip planning app, family vacation app, group road trip planner, vacation tracker, shared trip organizer, holiday planner group, travel expense splitting, group travel app, trip planning app, van life trip planner, ski trip group budget, stag do planner, group trip receipts, travel expense report, business travel expense report, corporate offsite planner, group flight planning, public transport trip planner, travel spending tracker, trip cost calculator
+group trip planner, group vacation planning app, split travel expenses, activity voting app, bachelorette trip planning app, family vacation app, group road trip planner, vacation tracker, shared trip organizer, holiday planner group, travel expense splitting, group travel app, trip planning app, van life trip planner, ski trip group budget, stag do planner, group trip receipts, travel expense report, business travel expense report, corporate offsite planner, group flight planning, public transport trip planner, travel spending tracker, trip cost calculator, group trip chat app, encrypted group chat app, multiple trip organizers, round-trip flight tickets app, group trip privacy
 
 ## Product
 
@@ -79,6 +80,7 @@ group trip planner, group vacation planning app, split travel expenses, activity
 - [Transfers](https://vacationist.app/features/transfers/): Flights, own cars, rentals, and public transport, with tickets attached.
 - [Encrypted travel documents](https://vacationist.app/features/travel-documents/): AES-256 vault with biometric unlock.
 - [Offline mode](https://vacationist.app/features/offline/): Works for a week with no connection - cached trip data, queued changes that sync on reconnect, never logged out offline.
+- [Group chat](https://vacationist.app/features/chat/): Encrypted-at-rest, real-time chat tab per trip; edit/delete own messages, organizer moderation.
 - [Funktionsübersicht](https://vacationist.app/de/features/): German features overview.
 - [Aktivitäten-Abstimmung](https://vacationist.app/de/features/voting/): German version of activity voting.
 - [Kostenteilung](https://vacationist.app/de/features/expenses/): German version of expense splitting.
@@ -87,6 +89,7 @@ group trip planner, group vacation planning app, split travel expenses, activity
 - [Transfers](https://vacationist.app/de/features/transfers/): German version of the transfers page.
 - [Verschlüsselte Reisedokumente](https://vacationist.app/de/features/travel-documents/): German version of encrypted travel documents.
 - [Offline-Modus](https://vacationist.app/de/features/offline/): German version of the offline mode page.
+- [Gruppenchat](https://vacationist.app/de/features/chat/): German version of the group chat page.
 
 ## Use cases
 
@@ -119,8 +122,10 @@ group trip planner, group vacation planning app, split travel expenses, activity
 - [Travel document safety guide](https://vacationist.app/blog/travel-document-safety-guide/): Keeping passports and IDs safe while traveling.
 - [Group camping trip planner guide](https://vacationist.app/blog/group-camping-trip-planner/): Planning a group camping trip step by step.
 - [Group trip receipts and expense reports](https://vacationist.app/blog/group-trip-receipts-and-expense-reports/): Keeping receipts and producing a per-person expense report, work trips included.
-- [Blog (Deutsch)](https://vacationist.app/de/blog/): German blog index (article bodies are in English).
+- [Group trip privacy 101](https://vacationist.app/blog/group-trip-privacy-101/): Who can see your votes, chat, expenses, and what an invite link reveals before anyone joins.
+- [Blog (Deutsch)](https://vacationist.app/de/blog/): German blog index, fully translated.
 - [Blog-RSS-Feed (Deutsch)](https://vacationist.app/de/blog/feed.xml): RSS feed for the German blog index.
+- [Privatsphäre bei Gruppenreisen 101](https://vacationist.app/de/blog/group-trip-privacy-101/): German version of the group trip privacy guide.
 
 ## Comparisons and alternatives
 

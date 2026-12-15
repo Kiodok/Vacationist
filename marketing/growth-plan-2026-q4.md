@@ -27,7 +27,7 @@
 ### The two real gaps right now
 
 1. **No product-usage analytics.** The event allowlist (`packages/types/src/analytics.ts`) covers marketing-site and store-click events only: `page_visit`, `play_store_click`, `app_store_click`, `web_app_click`, `app_store_interest`, `sign_up`. Nothing records `trip_created`, `invite_sent`, `invite_accepted`, `expense_added`. `logAnalyticsEvent` has exactly one call site in the app (`StoreBadges.tsx`). **The invite loop — the one metric the zero-budget plan says matters most — is currently unmeasurable.**
-2. **The marketing site is 3 releases stale.** `marketing/site/build.mjs` pins `APP_VERSION = '1.34.2'`; the app is `1.37.0`. v1.35.0 (Nudge on web, Zero-Tap Sign-In), v1.36.0 (stability), and especially **v1.37.0 (7-day offline mode)** are marketable and absent from the site. Offline-first is already in the competitor matrix as a Vacationist-only ✅.
+2. ~~**The marketing site is 3 releases stale.**~~ **Resolved 2026-12-15.** A content-coverage pass closed a 12-release gap (v1.39.2 → v1.41.0, which had shipped zero marketing-content commits): added `/features/chat/` (EN+DE, including the AES-256-at-rest encryption fact, not previously stated anywhere on the site), the "Group Trip Privacy 101" blog post closing the Pillar-7 cluster, and documented multiple organizers, round-trip ticket numbers, the annual budget total, and guest→account conversion. See `seo-strategy.md`'s "Shipped 2026-12-15" entry for the full diff. Re-check this against `build.mjs`'s `APP_VERSION` after each future MINOR/MAJOR release — nothing here guards against the gap reopening.
 
 ---
 

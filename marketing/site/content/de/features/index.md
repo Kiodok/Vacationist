@@ -6,7 +6,7 @@ lang: de
 type: features-index
 schema: WebPage
 date: 2026-07-21
-updated: 2026-09-20
+updated: 2026-12-15
 altPath: /features/
 keywords: Gruppenreise planen App, Gruppenreise App Funktionen, Reiseplaner Gruppe, Urlaubsplaner App Gruppe
 related: /de/blog/how-to-plan-a-group-trip/, /de/vs/splitwise/, /de/vs/wanderlog/
@@ -47,13 +47,17 @@ Eine laufende Kostensumme pro Reise gegen dein Budget, plus ein Analyse-Tab, der
 
 Den ganzen Plan lesen, Ausgaben erfassen und abstimmen - ohne Verbindung, eine Woche lang. Alles gleicht sich ab, sobald du wieder online bist, und du wirst offline nie abgemeldet. [So funktioniert der Offline-Modus.](/de/features/offline/)
 
+### [Gruppenchat →](/de/features/chat/)
+
+Ein eigener, verschlüsselt gespeicherter Chat pro Reise, direkt neben dem Plan, um den es geht, statt verloren in einem parallelen WhatsApp-Thread. Eigene Nachrichten bearbeiten oder löschen; der Organisator kann den Rest moderieren. [So funktioniert der Reise-Chat.](/de/features/chat/)
+
 ## Und alles drumherum
 
-- **Gastzugang ohne Konto** - einen Link verschicken und die ganze Gruppe ist drin. Niemand muss sich registrieren, um abzustimmen, Listen zu bearbeiten oder bei den Ausgaben dabei zu sein.
+- **Gastzugang ohne Konto** - einen Link verschicken und die ganze Gruppe ist drin. Niemand muss sich registrieren, um abzustimmen, Listen zu bearbeiten oder bei den Ausgaben dabei zu sein. Entscheidet sich ein Gast später für ein vollständiges Konto, behält er alles, was er schon beigetragen hat; beim Wechsel geht nichts verloren.
+- **Mehrere Organisatoren pro Reise** - eine Reise ist nicht an eine einzige verwaltende Person gebunden. Jedes zum Organisator ernannte Mitglied erhält volle Verwaltungsrechte, sodass sich die Planungsarbeit auf mehrere Schultern verteilen lässt, statt an einer Person hängenzubleiben.
 - **Echtzeit-Sync** - jede Stimme, jede Ausgabe und jede Listenänderung erscheint sofort auf allen Geräten.
 - **Gemeinsamer Reisekalender** - gewählte Aktivitäten, Unterkünfte und Transfers in einer Zeitleiste, die alle sehen.
 - **Unterkunftsverwaltung** - Optionen sammeln, darüber abstimmen und Buchungsbestätigungen dort aufbewahren, wo die Gruppe sie findet. Jede Unterkunft behält ihre eigene Währung und kann als Geschäftskosten markiert werden.
-- **Gruppenchat** - die Reisediskussion direkt neben dem Plan, um den es geht, statt verloren in einem parallelen WhatsApp-Thread. Entwürfe überstehen den Tab-Wechsel.
 - **Ausgabe vom Startbildschirm hinzufügen** - ein Longpress-Kürzel auf dem App-Symbol springt direkt zum Erfassen einer Ausgabe für deine aktive Reise.
 - **Urlaubsübersicht** - die ganze Reise und ihre Ausgaben auf einen Blick.
 

@@ -38,7 +38,10 @@ federal standard that defines the AES algorithm.
   the CSRC "final" page always points to — no version-drift risk from citing
   the landing page rather than a dated PDF).
 - **Placement:** homepage `#facts` row 1, `/features/travel-documents/`,
-  `/blog/travel-document-safety-guide/`.
+  `/blog/travel-document-safety-guide/`, `/features/chat/` (EN+DE,
+  2026-12-15 — chat messages are AES-256 encrypted at rest too, see
+  `supabase/migrations/20260719100000_encrypt_trip_messages.sql`), and
+  `/blog/group-trip-privacy-101/` (EN+DE, 2026-12-15).
 
 ### 2. Encryption as a named GDPR security measure
 
@@ -57,7 +60,8 @@ protecting personal data" — frames, does not overstate: GDPR does not
   measures and lists encryption as an example, not a mandate. The honest
   phrasing is "GDPR names encryption as an appropriate security measure."
 - **Placement:** homepage `#facts` row 2, FAQ "Is Vacationist GDPR
-  compliant, and where is my data stored?", `/features/travel-documents/`.
+  compliant, and where is my data stored?", `/features/travel-documents/`,
+  `/blog/group-trip-privacy-101/` (EN+DE, 2026-12-15).
 
 ### 3. Trip data stored in Switzerland (Zurich)
 
@@ -91,9 +95,7 @@ Switzerland (Zurich)."
   articles) was **not** added this pass — no FADP article number has been
   researched and verified yet; do not cite one without doing so first.
 - **Placement:** homepage `#facts` row 3, FAQ "Where is my trip data
-  stored?", `/about/`.
-- **Reminder this citation exists to reinforce:** never write "Swiss
-  hosting" — the developer is in Switzerland; the data is in the EU.
+  stored?", `/about/`, `/blog/group-trip-privacy-101/` (EN+DE, 2026-12-15).
 
 ### 4. Right to erasure / account deletion
 
@@ -113,7 +115,7 @@ via `delete_own_account()` and documented at `/delete-account.html` /
 - **Placement:** homepage `#facts` row 4, FAQ "Where is my trip data
   stored? Is it GDPR compliant?", `/delete-account.html` /
   `/de/delete-account/` (pairs with the D.3 fix giving that DE page a real
-  `.lede`).
+  `.lede`), `/blog/group-trip-privacy-101/` (EN+DE, 2026-12-15).
 
 ---
 

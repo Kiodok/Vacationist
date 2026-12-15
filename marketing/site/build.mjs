@@ -445,6 +445,7 @@ const FOOTER_LINKS = {
       ['/features/transfers/', 'Transfers & flights'],
       ['/features/analytics/', 'Trip costs & analytics'],
       ['/features/offline/', 'Offline mode'],
+      ['/features/chat/', 'Group chat'],
       // Only 2 of 6 /use-cases/ niches are footer-linked sitewide (space —
       // the product column is already 5 features + these). Bachelorette +
       // van-life chosen as the broadest-appeal pair; revisit once Search
@@ -490,6 +491,7 @@ const FOOTER_LINKS = {
       ['/de/features/transfers/', 'Transfers & Flüge'],
       ['/de/features/analytics/', 'Reisekosten & Analyse'],
       ['/de/features/offline/', 'Offline-Modus'],
+      ['/de/features/chat/', 'Gruppenchat'],
       // Same provisional 2-of-6 selection as FOOTER_LINKS.en.product above —
       // see that comment for the rationale.
       ['/de/use-cases/', 'Anwendungsfälle'],

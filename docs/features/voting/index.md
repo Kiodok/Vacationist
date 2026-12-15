@@ -4,7 +4,7 @@ title: Vote on Trip Activities - Group Decision-Making That Actually Works | Vac
 description: Vacationist's 5-tier activity voting lets your whole group decide what to do - must-do, like, open, skip, or group blocker. No more endless chat debates.
 lang: en
 published: 2026-07-17
-updated: 2026-09-08
+updated: 2026-12-15
 ---
 
 # Vote on activities. Stop arguing in the group chat.

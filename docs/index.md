@@ -156,6 +156,9 @@ Yes. Cached trip data stays available, and changes you make offline - votes, exp
 ### What's the difference between Vacationist and Splitwise?
 Splitwise is a mature, focused expense-splitting app for ongoing shared costs like roommates or couples. Vacationist covers expense splitting too, plus activity voting, shared packing lists, transfer and flight management, encrypted travel documents, and no-account guest joins - built specifically for planning a group trip, not everyday shared finances.
 
+### If I join as a guest, do I have to create an account eventually?
+No - you can stay a guest for the whole trip, voting, adding expenses, and checking off lists with no account at all. If you later decide to create a full account, everything you've already added carries over; nothing is lost in the switch, and a trip isn't locked to one organizer either - any member can be promoted to share the planning work.
+
 ## How Vacationist compares.
 
 Splitwise, Wanderlog and TripIt are good at what they do. Here is where a group-first trip app works differently - and where they are still the better pick.

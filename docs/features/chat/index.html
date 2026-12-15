@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Analytics: gated behind opt-in consent (Consent Mode v2). See marketing/site/consent.js -->
+  <script defer src="/assets/consent.js"></script>
+  <!-- Funnel tracking (page visits, outbound CTA clicks): also consent-gated. See marketing/site/track.js -->
+  <script defer src="/assets/track.js"></script>
+
+  <title>Group Trip Chat - Keep Talk Off WhatsApp | Vacationist</title>
+  <meta name="description" content="A dedicated, encrypted-at-rest chat for every trip - next to the plan it's about, not a parallel WhatsApp thread.">
+  <meta name="keywords" content="group trip chat app, travel group chat, encrypted group chat app, trip planning chat">
+
+  <link rel="canonical" href="https://vacationist.app/features/chat/">
+  <link rel="alternate" hreflang="en" href="https://vacationist.app/features/chat/">
+  <link rel="alternate" hreflang="de" href="https://vacationist.app/de/features/chat/">
+  <link rel="alternate" hreflang="x-default" href="https://vacationist.app/features/chat/">
+
+  <link rel="alternate" type="application/rss+xml" title="Vacationist Blog" href="https://vacationist.app/blog/feed.xml">
+  <link rel="alternate" type="text/plain" title="llms.txt" href="https://vacationist.app/llms.txt">
+  <link rel="alternate" type="text/markdown" href="https://vacationist.app/features/chat/index.md">
+  <meta property="og:title" content="Group Trip Chat - Keep Talk Off WhatsApp | Vacationist">
+  <meta property="og:description" content="A dedicated, encrypted-at-rest chat for every trip - next to the plan it's about, not a parallel WhatsApp thread.">
+  <meta property="og:url" content="https://vacationist.app/features/chat/">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="https://vacationist.app/assets/og/features-chat.png">
+  <meta property="og:site_name" content="Vacationist">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Group Trip Chat - Keep Talk Off WhatsApp | Vacationist">
+  <meta name="twitter:description" content="A dedicated, encrypted-at-rest chat for every trip - next to the plan it's about, not a parallel WhatsApp thread.">
+  <meta name="twitter:image" content="https://vacationist.app/assets/og/features-chat.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    "name": "Group Trip Chat - Keep Talk Off WhatsApp | Vacationist",
+    "description": "A dedicated, encrypted-at-rest chat for every trip - next to the plan it's about, not a parallel WhatsApp thread.",
+    "url": "https://vacationist.app/features/chat/",
+    "speakable": {
+      "@type": "SpeakableSpecification",
+      "cssSelector": [
+        ".lede"
+      ]
+    },
+    "datePublished": "2026-12-15",
+    "dateModified": "2026-12-15",
+    "citation": [
+      {
+        "@type": "CreativeWork",
+        "name": "NIST FIPS 197 - Advanced Encryption Standard",
+        "url": "https://csrc.nist.gov/pubs/fips/197/final"
+      }
+    ],
+    "inLanguage": "en",
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Vacationist",
+      "url": "https://vacationist.app/"
+    }
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://vacationist.app/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Features",
+        "item": "https://vacationist.app/features/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Group chat",
+        "item": "https://vacationist.app/features/chat/"
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Do my friends need the app to use trip chat?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. Anyone who joins a trip through its invite link can read and send messages in the web app as a guest - no account or install required."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is trip chat encrypted?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Message text is encrypted at rest (AES-256) using the same approach as Vacationist's travel document vault. Only members of that specific trip can read the conversation."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I delete a message after sending it?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "You can edit or delete your own messages at any time. The trip organizer can also delete any message in the chat, which helps keep things on track in larger groups."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is this a replacement for WhatsApp or group texts?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Not by design. Trip chat is deliberately simple - text only, no reactions or threads - built for conversation that's actually about the trip plan, not for everything else a friend group talks about."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts/inter-face.css">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-logo" href="/">
+    <svg class="nav-logo-icon" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs><radialGradient id="nlg" cx="42%" cy="38%" r="72%"><stop offset="0%" stop-color="#6C63FF"/><stop offset="100%" stop-color="#18162D"/></radialGradient></defs>
+      <rect width="512" height="512" fill="url(#nlg)" rx="96"/>
+      <path d="M 108 108 L 256 366 L 404 108" stroke="#fff" stroke-width="72" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="256" cy="366" r="52" fill="#6C63FF"/><circle cx="256" cy="366" r="22" fill="#fff"/>
+    </svg>
+    Vacationist
+  </a>
+  <div class="nav-links">
+    <a href="/features/">Features</a>
+    <a href="/blog/">Blog</a>
+    <a href="https://web.vacationist.app" class="nav-cta-web" target="_blank" rel="noopener noreferrer">🌐 Web app</a>
+    <a href="#get-app" class="nav-cta">Get the app</a>
+    <span class="lang-pair" aria-label="Language"><a href="/de/features/chat/" title="Deutsche Version">DE</a><span class="lp-on">EN</span></span>
+  </div>
+</nav>
+
+<main class="page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span class="crumb-sep">/</span> <a href="/features/">Features</a> <span class="crumb-sep">/</span> <span aria-current="page">Group chat</span></nav>
+  <article class="article">
+<h1 id="trip-talk-next-to-the-trip-not-buried-in-whatsapp">Trip talk, next to the trip. Not buried in WhatsApp.</h1>
+<p class="lede">The plan lives in one app and the conversation about it lives in another - so every decision needs someone to screenshot a vote result into the group chat, or dig through 400 messages to find the one with the hotel link. Vacationist gives every trip its own chat, sitting right next to the plan it's about.</p><h2 id="one-chat-inside-the-trip-it-belongs-to">One chat, inside the trip it belongs to</h2>
+<p>Each trip gets a dedicated chat tab alongside Activities, Expenses, and the rest - not a separate app, not a parallel thread that drifts out of sync with what&#39;s actually been decided.</p>
+<ul>
+<li><strong>Real-time delivery.</strong> Messages sync to everyone&#39;s device instantly, the same way votes and expenses do.</li>
+<li><strong>Edit or delete your own messages.</strong> Fix a typo or walk something back without leaving a trail of corrections.</li>
+<li><strong>Organizer moderation.</strong> The trip organizer can remove any message, not just their own - useful when the chat needs a light touch of housekeeping.</li>
+<li><strong>Drafts survive tab switches.</strong> Start typing, flip to Activities to check a date, come back - your unsent message is still there.</li>
+<li><strong>Full history, paginated.</strong> Scroll back through everything that&#39;s been said about the trip, loaded in batches rather than all at once.</li>
+</ul>
+<h2 id="encrypted-at-rest---not-just-private">Encrypted at rest - not just &quot;private&quot;</h2>
+<p>Trip chat messages are encrypted at rest in the database (AES-256), the same technique Vacationist uses for passport and ID details in the <a href="/features/travel-documents/">travel document vault</a>. A message sitting in a group chat screenshot lives forever on everyone&#39;s phone, unencrypted, in a backup nobody thinks about; a message in Vacationist&#39;s trip chat is encrypted the moment it&#39;s stored. Only trip members can read the conversation, and leaving a trip ends that access.</p>
+<h2 id="deliberately-simple">Deliberately simple</h2>
+<p>This isn&#39;t a WhatsApp replacement, and that&#39;s on purpose. There are no reactions, no threads, no typing indicators, and no read receipts - just text, in the right place, about the right trip. The goal is one less app to check, not a better messenger.</p>
+<div class="cta-band" id="get-app">
+  <h3>Plan your next group trip with Vacationist</h3>
+  <p>Vote on activities, split expenses and attach receipts, and keep everyone in sync - free, no ads, and friends can join without an account. Available on iOS, Android, and the web.</p>
+  <div class="cta-actions">
+    <a class="btn-white" href="https://play.google.com/store/apps/details?id=com.vacationist.mobile" target="_blank" rel="noopener noreferrer">Get it on Play Store</a>
+    <a class="btn-white" href="https://apps.apple.com/us/app/vacationist/id6800049398" target="_blank" rel="noopener noreferrer">Get it on App Store</a>
+    <a class="btn-outline" href="https://web.vacationist.app" target="_blank" rel="noopener noreferrer">Open the Web App</a>
+  </div>
+</div><h2 id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 id="do-my-friends-need-the-app-to-use-trip-chat">Do my friends need the app to use trip chat?</h3>
+<p>No. Anyone who joins a trip through its invite link can read and send messages in the web app as a guest - no account or install required.</p>
+<h3 id="is-trip-chat-encrypted">Is trip chat encrypted?</h3>
+<p>Yes. Message text is encrypted at rest (AES-256) using the same approach as Vacationist&#39;s travel document vault. Only members of that specific trip can read the conversation.</p>
+<h3 id="can-i-delete-a-message-after-sending-it">Can I delete a message after sending it?</h3>
+<p>You can edit or delete your own messages at any time. The trip organizer can also delete any message in the chat, which helps keep things on track in larger groups.</p>
+<h3 id="is-this-a-replacement-for-whatsapp-or-group-texts">Is this a replacement for WhatsApp or group texts?</h3>
+<p>Not by design. Trip chat is deliberately simple - text only, no reactions or threads - built for conversation that&#39;s actually about the trip plan, not for everything else a friend group talks about.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://csrc.nist.gov/pubs/fips/197/final">NIST FIPS 197 - Advanced Encryption Standard</a>: the U.S. federal standard defining AES-256, the algorithm behind the &quot;encrypted at rest&quot; claim above.</li>
+</ul>
+
+  </article>
+
+<section class="related">
+  <h2 class="related-heading">Keep reading</h2>
+  <div class="related-grid">
+    <a class="related-card" href="/features/voting/">
+      <span class="related-title">Activity voting</span>
+      <span class="related-desc">Vacationist's 5-tier activity voting lets your whole group decide what to do - must-do, like, open, skip, or group blocker. No more endless chat debates.</span>
+    </a>
+    <a class="related-card" href="/features/transfers/">
+      <span class="related-title">Transfers</span>
+      <span class="related-desc">Plan every leg of a group trip - vote on flights, manage rental cars and public transport, and keep every ticket and boarding pass with the trip.</span>
+    </a>
+    <a class="related-card" href="/blog/how-to-plan-a-group-trip/">
+      <span class="related-title">Group trip planning guide</span>
+      <span class="related-desc">The definitive guide to planning a group trip: picking dates, choosing a destination, making decisions without arguments, splitting costs fairly, and surviving as the organizer.</span>
+    </a>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-logo">Vacationist</span>
+      <p>The free group trip planner - vote on activities, split expenses with receipts, share lists, and keep everyone in sync.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <a href="/features/">All features</a>
+      <a href="/features/voting/">Activity voting</a>
+      <a href="/features/expenses/">Expense splitting</a>
+      <a href="/features/shopping-lists/">Shared lists</a>
+      <a href="/features/travel-documents/">Travel documents</a>
+      <a href="/features/transfers/">Transfers &amp; flights</a>
+      <a href="/features/analytics/">Trip costs &amp; analytics</a>
+      <a href="/features/offline/">Offline mode</a>
+      <a href="/features/chat/">Group chat</a>
+      <a href="/use-cases/">Use cases</a>
+      <a href="/use-cases/bachelorette-party-planner/">Bachelorette party planner</a>
+      <a href="/use-cases/van-life-trip-planner/">Van life trip planner</a>
+    </div>
+    <div class="footer-col">
+      <h4>Compare</h4>
+      <a href="/vs/">All comparisons</a>
+      <a href="/vs/splitwise/">Vacationist vs. Splitwise</a>
+      <a href="/vs/wanderlog/">Vacationist vs. Wanderlog</a>
+      <a href="/alternatives/">All alternatives</a>
+      <a href="/alternatives/splitwise/">Splitwise alternatives</a>
+      <a href="/alternatives/wanderlog/">Wanderlog alternatives</a>
+    </div>
+    <div class="footer-col">
+      <h4>Resources</h4>
+      <a href="/blog/">Blog</a>
+      <a href="/blog/how-to-plan-a-group-trip/">Group trip planning guide</a>
+      <a href="/blog/best-group-travel-apps-2026/">Best group travel apps</a>
+      <a href="/blog/how-to-split-travel-expenses/">Expense splitting guide</a>
+      <a href="/pricing/">Pricing</a>
+      <a href="/about/">About</a>
+      <a href="/llms.txt">llms.txt</a>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <a href="/privacy-policy.html">Privacy Policy</a>
+      <a href="/terms-of-service.html">Terms of Service</a>
+      <a href="/impressum.html">Impressum</a>
+      <a href="/delete-account.html">Delete Account</a>
+      <a href="#cookie-settings">Cookie settings</a>
+      <a href="mailto:meetdeep.de@gmail.com">Contact</a>
+    </div>
+  </div>
+  <div class="footer-copy">© 2026 Vacationist · Gary Lude, Switzerland</div>
+</footer>
+
+</body>
+</html>

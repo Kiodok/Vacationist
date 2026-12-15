@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Analytics: gated behind opt-in consent (Consent Mode v2). See marketing/site/consent.js -->
+  <script defer src="/assets/consent.js"></script>
+  <!-- Funnel tracking (page visits, outbound CTA clicks): also consent-gated. See marketing/site/track.js -->
+  <script defer src="/assets/track.js"></script>
+
+  <title>Group Trip Privacy 101 - Who Can Actually See What</title>
+  <meta name="description" content="Who can see your votes, chat, expenses, and guest links on a shared trip - and what an invite link reveals before anyone joins.">
+  <meta name="keywords" content="group trip privacy, is my travel app private, who can see my trip data, group chat privacy travel app">
+
+  <link rel="canonical" href="https://vacationist.app/blog/group-trip-privacy-101/">
+  <link rel="alternate" hreflang="en" href="https://vacationist.app/blog/group-trip-privacy-101/">
+  <link rel="alternate" hreflang="de" href="https://vacationist.app/de/blog/group-trip-privacy-101/">
+  <link rel="alternate" hreflang="x-default" href="https://vacationist.app/blog/group-trip-privacy-101/">
+
+  <link rel="alternate" type="application/rss+xml" title="Vacationist Blog" href="https://vacationist.app/blog/feed.xml">
+  <link rel="alternate" type="text/plain" title="llms.txt" href="https://vacationist.app/llms.txt">
+  <link rel="alternate" type="text/markdown" href="https://vacationist.app/blog/group-trip-privacy-101/index.md">
+  <meta property="og:title" content="Group Trip Privacy 101 - Who Can Actually See What">
+  <meta property="og:description" content="Who can see your votes, chat, expenses, and guest links on a shared trip - and what an invite link reveals before anyone joins.">
+  <meta property="og:url" content="https://vacationist.app/blog/group-trip-privacy-101/">
+  <meta property="og:type" content="article">
+  <meta property="article:published_time" content="2026-12-15">
+  <meta property="article:modified_time" content="2026-12-15">
+  <meta property="og:image" content="https://vacationist.app/assets/og/blog-group-trip-privacy-101.png">
+  <meta property="og:site_name" content="Vacationist">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Group Trip Privacy 101 - Who Can Actually See What">
+  <meta name="twitter:description" content="Who can see your votes, chat, expenses, and guest links on a shared trip - and what an invite link reveals before anyone joins.">
+  <meta name="twitter:image" content="https://vacationist.app/assets/og/blog-group-trip-privacy-101.png">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Group Trip Privacy 101 - Who Can Actually See What",
+    "description": "Who can see your votes, chat, expenses, and guest links on a shared trip - and what an invite link reveals before anyone joins.",
+    "url": "https://vacationist.app/blog/group-trip-privacy-101/",
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://vacationist.app/blog/group-trip-privacy-101/"
+    },
+    "speakable": {
+      "@type": "SpeakableSpecification",
+      "cssSelector": [
+        ".lede"
+      ]
+    },
+    "datePublished": "2026-12-15",
+    "dateModified": "2026-12-15",
+    "citation": [
+      {
+        "@type": "CreativeWork",
+        "name": "NIST FIPS 197 - Advanced Encryption Standard",
+        "url": "https://csrc.nist.gov/pubs/fips/197/final"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "GDPR Article 32 - Security of processing",
+        "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "GDPR Article 17 - Right to erasure",
+        "url": "https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng"
+      },
+      {
+        "@type": "CreativeWork",
+        "name": "Supabase - Available regions",
+        "url": "https://supabase.com/docs/guides/platform/regions"
+      }
+    ],
+    "inLanguage": "en",
+    "author": {
+      "@type": "Person",
+      "@id": "https://vacationist.app/about/#gary-lude",
+      "name": "Gary Lude",
+      "url": "https://vacationist.app/about/",
+      "jobTitle": "Founder and developer",
+      "address": {
+        "@type": "PostalAddress",
+        "addressCountry": "CH"
+      }
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Vacationist",
+      "url": "https://vacationist.app/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://vacationist.app/favicon.svg"
+      }
+    },
+    "image": "https://vacationist.app/assets/og/blog-group-trip-privacy-101.png"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+      {
+        "@type": "ListItem",
+        "position": 1,
+        "name": "Home",
+        "item": "https://vacationist.app/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 2,
+        "name": "Blog",
+        "item": "https://vacationist.app/blog/"
+      },
+      {
+        "@type": "ListItem",
+        "position": 3,
+        "name": "Group trip privacy 101",
+        "item": "https://vacationist.app/blog/group-trip-privacy-101/"
+      }
+    ]
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Can someone see my vote before they cast their own?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes - voting is transparent in both directions. Vacationist deliberately doesn't hide votes until everyone's answered, because that's what lets a group spot a real objection (group blocker) early instead of after a decision is already locked in."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does an invite link expose my trip to anyone who gets the URL?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "An unopened link shows only a basic preview (trip name and dates) before someone decides whether to join - not the itinerary, the member list, or anyone's expenses or documents. Still, treat an invite link like any sharable link: only send it to people you actually want in the trip, since accepting it does give full member-level access."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "If I leave a trip, can the organizer still see things I added?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Content you added while a member (votes cast, messages sent, expenses logged) stays part of the trip's shared history for the remaining members, the same way it would if you'd left a shared document or spreadsheet. What ends immediately is your own access going forward, and separately, any temporary document-access grant you made to the organizer can be revoked at any time regardless of your membership status."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Is any of this GDPR compliant?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Encryption of sensitive fields and user-controlled, revocable access are exactly the practices GDPR Article 32 names as appropriate security measures, and Article 17 gives EU users the right to have their data erased - Vacationist's account deletion honors that regardless of where you're based. Trip data is stored on Supabase infrastructure in Switzerland (Zurich), governed by Swiss data protection law. See Sources below."
+        }
+      }
+    ]
+  }
+  </script>
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/InterVariable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/assets/fonts/inter-face.css">
+  <link rel="stylesheet" href="/assets/site.css">
+</head>
+<body>
+
+<nav class="nav">
+  <a class="nav-logo" href="/">
+    <svg class="nav-logo-icon" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <defs><radialGradient id="nlg" cx="42%" cy="38%" r="72%"><stop offset="0%" stop-color="#6C63FF"/><stop offset="100%" stop-color="#18162D"/></radialGradient></defs>
+      <rect width="512" height="512" fill="url(#nlg)" rx="96"/>
+      <path d="M 108 108 L 256 366 L 404 108" stroke="#fff" stroke-width="72" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+      <circle cx="256" cy="366" r="52" fill="#6C63FF"/><circle cx="256" cy="366" r="22" fill="#fff"/>
+    </svg>
+    Vacationist
+  </a>
+  <div class="nav-links">
+    <a href="/features/">Features</a>
+    <a href="/blog/">Blog</a>
+    <a href="https://web.vacationist.app" class="nav-cta-web" target="_blank" rel="noopener noreferrer">🌐 Web app</a>
+    <a href="#get-app" class="nav-cta">Get the app</a>
+    <span class="lang-pair" aria-label="Language"><a href="/de/blog/group-trip-privacy-101/" title="Deutsche Version">DE</a><span class="lp-on">EN</span></span>
+  </div>
+</nav>
+
+<main class="page">
+  <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> <span class="crumb-sep">/</span> <a href="/blog/">Blog</a> <span class="crumb-sep">/</span> <span aria-current="page">Group trip privacy 101</span></nav>
+  <article class="article">
+    <p class="article-meta">Updated <time datetime="2026-12-15">2026-12-15</time></p>
+<h1 id="group-trip-privacy-101-who-can-actually-see-what">Group trip privacy 101: who can actually see what</h1>
+<p class="lede">"Is this safe to put in the app?" comes up on almost every group trip, usually about passports - but it's the wrong-scoped question. The real one is who can see your vote, your message, your share of last night's dinner, and whether a link you forward before anyone's joined gives away more than you meant it to. Here's the actual answer for Vacationist, item by item.</p><h2 id="your-vote-is-visible-to-the-group-not-anonymous">Your vote is visible to the group, not anonymous</h2>
+<p>Vacationist&#39;s five-tier activity voting - must-do, like, open, skip, group blocker - is visible to every member of the trip, by design, at any point, including while voting is still open. That&#39;s a deliberate choice, not a gap: hiding votes until a reveal moment sounds more &quot;private,&quot; but it&#39;s actually what lets passive-aggressive planning happen in the first place - someone quietly skips every suggestion and nobody can tell why. Visible voting is what makes the <strong>group blocker</strong> vote work as an early-warning system instead of a secret veto. See <a href="/features/voting/">how activity voting works</a>.</p>
+<p>What&#39;s genuinely private: nobody outside the trip&#39;s members ever sees a vote. Leave the trip, and you lose access to that trip&#39;s votes along with everything else.</p>
+<h2 id="chat-is-encrypted-at-rest-and-scoped-to-the-trip">Chat is encrypted at rest and scoped to the trip</h2>
+<p>Trip chat messages are encrypted at rest in the database (AES-256) - the same standard Vacationist uses for passport and ID fields. Only current members of that specific trip can read the conversation; there&#39;s no &quot;export the whole chat history&quot; the way a forwarded screenshot works in a general messaging app. See <a href="/features/chat/">how trip chat works</a>.</p>
+<h2 id="what-a-guest-can-see-before-theyre-a-member">What a guest can see before they&#39;re a member</h2>
+<p>Anyone sent an invite link can join a trip and participate - vote, add expenses, check off list items - without creating an account, as a guest. Two different things are easy to conflate here:</p>
+<ul>
+<li><strong>What the link reveals before anyone taps it.</strong> An unopened invite link exposes almost nothing - just enough to show a preview (trip name, dates) before someone decides to join. It doesn&#39;t leak the member list, the itinerary, or anyone&#39;s documents to someone who never opens it.</li>
+<li><strong>What a guest sees after joining.</strong> Once in, a guest sees what any trip member sees - the plan, the votes, the expenses, the chat. Guest access is about skipping account creation, not a reduced-visibility tier. If a group needs to keep something back from a specific person, the honest answer is: don&#39;t invite them to that trip, there&#39;s no partial-visibility mode.</li>
+</ul>
+<h2 id="expenses-are-visible-to-the-group-documents-are-not">Expenses are visible to the group, documents are not</h2>
+<p>This is the one place Vacationist draws a sharp line on purpose. Every expense, every split, every balance is visible to every trip member - that transparency is the whole point of shared expense tracking, and there&#39;s no way to log a cost the group can&#39;t see. <a href="/features/travel-documents/">Travel documents</a> are the opposite: encrypted, visible only to the document&#39;s owner by default, and shared with the organizer only via a temporary, revocable grant that owner explicitly creates. Read the full breakdown in <a href="/blog/travel-document-safety-guide/">the travel document safety guide</a> - this post deliberately doesn&#39;t repeat that one.</p>
+<h2 id="leaving-a-trip-actually-ends-your-access">Leaving a trip actually ends your access</h2>
+<p>With a shared album or a long-running group chat, there&#39;s no clean exit - copies of everything you ever shared stay on every device that received them. Leaving a Vacationist trip removes your access to that trip&#39;s votes, chat, expenses, and lists immediately; anything you&#39;d granted temporary document access for is unaffected by this (that&#39;s controlled separately, and you can revoke it any time regardless of trip membership).</p>
+<h2 id="a-quick-way-to-check-your-own-trip">A quick way to check your own trip</h2>
+<p>Before you forward an invite link or add something to a trip, ask: would I be fine with every current member seeing this, indefinitely, for as long as they&#39;re on the trip? For votes, chat, and expenses, the honest answer is always yes - that&#39;s what those features are for. For anything that should have a harder boundary (a document, a one-off private concern), that&#39;s exactly what <a href="/features/travel-documents/">temporary organizer access</a> and leaving-the-trip revocation are built to handle.</p>
+<div class="cta-band" id="get-app">
+  <h3>Plan your next group trip with Vacationist</h3>
+  <p>Vote on activities, split expenses and attach receipts, and keep everyone in sync - free, no ads, and friends can join without an account. Available on iOS, Android, and the web.</p>
+  <div class="cta-actions">
+    <a class="btn-white" href="https://play.google.com/store/apps/details?id=com.vacationist.mobile" target="_blank" rel="noopener noreferrer">Get it on Play Store</a>
+    <a class="btn-white" href="https://apps.apple.com/us/app/vacationist/id6800049398" target="_blank" rel="noopener noreferrer">Get it on App Store</a>
+    <a class="btn-outline" href="https://web.vacationist.app" target="_blank" rel="noopener noreferrer">Open the Web App</a>
+  </div>
+</div><h2 id="frequently-asked-questions">Frequently asked questions</h2>
+<h3 id="can-someone-see-my-vote-before-they-cast-their-own">Can someone see my vote before they cast their own?</h3>
+<p>Yes - voting is transparent in both directions. Vacationist deliberately doesn&#39;t hide votes until everyone&#39;s answered, because that&#39;s what lets a group spot a real objection (group blocker) early instead of after a decision is already locked in.</p>
+<h3 id="does-an-invite-link-expose-my-trip-to-anyone-who-gets-the-url">Does an invite link expose my trip to anyone who gets the URL?</h3>
+<p>An unopened link shows only a basic preview (trip name and dates) before someone decides whether to join - not the itinerary, the member list, or anyone&#39;s expenses or documents. Still, treat an invite link like any sharable link: only send it to people you actually want in the trip, since accepting it does give full member-level access.</p>
+<h3 id="if-i-leave-a-trip-can-the-organizer-still-see-things-i-added">If I leave a trip, can the organizer still see things I added?</h3>
+<p>Content you added while a member (votes cast, messages sent, expenses logged) stays part of the trip&#39;s shared history for the remaining members, the same way it would if you&#39;d left a shared document or spreadsheet. What ends immediately is your own access going forward, and separately, any temporary document-access grant you made to the organizer can be revoked at any time regardless of your membership status.</p>
+<h3 id="is-any-of-this-gdpr-compliant">Is any of this GDPR compliant?</h3>
+<p>Encryption of sensitive fields and user-controlled, revocable access are exactly the practices GDPR Article 32 names as appropriate security measures, and Article 17 gives EU users the right to have their data erased - Vacationist&#39;s account deletion honors that regardless of where you&#39;re based. Trip data is stored on Supabase infrastructure in Switzerland (Zurich), governed by Swiss data protection law. See Sources below.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li><a href="https://csrc.nist.gov/pubs/fips/197/final">NIST FIPS 197 - Advanced Encryption Standard</a>: the U.S. federal standard defining AES-256, the algorithm behind the encryption described above.</li>
+<li><a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng">GDPR Article 32 - Security of processing</a>: lists &quot;the pseudonymisation and encryption of personal data&quot; as an appropriate security measure.</li>
+<li><a href="https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng">GDPR Article 17 - Right to erasure</a>: the legal basis for account and data deletion.</li>
+<li><a href="https://supabase.com/docs/guides/platform/regions">Supabase - Available regions</a>: confirms the Central Europe (Zurich) region trip data is stored in.</li>
+</ul>
+
+  </article>
+
+<section class="related">
+  <h2 class="related-heading">Keep reading</h2>
+  <div class="related-grid">
+    <a class="related-card" href="/blog/travel-document-safety-guide/">
+      <span class="related-title">Travel document safety guide</span>
+      <span class="related-desc">The default way group trips share travel documents - chat screenshots, photo albums - is the least safe way. Here's what encrypted-at-rest actually means and how to do this properly.</span>
+    </a>
+    <a class="related-card" href="/features/travel-documents/">
+      <span class="related-title">Travel documents</span>
+      <span class="related-desc">Store passports, IDs, and travel documents encrypted at rest, behind a biometric lock on your device. Grant the trip organizer temporary access - and revoke it anytime.</span>
+    </a>
+    <a class="related-card" href="/features/chat/">
+      <span class="related-title">Group chat</span>
+      <span class="related-desc">A dedicated, encrypted-at-rest chat for every trip - next to the plan it's about, not a parallel WhatsApp thread.</span>
+    </a>
+    <a class="related-card" href="/use-cases/family-reunion-planner/">
+      <span class="related-title">Family reunion planner</span>
+      <span class="related-desc">Plan a family reunion without forty group texts a day. Invite every generation with one link, split costs by household, and vote on activities that work for everyone.</span>
+    </a>
+  </div>
+</section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <span class="footer-logo">Vacationist</span>
+      <p>The free group trip planner - vote on activities, split expenses with receipts, share lists, and keep everyone in sync.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Product</h4>
+      <a href="/features/">All features</a>
+      <a href="/features/voting/">Activity voting</a>
+      <a href="/features/expenses/">Expense splitting</a>
+      <a href="/features/shopping-lists/">Shared lists</a>
+      <a href="/features/travel-documents/">Travel documents</a>
+      <a href="/features/transfers/">Transfers &amp; flights</a>
+      <a href="/features/analytics/">Trip costs &amp; analytics</a>
+      <a href="/features/offline/">Offline mode</a>
+      <a href="/features/chat/">Group chat</a>
+      <a href="/use-cases/">Use cases</a>
+      <a href="/use-cases/bachelorette-party-planner/">Bachelorette party planner</a>
+      <a href="/use-cases/van-life-trip-planner/">Van life trip planner</a>
+    </div>
+    <div class="footer-col">
+      <h4>Compare</h4>
+      <a href="/vs/">All comparisons</a>
+      <a href="/vs/splitwise/">Vacationist vs. Splitwise</a>
+      <a href="/vs/wanderlog/">Vacationist vs. Wanderlog</a>
+      <a href="/alternatives/">All alternatives</a>
+      <a href="/alternatives/splitwise/">Splitwise alternatives</a>
+      <a href="/alternatives/wanderlog/">Wanderlog alternatives</a>
+    </div>
+    <div class="footer-col">
+      <h4>Resources</h4>
+      <a href="/blog/">Blog</a>
+      <a href="/blog/how-to-plan-a-group-trip/">Group trip planning guide</a>
+      <a href="/blog/best-group-travel-apps-2026/">Best group travel apps</a>
+      <a href="/blog/how-to-split-travel-expenses/">Expense splitting guide</a>
+      <a href="/pricing/">Pricing</a>
+      <a href="/about/">About</a>
+      <a href="/llms.txt">llms.txt</a>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <a href="/privacy-policy.html">Privacy Policy</a>
+      <a href="/terms-of-service.html">Terms of Service</a>
+      <a href="/impressum.html">Impressum</a>
+      <a href="/delete-account.html">Delete Account</a>
+      <a href="#cookie-settings">Cookie settings</a>
+      <a href="mailto:meetdeep.de@gmail.com">Contact</a>
+    </div>
+  </div>
+  <div class="footer-copy">© 2026 Vacationist · Gary Lude, Switzerland</div>
+</footer>
+
+</body>
+</html>

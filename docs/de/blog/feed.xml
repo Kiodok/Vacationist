@@ -5,8 +5,15 @@
     <link>https://vacationist.app/de/blog/</link>
     <description>Praktische Guides rund um Gruppenreisen: Planung, Kostenteilung, Abstimmungen und Koordination - auf Deutsch und Englisch.</description>
     <language>de-de</language>
-    <lastBuildDate>Tue, 08 Sep 2026 00:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 00:00:00 GMT</lastBuildDate>
     <atom:link href="https://vacationist.app/de/blog/feed.xml" rel="self" type="application/rss+xml"/>
+    <item>
+      <title>Privatsphäre bei Gruppenreisen 101: Wer sieht was</title>
+      <link>https://vacationist.app/de/blog/group-trip-privacy-101/</link>
+      <guid isPermaLink="true">https://vacationist.app/de/blog/group-trip-privacy-101/</guid>
+      <description>Stimmen, Chat, Ausgaben, Gast-Links: Wer bei Vacationist was sehen kann, und was ein Einladungslink wirklich zeigt, bevor jemand beitritt.</description>
+      <pubDate>Tue, 15 Dec 2026 00:00:00 GMT</pubDate>
+    </item>
     <item>
       <title>Belege &amp; Ausgabenberichte für Gruppenreisen - der Guide</title>
       <link>https://vacationist.app/de/blog/group-trip-receipts-and-expense-reports/</link>

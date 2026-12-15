@@ -6,7 +6,7 @@ lang: de
 type: feature
 schema: WebPage
 date: 2026-09-06
-updated: 2026-09-08
+updated: 2026-12-15
 altPath: /features/analytics/
 keywords: Reisekosten Tracker, Reisekosten berechnen, Gruppenreise Budget, mein Anteil Reisekosten, Reiseausgaben Analyse
 related: /de/features/expenses/, /de/features/transfers/, /de/use-cases/corporate-offsite-planner/
@@ -30,7 +30,7 @@ Die Reiseübersicht hat eine **Reisekosten**-Karte, die sich füllt, während Bu
 
 ### Jede Reise, die du gemacht hast
 
-Der **Analyse**-Tab in der Hauptnavigation der App beantwortet die größere Frage: Was haben Gruppenreisen *dich* gekostet? Er listet jede Reise, an der du beteiligt bist, mit deinem persönlichen Kostenanteil, nach Jahr gruppiert - so siehst du, dass 2026 das teure Jahr war, und warum.
+Der **Analyse**-Tab in der Hauptnavigation der App beantwortet die größere Frage: Was haben Gruppenreisen *dich* gekostet? Er listet jede Reise, an der du beteiligt bist, mit deinem persönlichen Kostenanteil, nach Jahr gruppiert - so siehst du, dass 2026 das teure Jahr war, und warum. Neben der tatsächlichen Summe jedes Jahres steht zusätzlich ein **geschätzter Budgetwert**: die Pro-Person-Budgets aller Reisen dieses Jahres zusammengerechnet, damit du siehst, wie die tatsächlichen Ausgaben zur ursprünglichen Planung passen.
 
 ## Wie „dein Anteil" berechnet wird
 

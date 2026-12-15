@@ -6,10 +6,10 @@ lang: de
 type: feature
 schema: WebPage
 date: 2026-09-03
-updated: 2026-09-08
+updated: 2026-12-15
 altPath: /features/transfers/
 keywords: Gruppenflug planen App, Transfer Gruppenreise, Mietwagenkosten teilen, ÖPNV Reiseplaner, Bordkarten speichern App
-related: /de/features/expenses/, /de/features/analytics/, /de/features/voting/, /de/features/travel-documents/, /de/features/offline/
+related: /de/features/expenses/, /de/features/analytics/, /de/features/voting/, /de/features/travel-documents/, /de/features/offline/, /de/features/chat/
 breadcrumbLabel: Transfers
 ---
 
@@ -37,7 +37,7 @@ Alles mit einem Datum landet automatisch im gemeinsamen Reisekalender - der Reis
 
 Eine Bordkarte im Gruppenchat von vor drei Wochen ist nutzlos. In Vacationist liegen Tickets beim Transfer:
 
-- **Flugtickets und Bordkarten** - eines pro Person, pro Flug. Du lädst dein eigenes hoch, oder der Organisator lädt es für dich hoch, wenn er gebucht hat. Jederzeit ersetzbar, wenn die Airline ein neues ausstellt.
+- **Flugtickets und Bordkarten** - eines pro Person, pro Flugetappe. Bei einem Hin- und Rückflug bleiben Hin- und Rückflug-Ticketnummer getrennt erfasst, sodass keine Bordkarte der falschen Etappe zugeordnet wird. Du lädst dein eigenes hoch, oder der Organisator lädt es für dich hoch, wenn er gebucht hat. Jederzeit ersetzbar, wenn die Airline ein neues ausstellt.
 - **Tickets für öffentliche Verkehrsmittel** - jedes Reisemitglied kann die Zug- oder Bustickets der Gruppe zur Fahrtkarte hinzufügen, sodass nicht nur die Person mit der Buchung sie an der Sperre vorzeigen kann.
 
 Hochgeladene Tickets liegen in privatem, zugriffsgeschütztem Speicher - nur die Mitglieder deiner Reise können sie öffnen, und nur wer ein Ticket hochgeladen hat (oder der Organisator) kann es ersetzen oder entfernen. Bilder und PDFs bis 10 MB.

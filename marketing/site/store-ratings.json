@@ -1,11 +1,11 @@
 {
   "appStore": {
     "ratingValue": 5,
-    "ratingCount": 1,
+    "ratingCount": 2,
     "byStorefront": {
       "de": {
         "ratingValue": 5,
-        "ratingCount": 1
+        "ratingCount": 2
       },
       "at": {
         "ratingValue": 0,
@@ -25,7 +25,7 @@
       }
     },
     "source": "itunes-lookup",
-    "checkedAt": "2026-10-28"
+    "checkedAt": "2026-12-15"
   },
   "playStore": {
     "bucket": null,
@@ -36,6 +36,6 @@
   },
   "combined": {
     "ratingValue": 4.91,
-    "ratingCount": 15
+    "ratingCount": 16
   }
 }

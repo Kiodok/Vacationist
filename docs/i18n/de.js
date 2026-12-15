@@ -92,6 +92,7 @@ window.VACATIONIST_I18N = {
   'feat.4.href': '/de/features/transfers/',
   'feat.5.href': '/de/features/travel-documents/',
   'feat.6.href': '/de/features/',
+  'feat.7.href': '/de/features/chat/',
   'feat.8.href': '/de/blog/group-trip-receipts-and-expense-reports/',
   'feat.more.label': 'Außerdem',
   'feat.more.analytics': 'Reisekosten & Analyse',
@@ -192,6 +193,8 @@ window.VACATIONIST_I18N = {
   'faq.11.a': 'Ja. Zwischengespeicherte Reisedaten bleiben verfügbar, und Änderungen, die du offline machst (Stimmen, Ausgaben, abgehakte Listeneinträge), werden gesammelt und synchronisieren sich automatisch, sobald du wieder online bist, bis zu einer Woche lang.',
   'faq.12.q': 'Was unterscheidet Vacationist von Splitwise?',
   'faq.12.a': 'Splitwise ist eine ausgereifte, fokussierte App für laufende gemeinsame Kosten, etwa unter Mitbewohnern oder in einer Beziehung. Vacationist deckt Kostenteilung ebenfalls ab, dazu Aktivitäten-Abstimmung, gemeinsame Packlisten, Transfer- und Flugverwaltung, verschlüsselte Reisedokumente und Gast-Beitritt ohne Konto: gebaut speziell für die Planung einer Gruppenreise, nicht für laufende gemeinsame Finanzen.',
+  'faq.13.q': 'Muss ich irgendwann ein Konto erstellen, wenn ich als Gast beitrete?',
+  'faq.13.a': 'Nein, du kannst für die ganze Reise Gast bleiben: abstimmen, Ausgaben eintragen und Listenpunkte abhaken, ganz ohne Konto. Entscheidest du dich später für ein vollständiges Konto, bleibt alles erhalten, was du schon beigetragen hast, beim Wechsel geht nichts verloren. Und eine Reise ist auch nicht an eine einzige organisierende Person gebunden: jedes Mitglied kann zum Organisator ernannt werden, um die Planung mitzutragen.',
 
   // Vergleich. Jede Zelle stammt aus den Tabellen der /vs/-Vergleichsseiten — eine Zeile
   // nur aufnehmen, wenn sie dort in allen dreien vorkommt (und geprüft ist).

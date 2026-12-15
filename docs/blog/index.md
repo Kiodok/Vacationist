@@ -3,11 +3,12 @@ url: https://vacationist.app/blog/
 title: Vacationist Blog - Group Travel Planning Guides
 description: Practical guides on planning group trips, splitting travel expenses, and coordinating friends, families, and teams - from the makers of Vacationist.
 lang: en
-updated: 2026-09-08
+updated: 2026-12-15
 ---
 
 # Vacationist Blog - Group Travel Planning Guides
 
+- [Group Trip Privacy 101 - Who Can Actually See What](https://vacationist.app/blog/group-trip-privacy-101/) - Who can see your votes, chat, expenses, and guest links on a shared trip - and what an invite link reveals before anyone joins.
 - [Group Trip Receipts & Expense Reports - A Practical Guide](https://vacationist.app/blog/group-trip-receipts-and-expense-reports/) - How to keep every receipt on a group trip, split costs fairly, and produce a per-person expense report you can actually file - including work trips.
 - [Do You Really Need to Send Your Passport Photo in the Group Chat?](https://vacationist.app/blog/travel-document-safety-guide/) - The default way group trips share travel documents - chat screenshots, photo albums - is the least safe way. Here's what encrypted-at-rest actually means and how to do this properly.
 - [How to Split Travel Expenses Fairly - The Complete Guide (2026)](https://vacationist.app/blog/how-to-split-travel-expenses/) - The complete guide to splitting travel expenses in a group: what counts as shared, fair methods for unequal situations, tracking systems, and settling up without awkwardness.
