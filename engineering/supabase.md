@@ -1,6 +1,60 @@
 # Supabase Changes Log
 
-## 2026-12-12 (latest) — Growth Loop v1.41.0: recent-collaborator trip invites + sleeper nudge (2 migrations)
+## 2026-12-15 (latest) — Security hardening: trip_members organizer-escalation + invite scope (1 migration)
+
+Found during a full-app (web/iOS/Android/Supabase) security review, both in the Postgres layer only
+— no client/Edge Function changes needed, no OTA/store build required. Applied to dev, verified,
+then applied to prod, then re-linked to dev, same session.
+
+**`20261215100000_harden_trip_members_insert_and_invite_scope.sql`:**
+
+1. **HIGH — privilege escalation via `trip_members` INSERT.** The live INSERT policy (added
+   `20260512000001_fix_rls_infinite_recursion.sql`, never touched again — `20261007100000`'s
+   "only the main organizer appoints organizers" rule only redefined the UPDATE/DELETE policies)
+   was `WITH CHECK (private.is_trip_organizer(trip_id, auth.uid()))` — it checked only that the
+   *caller* already held `role = 'organizer'` on the trip, never what `role`/`user_id` was being
+   inserted. `check_organizer_role_change` (the trigger meant to stop a non-creator appointing
+   organizers) is `BEFORE UPDATE OF role` only; there was no equivalent `BEFORE INSERT` guard
+   anywhere in the 276 prior migrations. Net effect: any appointed, non-creator organizer could
+   call `supabase.from('trip_members').insert({ trip_id, user_id, role: 'organizer' })` directly
+   via PostgREST/supabase-js and grant full organizer powers (trip deletion, member
+   removal/promotion, travel-document access) to any account, with zero consent from the actual
+   trip creator, bypassing `invite_users_to_trip`'s cap and notification flow entirely since it's a
+   raw table write. **Fixed** by adding a `role <> 'organizer' OR private.is_trip_creator(...)`
+   clause to the INSERT policy's `WITH CHECK`, plus a new `BEFORE INSERT` trigger
+   (`check_organizer_role_insert`) mirroring `check_organizer_role_change`'s logic — defence in
+   depth for any future `SECURITY DEFINER` RPC that might take a role from client input (RLS alone
+   doesn't protect those). The trigger exempts `NEW.user_id = trips.created_by` (so
+   `handle_new_trip()` can still seed the creator's own row) and the service-role path
+   (`auth.uid() IS NULL`, e.g. `create-example-trip`'s reliance on the `on_trip_created` trigger).
+2. **MEDIUM — `invite_users_to_trip` missing its own documented consent scope.** The function's own
+   header comment (`20261212100000_recent_collaborators_trip_invite.sql`) says it adds "people they
+   already share a past trip with," but the body never checked that — only that the caller is an
+   organizer of the target trip. Any organizer who obtained another user's UUID through any in-app
+   context could silently enroll them into an unrelated new trip (full access to its chat, expenses,
+   and documents, plus a notification), with no accept step and no actual verification of the
+   claimed precondition. **Fixed** by `CREATE OR REPLACE`ing the function (same signature, full
+   prior body carried forward — see `migration-create-or-replace-overload-trap` /
+   `migration-create-or-replace-latest-body`) with one added `EXISTS` clause in the
+   `INSERT ... SELECT`'s `WHERE`, requiring the target to already share a trip with the caller —
+   same join shape `get_recent_collaborators` already uses in the same migration. Per Tech Lead
+   decision, an out-of-scope id is **silently skipped** (same as the existing already-a-member
+   dedupe) rather than raising, so no legitimate call (both existing invite UI paths — Recent
+   Collaborators and the Past-trip picker — only ever offer users who already share a trip with the
+   caller) can ever hard-fail.
+
+Verified non-breaking: `grep "from('trip_members')"` across `packages/api/src` and `apps/mobile/src`
+shows no client code ever inserts into `trip_members` — every real insert path
+(`handle_new_trip`, `redeem_invite_token`, `invite_users_to_trip`) is `SECURITY DEFINER` and
+unaffected by the tightened RLS policy; `merge_account_data`/`finalize_guest_account_upgrade` only
+UPDATE/DELETE the table; `delete_own_account` runs under `session_replication_role = 'replica'`
+(triggers disabled). No `database.types.ts` regeneration needed (no signature/shape change).
+
+Related: `security-hardening-2026-10-21`, `migration-create-or-replace-overload-trap`,
+`migration-create-or-replace-latest-body`, `no-docker-on-machine` (prod/dev parity checked via
+`pg_policies`/`pg_trigger`/`pg_proc` queries instead of a `db dump` diff).
+
+## 2026-12-12 — Growth Loop v1.41.0: recent-collaborator trip invites + sleeper nudge (2 migrations)
 
 Two additive, backwards-compatible migrations for the v1.41.0 Growth Loop batch (items 2.2 and
 2.4 — see `marketing/growth-ideas.md`). Applied to dev, verified via `migration list`, then
