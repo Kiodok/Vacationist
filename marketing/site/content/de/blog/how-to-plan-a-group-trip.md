@@ -1,6 +1,6 @@
 ---
 title: Gruppenreise planen ohne Chaos - der komplette Guide (2026)
-description: Der ausführliche Guide zur Gruppenreise-Planung: Termine finden, Reiseziel wählen, Entscheidungen ohne Streit treffen, Kosten fair teilen - und als Organisator überleben.
+description: Der ausführliche Guide zur Gruppenreise-Planung: Termine finden, Reiseziel wählen, Entscheidungen ohne Streit treffen und Kosten fair teilen.
 path: /de/blog/how-to-plan-a-group-trip/
 lang: de
 type: pillar

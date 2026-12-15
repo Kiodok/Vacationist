@@ -1,6 +1,6 @@
 ---
-title: Vacationist for Family Reunions - Free Multi-Generation Trip Planner
-description: Plan a family reunion without forty group texts a day. Invite every generation with one link, split costs by household, and vote on activities that work for everyone.
+title: Vacationist for Family Reunions - Free Trip Planner
+description: Plan a family reunion without forty group texts a day. Invite every generation with one link and split costs by household.
 path: /use-cases/family-reunion-planner/
 lang: en
 type: use-case

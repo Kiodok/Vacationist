@@ -1,6 +1,6 @@
 ---
-title: Vacationist vs. Wanderlog - Der komplette Vergleich für Gruppenreisen (2026)
-description: Ein ehrlicher Vergleich von Vacationist und Wanderlog. Wanderlog gewinnt bei Reiseplan-Recherche und Karten; Vacationist bei Gruppenentscheidungen, Kostenteilung und Mitmachen ohne Konto.
+title: Vacationist vs. Wanderlog - Der Vergleich (2026)
+description: Ein ehrlicher Vergleich von Vacationist und Wanderlog: Wanderlog bei Reiseplan-Recherche und Karten, Vacationist bei Gruppenentscheidungen und Kostenteilung.
 path: /de/vs/wanderlog/
 lang: de
 type: comparison

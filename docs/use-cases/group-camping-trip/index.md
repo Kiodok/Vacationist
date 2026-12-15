@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/use-cases/group-camping-trip/
 title: Vacationist for Group Camping - Free Camping Trip Planner
-description: Plan a group camping trip without the gear-and-grocery guessing game. Split campsite fees and groceries as they happen, and coordinate gear with a shared packing list.
+description: Plan a group camping trip without the gear-and-grocery guessing game. Split campsite fees and groceries as they happen with a shared packing list.
 lang: en
 published: 2026-08-05
 updated: 2026-09-08

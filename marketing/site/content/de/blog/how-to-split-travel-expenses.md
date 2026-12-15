@@ -1,6 +1,6 @@
 ---
 title: Reisekosten fair teilen - der komplette Guide (2026)
-description: Der komplette Guide zur Kostenteilung in der Gruppe: was als gemeinsam zählt, faire Methoden bei ungleichen Situationen, Tracking-Systeme - und Abrechnen ohne Peinlichkeit.
+description: Der komplette Guide zur Kostenteilung in der Gruppe: was als gemeinsam zählt, faire Methoden bei ungleichen Situationen - und Abrechnen ohne Peinlichkeit.
 path: /de/blog/how-to-split-travel-expenses/
 lang: de
 type: article

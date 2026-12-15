@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/alternatives/tripit/
 title: 6 Best TripIt Alternatives for Group Travel in 2026
-description: Looking for a TripIt alternative that actually works for a group? An honest comparison of 6 apps - Vacationist, Wanderlog, Kayak Trips, Tricount, and more - with real strengths and weaknesses.
+description: Looking for a TripIt alternative that works for a group? An honest comparison of 6 apps - Vacationist, Wanderlog, Kayak Trips, Tricount, and more.
 lang: en
 published: 2026-08-05
 updated: 2026-09-08

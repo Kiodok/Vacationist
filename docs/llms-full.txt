@@ -426,7 +426,7 @@ Vacationist has a native iOS app on the App Store, alongside TripIt, Polarsteps,
 
 ---
 url: https://vacationist.app/blog/bachelorette-trip-planning-guide/
-title: How to Plan a Bachelorette Trip for a Big Group - The Complete Playbook (2026)
+title: How to Plan a Bachelorette Trip for a Big Group (2026)
 ---
 
 # How to plan a bachelorette trip for a big group (without losing the plot)
@@ -649,7 +649,7 @@ AI is genuinely useful for destination inspiration and itinerary drafts. What it
 
 ---
 url: https://vacationist.app/blog/family-vacation-coordination-guide/
-title: Family Vacation Coordination - Planning Trips Across Multiple Households (2026)
+title: Family Vacation Coordination Across Households (2026)
 ---
 
 # Family vacation coordination: planning trips across multiple households
@@ -720,7 +720,7 @@ The best pattern: one property with separable sleeping areas and a shared common
 
 ---
 url: https://vacationist.app/blog/group-camping-trip-planner/
-title: Group Camping Trip Planning - Gear, Food, and Costs for the Whole Crew (2026)
+title: Group Camping Trip Planning - Gear, Food, and Costs (2026)
 ---
 
 # The group camping trip planner: gear, food, and money for the whole crew
@@ -943,7 +943,7 @@ No. [Vacationist](/features/expenses/) includes expense splitting, receipt attac
 
 ---
 url: https://vacationist.app/blog/how-to-plan-a-group-trip/
-title: How to Plan a Group Trip Without Losing Your Mind - The Complete Guide (2026)
+title: How to Plan a Group Trip Without Losing Your Mind (2026)
 ---
 
 # How to plan a group trip without losing your mind
@@ -1271,7 +1271,7 @@ Deadlines and defaults: "We book Saturday; no reply means you're not in this one
 
 ---
 url: https://vacationist.app/blog/how-to-split-travel-expenses/
-title: How to Split Travel Expenses Fairly - The Complete Guide (2026)
+title: How to Split Travel Expenses Fairly - Complete Guide (2026)
 ---
 
 # How to split travel expenses fairly (and stay friends)
@@ -1390,7 +1390,7 @@ The best defense is contemporaneous logging with visible balances - disputes the
 
 ---
 url: https://vacationist.app/blog/travel-document-safety-guide/
-title: Do You Really Need to Send Your Passport Photo in the Group Chat?
+title: Do You Need to Send Your Passport Photo in the Group Chat?
 ---
 
 # Do you really need to send your passport photo in the group chat?
@@ -1540,7 +1540,7 @@ It's shown in the app under Profile, and on the [App Store](https://apps.apple.c
 
 ---
 url: https://vacationist.app/features/
-title: Vacationist Features - Everything a Group Trip Needs in One App
+title: Vacationist Features - Everything a Group Trip Needs
 ---
 
 # One app for the whole trip
@@ -1728,7 +1728,7 @@ Not by design. Trip chat is deliberately simple - text only, no reactions or thr
 
 ---
 url: https://vacationist.app/features/expenses/
-title: Travel Expense Splitting App - Split Group Trip Costs Fairly | Vacationist
+title: Travel Expense Splitting App | Vacationist
 ---
 
 # Split every cost. Know exactly who owes what.
@@ -1879,7 +1879,7 @@ Passport and ID fields are encrypted at rest and only ever decrypted in memory, 
 
 ---
 url: https://vacationist.app/features/shopping-lists/
-title: Shared Packing & Shopping Lists for Group Trips - Real-Time Sync | Vacationist
+title: Shared Packing & Shopping Lists for Groups | Vacationist
 ---
 
 # Shared lists that update on every phone. Instantly.
@@ -1931,7 +1931,7 @@ Add a recipe to the trip with its ingredients. Vacationist syncs those ingredien
 
 ---
 url: https://vacationist.app/features/transfers/
-title: Group Transfer Planner - Flights, Cars & Tickets | Vacationist
+title: Group Transfer Planner - Flights & Cars | Vacationist
 ---
 
 # Getting there, sorted - flights, cars, trains, and tickets.
@@ -1993,7 +1993,7 @@ Yes. Like the rest of Vacationist, transfer details you've already opened are av
 
 ---
 url: https://vacationist.app/features/travel-documents/
-title: Encrypted Travel Document Storage - Passports Secured with Biometrics | Vacationist
+title: Encrypted Travel Document Storage | Vacationist
 ---
 
 # Your passport details. Encrypted, not screenshotted.
@@ -2059,7 +2059,7 @@ Trip data, including encrypted travel documents, is stored on Supabase infrastru
 
 ---
 url: https://vacationist.app/features/voting/
-title: Vote on Trip Activities - Group Decision-Making That Actually Works | Vacationist
+title: Vote on Trip Activities - Decisions That Work | Vacationist
 ---
 
 # Vote on activities. Stop arguing in the group chat.
@@ -2222,6 +2222,100 @@ Not as a built-in feature today - every trip works the same way for everyone, fr
 ---
 
 ---
+url: https://vacationist.app/group-trip-planner/
+title: How to Plan a Group Trip, Step by Step | Vacationist
+---
+
+# Plan a group trip without the group-chat chaos
+
+Planning alone is just deciding. Planning with a group means getting everyone to agree, pay their share, and actually show up informed - and that's the part a group chat and a shared doc were never built to handle. Here's how Vacationist does it instead, end to end.
+
+## The five steps, in order
+
+1. **Create the trip and send one link.** No group has to coordinate who's "in charge of the doc" - whoever creates the trip invites everyone else with a single link. Anyone who opens it can join and start contributing immediately, no account required.
+2. **Put every open question up for a vote.** Which accommodation, which activities, which flight - instead of whoever replies first in the chat winning, each option goes up on a five-tier scale from "must do" to "group blocker," so the plan reflects what the group actually wants. See [how activity voting works](/features/voting/).
+3. **Track costs as they happen, not at the end.** Whoever pays for something logs it once; Vacationist splits it and keeps a running balance everyone can see, so nobody has to reconstruct three weeks of receipts after the trip is over. See [how expense splitting works](/features/expenses/).
+4. **Keep the logistics visible to everyone, not just the organizer.** A shared packing list, shopping list, and calendar mean the small stuff doesn't live only in one person's head.
+5. **Show up with everyone already on the same page.** By the time the trip starts, every vote is settled, every cost is logged, and nobody is finding out the plan for the first time at the airport.
+
+## Why this works better than a chat thread and a spreadsheet
+
+A shared doc goes stale the moment two people edit it at once. A group chat buries the final decision under forty replies about something unrelated. And a spreadsheet only tracks costs - it doesn't settle the argument about which hotel to book. Vacationist's five-tier vote gives disagreement somewhere to go that isn't an argument, and the group always sees the full breakdown of who voted what, not just a final number.
+
+## Who this fits
+
+Any group planning a trip together, not just one person planning for everyone else:
+
+- Friend groups planning a vacation, bachelorette, or ski trip together
+- Families coordinating a multi-generational trip across several households
+- Van-life and road-trip groups who need a packing list and a fuel-cost split as much as a plan
+
+If you're organizing a trip on behalf of people who don't already know each other - a retreat, a wedding weekend, a corporate offsite - see [Vacationist for event and trip organizers](/for/event-organizers/) instead.
+
+## Frequently asked questions
+
+### Does everyone need to download the app before the trip starts?
+
+No. Anyone who opens your invite link can vote, add costs, and see the plan as a guest, right away. They can create a full account later without losing anything they already added.
+
+### What can the group actually vote on?
+
+Activities, accommodations, and transfers (flights, rental cars, public transport) each get their own five-tier vote - "must do" through "group blocker" - so every open decision in the trip has a place to be settled, not just argued about.
+
+### Is this only for vacations?
+
+No. The same trip structure works for any group plan with a start and end date - a weekend away, a reunion, a work offsite - not just a vacation.
+
+### What does it cost?
+
+Nothing to start. A free trip covers 15 trip-days a year, groups up to 4 people, and trips up to 14 days - enough for most single trips. See [pricing](/pricing/) for what Pro removes.
+
+---
+
+---
+url: https://vacationist.app/group-vacation-voting/
+title: Group Vacation Voting - Decide Together | Vacationist
+---
+
+# Group vacation voting: decide together, not by whoever replies first
+
+A vacation has more open decisions than just "what do we do today" - which place to stay, which activities make the cut, which flight to book. Settling each one in a group chat means whoever answers first, or loudest, tends to win. A vote settles it instead, and everyone can see exactly how.
+
+## What a vacation actually needs a vote on
+
+- **Accommodations.** Three options for where to stay, each with its own price and photos, voted on the same five-tier scale as everything else - "must do" down to "group blocker" - so the group doesn't just default to whoever found the listing first.
+- **Activities.** Day trips, tours, restaurants - anything optional goes up for a vote instead of getting silently added to the plan by one person and discovered by everyone else on the day.
+- **Flights, rental cars, and transport.** When there's more than one real option, the group votes on it the same way, with the same visible breakdown of who picked what.
+
+## Why a five-tier vote beats a thumbs-up poll
+
+A simple yes/no poll can't tell the difference between "I'd prefer not to" and "I will actually leave if we do this." Vacationist's five tiers - must do, like, open, skip, and group blocker - let a vote carry that difference. A group blocker doesn't get auto-removed; it flags the option so the group can actually talk about the real objection before anyone books anything on it.
+
+## Voting stays visible the whole time
+
+Every member can see the full vote breakdown - who voted what, and the running count - at any point, including while voting is still open. Nothing is decided in secret and revealed later; the group watches the plan take shape together. Read more on [how activity voting works](/features/voting/) for the mechanics.
+
+## Frequently asked questions
+
+### Can someone vote without creating an account?
+
+Yes. Anyone who joins the trip through an invite link can vote as a guest, on any accommodation, activity, or transfer option, with no account required.
+
+### What happens when someone marks something a "group blocker"?
+
+Nothing is removed automatically. A group blocker flags that option so the group can see it and talk through the actual objection before the trip organizer books or finalizes anything.
+
+### Can we see who voted for what, or is it anonymous?
+
+Votes are visible to the whole group, not anonymous - every member can see the full breakdown at any time, even before voting closes.
+
+### Does this work for things other than vacations?
+
+Yes. The same voting system works on any group plan with options to decide between - a weekend trip, a reunion, a work offsite - not only a vacation.
+
+---
+
+---
 url: https://vacationist.app/pricing/
 title: Vacationist Pricing - Free, No Ads, No Paid Tier
 ---
@@ -2354,8 +2448,53 @@ Each person's net balance is what they paid minus their share of everything they
 ---
 
 ---
+url: https://vacationist.app/split-travel-expenses/
+title: How to Split Travel Expenses on a Group Trip | Vacationist
+---
+
+# How to split travel expenses on a group trip
+
+Splitting one dinner bill is easy - any calculator does that. A trip is harder: a dozen costs over several days, in two or three currencies, paid by different people, some of it business and some of it not. Here's how to handle that without reconstructing it all from memory on the last night.
+
+## What actually makes trip expenses hard to split
+
+It's rarely one bill. It's the apartment deposit one person fronted, the group dinners split unevenly because two people skipped dessert, the rental car paid in a different currency than the flights, and the fact that nobody remembers exactly who paid for what by day six. A single split-the-bill calculator handles the first problem. It doesn't track any of the rest.
+
+## How Vacationist splits a whole trip's expenses
+
+- **Log it once, split it your way.** Every expense is logged against the trip once, split evenly or by custom shares, with the receipt attached if there is one - no separate app for photos of paper receipts.
+- **Each cost keeps its own currency.** Accommodations, transfers, and expenses can each be logged in the currency they were actually paid in, converted at the daily rate - nobody has to do the math by hand to know what they owe in their own currency.
+- **Running balances, visible to the whole group, the whole time.** Every member can see who's owed what at any point in the trip, not just in a final reckoning at the airport.
+- **Business costs flagged separately.** If part of the trip is work travel, flag those costs as you go and pull a per-person report afterward instead of sorting receipts after the fact.
+- **Settle up with the fewest transfers, not the most.** When it's time to pay each other back, the balance simplifies to the smallest number of payments needed - not one transfer per expense.
+
+## Just need to split one bill, not a whole trip?
+
+Use the free [trip cost split calculator](/split-calculator/) - no account, nothing saved, runs entirely in your browser. For an ongoing trip with more than one cost, logging expenses directly in a shared trip (as above) is what keeps everyone's balance current as the trip goes.
+
+## Frequently asked questions
+
+### Does everyone need to use the app to see what they owe?
+
+No. Anyone who joins the trip through an invite link can see every cost and the running balance as a guest, with no account needed.
+
+### What if people paid in different currencies?
+
+Each expense, accommodation, or transfer keeps the currency it was actually paid in. Vacationist converts it using the stored daily exchange rate, so everyone's balance still shows correctly in their own currency.
+
+### Can I separate business costs from personal ones on the same trip?
+
+Yes. Flag individual expenses, accommodations, or transport as business costs as you go, and pull a report covering just those afterward - useful for a work trip that has personal days mixed in.
+
+### How is this different from just using a calculator?
+
+A calculator splits a single, fixed list of costs you enter all at once. A trip's costs arrive over several days from different people - logging them directly in the trip keeps the running balance accurate throughout, instead of requiring you to re-enter everything into a calculator at the end.
+
+---
+
+---
 url: https://vacationist.app/use-cases/
-title: Vacationist Use Cases - A Group Trip Planner for Every Kind of Trip
+title: Vacationist Use Cases - A Group Trip Planner for Every Trip
 ---
 
 # Built for every kind of group trip
@@ -2416,7 +2555,7 @@ Most group trips are a mix of these patterns. Start with the one closest to your
 
 ---
 url: https://vacationist.app/use-cases/bachelorette-party-planner/
-title: Vacationist for Bachelorette Parties - Free Group Trip Planner
+title: Vacationist for Bachelorette Parties - Free Planner
 ---
 
 # Plan a bachelorette party without the group chat chaos
@@ -2471,7 +2610,7 @@ Vacationist supports basic multi-currency tracking - expenses in another currenc
 
 ---
 url: https://vacationist.app/use-cases/corporate-offsite-planner/
-title: Corporate Offsite Planner - Coordinate & Expense the Team Trip
+title: Corporate Offsite Planner - Coordinate the Team Trip
 ---
 
 # Plan the offsite, then expense it cleanly
@@ -2528,7 +2667,7 @@ Yes. On the web you get both a PDF and a Markdown file; on the iOS and Android a
 
 ---
 url: https://vacationist.app/use-cases/family-reunion-planner/
-title: Vacationist for Family Reunions - Free Multi-Generation Trip Planner
+title: Vacationist for Family Reunions - Free Trip Planner
 ---
 
 # Plan a family reunion without forty group texts a day
@@ -2748,7 +2887,7 @@ Yes - activities can be suggested and voted on as soon as the trip is created, s
 
 ---
 url: https://vacationist.app/use-cases/van-life-trip-planner/
-title: Vacationist for Van Life Trips - Free Group Road Trip Planner
+title: Vacationist for Van Life Trips - Free Road Trip Planner
 ---
 
 # Plan a van life road trip without losing track of who paid for gas
@@ -2859,7 +2998,7 @@ No. Each table includes rows where the other app is ahead - payment integrations
 
 ---
 url: https://vacationist.app/vs/splitwise/
-title: Vacationist vs. Splitwise - Which Is Better for Group Travel? (2026)
+title: Vacationist vs. Splitwise Compared (2026)
 ---
 
 # Vacationist vs. Splitwise: which is better for group travel?
@@ -2938,7 +3077,7 @@ Both handle it. The difference is context: in Vacationist, the hotel is also *in
 
 ---
 url: https://vacationist.app/vs/tricount/
-title: Vacationist vs. Tricount - Which Is Better for Group Travel? (2026)
+title: Vacationist vs. Tricount Compared (2026)
 ---
 
 # Vacationist vs. Tricount: which is better for group travel?
@@ -3015,7 +3154,7 @@ Vacationist - Tricount has no activity voting, shared calendar, or packing lists
 
 ---
 url: https://vacationist.app/vs/tripit/
-title: Vacationist vs. TripIt - Which Is Better for Group Travel? (2026)
+title: Vacationist vs. TripIt Compared (2026)
 ---
 
 # Vacationist vs. TripIt: which is better for group travel?
@@ -3089,7 +3228,7 @@ Yes - the core app (voting, expenses, lists, chat) is free with no ads. TripIt's
 
 ---
 url: https://vacationist.app/vs/troupe/
-title: Vacationist vs. Troupe - Which Group Trip App Is Right for You? (2026)
+title: Vacationist vs. Troupe - Which Is Right for You? (2026)
 ---
 
 # Vacationist vs. Troupe: which group trip app is right for you?
@@ -3156,7 +3295,7 @@ Vacationist - [encrypted travel documents](/features/travel-documents/) are AES-
 
 ---
 url: https://vacationist.app/vs/wanderlog/
-title: Vacationist vs. Wanderlog - Full Comparison for Group Trips (2026)
+title: Vacationist vs. Wanderlog Compared (2026)
 ---
 
 # Vacationist vs. Wanderlog: the honest comparison

@@ -1,6 +1,6 @@
 ---
 title: Firmen-Offsite planen - Teamreise koordinieren & abrechnen
-description: Ein Team-Offsite ohne Tabelle und Freigabe-Thread planen: über die Agenda abstimmen, Kosten teilen, Belege anhängen und pro Person einen Ausgabenbericht exportieren.
+description: Ein Team-Offsite ohne Tabelle planen: über die Agenda abstimmen, Kosten teilen und pro Person einen Ausgabenbericht exportieren.
 path: /de/use-cases/corporate-offsite-planner/
 lang: de
 type: use-case

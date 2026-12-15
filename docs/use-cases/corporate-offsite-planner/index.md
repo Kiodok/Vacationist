@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/use-cases/corporate-offsite-planner/
-title: Corporate Offsite Planner - Coordinate & Expense the Team Trip
-description: Plan a team offsite without a spreadsheet and an approval thread. Vote on the agenda, split shared costs, attach receipts, and export a per-person expense report.
+title: Corporate Offsite Planner - Coordinate the Team Trip
+description: Plan a team offsite without a spreadsheet and an approval thread. Vote on the agenda, split costs, attach receipts, and export a per-person expense report.
 lang: en
 published: 2026-09-03
 updated: 2026-09-08

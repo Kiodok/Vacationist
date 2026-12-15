@@ -1,6 +1,6 @@
 ---
-title: Vacationist für Familientreffen - Kostenloser Planer für mehrere Generationen
-description: Plane ein Familientreffen ohne vierzig Gruppen-SMS am Tag. Lade jede Generation mit einem Link ein, teile Kosten nach Haushalt und stimme über Aktivitäten für alle ab.
+title: Vacationist für Familientreffen - Kostenlos
+description: Plane ein Familientreffen ohne vierzig Gruppen-SMS am Tag. Lade jede Generation per Link ein und teile Kosten nach Haushalt.
 path: /de/use-cases/family-reunion-planner/
 lang: de
 type: use-case

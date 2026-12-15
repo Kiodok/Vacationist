@@ -1,5 +1,5 @@
 ---
-title: Group Transfer Planner - Flights, Cars & Tickets | Vacationist
+title: Group Transfer Planner - Flights & Cars | Vacationist
 description: Plan every leg of a group trip - vote on flights, manage rental cars and public transport, and keep every ticket and boarding pass with the trip.
 path: /features/transfers/
 lang: en

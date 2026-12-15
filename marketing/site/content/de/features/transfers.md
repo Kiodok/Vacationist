@@ -1,5 +1,5 @@
 ---
-title: Transfer-Planer für Gruppen - Flüge, Autos & Tickets | Vacationist
+title: Transfer-Planer für Gruppen | Vacationist
 description: Jede Etappe einer Gruppenreise an einem Ort - über Flüge abstimmen, Mietwagen und öffentliche Verkehrsmittel verwalten und jedes Ticket dabei behalten.
 path: /de/features/transfers/
 lang: de

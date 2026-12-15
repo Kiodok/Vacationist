@@ -1,6 +1,6 @@
 ---
-title: Family Vacation Coordination - Planning Trips Across Multiple Households (2026)
-description: How to coordinate a family vacation across households - grandparents, in-laws, kids and all. Shared calendars, fair cost splitting between families, and travel documents done safely.
+title: Family Vacation Coordination Across Households (2026)
+description: How to coordinate a family vacation across households - grandparents, in-laws, kids and all - with shared calendars and fair cost splitting.
 path: /blog/family-vacation-coordination-guide/
 lang: en
 type: article

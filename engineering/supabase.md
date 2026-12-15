@@ -6862,3 +6862,63 @@ No migration involved (function code only); `engineering/software_engineering_gu
 
 Related: [[create-example-trip-postgrest-bulk-insert-trap]], [[edge-function-redeploy-after-edit]],
 [[anon-key-fallback-guard]], [[offline-client-generated-ids]].
+
+---
+
+## 2026-12-15 — Marketing site remediation: validated response to an external audit spec, Cloudflare Cache-Control rule added
+
+**Why:** An external "technical remediation specification" document for `vacationist.app` was
+supplied for /plan review. It assumed a Next.js App Router architecture with 4 locales
+(`en`/`de`/`es`/`fr`) this site does not have (static HTML in `docs/`, GitHub Pages, 2 locales) and
+was ~half wrong when checked against the live site and repo (false: 19 pages blocked by
+`robots.txt`, hreflang reciprocity gaps, 5 pages with invalid JSON-LD, TTFB/SSR conversion,
+overweighted webfonts — none reproduced). What was real and got fixed:
+
+- `/scan/android-qr` had no trailing slash in its own `canonical`, `og:url`, and the sitemap entry,
+  so it 301'd to itself. Fixed in `docs/scan/android-qr/index.html` and
+  `marketing/site/build.mjs`'s `renderSitemap()` input.
+- 6 outbound legal-page links now redirect (GitHub, Vercel, Reddit, EDÖB, Google) and one is a real
+  404 (`business.safety.google/gdprreference/` → `/gdpr/`) — fixed in `docs/privacy-policy.html`,
+  `docs/impressum.html`, and their DE sources.
+- The EU ODR dispute-resolution platform the Impressum/AGB cited was discontinued in 2025 (its URL
+  now 301s to a relocation notice) — the clause itself was rewritten (EN + DE), not just the link,
+  since it was asserting a defunct platform exists.
+- Title/description length budget: the true count (measured off front-matter strings, not escaped
+  HTML — `&`/`"` inflate the HTML-rendered length) was 30 titles >60 chars and 39 descriptions
+  >160 chars across the markdown content tree, plus 31 more the build's own `[seo]` warning caught
+  on a second pass after the first fix round (the original scan's regex missed them). All now
+  fixed; `loadPages()`'s two `console.warn` calls in `build.mjs` were flipped to `throw`, so this
+  is now a build gate, not debt.
+- Added 3 new EN+DE landing page pairs (`/group-trip-planner/`, `/split-travel-expenses/`,
+  `/group-vacation-voting/`) — deliberately angled as end-to-end "how this works for a group" guides
+  rather than head-term duplicates of the homepage/`/features/voting/`/`/features/expenses/`, to
+  manage cannibalization risk. Registered in `FOOTER_LINKS` and `docs/llms.txt`.
+
+**Cache-busting + Cloudflare rule (the one live-infra change):** `/assets/site.css`,
+`consent.js`, `track.js`, `split-calculator.js`, and `fonts/inter-face.css` were served with
+`Cache-Control: max-age=14400` (GitHub Pages default) despite not being content-hashed. `build.mjs`
+now computes a `sha256`-derived `?v=` query string per asset (`ASSET_VERSION`, near the top of the
+file) and `writeOut()` applies it to every `.html` file via `applyAssetVersions()` — covering
+generated pages, the hand-authored homepage (`syncEnglishHomepageAppLd()`), its German transform
+(which inherits it by reading the already-versioned `docs/index.html`), and the other 8
+hand-authored pages (a dedicated loop that deliberately does NOT go through `writeOut()`, to avoid
+flipping their CRLF line endings to LF). `inter-face.css`'s version hash is computed from both its
+own text and the font binary together, so a font-only swap still busts the cache.
+
+With busting confirmed live (idempotent build, verified via full-tree sha256 diff across two
+consecutive runs), a new rule was added to the existing response-header Transform Rule — ruleset
+`4722ba5424cc4b409525deabe507800a` (phase `http_response_headers_transform`, same ruleset as
+`security_headers_for_audit` from 2026-08-06), rule ref `long_cache_static_assets`, rule ID
+`3d7fd672fc60451fbe3fa9090f8b7139`: expression `starts_with(http.request.uri.path, "/assets/")`,
+action `rewrite`, sets `Cache-Control: public, max-age=31536000, immutable`. Scoped to `/assets/*`
+only — `curl -I` confirmed HTML routes (`/`, `/features/`) still show the unrelated `max-age=600`
+GitHub Pages default. Free-tier Transform Rule, no plan or billing change.
+
+**Not done, by explicit Tech Lead decision during /plan review:** nothing was skipped — all four
+scope questions (meta sweep depth, ODR clause, asset caching, new pages) were resolved to the
+fullest option.
+
+No migration involved (static site + Cloudflare zone config only).
+
+Related: [[marketing-site-build]], [[em-dash-hyphen-sweep]], [[german-copy-natural-not-literal]],
+[[growth-brainstorm-part1-marketing-site]].

@@ -13,6 +13,7 @@
  */
 
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join, dirname, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { marked } from 'marked';
@@ -25,6 +26,46 @@ const SITE = 'https://vacationist.app';
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=com.vacationist.mobile';
 const APP_STORE_URL = 'https://apps.apple.com/us/app/vacationist/id6800049398';
 const WEB_APP_URL = 'https://web.vacationist.app';
+
+/* Cache-busting for the shared, non-content-hashed static assets under
+   /assets/ — Cloudflare sets a year-long immutable Cache-Control on these
+   paths (see engineering/supabase.md), so each reference must change URL
+   whenever its bytes change, or every visitor's browser (and the edge
+   cache) would keep serving a stale copy for a year. Hashes are computed
+   once per build, straight from the source files in marketing/site/ —
+   never from the clock, so the build stays deterministic/zero-diff. */
+const shortHash = (buf) => createHash('sha256').update(buf).digest('hex').slice(0, 10);
+const ASSET_VERSION = (() => {
+  const read = (...parts) => readFileSync(join(ROOT, 'marketing', 'site', ...parts));
+  const interFaceCss = read('fonts', 'inter-face.css');
+  const fontWoff2 = read('fonts', 'InterVariable-latin.woff2');
+  return {
+    siteCss: shortHash(read('site.css')),
+    consentJs: shortHash(read('consent.js')),
+    trackJs: shortHash(read('track.js')),
+    splitCalcJs: shortHash(read('split-calculator.js')),
+    // Versioned off both the CSS text and the font binary, so a font-only
+    // swap still busts the cache even if inter-face.css's text is unchanged
+    // (exactly the kind of drift its own doc comment warns happened once).
+    interFaceCss: shortHash(Buffer.concat([interFaceCss, fontWoff2])),
+  };
+})();
+
+/* Rewrites every reference to a shared /assets/ file to carry its current
+   ASSET_VERSION hash as a `?v=` query string, replacing any previous one so
+   re-running the build is idempotent. Applied to every .html file written
+   via writeOut() below — covers generated pages (renderPage()'s own
+   template), the hand-authored homepage, its German transform, and the
+   other 8 hand-authored pages, from one choke point. */
+function applyAssetVersions(html) {
+  return html
+    .replace(/((?:src|href)="\/assets\/site\.css)(?:\?v=[^"]*)?"/g, `$1?v=${ASSET_VERSION.siteCss}"`)
+    .replace(/((?:src|href)="\/assets\/consent\.js)(?:\?v=[^"]*)?"/g, `$1?v=${ASSET_VERSION.consentJs}"`)
+    .replace(/((?:src|href)="\/assets\/track\.js)(?:\?v=[^"]*)?"/g, `$1?v=${ASSET_VERSION.trackJs}"`)
+    .replace(/((?:src|href)="\/assets\/split-calculator\.js)(?:\?v=[^"]*)?"/g, `$1?v=${ASSET_VERSION.splitCalcJs}"`)
+    .replace(/((?:src|href)="\/assets\/fonts\/inter-face\.css)(?:\?v=[^"]*)?"/g, `$1?v=${ASSET_VERSION.interFaceCss}"`)
+    .replace(/((?:src|href)="\/assets\/fonts\/InterVariable-latin\.woff2)(?:\?v=[^"]*)?"/g, `$1?v=${ASSET_VERSION.interFaceCss}"`);
+}
 /* Per-page social-preview image (see og-image.mjs) — every generated content
    page gets its own, so shared links show a page-specific card instead of
    a generic one. The homepage (docs/index.html, hand-authored) keeps its
@@ -368,7 +409,7 @@ const STATIC_SITEMAP_ENTRIES = [
       { hreflang: 'x-default', href: `${SITE}/` },
     ],
   },
-  { loc: `${SITE}/scan/android-qr`, lastmod: '2026-08-17', changefreq: 'monthly', priority: '0.6' },
+  { loc: `${SITE}/scan/android-qr/`, lastmod: '2026-08-17', changefreq: 'monthly', priority: '0.6' },
   {
     loc: `${SITE}/privacy-policy.html`, lastmod: '2026-09-08', changefreq: 'yearly', priority: '0.4',
     alternates: [
@@ -466,6 +507,9 @@ const FOOTER_LINKS = {
     resources: [
       ['/blog/', 'Blog'],
       ['/changelog/', 'Changelog'],
+      ['/group-trip-planner/', 'How to plan a group trip'],
+      ['/split-travel-expenses/', 'How to split travel expenses'],
+      ['/group-vacation-voting/', 'Group vacation voting'],
       ['/blog/how-to-plan-a-group-trip/', 'Group trip planning guide'],
       ['/blog/best-group-travel-apps-2026/', 'Best group travel apps'],
       ['/blog/how-to-split-travel-expenses/', 'Expense splitting guide'],
@@ -510,6 +554,9 @@ const FOOTER_LINKS = {
     resources: [
       ['/de/blog/', 'Blog'],
       ['/de/changelog/', 'Changelog'],
+      ['/de/group-trip-planner/', 'Gruppenreise planen'],
+      ['/de/split-travel-expenses/', 'Reisekosten aufteilen'],
+      ['/de/group-vacation-voting/', 'Urlaub gemeinsam abstimmen'],
       ['/de/blog/how-to-plan-a-group-trip/', 'Gruppenreise-Planungs-Guide'],
       ['/de/blog/best-group-travel-apps-2026/', 'Beste Gruppenreise-Apps'],
       ['/de/blog/how-to-split-travel-expenses/', 'Reisekosten-Guide'],
@@ -657,11 +704,14 @@ function loadPages() {
     for (const key of ['title', 'description', 'path', 'lang', 'type', 'date']) {
       if (!meta[key]) throw new Error(`Missing "${key}" in ${relative(ROOT, file)}`);
     }
+    // Hard gate, not a warning, since 2026-12-15 — the whole content tree was swept to
+    // comply (see engineering/supabase.md that date) and build.mjs is the only thing
+    // keeping new pages from quietly reintroducing the debt that sweep removed.
     if (meta.title.length > 60) {
-      console.warn(`[seo] title ${meta.title.length} chars (>60) in ${relative(ROOT, file)}`);
+      throw new Error(`[seo] title ${meta.title.length} chars (>60) in ${relative(ROOT, file)}`);
     }
     if (meta.description.length > 160) {
-      console.warn(`[seo] description ${meta.description.length} chars (>160) in ${relative(ROOT, file)}`);
+      throw new Error(`[seo] description ${meta.description.length} chars (>160) in ${relative(ROOT, file)}`);
     }
     if (!meta.path.startsWith('/') || !meta.path.endsWith('/')) {
       throw new Error(`path must start and end with "/" in ${relative(ROOT, file)}`);
@@ -1570,7 +1620,9 @@ function outPathForMd(pagePath) {
 
 function writeOut(file, content) {
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, content.replace(/\r\n/g, '\n'), 'utf8');
+  let normalized = content.replace(/\r\n/g, '\n');
+  if (file.endsWith('.html')) normalized = applyAssetVersions(normalized);
+  writeFileSync(file, normalized, 'utf8');
   console.log(`  ✓ ${relative(ROOT, file).replace(/\\/g, '/')}`);
 }
 
@@ -1642,6 +1694,26 @@ async function main() {
 
   // German homepage: full transform of the English landing page
   writeOut(outPathFor('/de/'), renderGermanHome());
+
+  // Hand-authored pages with no Markdown source and no existing writeOut()
+  // call — apply applyAssetVersions() directly (not via writeOut(), which
+  // would also normalize their CRLF line endings to LF — an unrelated,
+  // noisy diff). docs/index.html is already covered by
+  // syncEnglishHomepageAppLd() above. Only written back when it changes, so
+  // a build with no asset edits touches none of these files or their mtimes.
+  for (const rel of [
+    'privacy-policy.html', 'terms-of-service.html', 'impressum.html',
+    'delete-account.html', '404.html', 'join.html', 'get-app.html',
+    join('scan', 'android-qr', 'index.html'),
+  ]) {
+    const file = join(DOCS_DIR, rel);
+    const original = readFileSync(file, 'utf8');
+    const updated = applyAssetVersions(original);
+    if (updated !== original) {
+      writeFileSync(file, updated, 'utf8');
+      console.log(`  ✓ ${relative(ROOT, file).replace(/\\/g, '/')}`);
+    }
+  }
 
   // Homepage Markdown twins — docs/index.html has no Markdown source, so these
   // are generated straight from the same i18n dictionaries the visible page

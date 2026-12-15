@@ -1,6 +1,6 @@
 ---
 url: https://vacationist.app/features/voting/
-title: Vote on Trip Activities - Group Decision-Making That Actually Works | Vacationist
+title: Vote on Trip Activities - Decisions That Work | Vacationist
 description: Vacationist's 5-tier activity voting lets your whole group decide what to do - must-do, like, open, skip, or group blocker. No more endless chat debates.
 lang: en
 published: 2026-07-17

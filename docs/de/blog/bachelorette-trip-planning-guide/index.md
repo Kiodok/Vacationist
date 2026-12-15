@@ -1,6 +1,6 @@
 ---
 url: https://vacationist.app/de/blog/bachelorette-trip-planning-guide/
-title: Junggesellinnenabschied für eine große Gruppe planen - das komplette Playbook (2026)
+title: Junggesellinnenabschied für die Gruppe planen (2026)
 description: Der komplette Guide für Trauzeuginnen: 12 Leute zur Zusage bringen, ohne Drama über Pläne abstimmen, Kosten fair teilen und die Braut glücklich machen.
 lang: de
 published: 2026-07-21

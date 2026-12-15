@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/de/use-cases/bachelorette-party-planner/
-title: Vacationist für Junggesellinnenabschiede - Kostenloser Gruppenreise-Planer
-description: Plane einen Junggesellinnenabschied ohne Gruppenchat-Chaos. Stimmt über das Programm ab, teilt Villa und Abendessen fair und holt jede Brautjungfer mit einem Link an Bord - ohne Konto.
+title: Vacationist für Junggesellinnenabschiede - Kostenlos
+description: Plane einen Junggesellinnenabschied ohne Gruppenchat-Chaos. Stimmt über das Programm ab, teilt Kosten fair und holt alle mit einem Link an Bord.
 lang: de
 published: 2026-08-05
 updated: 2026-09-20

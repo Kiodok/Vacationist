@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/blog/bachelorette-trip-planning-guide/
-title: How to Plan a Bachelorette Trip for a Big Group - The Complete Playbook (2026)
-description: The maid of honor's complete guide to planning a bachelorette trip: getting 12 people to commit, voting on plans without drama, splitting costs fairly, and keeping the bride happy.
+title: How to Plan a Bachelorette Trip for a Big Group (2026)
+description: The maid of honor's guide to planning a bachelorette trip: getting people to commit, voting on plans without drama, and splitting costs fairly.
 lang: en
 published: 2026-07-17
 updated: 2026-09-03

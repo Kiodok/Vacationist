@@ -1,6 +1,6 @@
 ---
 title: Musst du dein Passfoto wirklich in den Gruppenchat schicken?
-description: Der übliche Weg, wie Gruppenreisen Reisedokumente teilen - Chat-Screenshots, Fotoalben - ist der unsicherste. So funktioniert Verschlüsselung „at rest" wirklich, und so macht man es richtig.
+description: Der übliche Weg, wie Gruppenreisen Reisedokumente teilen, Chat-Screenshots, Fotoalben, ist der unsicherste. So funktioniert Verschlüsselung „at rest" wirklich.
 path: /de/blog/travel-document-safety-guide/
 lang: de
 type: article

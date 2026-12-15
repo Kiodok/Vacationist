@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/de/features/
-title: Vacationist Funktionen - Alles für die Gruppenreise in einer App
-description: Aktivitäten-Abstimmung, Kostenteilung, gemeinsame Listen, verschlüsselte Reisedokumente, Gruppenchat und Offline-Sync - alle Vacationist-Funktionen für Gruppenreisen im Überblick.
+title: Vacationist Funktionen für die Gruppenreise
+description: Aktivitäten-Abstimmung, Kostenteilung, gemeinsame Listen, verschlüsselte Reisedokumente, Gruppenchat und Offline-Sync im Überblick.
 lang: de
 published: 2026-07-21
 updated: 2026-12-15

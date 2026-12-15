@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/de/alternatives/splitwise/
 title: Die 7 besten Splitwise-Alternativen für Gruppenreisen (2026)
-description: Splitwise-Alternative gesucht? Ein ehrlicher Vergleich von 7 Apps für die Kostenteilung im Urlaub - Vacationist, Tricount, Settle Up, Splid und mehr, mit echten Stärken und Schwächen.
+description: Splitwise-Alternative gesucht? Ein ehrlicher Vergleich von 7 Apps für die Kostenteilung im Urlaub, mit echten Stärken und Schwächen.
 lang: de
 published: 2026-07-17
 updated: 2026-07-27

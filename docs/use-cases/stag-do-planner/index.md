@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/use-cases/stag-do-planner/
 title: Vacationist for Stag Dos - Free Group Trip Planner
-description: Plan a stag do without becoming the group's unofficial accountant. Vote on activities, split deposits and the group dinner fairly, and get every out-of-towner in with one link.
+description: Plan a stag do without becoming the group's unofficial accountant. Vote on activities, split costs fairly, and get every out-of-towner in with one link.
 lang: en
 published: 2026-08-05
 updated: 2026-09-08

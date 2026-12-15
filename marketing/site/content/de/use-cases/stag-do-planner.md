@@ -1,6 +1,6 @@
 ---
-title: Vacationist für Junggesellenabschiede - Kostenloser Gruppenreise-Planer
-description: Plane einen Junggesellenabschied, ohne zum inoffiziellen Kassenwart der Gruppe zu werden. Stimmt über Aktivitäten ab, teilt Anzahlung und Abendessen fair und holt jeden Auswärtigen mit einem Link an Bord.
+title: Vacationist für Junggesellenabschiede - Kostenlos
+description: Plane einen Junggesellenabschied, ohne zum Kassenwart zu werden. Stimmt über Aktivitäten ab, teilt Kosten fair und holt alle per Link an Bord.
 path: /de/use-cases/stag-do-planner/
 lang: de
 type: use-case

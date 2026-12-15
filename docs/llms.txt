@@ -91,6 +91,15 @@ group trip planner, group vacation planning app, split travel expenses, activity
 - [Offline-Modus](https://vacationist.app/de/features/offline/): German version of the offline mode page.
 - [Gruppenchat](https://vacationist.app/de/features/chat/): German version of the group chat page.
 
+## Group planning guides
+
+- [How to plan a group trip](https://vacationist.app/group-trip-planner/): The five steps to planning a trip with a group instead of alone.
+- [How to split travel expenses](https://vacationist.app/split-travel-expenses/): Splitting costs across a whole trip, not just one bill - multiple currencies, receipts, settle-up.
+- [Group vacation voting](https://vacationist.app/group-vacation-voting/): Voting on accommodations, activities, and flights as a group instead of deciding by chat.
+- [Gruppenreise planen](https://vacationist.app/de/group-trip-planner/): German version of the group trip planning guide.
+- [Reisekosten aufteilen](https://vacationist.app/de/split-travel-expenses/): German version of the split travel expenses guide.
+- [Urlaub gemeinsam abstimmen](https://vacationist.app/de/group-vacation-voting/): German version of the group vacation voting guide.
+
 ## Use cases
 
 - [Use cases overview](https://vacationist.app/use-cases/): All Vacationist use cases in one page.

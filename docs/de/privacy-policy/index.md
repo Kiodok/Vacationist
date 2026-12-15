@@ -93,9 +93,9 @@ Die Authentifizierung übernimmt Supabase Auth. Google-Sign-In-Tokens werden ser
 - **Expo (Expo Inc.)** - Zustelldienst für Push-Benachrichtigungen ([Datenschutzerklärung](https://expo.dev/privacy))
 - **Sentry (Functional Software Inc.)** - Absturz- und Fehlerberichte, verknüpft mit deiner Konto-ID; enthält eine maskierte Stichprobe der Sitzungsaktivität und kann einen Screenshot zum Zeitpunkt eines Absturzes enthalten ([Datenschutzerklärung](https://sentry.io/privacy/))
 - **Google Analytics 4 (Google LLC)** - Website-Nutzungsstatistiken, nur mit deiner Einwilligung geladen (nur Website, siehe Abschnitt 6) ([Datenschutzerklärung](https://policies.google.com/privacy))
-- **Reddit, Inc.** - Werbemessung: das Reddit-Pixel auf der Website (nur mit deiner Einwilligung geladen) sowie serverseitige Anmeldezuordnung über die Reddit Conversions API, wenn die App nach dem Klick auf eine Reddit-Anzeige installiert wird - siehe Abschnitt 6 ([Datenschutzerklärung](https://www.redditinc.com/policies/privacy-policy))
-- **GitHub (Microsoft Corporation)** - hostet diese Website und verarbeitet Besucheranfragen und IP-Adressen auf Infrastrukturebene ([Datenschutzhinweis](https://docs.github.com/en/site-policy/privacy-policies/github-privacy-statement))
-- **Vercel Inc.** - hostet die Web-Version der App unter web.vacationist.app und stellt anonymisierte Analyse- und Performance-Daten ausschliesslich innerhalb der Web-Version bereit ([Datenschutzerklärung](https://vercel.com/legal/privacy-policy))
+- **Reddit, Inc.** - Werbemessung: das Reddit-Pixel auf der Website (nur mit deiner Einwilligung geladen) sowie serverseitige Anmeldezuordnung über die Reddit Conversions API, wenn die App nach dem Klick auf eine Reddit-Anzeige installiert wird - siehe Abschnitt 6 ([Datenschutzerklärung](https://www.reddit.com/policies/privacy-policy))
+- **GitHub (Microsoft Corporation)** - hostet diese Website und verarbeitet Besucheranfragen und IP-Adressen auf Infrastrukturebene ([Datenschutzhinweis](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement))
+- **Vercel Inc.** - hostet die Web-Version der App unter web.vacationist.app und stellt anonymisierte Analyse- und Performance-Daten ausschliesslich innerhalb der Web-Version bereit ([Datenschutzerklärung](https://vercel.com/legal/privacy-notice))
 - **Cloudflare, Inc.** - Bot- und Missbrauchsschutz (Turnstile, läuft unsichtbar im Hintergrund) bei ausgewählten Formularen, gemäß Cloudflares [Turnstile-Datenschutzzusatz](https://www.cloudflare.com/turnstile-privacy-policy/) und [Datenschutzerklärung](https://www.cloudflare.com/privacypolicy/)
 
 ## 6. Analyse & Cookies
@@ -114,7 +114,7 @@ Google Analytics wird geladen und die Cookies `_ga`/`_ga_*` werden gesetzt **ers
 
 **Internationale Datenübermittlung**
 
-Google LLC hat ihren Hauptsitz in den USA. Von Google Analytics erfasste Daten werden auf Googles Server in den USA übertragen und dort verarbeitet. Diese Übermittlung erfolgt auf Grundlage der von der Europäischen Kommission genehmigten und vom Schweizer EDÖB anerkannten Standardvertragsklauseln (SCCs) sowie Googles Teilnahme am Swiss-US Data Privacy Framework. Googles Schutzmassnahmen für Datenübermittlungen: [business.safety.google/gdprreference](https://business.safety.google/gdprreference/).
+Google LLC hat ihren Hauptsitz in den USA. Von Google Analytics erfasste Daten werden auf Googles Server in den USA übertragen und dort verarbeitet. Diese Übermittlung erfolgt auf Grundlage der von der Europäischen Kommission genehmigten und vom Schweizer EDÖB anerkannten Standardvertragsklauseln (SCCs) sowie Googles Teilnahme am Swiss-US Data Privacy Framework. Googles Schutzmassnahmen für Datenübermittlungen: [business.safety.google/gdpr](https://business.safety.google/gdpr/).
 
 **Aufbewahrung**
 
@@ -128,7 +128,7 @@ Du hast folgende Möglichkeiten, die Datenerfassung durch Google Analytics zu ve
 - Installation des [Google Analytics Opt-out Browser-Add-ons](https://tools.google.com/dlpage/gaoptout)
 - Aktivierung von „Do Not Track" oder Global Privacy Control (GPC) in deinem Browser
 - Nutzung einer Browser-Erweiterung, die Analyse-Skripte blockiert
-- Verwaltung deiner Google-Dateneinstellungen unter [myaccount.google.com](https://myaccount.google.com/data-and-privacy)
+- Verwaltung deiner Google-Dateneinstellungen unter [myaccount.google.com](https://myaccount.google.com/)
 
 Deine Cookie-Wahl wird im lokalen Speicher deines Browsers (Schlüssel `v_consent`) bis zu 12 Monate lang gespeichert; danach wirst du erneut gefragt. Dieser Speichereintrag selbst ist technisch notwendig, um deine Wahl zu merken, und erfordert keine Einwilligung.
 
@@ -138,7 +138,7 @@ Die Website ([vacationist.app](https://vacationist.app)) und die Web-Version der
 
 Wie Google Analytics wird das Reddit-Pixel geladen - und das `_rdt_uuid`-Cookie gesetzt - **erst, nachdem du im Cookie-Banner aktiv zugestimmt hast** (Rechtsgrundlage: Art. 6 Abs. 1 lit. a DSGVO / § 25 Abs. 1 TTDSG, soweit anwendbar; Art. 6 DSG für Besucher aus der Schweiz). Eine einzige Annahme/Ablehnung deckt sowohl Google Analytics als auch das Reddit-Pixel ab. Lehnst du ab, oder widerrufst du deine Einwilligung später über [Cookie-Einstellungen](#cookie-settings), wird keines von beiden geladen bzw. beide werden entfernt.
 
-Reddit, Inc. ist ein US-Unternehmen; die unten beschriebene Conversions-API-Übermittlung sowie Pixel-Daten werden auf Reddits Servern in den USA verarbeitet, auf Grundlage von Standardvertragsklauseln. Reddits Datenpraktiken sind beschrieben unter [redditinc.com/policies/privacy-policy](https://www.redditinc.com/policies/privacy-policy).
+Reddit, Inc. ist ein US-Unternehmen; die unten beschriebene Conversions-API-Übermittlung sowie Pixel-Daten werden auf Reddits Servern in den USA verarbeitet, auf Grundlage von Standardvertragsklauseln. Reddits Datenpraktiken sind beschrieben unter [reddit.com/policies/privacy-policy](https://www.reddit.com/policies/privacy-policy).
 
 **Zuordnung von App-Installationen (Conversions API)**
 
@@ -184,4 +184,4 @@ Wir können diese Erklärung von Zeit zu Zeit aktualisieren. In diesem Fall änd
 
 Für Fragen, Datenanfragen oder Beschwerden erreichst du den Entwickler unter: [meetdeep.de@gmail.com](mailto:meetdeep.de@gmail.com)
 
-Wenn du mit unserer Antwort unzufrieden bist, hast du das Recht, Beschwerde beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) einzureichen: [www.edoeb.admin.ch](https://www.edoeb.admin.ch).
+Wenn du mit unserer Antwort unzufrieden bist, hast du das Recht, Beschwerde beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB) einzureichen: [www.edoeb.admin.ch](https://www.edoeb.admin.ch/de).

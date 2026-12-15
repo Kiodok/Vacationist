@@ -1,6 +1,6 @@
 ---
 url: https://vacationist.app/features/shopping-lists/
-title: Shared Packing & Shopping Lists for Group Trips - Real-Time Sync | Vacationist
+title: Shared Packing & Shopping Lists for Groups | Vacationist
 description: Shared shopping and packing lists that update on everyone's phone instantly. Plan group meals, sync recipes to shopping lists, and never double-buy again.
 lang: en
 published: 2026-07-17

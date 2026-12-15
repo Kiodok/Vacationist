@@ -62,7 +62,7 @@ Die Vacationist-App wird kostenlos und „wie besehen" ohne jegliche Gewährleis
 
 Gemäss **Art. 19 DSG** ist die verantwortliche Person verpflichtet, betroffene Personen über die Bearbeitung ihrer Personendaten zu informieren. Alle Angaben dazu, welche Daten erhoben werden, zu den Bearbeitungszwecken, Aufbewahrungsfristen und Betroffenenrechten stehen in der [Datenschutzerklärung](/de/privacy-policy/).
 
-Die Aufsichtsbehörde für Datenschutzfragen in der Schweiz ist der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB): [www.edoeb.admin.ch](https://www.edoeb.admin.ch).
+Die Aufsichtsbehörde für Datenschutzfragen in der Schweiz ist der Eidgenössische Datenschutz- und Öffentlichkeitsbeauftragte (EDÖB): [www.edoeb.admin.ch](https://www.edoeb.admin.ch/de).
 
 Betroffene Personen, die ihre Rechte nach DSG oder DSGVO verletzt sehen, können zusätzlich Beschwerde bei der Aufsichtsbehörde des EU-Mitgliedstaats ihres gewöhnlichen Aufenthalts, Arbeitsplatzes oder des Orts des mutmasslichen Verstosses einreichen (DSGVO Art. 77).
 
@@ -70,7 +70,7 @@ Betroffene Personen, die ihre Rechte nach DSG oder DSGVO verletzt sehen, können
 
 Der Betreiber ist nicht verpflichtet und grundsätzlich nicht bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen. In der Schweiz können sich Verbraucher in Zivilsachen an die zuständige kantonale Schlichtungsbehörde nach der Schweizerischen Zivilprozessordnung (ZPO) wenden.
 
-Nur zur Information: EU-Verbraucher können auch die Online-Streitbeilegungsplattform (OS) der Europäischen Kommission nutzen: [ec.europa.eu/consumers/odr](https://ec.europa.eu/consumers/odr). Der Betreiber sitzt in der Schweiz (Nicht-EU) und ist rechtlich nicht zur Teilnahme an EU-Streitbeilegungsverfahren verpflichtet, wird angemessene Anfragen an [meetdeep.de@gmail.com](mailto:meetdeep.de@gmail.com) aber prüfen.
+Nur zur Information: Die Online-Streitbeilegungsplattform (OS) der Europäischen Kommission, früher erreichbar unter ec.europa.eu/consumers/odr, wurde 2025 eingestellt. Aktuelle Informationen zur Verbraucherschlichtung bietet die Europäische Kommission auf ihrer [Seite zur Verbraucherschlichtung](https://consumer-redress.ec.europa.eu/site-relocation_en). Der Betreiber sitzt in der Schweiz (Nicht-EU) und ist rechtlich nicht zur Teilnahme an EU-Streitbeilegungsverfahren verpflichtet, wird angemessene Anfragen an [meetdeep.de@gmail.com](mailto:meetdeep.de@gmail.com) aber prüfen.
 
 ## 7. Urheberrecht
 

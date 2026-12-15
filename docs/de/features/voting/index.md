@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/de/features/voting/
-title: Über Reise-Aktivitäten abstimmen - Gruppenentscheidungen, die funktionieren | Vacationist
-description: Vacationists fünfstufige Aktivitäten-Abstimmung lässt die ganze Gruppe entscheiden - Muss sein, Gefällt mir, Offen, Auslassen oder Gruppen-Blocker. Schluss mit endlosen Chat-Debatten.
+title: Über Reise-Aktivitäten abstimmen | Vacationist
+description: Vacationists fünfstufige Aktivitäten-Abstimmung lässt die ganze Gruppe entscheiden, von Muss sein bis Gruppen-Blocker. Schluss mit endlosen Chat-Debatten.
 lang: de
 published: 2026-07-21
 updated: 2026-12-15

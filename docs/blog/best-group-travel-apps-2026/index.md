@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/blog/best-group-travel-apps-2026/
 title: The 8 Best Group Travel Apps in 2026 - Honestly Compared
-description: The best apps for planning group trips in 2026, honestly compared - Vacationist, Splitwise, Wanderlog, TripIt, Tricount, Polarsteps, and more, by actual use case.
+description: The best apps for group trips in 2026, honestly compared - Vacationist, Splitwise, Wanderlog, TripIt, Tricount, Polarsteps, and more, by actual use case.
 lang: en
 published: 2026-07-17
 updated: 2026-09-08

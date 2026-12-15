@@ -1,6 +1,6 @@
 ---
-title: How to Plan a Group Trip Without Losing Your Mind - The Complete Guide (2026)
-description: The definitive guide to planning a group trip: picking dates, choosing a destination, making decisions without arguments, splitting costs fairly, and surviving as the organizer.
+title: How to Plan a Group Trip Without Losing Your Mind (2026)
+description: The definitive guide to planning a group trip: picking dates, choosing a destination, deciding without arguments, and splitting costs fairly.
 path: /blog/how-to-plan-a-group-trip/
 lang: en
 type: pillar

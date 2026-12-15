@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/de/use-cases/group-camping-trip/
-title: Vacationist für Gruppen-Camping - Kostenloser Camping-Reiseplaner
-description: Plane einen Gruppen-Campingtrip ohne das Ausrüstungs- und Einkaufs-Ratespiel. Campingplatzgebühren und Einkäufe sofort teilen, Ausrüstung mit einer gemeinsamen Packliste koordinieren.
+title: Vacationist für Gruppen-Camping - Kostenlos
+description: Plane einen Gruppen-Campingtrip ohne das Ausrüstungs-Ratespiel. Campingplatzgebühren und Einkäufe sofort teilen, Ausrüstung mit einer Packliste koordinieren.
 lang: de
 published: 2026-08-05
 updated: 2026-09-20

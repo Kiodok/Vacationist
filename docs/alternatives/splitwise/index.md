@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/alternatives/splitwise/
 title: 7 Best Splitwise Alternatives for Group Travel in 2026
-description: Looking for a Splitwise alternative for your next group trip? An honest comparison of 7 apps - Vacationist, Tricount, Settle Up, Splid, and more - with real strengths and weaknesses.
+description: Looking for a Splitwise alternative for group trips? 7 apps compared - Vacationist, Tricount, Settle Up, Splid, and more - strengths and weaknesses.
 lang: en
 published: 2026-07-17
 updated: 2026-07-27

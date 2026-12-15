@@ -1,6 +1,6 @@
 ---
-title: How to Split Travel Expenses Fairly - The Complete Guide (2026)
-description: The complete guide to splitting travel expenses in a group: what counts as shared, fair methods for unequal situations, tracking systems, and settling up without awkwardness.
+title: How to Split Travel Expenses Fairly - Complete Guide (2026)
+description: The complete guide to splitting travel expenses in a group: what counts as shared, fair methods for unequal situations, and settling up without awkwardness.
 path: /blog/how-to-split-travel-expenses/
 lang: en
 type: article

@@ -1,5 +1,5 @@
 ---
-title: Reisekosten-Tracker - Dein Anteil an jeder Reise | Vacationist
+title: Reisekosten-Tracker - Dein Anteil pro Reise | Vacationist
 description: Sehen, was jede Reise wirklich kostet - eine laufende Reise-Summe gegen dein Budget, plus dein eigener Anteil über alle Reisen, in deiner Währung. Kostenlos.
 path: /de/features/analytics/
 lang: de

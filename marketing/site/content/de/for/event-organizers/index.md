@@ -1,6 +1,6 @@
 ---
 title: Vacationist für Event- und Reiseorganisatoren
-description: Organisierst du Gruppenreisen für andere - ein Retreat, ein Hochzeitswochenende, ein Firmen-Offsite? Ein Link genügt, damit alle abstimmen und Kosten teilen können. Kostenlos, ohne Konto.
+description: Organisierst du Gruppenreisen für andere? Ein Link genügt, damit alle abstimmen und Kosten teilen können. Kostenlos, ohne Konto.
 path: /de/for/event-organizers/
 lang: de
 type: landing

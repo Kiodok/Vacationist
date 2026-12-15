@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/features/travel-documents/
-title: Encrypted Travel Document Storage - Passports Secured with Biometrics | Vacationist
-description: Store passports, IDs, and travel documents encrypted at rest, behind a biometric lock on your device. Grant the trip organizer temporary access - and revoke it anytime.
+title: Encrypted Travel Document Storage | Vacationist
+description: Store passports, IDs, and travel documents encrypted at rest, behind a biometric lock. Grant the organizer temporary access, revoke it anytime.
 lang: en
 published: 2026-07-26
 updated: 2026-09-24

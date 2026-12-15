@@ -1,6 +1,6 @@
 ---
 url: https://vacationist.app/features/transfers/
-title: Group Transfer Planner - Flights, Cars & Tickets | Vacationist
+title: Group Transfer Planner - Flights & Cars | Vacationist
 description: Plan every leg of a group trip - vote on flights, manage rental cars and public transport, and keep every ticket and boarding pass with the trip.
 lang: en
 published: 2026-09-03

@@ -1,6 +1,6 @@
 ---
-title: Vacationist for Bachelorette Parties - Free Group Trip Planner
-description: Plan a bachelorette party without the group chat chaos. Vote on the itinerary, split the villa and dinners fairly, and get every bridesmaid in with one link - no account needed.
+title: Vacationist for Bachelorette Parties - Free Planner
+description: Plan a bachelorette party without the group chat chaos. Vote on the itinerary, split costs fairly, and get every bridesmaid in with one link.
 path: /use-cases/bachelorette-party-planner/
 lang: en
 type: use-case

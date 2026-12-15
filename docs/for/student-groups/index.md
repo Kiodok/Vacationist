@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/for/student-groups/
 title: Vacationist for University & Student Travel Groups
-description: Run a university travel society, student club, or large friend group trip? Let anyone join by link to vote on plans and split costs fairly - free, no account needed.
+description: Run a university travel society or large friend group trip? Let anyone join by link to vote on plans and split costs - free, no account.
 lang: en
 published: 2026-12-15
 updated: 2026-12-15

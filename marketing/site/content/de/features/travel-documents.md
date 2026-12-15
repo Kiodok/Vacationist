@@ -1,6 +1,6 @@
 ---
-title: Verschlüsselte Reisedokumente - Reisepässe mit Biometrie gesichert | Vacationist
-description: Reisepässe, Ausweise und Reisedokumente verschlüsselt speichern, gesichert durch eine biometrische Sperre auf deinem Gerät. Dem Organisator temporären Zugriff gewähren - und jederzeit widerrufen.
+title: Verschlüsselte Reisedokumente | Vacationist
+description: Reisepässe, Ausweise und Reisedokumente verschlüsselt speichern, gesichert durch eine biometrische Sperre. Temporären Zugriff gewähren, jederzeit widerrufbar.
 path: /de/features/travel-documents/
 lang: de
 type: feature

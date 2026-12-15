@@ -1,6 +1,6 @@
 ---
-title: Vacationist for Van Life Trips - Free Group Road Trip Planner
-description: Plan a van life road trip without losing track of who paid for gas. Keep the route flexible, split fuel and campsite costs as they happen, and stay organized offline.
+title: Vacationist for Van Life Trips - Free Road Trip Planner
+description: Plan a van life road trip without losing track of who paid for gas. Keep the route flexible, split fuel and campsite costs, and stay organized offline.
 path: /use-cases/van-life-trip-planner/
 lang: en
 type: use-case

@@ -1,6 +1,6 @@
 ---
-title: Corporate Offsite Planner - Coordinate & Expense the Team Trip
-description: Plan a team offsite without a spreadsheet and an approval thread. Vote on the agenda, split shared costs, attach receipts, and export a per-person expense report.
+title: Corporate Offsite Planner - Coordinate the Team Trip
+description: Plan a team offsite without a spreadsheet and an approval thread. Vote on the agenda, split costs, attach receipts, and export a per-person expense report.
 path: /use-cases/corporate-offsite-planner/
 lang: en
 type: use-case

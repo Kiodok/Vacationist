@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/de/features/expenses/
-title: Reisekosten teilen App - Gruppenreise-Kosten fair aufteilen | Vacationist
-description: Jede Reiseausgabe mit der Gruppe teilen - Hotels, Abendessen, Sprit, alles. Vacationist verfolgt, wer gezahlt hat, wer wem was schuldet, und rechnet mit einem Tipp ab. Kostenlos.
+title: Reisekosten teilen App für Gruppenreisen | Vacationist
+description: Jede Reiseausgabe mit der Gruppe teilen - Hotels, Abendessen, Sprit. Vacationist verfolgt, wer gezahlt hat, wer wem was schuldet, und rechnet ab. Kostenlos.
 lang: de
 published: 2026-07-21
 updated: 2026-12-15

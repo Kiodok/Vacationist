@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/de/features/shopping-lists/
-title: Gemeinsame Pack- & Einkaufslisten für Gruppenreisen - Echtzeit-Sync | Vacationist
-description: Gemeinsame Einkaufs- und Packlisten, die sich sofort auf allen Handys aktualisieren. Gruppenmahlzeiten planen, Rezepte in Einkaufslisten übernehmen und nie wieder doppelt kaufen.
+title: Pack- & Einkaufslisten für Gruppenreisen | Vacationist
+description: Gemeinsame Einkaufs- und Packlisten, die sofort auf allen Handys aktualisieren. Rezepte in Einkaufslisten übernehmen, nie wieder doppelt kaufen.
 lang: de
 published: 2026-07-21
 updated: 2026-07-21

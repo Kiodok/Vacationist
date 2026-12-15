@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/use-cases/
-title: Vacationist Use Cases - A Group Trip Planner for Every Kind of Trip
-description: From bachelorette parties to van life road trips, ski weeks, and family reunions - see how groups use Vacationist to vote on activities, split costs, and plan together. Free, no account needed to join.
+title: Vacationist Use Cases - A Group Trip Planner for Every Trip
+description: From bachelorette parties to van life trips and family reunions - see how groups use Vacationist to vote, split costs, and plan together. Free, no account.
 lang: en
 published: 2026-08-05
 updated: 2026-09-06

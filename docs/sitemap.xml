@@ -15,7 +15,7 @@
     </image:image>
   </url>
   <url>
-    <loc>https://vacationist.app/scan/android-qr</loc>
+    <loc>https://vacationist.app/scan/android-qr/</loc>
     <lastmod>2026-08-17</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
@@ -588,6 +588,30 @@
     </image:image>
   </url>
   <url>
+    <loc>https://vacationist.app/de/group-trip-planner/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/group-trip-planner/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vacationist.app/de/group-trip-planner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/group-trip-planner/"/>
+    <image:image>
+      <image:loc>https://vacationist.app/assets/og/de-group-trip-planner.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://vacationist.app/de/group-vacation-voting/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/group-vacation-voting/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vacationist.app/de/group-vacation-voting/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/group-vacation-voting/"/>
+    <image:image>
+      <image:loc>https://vacationist.app/assets/og/de-group-vacation-voting.png</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://vacationist.app/de/impressum/</loc>
     <lastmod>2026-09-24</lastmod>
     <changefreq>monthly</changefreq>
@@ -630,6 +654,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/split-calculator/"/>
     <image:image>
       <image:loc>https://vacationist.app/assets/og/de-split-calculator.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://vacationist.app/de/split-travel-expenses/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/split-travel-expenses/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vacationist.app/de/split-travel-expenses/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/split-travel-expenses/"/>
+    <image:image>
+      <image:loc>https://vacationist.app/assets/og/de-split-travel-expenses.png</image:loc>
     </image:image>
   </url>
   <url>
@@ -945,6 +981,30 @@
     </image:image>
   </url>
   <url>
+    <loc>https://vacationist.app/group-trip-planner/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/group-trip-planner/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vacationist.app/de/group-trip-planner/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/group-trip-planner/"/>
+    <image:image>
+      <image:loc>https://vacationist.app/assets/og/group-trip-planner.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://vacationist.app/group-vacation-voting/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/group-vacation-voting/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vacationist.app/de/group-vacation-voting/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/group-vacation-voting/"/>
+    <image:image>
+      <image:loc>https://vacationist.app/assets/og/group-vacation-voting.png</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://vacationist.app/pricing/</loc>
     <lastmod>2026-09-20</lastmod>
     <changefreq>monthly</changefreq>
@@ -966,6 +1026,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/split-calculator/"/>
     <image:image>
       <image:loc>https://vacationist.app/assets/og/split-calculator.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://vacationist.app/split-travel-expenses/</loc>
+    <lastmod>2026-12-15</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/split-travel-expenses/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vacationist.app/de/split-travel-expenses/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/split-travel-expenses/"/>
+    <image:image>
+      <image:loc>https://vacationist.app/assets/og/split-travel-expenses.png</image:loc>
     </image:image>
   </url>
   <url>

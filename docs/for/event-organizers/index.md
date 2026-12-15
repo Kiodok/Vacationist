@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/for/event-organizers/
 title: Vacationist for Event & Trip Organizers
-description: Give every group you organize a trip for - a retreat, a wedding weekend, a corporate offsite - one link to vote on plans and split costs. Free, no account needed to join.
+description: Give every group you organize a trip for - a retreat, wedding weekend, or offsite - one link to vote and split costs. Free, no account.
 lang: en
 published: 2026-12-15
 updated: 2026-12-15

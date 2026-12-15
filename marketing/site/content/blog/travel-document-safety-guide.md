@@ -1,6 +1,6 @@
 ---
-title: Do You Really Need to Send Your Passport Photo in the Group Chat?
-description: The default way group trips share travel documents - chat screenshots, photo albums - is the least safe way. Here's what encrypted-at-rest actually means and how to do this properly.
+title: Do You Need to Send Your Passport Photo in the Group Chat?
+description: The default way group trips share travel documents - chat screenshots, photo albums - is the least safe way. Here's what encrypted-at-rest means.
 path: /blog/travel-document-safety-guide/
 lang: en
 type: article

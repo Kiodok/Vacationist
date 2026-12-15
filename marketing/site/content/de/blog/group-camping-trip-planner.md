@@ -1,6 +1,6 @@
 ---
-title: Camping mit der Gruppe planen - Ausrüstung, Essen und Kosten für die ganze Crew (2026)
-description: Der komplette Gruppen-Camping-Planer: gemeinsame Ausrüstungslisten gegen vergessene Zelte, Essensplanung, die zur Einkaufsliste wird, faire Kostenteilung und Koordination ganz ohne Netz.
+title: Camping mit der Gruppe planen (2026)
+description: Der komplette Gruppen-Camping-Planer: gemeinsame Ausrüstungslisten, Essensplanung als Einkaufsliste, faire Kostenteilung und Koordination ganz ohne Netz.
 path: /de/blog/group-camping-trip-planner/
 lang: de
 type: article

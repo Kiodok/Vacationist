@@ -1,6 +1,6 @@
 ---
-title: Vacationist für Hochschulgruppen und studentische Reisegruppen
-description: Leitest du eine Hochschul-Reisegruppe, einen Uni-Club oder planst eine Reise mit einer großen Freundesgruppe? Ein Link genügt zum Abstimmen und fairen Kosten teilen - kostenlos, ohne Konto.
+title: Vacationist für Hochschulgruppen und Reisegruppen
+description: Leitest du eine Hochschul-Reisegruppe oder planst eine Reise mit einer großen Freundesgruppe? Ein Link genügt zum Abstimmen und Kosten teilen, kostenlos.
 path: /de/for/student-groups/
 lang: de
 type: landing

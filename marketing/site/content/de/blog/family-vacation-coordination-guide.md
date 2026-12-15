@@ -1,6 +1,6 @@
 ---
 title: Familienurlaub über mehrere Haushalte koordinieren (2026)
-description: Großeltern, Geschwister-Familien, Kinder: wie man einen Familienurlaub über mehrere Haushalte plant - mit gemeinsamen Kalendern, fairer Kostenteilung zwischen Familien und sicher geteilten Reisedokumenten.
+description: Großeltern, Geschwister-Familien, Kinder: wie man einen Familienurlaub über mehrere Haushalte plant, mit gemeinsamen Kalendern und fairer Kostenteilung.
 path: /de/blog/family-vacation-coordination-guide/
 lang: de
 type: article

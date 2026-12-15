@@ -1,6 +1,6 @@
 ---
 url: https://vacationist.app/de/features/transfers/
-title: Transfer-Planer für Gruppen - Flüge, Autos & Tickets | Vacationist
+title: Transfer-Planer für Gruppen | Vacationist
 description: Jede Etappe einer Gruppenreise an einem Ort - über Flüge abstimmen, Mietwagen und öffentliche Verkehrsmittel verwalten und jedes Ticket dabei behalten.
 lang: de
 published: 2026-09-03

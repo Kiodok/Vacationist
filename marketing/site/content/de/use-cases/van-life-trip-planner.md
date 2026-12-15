@@ -1,6 +1,6 @@
 ---
-title: Vacationist für Van-Life-Reisen - Kostenloser Roadtrip-Planer für Gruppen
-description: Plane einen Van-Life-Roadtrip, ohne den Überblick zu verlieren, wer für Sprit bezahlt hat. Route flexibel halten, Sprit- und Campingkosten sofort teilen, offline organisiert bleiben.
+title: Vacationist für Van-Life-Reisen - Kostenlos
+description: Plane einen Van-Life-Roadtrip, ohne den Überblick zu verlieren, wer für Sprit bezahlt hat. Kosten sofort teilen, offline organisiert bleiben.
 path: /de/use-cases/van-life-trip-planner/
 lang: de
 type: use-case

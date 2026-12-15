@@ -1,5 +1,5 @@
 ---
-title: Vacationist Features - Everything a Group Trip Needs in One App
+title: Vacationist Features - Everything a Group Trip Needs
 description: Activity voting, expense splitting, shared lists, encrypted travel documents, group chat, and offline sync - explore every Vacationist feature for group travel.
 path: /features/
 lang: en

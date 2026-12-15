@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/de/alternatives/wanderlog/
 title: Die 6 besten Wanderlog-Alternativen für Gruppenreisen (2026)
-description: Wanderlog-Alternativen, die Gruppenkoordination wirklich beherrschen - ehrlicher Vergleich von Vacationist, TripIt, Polarsteps, Notion und mehr für gemeinsames Reiseplanen.
+description: Wanderlog-Alternativen, die Gruppenkoordination wirklich beherrschen, im ehrlichen Vergleich für gemeinsames Reiseplanen.
 lang: de
 published: 2026-07-21
 updated: 2026-09-20

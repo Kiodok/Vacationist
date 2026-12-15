@@ -1,6 +1,6 @@
 ---
-title: Vacationist Anwendungsfälle - Ein Gruppenreise-Planer für jede Art von Reise
-description: Von Junggesellinnenabschieden bis Van-Life-Roadtrips, Skiwochen und Familientreffen - so nutzen Gruppen Vacationist zum Abstimmen, Kostenteilen und gemeinsamen Planen. Kostenlos, kein Konto zum Beitreten nötig.
+title: Vacationist Anwendungsfälle für jede Art von Gruppenreise
+description: Von Junggesellinnenabschieden bis Van-Life-Roadtrips und Familientreffen - so nutzen Gruppen Vacationist zum Abstimmen und Kostenteilen. Kostenlos, ohne Konto.
 path: /de/use-cases/
 lang: de
 type: use-case-index

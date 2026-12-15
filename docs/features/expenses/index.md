@@ -1,6 +1,6 @@
 ---
 url: https://vacationist.app/features/expenses/
-title: Travel Expense Splitting App - Split Group Trip Costs Fairly | Vacationist
+title: Travel Expense Splitting App | Vacationist
 description: Split every trip cost with your group - hotels, dinners, fuel, anything. Vacationist tracks who paid, who owes whom, and settles up in one tap. Free.
 lang: en
 published: 2026-07-17

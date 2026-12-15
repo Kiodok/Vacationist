@@ -1,7 +1,7 @@
 ---
 url: https://vacationist.app/de/use-cases/ski-trip-group-budget/
-title: Vacationist für Skireisen - Kostenloser Budget-Planer für Gruppen
-description: Plane das Budget einer Ski-Gruppenreise ohne Chalet-Rechenkopfschmerzen. Skipässe, Ausrüstungsverleih und Chalet fair teilen, über Ruhetage versus Pistentage abstimmen.
+title: Vacationist für Skireisen - Kostenloser Budgetplaner
+description: Plane das Budget einer Ski-Gruppenreise ohne Rechenkopfschmerzen. Skipässe, Ausrüstungsverleih und Chalet fair teilen, über Ruhetage abstimmen.
 lang: de
 published: 2026-08-05
 updated: 2026-09-20
