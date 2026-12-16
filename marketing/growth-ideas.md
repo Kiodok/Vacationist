@@ -118,20 +118,104 @@ version of Section 2 is a strong referral loop (every real step still routes thr
 inviting another). A true network effect needs the product to get better **as the total user base
 grows**, not just as one group's usage deepens. Ranked:
 
-### 3.1 — "See which of your contacts already use Vacationist" — *the one real network effect here*
+### 3.1 — "See which of your contacts already use Vacationist" — **Parked 2026-12-16, not rejected on merit**
 
-**Mechanic.** Classic contact-graph matching (WhatsApp/Instagram's playbook): with consent, hash
-the user's phone contacts / email addresses and match against existing `public.users` rows
-(hashed server-side, never raw contacts persisted). Surface "3 of your contacts are already on
-Vacationist" at sign-up and at invite-creation time, with a one-tap "add them as a member, not a
-guest" path (they already have an account — no need to route them through the guest flow at all).
+**Mechanic (unchanged, kept for context).** Classic contact-graph matching (WhatsApp/Instagram's
+playbook): with consent, hash the user's phone contacts / email addresses and match against
+existing `public.users` rows (hashed server-side, never raw contacts persisted). Surface "3 of your
+contacts are already on Vacationist" at sign-up and at invite-creation time, with a one-tap "add
+them as a member, not a guest" path (they already have an account — no need to route them through
+the guest flow at all).
 
-**Why this is the one that compounds:** the answer to "are my friends here?" gets strictly better
-every time *anyone* signs up, with zero extra effort from the person asking. That's the actual
-definition of a network effect — contrast with Section 2, where the loop only fires because one
-specific person took one specific action.
+**Why this is the one that compounds (still true):** the answer to "are my friends here?" gets
+strictly better every time *anyone* signs up, with zero extra effort from the person asking. That's
+the actual definition of a network effect — contrast with Section 2, where the loop only fires
+because one specific person took one specific action.
 
-**Constraints, up front, before any engineering:**
+**Verdict:** Tech Lead decision, 2026-12-16 — **park this entirely, build nothing.** `/plan`-stage
+research (see `.claude/skills/contact-matching-parked/SKILL.md` for the durable version of this
+write-up) found a store-policy blocker this doc predates, on top of the privacy lift it already
+flagged. Two parameters were recorded in case it's ever revived:
+- **Scope, if revived: picker-based only.** The user selects specific contacts via the system
+  picker; nothing is matched in bulk. The "3 of your contacts are already here" automatic discovery
+  moment — the actual mechanism that makes this a network effect rather than a referral loop — does
+  not survive that scope change, which is the main reason parking beats scoping down.
+- **Discoverability, if revived:** `users.contact_discoverable` defaults `TRUE`, with a Profile
+  toggle to opt out. (GDPR basis: legitimate interest, Art. 6(1)(f), plus an Art. 21 opt-out.)
+
+**Store-policy findings (dated, so staleness is visible later):**
+- **Google Play's Contacts Permission policy, in force 2027-01-27**, reserves broad
+  `READ_CONTACTS` for apps that cannot function without it and requires a Play Console declaration
+  to justify it; invite / referral / "find friends" features are explicitly named as *not*
+  sufficient justification. Apps must otherwise use the permission-free Android Contact Picker.
+  (`MANAGE_CONTACTS` has its own, later deadline — 2027-08-25 — and doesn't apply here; noted so the
+  two aren't confused.)
+- **Apple App Store Review Guidelines 5.1.1** (contextual request, specific purpose string) and
+  **5.1.2** (no address-book upload/retention for friend-finding — must use the system contact
+  picker) are the parallel iOS constraint. iOS 18+ Limited Contacts Access means even a granted
+  "full access" prompt degrades to a user-chosen subset, so bulk matching degrades there too, not
+  just on Android.
+- **The app ships no contacts code today** — `expo-contacts` is not a dependency; there is no
+  `READ_CONTACTS`, no `NSContactsUsageDescription`. Current exposure to the January 2027 deadline
+  is zero.
+- **Even the compliant (picker-based) design has a real cost.** `expo-contacts`'
+  `presentContactPickerAsync` resolves the picked contact via `getContactById`, which queries the
+  whole `ContactsContract.Data` table rather than the URI the picker granted — so it still trips
+  `READ_CONTACTS` on Android (a known, unfixed Expo bug, acknowledged by the Expo team). A
+  policy-compliant picker-based build would need a thin custom native module — precedent:
+  `apps/mobile/modules/expo-restore-credentials` (Kotlin + Swift, full store build, never OTA) — to
+  read the picker-granted URI directly. Real engineering cost for a feature that, at picker scope,
+  no longer produces the discovery moment that justified building it.
+
+**Legal findings (the expensive-to-re-derive part):**
+- **BGH, 14.01.2016, I ZR 65/14 "Freunde finden"** — the German Federal Court of Justice held that
+  Facebook's invitation emails to people who weren't members were *unzumutbare Belästigung* under
+  §7 UWG, **and** that the import screen's framing ("Sind deine Freunde schon bei Facebook?") was
+  misleading under §5 UWG because it didn't disclose that imported contacts would be evaluated and
+  non-members contacted. Directly on point for a DACH-first app: any revival must **never** contact
+  a non-matching contact (no email, no SMS, no auto-generated "invite your other contacts"), and the
+  consent screen must say plainly, before any read, that contacts are hashed, compared, discarded,
+  and that nobody who isn't already a user is ever contacted.
+- **GDPR / revFADP.** The operator is in Switzerland, so GDPR applies extraterritorially (Art.
+  3(2)) alongside the revised FADP. Hashed emails/phone numbers are pseudonymous, not anonymous —
+  still personal data. Matched *users* are the easier half (legitimate interest + opt-out, per the
+  Discoverability parameter above). Non-user contacts are the hard half: their data is processed
+  with no consent from them, so the only defensible posture is hash-on-device (or hash-then-discard
+  server-side), never log or persist a non-matching hash, and never contact them — which is also
+  exactly what §7 UWG above requires.
+- **Google Play's Prominent Disclosure & Consent requirement** — an in-app disclosure plus an
+  affirmative tap, required *before* any contact read; a privacy-policy paragraph alone does not
+  satisfy it. Substantively the same disclosure the BGH §5 UWG holding demands, so one screen could
+  satisfy both if this is ever built.
+- **"Must the app be declared as Social Media in Play / App Store?" — No.** Store categories (Play
+  "Travel & Local", App Store "Travel") are developer-chosen listing taxonomy; no policy reclassifies
+  an app for matching contacts. What a revival *would* change is paperwork, not category: a new
+  **Contacts** row in the Play Data Safety form (and in `engineering/play_data_safety.md`, per the
+  CLAUDE.md rule), a **Contacts** entry in Apple's App Privacy label, a Play Contacts declaration if
+  broad access were ever requested, and new purpose strings in `app.config.ts`. Worth a glance on
+  revival, though unrelated to this feature: the IARC content-rating questionnaire's
+  user-interaction/UGC answers and Apple's age-rating questions already cover trip chat, so a
+  contacts feature wouldn't newly trip them.
+- **DSA** — unaffected either way: closed-group collaboration and interpersonal messaging sit
+  outside the online-platform duties; contact matching doesn't make Vacationist a public
+  dissemination service.
+
+**What a revival would reuse (so the re-plan is cheap):** `invite_users_to_trip` /
+`get_recent_collaborators` (`supabase/migrations/20261212100000_recent_collaborators_trip_invite.sql`)
+already implement "add an existing account directly as a member, not a guest" — the payoff half of
+3.1 is built and shipping in v1.41.0 (Section 2.2 above). The surface would be a third source in
+`apps/mobile/src/features/trips/components/InvitePeopleSection.tsx`. Hashing needs no new dependency
+(`expo-crypto` is already installed — see `features/auth/utils/appleAuth.ts`). Matching would be a
+`SECURITY DEFINER` RPC over a trigger-maintained hash column, modelled on `get_recent_collaborators`,
+rate-limited, returning only matches. **Carry-forward caveat:** any such endpoint is an
+account-enumeration oracle, and Apple private-relay addresses (`@privaterelay.appleid.com`) will
+never match a real contact entry.
+
+**Fallback considered and not recommended:** letting an organizer type an email to check for an
+existing account needs no permission and no native code, but is a bare enumeration surface and
+delivers no network effect — it's Section 2's referral mechanics with extra steps, not 3.1.
+
+**Original constraints (superseded by the above, kept for the historical record):**
 - Needs a privacy-policy update (EN + DE, `docs/privacy-policy.html` §2/§3-equivalent) **before**
   a single line of contact-matching code — this reads into contacts, a materially bigger consent
   ask than anything currently in the app. Treat this the same way the account-deletion retention
@@ -180,17 +264,17 @@ real usage:
 
 1. Ship v1.40.0, wait for real usage, run the Section 4 cohort query.
 2. If the loop shows signs of life: 2.1 + 2.2 (cheapest, reuse existing data/flows).
-3. If 3.1's privacy-policy groundwork is separately worth doing (it benefits more than just this
-   loop — it's useful at plain sign-up time too): start that conversation with the Tech Lead early,
-   since it's a longer lead time than the engineering itself.
+3. **3.1 is parked (2026-12-16) — see its section above.** Not sequenced; revisit only if the
+   store-policy picture around contact pickers changes, or a picker-scoped design is independently
+   judged worth the engineering cost without the "3 of your contacts" discovery moment.
 4. 2.2, 2.3, 3.3 — all genuinely good ideas, all explicitly **not** sequenced yet; each
    needs its own `/plan` once there's data or a decision to build on.
 
 ## Open questions for the Tech Lead
 
-- Is contact-graph matching (3.1) something the Tech Lead wants to pursue at all, given the
-  privacy-policy and consent-flow lift? It's the highest-leverage idea here but also the one with
-  the most non-engineering cost.
+- ~~Is contact-graph matching (3.1) something the Tech Lead wants to pursue at all, given the
+  privacy-policy and consent-flow lift?~~ **Answered 2026-12-16: parked.** See 3.1's section above
+  for the full store-policy and legal write-up that drove the decision.
 - Should Crews (3.3) be scoped now or parked until there's evidence that the *same* friend
   group repeats across multiple trips often enough to justify the investment — that's itself a
   query worth running against existing `trip_members` data before writing any plan.
