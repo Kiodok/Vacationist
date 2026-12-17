@@ -11,11 +11,11 @@ interface AppleAuthButtonProps {
 // Apple's App Store Guidelines require the proprietary AppleAuthenticationButton component for
 // starting the auth flow — no custom-styled button is permitted (unlike Google's button, which
 // only recommends its own asset). buttonStyle is chosen per app theme, not per NativeWind
-// dark/light class, since the app has a fourth "colorful" mode (see CLAUDE.md's Theme & Design
+// dark/light class, since the app has a fourth "colorful" mode (see GEMINI.md's Theme & Design
 // Modes section) that plain light/dark branching would get wrong: BLACK gives the strongest,
 // most reliable contrast against the colorful palette's orange background/surface tones
 // (#FDA444 / #FECE8A), matching the same "boost contrast, don't rely on the default" rule
-// CLAUDE.md documents for vote borders and primary-button text in colorful mode.
+// GEMINI.md documents for vote borders and primary-button text in colorful mode.
 export function AppleAuthButton({ onPress, loading = false, disabled = false }: AppleAuthButtonProps) {
   const theme = useResolvedTheme();
 

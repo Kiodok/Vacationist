@@ -1,5 +1,13 @@
 # Supabase Changes Log
 
+## 2026-12-17 — Migration to Gemini / Antigravity + File Navigation Note
+
+- **Instruction & skill paths:** Historical entries below reference `CLAUDE.md` and `.claude/skills/` — those now map to `GEMINI.md`, `marketing/GEMINI.md`, and `.agents/skills/` (with historical release batches archived under `.agents/skills/release-history/references/` and marketing passes under `.agents/skills/marketing-pass-history/references/`).
+- **Project Details:**
+  - **Dev project ref:** `aejywkbkcwyanhyzhrle` (`eu-west-3`)
+  - **Prod project ref:** `fsfsqghbejwvgxujoyne` (`eu-central-2`, Zurich)
+- **Chronological layout note:** This log is split-ordered: the top section (`2026-12-15` security hardening down through `2026-06-15`) runs reverse-chronologically, while the lower marketing/infra/recent section (starting around line 5874, `2026-08-06` through `2026-12-15`) runs forward-chronologically. Always check both the top and the tail when looking for the latest entries.
+
 ## 2026-12-15 (latest) — Security hardening: trip_members organizer-escalation + invite scope (1 migration)
 
 Found during a full-app (web/iOS/Android/Supabase) security review, both in the Postgres layer only

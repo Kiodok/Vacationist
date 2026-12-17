@@ -1,11 +1,11 @@
-# Vacationist – Software Engineering Guide (Claude Opus 4.6)
+# Vacationist – Software Engineering Guide
 
 # Purpose of This Document
 
 This document defines the technical architecture, development strategy, project structure, product logic, and engineering standards for building Vacationist V1.
 
 The guide is specifically designed to:
-- build the product collaboratively with Claude Opus 4.6
+- build the product collaboratively with an AI engineering assistant (Gemini / Antigravity)
 - ship a stable and production-ready MVP
 - control technical complexity early
 - allow future scalability
@@ -1335,7 +1335,7 @@ Too many listeners will hurt performance.
 
 ## Realtime Subscription Rules
 
-# CRITICAL — These rules prevent scaling failures. Claude must enforce them.
+# CRITICAL — These rules prevent scaling failures. The AI assistant must enforce them.
 
 ### Rule 1: Every `postgres_changes` subscription MUST include a `filter` parameter
 
@@ -2459,11 +2459,11 @@ No excessive animations. Motion must serve function, not decorate.
 
 ---
 
-# 19. Development Strategy with Claude Opus 4.6
+# 19. AI-Assisted Development Strategy
 
 # IMPORTANT
 
-Do NOT ask Claude to build the entire app at once.
+Do NOT ask the AI assistant to build the entire app at once.
 
 This leads to:
 - chaos
@@ -2638,9 +2638,9 @@ Note: Phases 4a and 4b can be developed in parallel. Phase 5 can also begin in p
 
 ---
 
-# 20. How Claude Should Be Used
+# 20. How the AI Assistant Should Be Used
 
-## Good Claude Tasks
+## Good Tasks
 
 ### Example
 
@@ -2654,7 +2654,7 @@ Note: Phases 4a and 4b can be developed in parallel. Phase 5 can also begin in p
 
 ---
 
-## Bad Claude Tasks
+## Bad Tasks
 
 "Build the entire app."
 
@@ -2662,7 +2662,7 @@ Note: Phases 4a and 4b can be developed in parallel. Phase 5 can also begin in p
 
 # IMPORTANT
 
-Claude should receive:
+The AI assistant should receive:
 - clearly scoped tasks
 - existing project structure
 - explicit conventions

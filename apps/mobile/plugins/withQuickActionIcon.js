@@ -72,7 +72,7 @@ const path = require('path');
  *     active trip" behaviour the dynamic `QuickActions.setItems([])` call gives us.)
  *
  * Forward-thinking: ANY future Android resource referenced only by a runtime/JS name string
- * (see `.claude/skills/android-runtime-resource-shrinking/SKILL.md`) needs a compiled reference
+ * (see `.agents/skills/android-runtime-resource-shrinking/SKILL.md`) needs a compiled reference
  * — the surest being a `<meta-data android:resource>` on `<application>` — in addition to living
  * in a density-independent `mipmap/` folder. Folder choice + `keep.xml` alone have now failed
  * four times on real Play Store production installs.

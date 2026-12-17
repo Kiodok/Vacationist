@@ -3,8 +3,8 @@
 Binary creative for the **Produktseiteninformationen → Kopfzeile / Suchergebnisse**
 placements (new in iOS 27 / iPadOS 27, GA 2026-09-14/10-05). Metadata (name, subtitle,
 keywords, description, promotional text, What's New) lives in `../listing.md`, not here -
-see `.claude/skills/app-store-product-page/SKILL.md`, which **supersedes** Phase 16 decision 4
-in `.claude/skills/ios-app-store-rollout/SKILL.md` for metadata specifically (that skill's QR
+see `.agents/skills/app-store-product-page/SKILL.md`, which **supersedes** Phase 16 decision 4
+in `.agents/skills/ios-app-store-rollout/SKILL.md` for metadata specifically (that skill's QR
 and store-badge decisions are unaffected and still stand). Only exported image files live here.
 
 ## Current contents
@@ -35,7 +35,7 @@ one) before placing both assets correctly.
 exists anywhere in the repo (the seeded demo trip is hard-coded English with no locale
 parameter) - producing one needs a live capture session with the Tech Lead present
 (`npm run web`, switch the app to Deutsch via Profile → Edit Profile → Language, capture via
-`claude-in-chrome`) plus an idiomatic German headline translation, not a literal one. Until
+Antigravity `browser` subagent) plus an idiomatic German headline translation, not a literal one. Until
 then the de-DE localization keeps Apple's documented fallback (app previews/screenshots).
 
 ## Spec — product page header
@@ -169,7 +169,7 @@ delete.
 `scripts/lib/ascClient.mjs`). It is idempotent: a second run detects the existing `APPROVED`
 image by file name and the existing placement, and does nothing rather than duplicating either.
 Requires `ASC_ISSUER_ID` / `ASC_KEY_ID` / `ASC_P8_PATH` in the environment - see
-`.claude/skills/app-store-product-page/SKILL.md`. Always run `--check` first; it dumps the
+`.agents/skills/app-store-product-page/SKILL.md`. Always run `--check` first; it dumps the
 live `appAssetLibraryRefData` so the placement identifiers are read from Apple, not assumed.
 
 ## Uploading manually (fallback, or for a future asset the script doesn't know about)

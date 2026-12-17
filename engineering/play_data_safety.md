@@ -2,7 +2,7 @@
 
 **Purpose:** the exact, audited answer set for Play Console → **Policy → App content → Data safety**,
 maintained so a future feature that adds a new data flow updates this doc in the same PR (see the
-rule added to `CLAUDE.md`). Written 2026-08-09 after v1.29.1 was rejected for an invalid Data
+rule added to `GEMINI.md`). Written 2026-08-09 after v1.29.1 was rejected for an invalid Data
 safety form (missing account-deletion URL, and the form under-declaring collected data — Google's
 notice named **email address** specifically).
 

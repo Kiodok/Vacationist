@@ -167,7 +167,7 @@ votes count — a passive, ambient surface that doesn't require opening the app.
 screen is seen by other people constantly — "what's that?" is a real, organic discovery moment with
 zero marketing spend, and no current surface produces this (no widget exists today). It's also a
 daily re-engagement hook independent of push notifications.
-**Effort.** L — new native module, full-build only per CLAUDE.md's native-module rule (iOS/Android
+**Effort.** L — new native module, full-build only per GEMINI.md's native-module rule (iOS/Android
 work, not OTA-able). **Risk.** Real engineering cost; sequence behind higher-certainty bets.
 
 ---

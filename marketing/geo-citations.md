@@ -3,7 +3,7 @@
 Internal fact register, **not published anywhere on the site**. Every external
 source cited in marketing copy (homepage `#facts` section, `citations:` front
 matter, `## Sources` blocks) must have a row here, approved before the copy
-ships. See `.claude/skills/seo-aeo-pass-2026-09/SKILL.md` and
+ships. See `.agents/skills/marketing-pass-history/references/seo-aeo-pass-2026-09.md` and
 `marketing/seo-strategy.md` for the wider GEO pass this belongs to.
 
 **Rules:**
@@ -72,7 +72,7 @@ member state. This reverses the "hosting is EU, not Switzerland" framing the
 2026-09-20 pass established: hosting is genuinely Swiss. Every "Paris" /
 "eu-west-3" / "EU, not Switzerland" instance across the site was swept and
 fixed in the same session as this correction — see
-`.claude/skills/geo-structure-citations-pass-2026-09-24/SKILL.md` for the
+`.agents/skills/marketing-pass-history/references/geo-structure-citations-pass-2026-09-24.md` for the
 full list of files touched.
 
 **Claim (current):** "Trip data is stored on Supabase infrastructure in

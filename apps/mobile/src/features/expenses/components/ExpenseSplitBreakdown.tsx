@@ -77,7 +77,7 @@ export function ExpenseSplitBreakdown({
             {owerSplits.map((split) => {
               // `members` is trip-membership-scoped, so a split held by someone who has since
               // deleted their account (delete_own_account reassigns their open splits to the
-              // "Deleted User" sentinel rather than destroying them — see CLAUDE.md's Account
+              // "Deleted User" sentinel rather than destroying them — see GEMINI.md's Account
               // Deletion section) has no entry there and fell back to the literal string
               // "Unknown". The split's own embedded `split_user` join already carries the
               // sentinel's real name (v1.39.0 round 3).

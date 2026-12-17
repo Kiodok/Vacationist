@@ -4,8 +4,8 @@
 `scripts/appstore-publish.mjs`. Adapted from `play-store/listing.md` (the Play Console source) but
 not identical: ASC has its own fields (subtitle, promotional text, What's New, a 100-byte keyword
 field) that Play doesn't. Created 2026-12-12 as part of the v1.41.0 product-page refresh - this
-file overrides Phase 16 decision 4 in `.claude/skills/ios-app-store-rollout/SKILL.md` (ASC metadata
-is no longer kept out of the repo). See `.claude/skills/app-store-product-page/SKILL.md` for the
+file overrides Phase 16 decision 4 in `.agents/skills/ios-app-store-rollout/SKILL.md` (ASC metadata
+is no longer kept out of the repo). See `.agents/skills/app-store-product-page/SKILL.md` for the
 publishing workflow and the limits each field is checked against.*
 
 **Every claim below is one the marketing site already makes** (`marketing/site/content/features/`)

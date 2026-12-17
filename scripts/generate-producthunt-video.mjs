@@ -4,7 +4,7 @@
  *
  * Motion graphics built from the Greece device screenshots and brand SVG: every frame is an
  * SVG scene rasterised by sharp, the phones composited on top. Follows the recipe in
- * .claude/skills/reddit-ad-creatives/SKILL.md (animated SVG → frames → ffmpeg libx264) but,
+ * .agents/skills/reddit-ad-creatives/SKILL.md (animated SVG → frames → ffmpeg libx264) but,
  * unlike those Reddit creatives, the generator is committed so the video can be re-rendered
  * when the product or copy changes.
  *

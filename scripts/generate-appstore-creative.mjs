@@ -13,7 +13,7 @@
  *
  * Text-free by design (Tech Lead decision, 2026-10-18): app mark + wordmark
  * only, no sentence copy, so ONE asset serves both EN and DE localizations.
- * Palette is the warm "colorful" theme (CLAUDE.md palette table) to stay
+ * Palette is the warm "colorful" theme (GEMINI.md palette table) to stay
  * continuous with the live App Store screenshots, which are colorful-mode
  * captures — not the dark/violet palette used by the app icon, website, and
  * play-store/header.png.

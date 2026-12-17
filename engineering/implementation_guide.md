@@ -1,7 +1,7 @@
-# Vacationist – Implementation Master Plan (Claude Opus 4.6)
+# Vacationist – Implementation Master Plan
 
-## 📌 Rules of Engagement for Claude
-When working through this document, Claude must act as a **Senior Fullstack Engineer** operating under the following strict guidelines:
+## 📌 Rules of Engagement for the AI Assistant
+When working through this document, the AI assistant must act as a **Senior Fullstack Engineer** operating under the following strict guidelines:
 1. **Never build the whole app at once:** Only execute the specifically assigned phase and layer.
 2. **Layer-by-Layer Execution:** For every feature, build in this exact order: 
    * *DB/RLS → Types → Services → Hooks → Components → Screens.*
@@ -11,7 +11,7 @@ When working through this document, Claude must act as a **Senior Fullstack Engi
 
 ---
 
-## 💡 How to Prompt Claude with this Checklist
+## 💡 How to Prompt the AI Assistant with this Checklist
 
 When you are ready to start a task, copy the specific sub-item and format your prompt like this:
 
@@ -697,7 +697,7 @@ Switched from browser-based OAuth (expo-auth-session + expo-web-browser) to nati
   - [x] EAS Submit & Release Pipeline — already configured
   - [x] Google Play Console Assets — app icon 512×512 (`play-store/icon.png`), feature graphic 1024×500 (`play-store/feature-graphic.png`), 4 screenshot HTML mockups (`play-store/screenshots/`), store listing text (`play-store/listing.md`); **manual step remaining**: take actual device screenshots from HTML mockups (Chrome DevTools 390×844), upload to Play Console
   - [x] Compliance & Policy — Privacy Policy (`docs/privacy-policy.html`, Swiss nDSG + GDPR, hosted on GitHub Pages); Terms of Service (`docs/terms-of-service.html`, Swiss OR); Landing page (`docs/home.html`)
-  - [x] Release Strategy — documented in `engineering/CLAUDE.md`: version numbering (MAJOR.MINOR.PATCH), EAS channels & build profiles, OTA rules, staged rollout (10%→50%→100%), hotfix process, pre-release checklist, monitoring table, key IDs reference
+  - [x] Release Strategy — documented in `GEMINI.md` and `.agents/skills/release-strategy/SKILL.md`: version numbering (MAJOR.MINOR.PATCH), EAS channels & build profiles, OTA rules, staged rollout (10%→50%→100%), hotfix process, pre-release checklist, monitoring table, key IDs reference
 
 ## 🌐 Phase 10: Landing Page / Marketing Website (GitHub Pages)
 *Dependencies: Phase 9*
@@ -1373,7 +1373,7 @@ DB trigger (AFTER INSERT on notifications)
   - [x] `npm run build:site` run twice — byte-identical `docs/` tree (hash-diffed), confirming deterministic output
   - [x] Live-verified in Chrome (`npm run serve:docs`): EN + DE homepage, `/join.html`, `/scan/android-qr/` all render live App Store badges/links correctly; nav "Get the app" anchor-scrolls correctly; a real click on the App Store badge fired `app_store_click` to `track-event` (400 expected — edge function not yet redeployed, pending Tech Lead go-ahead)
 
-**Explicitly out of scope (Tech Lead decision):** no new iOS-specific QR asset (`qr-codes/android-qr` already carries both store links after this pass); no repo-side `app-store/` listing folder mirroring `play-store/` (App Store Connect metadata managed directly in ASC) - **superseded 2026-12-12**, see `.claude/skills/app-store-product-page/SKILL.md`: `app-store/listing.md` is now the source of truth, published via the App Store Connect API; no Apple Search Ads / SKAdNetwork / deferred-deep-link iOS attribution buildout.
+**Explicitly out of scope (Tech Lead decision):** no new iOS-specific QR asset (`qr-codes/android-qr` already carries both store links after this pass); no repo-side `app-store/` listing folder mirroring `play-store/` (App Store Connect metadata managed directly in ASC) - **superseded 2026-12-12**, see `.agents/skills/app-store-product-page/SKILL.md`: `app-store/listing.md` is now the source of truth, published via the App Store Connect API; no Apple Search Ads / SKAdNetwork / deferred-deep-link iOS attribution buildout.
 
 **Deployed 2026-08-17 (Tech Lead go-ahead given):** both migrations and both Edge Function redeploys (`push-notification`, `track-event`) applied to dev then prod Supabase, verified end-to-end. See `engineering/supabase.md` 2026-08-17 entry for details.
 

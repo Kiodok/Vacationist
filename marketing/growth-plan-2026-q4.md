@@ -15,7 +15,7 @@
 | **iOS app** | Live on the App Store since v1.32.0 (2026-08-17). `id6800049398`. The June docs' single hard prerequisite ("everything else is premature" without it) is **done**. |
 | **Marketing site / SEO** | Built out: **77 HTML pages**, EN + DE, bidirectional hreflang, generated per-page OG cards, blog RSS, `SoftwareApplication` / `Organization` / `FAQPage` / `BreadcrumbList` JSON-LD, `llms.txt` for GEO. See `seo-strategy.md` — that is the living reference for search. |
 | **Invite / join page** | `docs/join.html` is already a marketing page: feature grid, dual store badges, "plan your own trip" CTA, consent-gated click tracking. The June docs' "rebuild the join page as a marketing moment" is largely done. |
-| **Paid channel (DACH / Reddit)** | Reddit Ads running with a first-party attribution stack: Reddit Pixel (`a2_jcz7aqtl8eua`) + server-side Conversions API (`supabase/functions/attribution-capi`), first-touch UTM/`rdt_cid` capture that survives the Android install referrer (`marketing/site/track.js`), and a local funnel dashboard (`npm run analytics:report`). Two video creatives + thumbnail sets in `social-media/reddit/ads/`. Pipeline documented in `.claude/skills/reddit-ad-creatives/SKILL.md`. |
+| **Paid channel (DACH / Reddit)** | Reddit Ads running with a first-party attribution stack: Reddit Pixel (`a2_jcz7aqtl8eua`) + server-side Conversions API (`supabase/functions/attribution-capi`), first-touch UTM/`rdt_cid` capture that survives the Android install referrer (`marketing/site/track.js`), and a local funnel dashboard (`npm run analytics:report`). Two video creatives + thumbnail sets in `social-media/reddit/ads/`. Pipeline documented in `.agents/skills/reddit-ad-creatives/SKILL.md`. |
 | **Real screenshots** | **25 real device captures exist in-repo** — `play-store/screenshots/` (16: Greece dataset, Android + iOS 6.5in) and `social-media/reddit/ads/screenshot_barcelona_*.jpg` (9, 1080×2460, colorful theme). |
 | **Swiss print** | DIN A4 flyer generator `marketing/flyer/build-flyer.mjs` (QR → `vacationist.app/scan/android-qr`). |
 
@@ -262,7 +262,7 @@ need a small tweak to reserve footer space.
 
 **Effort.** S–M. Ships independently with a generic UTM link; better once 5.1 exists.
 
-**Risks.** QR contrast needs testing across all four theme modes (CLAUDE.md 🟡 rule). Minor: don't let
+**Risks.** QR contrast needs testing across all four theme modes (GEMINI.md 🟡 rule). Minor: don't let
 the footer crowd an already-dense square-format card.
 
 ---

@@ -133,7 +133,7 @@ the actual definition of a network effect — contrast with Section 2, where the
 because one specific person took one specific action.
 
 **Verdict:** Tech Lead decision, 2026-12-16 — **park this entirely, build nothing.** `/plan`-stage
-research (see `.claude/skills/contact-matching-parked/SKILL.md` for the durable version of this
+research (see `.agents/skills/contact-matching-parked/SKILL.md` for the durable version of this
 write-up) found a store-policy blocker this doc predates, on top of the privacy lift it already
 flagged. Two parameters were recorded in case it's ever revived:
 - **Scope, if revived: picker-based only.** The user selects specific contacts via the system
@@ -191,7 +191,7 @@ flagged. Two parameters were recorded in case it's ever revived:
   "Travel & Local", App Store "Travel") are developer-chosen listing taxonomy; no policy reclassifies
   an app for matching contacts. What a revival *would* change is paperwork, not category: a new
   **Contacts** row in the Play Data Safety form (and in `engineering/play_data_safety.md`, per the
-  CLAUDE.md rule), a **Contacts** entry in Apple's App Privacy label, a Play Contacts declaration if
+  GEMINI.md rule), a **Contacts** entry in Apple's App Privacy label, a Play Contacts declaration if
   broad access were ever requested, and new purpose strings in `app.config.ts`. Worth a glance on
   revival, though unrelated to this feature: the IARC content-rating questionnaire's
   user-interaction/UGC answers and Apple's age-rating questions already cover trip chat, so a

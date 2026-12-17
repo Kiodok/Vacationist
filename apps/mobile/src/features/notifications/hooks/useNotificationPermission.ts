@@ -29,7 +29,7 @@ async function readState(): Promise<NotificationPermissionState> {
 /**
  * Tracks the OS/browser notification-permission state so the Profile tab can surface a recovery
  * row when it's anything other than granted — the tutorial modal that used to sit over the
- * first-launch permission prompt has been removed (CLAUDE.md "First-Launch Tutorial" section,
+ * first-launch permission prompt has been removed (see `.agents/skills/no-first-launch-tutorial/SKILL.md`,
  * removed 2026-12-12) precisely because a rushed "Skip" tap could dismiss that OS dialog too,
  * silently leaving a new user permanently without push/nudges with no way back in-app.
  */

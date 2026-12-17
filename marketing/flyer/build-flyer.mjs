@@ -24,7 +24,7 @@ const repoRoot = join(__dirname, '..', '..');
 const QR_SOURCE = join(repoRoot, 'qr-codes', 'Android', 'VacationistAndroidQR.svg');
 const OUTPUT = join(__dirname, '2026-07-17_schweiz_one_pager_flyer.svg');
 
-// Colorful-mode palette (see CLAUDE.md) - the only ink colors on the flyer
+// Colorful-mode palette (see GEMINI.md) - the only ink colors on the flyer
 const ORANGE = '#FDA444';
 const PURPLE = '#8c6196';
 const DARKRED = '#690F0C';

@@ -14,9 +14,6 @@ dist/
 
 .env.local
 
-# Claude Code session artifacts
-.claude/scheduled_tasks.lock
-
 # Local-only funnel report (scripts/analytics-report.mjs) — regenerated on demand, never committed
 /analytics-reports/
 

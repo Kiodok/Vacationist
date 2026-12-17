@@ -72,7 +72,7 @@ export function EditExpenseSheet({ visible, onClose, onSubmit, isPending, onSubm
 
   // A split belonging to someone who has since deleted their account — delete_own_account
   // reassigns their open expense_splits.user_id to the "Deleted User" sentinel rather than
-  // destroying the row (CLAUDE.md's Account Deletion section: intentional, disclosed retention
+  // destroying the row (GEMINI.md's Account Deletion section: intentional, disclosed retention
   // behavior, never touched here). Such a split has no entry in `members` at all.
   const orphanSplits = splits.filter((s) => !allMemberIds.includes(s.user_id));
   const hasOrphanSplit = orphanSplits.length > 0;
