@@ -152,11 +152,14 @@ Deno.serve(async (req: Request) => {
           voting_open: true,
           // Explicit false, not omitted: PostgREST's bulk insert derives one shared column
           // list from the union of keys across the whole array (the Sagrada Família row above
-          // sets reservation_required), so an omitted key here becomes an explicit NULL in the
-          // generated INSERT — which overrides the column's DEFAULT FALSE and fails the NOT
-          // NULL constraint for the entire batch, not just this row. Cost new signups every
-          // seeded activity AND expense for ~2.5 months (2026-09 to 2026-12-14) before this fix.
+          // sets reservation_required and documents_enabled), so any key omitted here becomes an
+          // explicit NULL in the generated INSERT — which overrides the column's DEFAULT FALSE
+          // and fails the NOT NULL constraint for the entire batch, not just this row. Missing
+          // reservation_required/is_business cost new signups every seeded activity AND expense
+          // for ~2.5 months (2026-09 to 2026-12-14), and missing documents_enabled broke the
+          // activities batch again until 2026-12-17.
           reservation_required: false,
+          documents_enabled: false,
           created_by: userId,
         },
         {
@@ -172,6 +175,7 @@ Deno.serve(async (req: Request) => {
           status: 'planned',
           voting_open: true,
           reservation_required: false,
+          documents_enabled: false,
           created_by: userId,
         },
         {
@@ -187,6 +191,7 @@ Deno.serve(async (req: Request) => {
           status: 'planned',
           voting_open: true,
           reservation_required: false,
+          documents_enabled: false,
           created_by: userId,
         },
       ])

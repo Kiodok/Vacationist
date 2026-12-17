@@ -144,6 +144,12 @@ verify_jwt = false
 [functions.fetch-exchange-rates]
 verify_jwt = false
 
+# Server-to-server only (called by private.trigger_create_example_trip() via pg_net),
+# gated by CREATE_EXAMPLE_TRIP_SECRET. Documentation only — deploy remotely with
+# `supabase functions deploy create-example-trip --no-verify-jwt --use-api`.
+[functions.create-example-trip]
+verify_jwt = false
+
 # Phase 17 — Android Zero-Tap Sign-In. verify_jwt = false because the auth-options / auth-verify
 # actions run on a brand-new device with no session at all. The unauthenticated half is gated by
 # a single-use server challenge + WebAuthn signature verification; the register-* actions

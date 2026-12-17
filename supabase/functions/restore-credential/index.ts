@@ -72,6 +72,22 @@ function b64urlToBytes(b64url: string): Uint8Array {
   return out;
 }
 
+function extractChallengeFromClientData(response: unknown): string | null {
+  try {
+    if (!response || typeof response !== 'object') return null;
+    const inner = (response as Record<string, unknown>).response;
+    if (!inner || typeof inner !== 'object') return null;
+    const b64url = (inner as Record<string, unknown>).clientDataJSON;
+    if (typeof b64url !== 'string' || !b64url) return null;
+    const clientData = JSON.parse(new TextDecoder().decode(b64urlToBytes(b64url)));
+    return typeof clientData?.challenge === 'string' && clientData.challenge.length > 0
+      ? clientData.challenge
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 function json(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), {
     status,
@@ -121,12 +137,16 @@ Deno.serve(async (req: Request) => {
         timeout: CHALLENGE_TTL_MS,
       });
 
-      await supabase.from('restore_credential_challenges').insert({
+      const { error: chErr } = await supabase.from('restore_credential_challenges').insert({
         challenge: options.challenge,
         user_id: user.id,
         purpose: 'register',
         expires_at: new Date(Date.now() + CHALLENGE_TTL_MS).toISOString(),
       });
+      if (chErr) {
+        console.error('[restore-credential] register-options: challenge insert failed —', chErr.message);
+        return new Response('Internal Server Error', { status: 500 });
+      }
 
       return json({ registrationJson: JSON.stringify(options) });
     }
@@ -138,30 +158,45 @@ Deno.serve(async (req: Request) => {
 
       const raw = typeof body.registrationResponseJson === 'string' ? body.registrationResponseJson : '';
       if (!raw) return new Response('Bad Request', { status: 400 });
-      const response = JSON.parse(raw);
+      let response;
+      try {
+        response = JSON.parse(raw);
+      } catch {
+        return json({ error: 'bad_request' }, 400);
+      }
+
+      const clientChallenge = extractChallengeFromClientData(response);
+      if (!clientChallenge) {
+        return json({ error: 'bad_client_data' }, 400);
+      }
 
       const { data: challengeRow } = await supabase
         .from('restore_credential_challenges')
         .select('id, challenge')
+        .eq('challenge', clientChallenge)
         .eq('user_id', user.id)
         .eq('purpose', 'register')
         .gt('expires_at', new Date().toISOString())
-        .order('created_at', { ascending: false })
-        .limit(1)
         .maybeSingle();
 
       if (!challengeRow) {
-        console.error('[restore-credential] register-verify: no valid challenge for user');
+        console.error('[restore-credential] register-verify: no matching challenge for user');
         return json({ error: 'no_challenge' }, 400);
       }
 
-      const verification = await verifyRegistrationResponse({
-        response,
-        expectedChallenge: challengeRow.challenge,
-        expectedOrigin: EXPECTED_ORIGINS,
-        expectedRPID: RP_ID,
-        requireUserVerification: false,
-      });
+      let verification;
+      try {
+        verification = await verifyRegistrationResponse({
+          response,
+          expectedChallenge: challengeRow.challenge,
+          expectedOrigin: EXPECTED_ORIGINS,
+          expectedRPID: RP_ID,
+          requireUserVerification: false,
+        });
+      } catch (e) {
+        console.error('[restore-credential] register-verify: verification threw —', (e as Error).message);
+        return json({ error: 'verification_failed' }, 400);
+      }
 
       if (!verification.verified || !verification.registrationInfo) {
         console.error('[restore-credential] register-verify: verification failed');
@@ -186,8 +221,7 @@ Deno.serve(async (req: Request) => {
       await supabase
         .from('restore_credential_challenges')
         .delete()
-        .eq('user_id', user.id)
-        .eq('purpose', 'register');
+        .eq('id', challengeRow.id);
 
       return new Response(null, { status: 204 });
     }
@@ -210,12 +244,16 @@ Deno.serve(async (req: Request) => {
         timeout: CHALLENGE_TTL_MS,
       });
 
-      await supabase.from('restore_credential_challenges').insert({
+      const { error: chErr } = await supabase.from('restore_credential_challenges').insert({
         challenge: options.challenge,
         user_id: null,
         purpose: 'authenticate',
         expires_at: new Date(Date.now() + CHALLENGE_TTL_MS).toISOString(),
       });
+      if (chErr) {
+        console.error('[restore-credential] auth-options: challenge insert failed —', chErr.message);
+        return new Response('Internal Server Error', { status: 500 });
+      }
 
       return json({ authenticationJson: JSON.stringify(options) });
     }
@@ -224,7 +262,12 @@ Deno.serve(async (req: Request) => {
     if (action === 'auth-verify') {
       const raw = typeof body.assertionResponseJson === 'string' ? body.assertionResponseJson : '';
       if (!raw) return new Response('Bad Request', { status: 400 });
-      const response = JSON.parse(raw);
+      let response;
+      try {
+        response = JSON.parse(raw);
+      } catch {
+        return json({ error: 'bad_request' }, 400);
+      }
 
       const credentialId: string = response.id ?? response.rawId ?? '';
       if (!credentialId) return json({ error: 'no_credential_id' }, 400);
@@ -241,11 +284,8 @@ Deno.serve(async (req: Request) => {
       }
 
       // The challenge lives inside clientDataJSON — match it to a live 'authenticate' row.
-      let clientChallenge = '';
-      try {
-        const clientData = JSON.parse(new TextDecoder().decode(b64urlToBytes(response.response.clientDataJSON)));
-        clientChallenge = clientData.challenge ?? '';
-      } catch {
+      const clientChallenge = extractChallengeFromClientData(response);
+      if (!clientChallenge) {
         return json({ error: 'bad_client_data' }, 400);
       }
 

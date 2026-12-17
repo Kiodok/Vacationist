@@ -22,6 +22,13 @@ import { storage } from '../../../utils/mmkvStorage';
 
 const REGISTERED_FLAG = 'restore_credential_registered_v1';
 
+// Single-flight guard so concurrent callers (verifyInBackground + onAuthStateChange) don't run
+// overlapping register-options -> createRestoreKey -> register-verify flows on the same device.
+let inFlightRegistration: Promise<void> | null = null;
+// Incremented on sign-out/clearRestoreKey so an in-flight registration cannot mark the device
+// registered after the session was cleared.
+let registrationEpoch = 0;
+
 export function restoreCredentialSupported(): boolean {
   return Platform.OS === 'android' && nativeIsSupported();
 }
@@ -31,19 +38,29 @@ export function restoreCredentialSupported(): boolean {
  * restore key exists. Idempotent via an MMKV flag; cleared on sign-out so the next sign-in
  * re-registers. Guests are skipped — generateLink needs an email to restore them later.
  */
-export async function ensureRestoreKey(user: User): Promise<void> {
-  try {
-    if (!restoreCredentialSupported()) return;
-    if (!isAuthenticated(user)) return;
-    if (storage.getBoolean(REGISTERED_FLAG) === true) return;
+export function ensureRestoreKey(user: User): Promise<void> {
+  if (!restoreCredentialSupported()) return Promise.resolve();
+  if (!isAuthenticated(user)) return Promise.resolve();
+  if (storage.getBoolean(REGISTERED_FLAG) === true) return Promise.resolve();
+  if (inFlightRegistration) return inFlightRegistration;
 
-    const registrationJson = await getRestoreRegistrationOptions();
-    const registrationResponseJson = await createRestoreKey(registrationJson);
-    await verifyRestoreRegistration(registrationResponseJson);
-    storage.set(REGISTERED_FLAG, true);
-  } catch {
-    // Non-critical — the app works fine without a restore key; just try again next sign-in.
-  }
+  const epoch = registrationEpoch;
+  inFlightRegistration = (async () => {
+    try {
+      const registrationJson = await getRestoreRegistrationOptions();
+      const registrationResponseJson = await createRestoreKey(registrationJson);
+      await verifyRestoreRegistration(registrationResponseJson);
+      if (epoch === registrationEpoch) {
+        storage.set(REGISTERED_FLAG, true);
+      }
+    } catch {
+      // Non-critical — the app works fine without a restore key; just try again next sign-in.
+    } finally {
+      inFlightRegistration = null;
+    }
+  })();
+
+  return inFlightRegistration;
 }
 
 // Hard cap on the cold-start restore attempt — it sits on the splash-screen critical path, so
@@ -86,6 +103,7 @@ export async function attemptRestoreSignIn(): Promise<boolean> {
  * Every step is best-effort and independent.
  */
 export async function clearRestoreKey(): Promise<void> {
+  registrationEpoch += 1;
   storage.remove(REGISTERED_FLAG);
   await Promise.allSettled([
     deleteRestoreCredential(),

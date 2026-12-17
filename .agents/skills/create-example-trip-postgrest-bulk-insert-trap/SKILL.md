@@ -33,17 +33,12 @@ defeating the "Airport transfer is deliberately flagged is_business" comment's o
   entire batch.
 - When adding a "deliberately flag just this one example row" pattern (as both comments in
   `create-example-trip/index.ts` describe), grep the rest of that same `.insert([...])` array for
-  the same key on sibling rows — if any other row lacks it, add it there too, explicitly.
+  the same key on sibling rows — if any other row lacks it, add it there too, explicitly. (Missed
+  once already on `documents_enabled` in v1.39.3 and fixed 2026-12-17; now guarded automatically
+  by `packages/api/src/edgeFunctionBulkInsert.test.ts` in `npm test`.)
 - This is a different failure mode than [[migration-create-or-replace-latest-body]] /
   [[migration-create-or-replace-overload-trap]], but the same family: the Postgres/PostgREST layer
   silently does something other than what the plain reading of the code suggests.
-- Full writeup: `engineering/supabase.md`, 2026-12-14 entry ("Prod error investigation").
+- Full writeup: `engineering/supabase.md`, 2026-12-14 and 2026-12-17 entries.
 
-Also found in the same investigation, **not fixed** (needs the Tech Lead, not an agent): prod's
-`APPLE_PRIVATE_KEY` secret fails to import as PKCS8 (`supabase/functions/_shared/appleClientSecret.ts`),
-unchanged since 2026-08-10 — affects `apple-token-exchange` (non-fatal: sign-in already succeeded
-via the native Apple ID token first) and, via the same shared helper/secret, almost certainly
-`revoke-apple-token` too, meaning account-deletion Apple-token revocation has likely never actually
-worked in prod despite being checked off the pre-release checklist. Needs a real `.p8` key
-re-exported from Apple Developer and the secret reset on prod — do not attempt to generate or
-guess key material for this.
+*(Resolved 2026-12-17: the `APPLE_PRIVATE_KEY` issue also found during the 2026-12-14 investigation was fixed on both dev and prod, live-tested by the Tech Lead, and documented in [[supabase-multiline-secrets-windows]] and `engineering/supabase.md`.)*
