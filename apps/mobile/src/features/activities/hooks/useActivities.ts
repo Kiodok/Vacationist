@@ -20,7 +20,7 @@ import type {
   ReopenActivityVotingVariables,
 } from '@vacationist/types';
 import { i18n } from '@vacationist/i18n';
-import { createOptimisticId } from '../../../utils/optimisticId';
+import { createOptimisticId, isQueryableId } from '../../../utils/optimisticId';
 import { useToastStore } from '../../../stores/toastStore';
 import { useAuthStore } from '../../../stores/authStore';
 import { activitiesPageKey, allActivitiesKey } from '../utils/activityKeys';
@@ -70,7 +70,7 @@ export function useActivity(activityId: string) {
     queryKey: ['activities', activityId],
     queryFn: () => getActivity(activityId),
     retry: 2,
-    enabled: !!activityId,
+    enabled: isQueryableId(activityId),
   });
 }
 

@@ -9,13 +9,14 @@ import {
 } from '@vacationist/api';
 import { i18n } from '@vacationist/i18n';
 import { useToastStore } from '../../../stores/toastStore';
+import { isQueryableId } from '../../../utils/optimisticId';
 
 export function useTransferVehiclePassengers(vehicleId: string) {
   return useQuery({
     queryKey: ['transfer-vehicles', vehicleId, 'passengers'],
     queryFn: () => getTransferVehiclePassengers(vehicleId),
     retry: 2,
-    enabled: !!vehicleId,
+    enabled: isQueryableId(vehicleId),
   });
 }
 

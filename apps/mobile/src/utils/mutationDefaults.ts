@@ -259,6 +259,8 @@ queryClient.setMutationDefaults(['castActivityVote'], {
   onSuccess: (_data: ActivityVote, { activityId, tripId }: CastActivityVoteVariables) => {
     queryClient.invalidateQueries({ queryKey: ['activities', activityId, 'votes'] });
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activities'] });
+    queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activity-votes'] });
+    queryClient.invalidateQueries({ queryKey: ['activity-votes', 'trips'] });
     addSentryBreadcrumb('vote', 'Activity vote cast', { tripId });
   },
 });

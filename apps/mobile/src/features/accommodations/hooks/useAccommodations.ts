@@ -10,7 +10,7 @@ import type {
   CloseAccommodationVotingVariables,
 } from '@vacationist/types';
 import { i18n } from '@vacationist/i18n';
-import { createOptimisticId } from '../../../utils/optimisticId';
+import { createOptimisticId, isQueryableId } from '../../../utils/optimisticId';
 import { useToastStore } from '../../../stores/toastStore';
 import { useAuthStore } from '../../../stores/authStore';
 
@@ -28,7 +28,7 @@ export function useAccommodation(accommodationId: string) {
     queryKey: ['accommodations', accommodationId],
     queryFn: () => getAccommodation(accommodationId),
     retry: 2,
-    enabled: !!accommodationId,
+    enabled: isQueryableId(accommodationId),
   });
 }
 

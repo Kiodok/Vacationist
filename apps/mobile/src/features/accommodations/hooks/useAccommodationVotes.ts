@@ -1,8 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getAccommodationVotes, castAccommodationVote } from '@vacationist/api';
+import { getAccommodationVotes } from '@vacationist/api';
 import type { AccommodationVote, CastAccommodationVoteVariables, RemoveAccommodationVoteVariables } from '@vacationist/types';
 import { i18n } from '@vacationist/i18n';
-import { createOptimisticId } from '../../../utils/optimisticId';
+import { createOptimisticId, isQueryableId } from '../../../utils/optimisticId';
 import { useToastStore } from '../../../stores/toastStore';
 import { useAuthStore } from '../../../stores/authStore';
 
@@ -11,7 +11,7 @@ export function useAccommodationVotes(accommodationId: string) {
     queryKey: ['accommodations', accommodationId, 'votes'],
     queryFn: () => getAccommodationVotes(accommodationId),
     retry: 2,
-    enabled: !!accommodationId,
+    enabled: isQueryableId(accommodationId),
   });
 }
 
@@ -20,9 +20,9 @@ export function useCastAccommodationVote() {
   const queryClient = useQueryClient();
   const addToast = useToastStore((s) => s.addToast);
 
+  // mutationFn + onSuccess live in mutationDefaults (includes Sentry breadcrumb).
   return useMutation<AccommodationVote, Error, CastAccommodationVoteVariables, { previous: AccommodationVote[] | undefined }>({
     mutationKey: ['castAccommodationVote'],
-    mutationFn: ({ vote, accommodationId }) => castAccommodationVote(accommodationId, vote),
     onMutate: async ({ vote, accommodationId, tripId }) => {
       await queryClient.cancelQueries({ queryKey: ['accommodations', accommodationId, 'votes'] });
       const previous = queryClient.getQueryData<AccommodationVote[]>(['accommodations', accommodationId, 'votes']);
@@ -38,10 +38,6 @@ export function useCastAccommodationVote() {
             : [...base, { id: createOptimisticId(), accommodation_id: accommodationId, trip_id: tripId, user_id: currentUserId!, vote, created_at: new Date().toISOString() }];
       queryClient.setQueryData(['accommodations', accommodationId, 'votes'], optimistic);
       return { previous };
-    },
-    onSuccess: (_data, { accommodationId, tripId }) => {
-      queryClient.invalidateQueries({ queryKey: ['accommodations', accommodationId, 'votes'] });
-      queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'accommodations'] });
     },
     onError: (_error, { accommodationId }, context) => {
       if (context?.previous) {

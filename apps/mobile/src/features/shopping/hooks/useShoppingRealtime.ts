@@ -1,6 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAppForeground } from '../../../hooks/useAppForeground';
+import { isQueryableId } from '../../../utils/optimisticId';
 import {
   subscribeToShoppingItems,
   subscribeToShoppingSync,
@@ -87,10 +88,10 @@ export function useShoppingRealtime(listId: string) {
   useAppForeground(() => {
     subscribe();
     queryClient.invalidateQueries({ queryKey });
-  }, !!listId);
+  }, isQueryableId(listId));
 
   useEffect(() => {
-    if (!listId) return;
+    if (!isQueryableId(listId)) return;
     subscribe();
     return cleanup;
   // eslint-disable-next-line react-hooks/exhaustive-deps

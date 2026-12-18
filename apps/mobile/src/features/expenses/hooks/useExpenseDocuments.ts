@@ -2,12 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { getExpenseDocuments, uploadExpenseDocument, deleteExpenseDocument } from '@vacationist/api';
 import { i18n } from '@vacationist/i18n';
 import { useToastStore } from '../../../stores/toastStore';
+import { isQueryableId } from '../../../utils/optimisticId';
 
 export function useExpenseDocuments(expenseId: string) {
   return useQuery({
     queryKey: ['expenses', expenseId, 'documents'],
     queryFn: () => getExpenseDocuments(expenseId),
-    enabled: !!expenseId,
+    enabled: isQueryableId(expenseId),
     retry: 2,
   });
 }

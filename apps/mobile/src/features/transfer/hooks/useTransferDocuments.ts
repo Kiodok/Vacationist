@@ -11,6 +11,7 @@ import type { TransferDocument } from '@vacationist/types';
 import { i18n } from '@vacationist/i18n';
 import { useToastStore } from '../../../stores/toastStore';
 import { invalidateCostQueries } from '../../../utils/queryClient';
+import { isQueryableId } from '../../../utils/optimisticId';
 
 // `leg` (v1.39.6) is only meaningful for flight tickets — PublicTransportTicketsSection never
 // sets it, so uploadPublicTransportDocument's callback simply ignores the extra property.
@@ -76,7 +77,7 @@ export function useTransferFlightDocuments(flightId: string) {
   return useDocumentsQuery(
     ['transfer-flights', flightId, 'documents'],
     () => getTransferFlightDocuments(flightId),
-    !!flightId,
+    isQueryableId(flightId),
   );
 }
 
@@ -103,7 +104,7 @@ export function usePublicTransportDocuments(publicTransportId: string) {
   return useDocumentsQuery(
     ['transfer-public-transport', publicTransportId, 'documents'],
     () => getPublicTransportDocuments(publicTransportId),
-    !!publicTransportId,
+    isQueryableId(publicTransportId),
   );
 }
 

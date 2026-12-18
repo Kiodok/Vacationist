@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { NoteContentInput } from '@vacationist/types';
 import { i18n } from '@vacationist/i18n';
 import { useToastStore } from '../stores/toastStore';
+import { isQueryableId } from '../utils/optimisticId';
 
 // Factory for the entity-scoped note hooks (activity + accommodation notes).
 // Query/mutation behavior is identical across note features; only the cache key
@@ -25,7 +26,7 @@ export function createNoteHooks<TNote>({ parentKey, namespace, api }: NoteHooksC
       queryKey: notesKey(parentId),
       queryFn: () => api.get(parentId),
       retry: 2,
-      enabled: !!parentId,
+      enabled: isQueryableId(parentId),
     });
   }
 

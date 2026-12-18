@@ -14,7 +14,7 @@ import type {
   DeleteShoppingItemVariables,
 } from '@vacationist/types';
 import { i18n } from '@vacationist/i18n';
-import { createOptimisticId } from '../../../utils/optimisticId';
+import { createOptimisticId, isQueryableId } from '../../../utils/optimisticId';
 import { useToastStore } from '../../../stores/toastStore';
 import { useAuthStore } from '../../../stores/authStore';
 import {
@@ -34,7 +34,7 @@ export function useShoppingItems(listId: string) {
     queryKey: ['shopping-lists', listId, 'items'],
     queryFn: () => getShoppingItems(listId),
     retry: 2,
-    enabled: !!listId,
+    enabled: isQueryableId(listId),
   });
 }
 

@@ -3,13 +3,14 @@ import { getTransferFlightPassengers, setTransferFlightPassengers } from '@vacat
 import { i18n } from '@vacationist/i18n';
 import { useToastStore } from '../../../stores/toastStore';
 import { invalidateCostQueries } from '../../../utils/queryClient';
+import { isQueryableId } from '../../../utils/optimisticId';
 
 export function useTransferFlightPassengers(flightId: string) {
   return useQuery({
     queryKey: ['transfer-flights', flightId, 'passengers'],
     queryFn: () => getTransferFlightPassengers(flightId),
     retry: 2,
-    enabled: !!flightId,
+    enabled: isQueryableId(flightId),
   });
 }
 

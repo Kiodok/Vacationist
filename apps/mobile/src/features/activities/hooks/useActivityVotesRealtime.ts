@@ -33,6 +33,8 @@ export function useActivityVotesRealtime(tripId: string) {
   const reconcile = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activities'] });
     queryClient.invalidateQueries({ queryKey: ['activities'] });
+    queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activity-votes'] });
+    queryClient.invalidateQueries({ queryKey: ['activity-votes', 'trips'] });
   }, [queryClient, tripId]);
 
   const subscribe = useCallback(() => {
@@ -59,7 +61,6 @@ export function useActivityVotesRealtime(tripId: string) {
             ['activities', vote.activity_id, 'votes'],
             (old) => {
               if (!old) return [vote];
-              if (old.some((v) => v.id === vote.id)) return old;
               const withoutUser = old.filter((v) => v.user_id !== vote.user_id);
               return [...withoutUser, vote];
             },

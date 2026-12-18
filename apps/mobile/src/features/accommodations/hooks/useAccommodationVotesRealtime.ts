@@ -51,7 +51,6 @@ export function useAccommodationVotesRealtime(tripId: string) {
             ['accommodations', vote.accommodation_id, 'votes'],
             (old) => {
               if (!old) return [vote];
-              if (old.some((v) => v.id === vote.id)) return old;
               const withoutUser = old.filter((v) => v.user_id !== vote.user_id);
               return [...withoutUser, vote];
             },

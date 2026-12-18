@@ -2,11 +2,10 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   getTransferFlightVotes,
   getTransferFlightVotesBatch,
-  castTransferFlightVote,
 } from '@vacationist/api';
 import type { TransferFlightVote, CastTransferFlightVoteVariables, RemoveTransferFlightVoteVariables } from '@vacationist/types';
 import { i18n } from '@vacationist/i18n';
-import { createOptimisticId } from '../../../utils/optimisticId';
+import { createOptimisticId, isQueryableId } from '../../../utils/optimisticId';
 import { useToastStore } from '../../../stores/toastStore';
 import { useAuthStore } from '../../../stores/authStore';
 
@@ -15,12 +14,12 @@ export function useTransferFlightVotes(flightId: string) {
     queryKey: ['transfer-flights', flightId, 'votes'],
     queryFn: () => getTransferFlightVotes(flightId),
     retry: 2,
-    enabled: !!flightId,
+    enabled: isQueryableId(flightId),
   });
 }
 
 export function useTransferFlightVotesBatch(flightIds: string[]) {
-  const sortedIds = [...flightIds].sort();
+  const sortedIds = flightIds.filter(isQueryableId).sort();
   return useQuery({
     queryKey: ['transfer-flights', 'batch-votes', sortedIds],
     queryFn: () => getTransferFlightVotesBatch(sortedIds),
@@ -34,9 +33,9 @@ export function useCastTransferFlightVote() {
   const queryClient = useQueryClient();
   const addToast = useToastStore((s) => s.addToast);
 
+  // mutationFn + onSuccess live in mutationDefaults.
   return useMutation<TransferFlightVote, Error, CastTransferFlightVoteVariables, { previous: TransferFlightVote[] | undefined }>({
     mutationKey: ['castTransferFlightVote'],
-    mutationFn: ({ vote, flightId }) => castTransferFlightVote(flightId, vote),
     onMutate: async ({ vote, flightId, tripId }) => {
       await queryClient.cancelQueries({ queryKey: ['transfer-flights', flightId, 'votes'] });
       const previous = queryClient.getQueryData<TransferFlightVote[]>(['transfer-flights', flightId, 'votes']);
@@ -62,10 +61,6 @@ export function useCastTransferFlightVote() {
               ];
       queryClient.setQueryData(['transfer-flights', flightId, 'votes'], optimistic);
       return { previous };
-    },
-    onSuccess: (_data, { flightId, tripId }) => {
-      queryClient.invalidateQueries({ queryKey: ['transfer-flights', flightId, 'votes'] });
-      queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'transfer-flights'] });
     },
     onError: (_error, { flightId }, context) => {
       if (context?.previous) {

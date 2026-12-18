@@ -7,6 +7,7 @@ import {
 import type { ActivityDocument } from '@vacationist/types';
 import { i18n } from '@vacationist/i18n';
 import { useToastStore } from '../../../stores/toastStore';
+import { isQueryableId } from '../../../utils/optimisticId';
 
 type UploadDocumentArgs = { passengerUserId: string; fileData: Blob | ArrayBuffer; fileName: string; mimeType: string };
 type DeleteDocumentArgs = { documentId: string; storagePath: string };
@@ -21,7 +22,7 @@ export function useActivityDocuments(activityId: string) {
   return useQuery({
     queryKey: ['activities', activityId, 'documents'],
     queryFn: () => getActivityDocuments(activityId),
-    enabled: !!activityId,
+    enabled: isQueryableId(activityId),
     retry: 2,
   });
 }

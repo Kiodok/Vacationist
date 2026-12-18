@@ -2,7 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getActivityVotes, getTripActivityVotes, getActivityVotesForTrips, castActivityVote } from '@vacationist/api';
 import type { ActivityVote, CastActivityVoteVariables, RemoveActivityVoteVariables } from '@vacationist/types';
 import { i18n } from '@vacationist/i18n';
-import { createOptimisticId } from '../../../utils/optimisticId';
+import { createOptimisticId, isQueryableId } from '../../../utils/optimisticId';
 import { useToastStore } from '../../../stores/toastStore';
 import { useAuthStore } from '../../../stores/authStore';
 import { triggerGuestContributionNudge } from '../../../utils/triggerGuestContributionNudge';
@@ -13,7 +13,7 @@ export function useActivityVotes(activityId: string) {
     queryKey: ['activities', activityId, 'votes'],
     queryFn: () => getActivityVotes(activityId),
     retry: 2,
-    enabled: !!activityId,
+    enabled: isQueryableId(activityId),
   });
 }
 

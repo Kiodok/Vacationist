@@ -7,6 +7,7 @@ import {
 import { i18n } from '@vacationist/i18n';
 import { useToastStore } from '../../../stores/toastStore';
 import { invalidateCostQueries } from '../../../utils/queryClient';
+import { isQueryableId } from '../../../utils/optimisticId';
 
 // Public transport passengers (v1.34.1 task 4). Vehicle-style model: the RLS policy on
 // transfer_public_transport_passengers allows self (join/leave), the PT entry's creator, and
@@ -25,7 +26,7 @@ export function useTransferPublicTransportPassengers(publicTransportId: string) 
     queryKey: passengerKey(publicTransportId),
     queryFn: () => getPublicTransportPassengers(publicTransportId),
     retry: 2,
-    enabled: !!publicTransportId,
+    enabled: isQueryableId(publicTransportId),
   });
 }
 

@@ -11,7 +11,7 @@ import type {
   BookTransferFlightVariables,
 } from '@vacationist/types';
 import { i18n } from '@vacationist/i18n';
-import { createOptimisticId } from '../../../utils/optimisticId';
+import { createOptimisticId, isQueryableId } from '../../../utils/optimisticId';
 import { useToastStore } from '../../../stores/toastStore';
 import { useAuthStore } from '../../../stores/authStore';
 
@@ -29,7 +29,7 @@ export function useTransferFlight(flightId: string) {
     queryKey: ['transfer-flights', flightId],
     queryFn: () => getTransferFlight(flightId),
     retry: 2,
-    enabled: !!flightId,
+    enabled: isQueryableId(flightId),
   });
 }
 

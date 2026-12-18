@@ -32,7 +32,7 @@ import type {
 import { i18n } from '@vacationist/i18n';
 import { useToastStore } from '../../../stores/toastStore';
 import { useAuthStore } from '../../../stores/authStore';
-import { createOptimisticId } from '../../../utils/optimisticId';
+import { createOptimisticId, isQueryableId } from '../../../utils/optimisticId';
 import { isNetworkError } from '../../../utils/errorClassification';
 import {
   addOptimisticExpense,
@@ -146,7 +146,7 @@ export function useExpenseSplits(expenseId: string) {
     queryKey: ['expenses', expenseId, 'splits'],
     queryFn: () => getExpenseSplits(expenseId),
     retry: 2,
-    enabled: !!expenseId,
+    enabled: isQueryableId(expenseId),
   });
 }
 
