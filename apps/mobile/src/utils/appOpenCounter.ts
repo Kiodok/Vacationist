@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import { storage } from './mmkvStorage';
+import { safeLocalStorageGet, safeLocalStorageSet } from './webLocalStorage';
 
 // Growth Loop batch (v1.41.0), Item 2.3 — frequency-capped startup banner for guests. Tracks
 // how many times the app has been cold-started, plus a snooze timestamp, same MMKV pattern as
@@ -8,12 +9,12 @@ const COUNT_KEY = 'app_open_count_v1';
 const SNOOZE_KEY = 'guest_startup_banner_snoozed_until_v1';
 
 function readNumber(key: string): number {
-  if (Platform.OS === 'web') return Number(localStorage.getItem(key) ?? 0);
+  if (Platform.OS === 'web') return Number(safeLocalStorageGet(key) ?? 0);
   return storage.getNumber(key) ?? 0;
 }
 
 function writeNumber(key: string, value: number): void {
-  if (Platform.OS === 'web') localStorage.setItem(key, String(value));
+  if (Platform.OS === 'web') safeLocalStorageSet(key, String(value));
   else storage.set(key, value);
 }
 

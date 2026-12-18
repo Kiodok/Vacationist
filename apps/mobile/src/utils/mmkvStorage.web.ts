@@ -8,6 +8,7 @@ const PREFIX = 'mmkv:';
 const EVICTABLE_KEYS = ['REACT_QUERY_CACHE_v2'];
 
 function trySet(fullKey: string, value: string): void {
+  if (typeof localStorage === 'undefined') return;
   try {
     localStorage.setItem(fullKey, value);
   } catch (err) {
@@ -32,6 +33,7 @@ function trySet(fullKey: string, value: string): void {
 
 export const storage = {
   getString: (key: string): string | undefined => {
+    if (typeof localStorage === 'undefined') return undefined;
     try {
       const value = localStorage.getItem(PREFIX + key);
       return value ?? undefined;
@@ -43,6 +45,7 @@ export const storage = {
     trySet(PREFIX + key, value);
   },
   remove: (key: string): void => {
+    if (typeof localStorage === 'undefined') return;
     try {
       localStorage.removeItem(PREFIX + key);
     } catch {}
@@ -51,6 +54,7 @@ export const storage = {
 
 export const mmkvStorageAdapter = {
   getItem: (key: string): string | null => {
+    if (typeof localStorage === 'undefined') return null;
     try {
       return localStorage.getItem(PREFIX + key);
     } catch {
@@ -61,6 +65,7 @@ export const mmkvStorageAdapter = {
     trySet(PREFIX + key, value);
   },
   removeItem: (key: string): void => {
+    if (typeof localStorage === 'undefined') return;
     try {
       localStorage.removeItem(PREFIX + key);
     } catch {}

@@ -1,5 +1,6 @@
 import { Platform } from 'react-native';
 import { storage } from '../../../utils/mmkvStorage';
+import { safeLocalStorageGet, safeLocalStorageSet } from '../../../utils/webLocalStorage';
 
 // react-native-mmkv is native-only (JSI-based) — no web support, same reason
 // guestContributionNudge.ts branches on Platform.OS. Falls back to localStorage on web.
@@ -11,11 +12,11 @@ import { storage } from '../../../utils/mmkvStorage';
 const keyFor = (tripId: string) => `last_used_expense_currency:${tripId}`;
 
 export function getLastUsedCurrency(tripId: string): string | null {
-  if (Platform.OS === 'web') return localStorage.getItem(keyFor(tripId));
+  if (Platform.OS === 'web') return safeLocalStorageGet(keyFor(tripId));
   return storage.getString(keyFor(tripId)) ?? null;
 }
 
 export function setLastUsedCurrency(tripId: string, code: string): void {
-  if (Platform.OS === 'web') localStorage.setItem(keyFor(tripId), code);
+  if (Platform.OS === 'web') safeLocalStorageSet(keyFor(tripId), code);
   else storage.set(keyFor(tripId), code);
 }
