@@ -5,7 +5,7 @@ description: Use when checking current Vacationist release status, open operatio
 
 # Vacationist Project Status & Open Items
 
-Current snapshot reconciled against git `main` HEAD (`f1e5f80`, plus uncommitted v1.42.0 / Expo SDK 58 + 90/90 Dependabot upgrade in working tree) on 2026-12-18.
+Current snapshot reconciled against git `main` HEAD (`29be9b6`) on 2026-12-18.
 
 ## Active Open Blockers & Tech Lead Actions
 
@@ -20,23 +20,22 @@ Current snapshot reconciled against git `main` HEAD (`f1e5f80`, plus uncommitted
 5. **Contact-graph matching (`growth-ideas.md` §3.1):**
    **Parked (2026-12-16)** — build nothing. Blocked by Play's 2027-01-27 Contacts Permission policy and BGH "Freunde finden". See [[contact-matching-parked]].
 6. **Apple iOS 27 SDK deadline:**
-   App Store Connect requires iOS 27 SDK (Xcode 27+) starting April 2027. **Repo side prepared in working tree (v1.42.0 / Expo SDK 58):** once preview-tested and shipped via EAS full iOS build, this deadline is satisfied. See [[apple-ios27-sdk-deadline]].
+   App Store Connect requires iOS 27 SDK (Xcode 27+) starting April 2027. **Repo side landed on `main` (`v1.42.0` / Expo SDK 58, `86fb1ca`):** once the full iOS production build is shipped to App Store Connect, this deadline is satisfied. See [[apple-ios27-sdk-deadline]].
 7. **Connect existing Account physical-device pass:**
    v1.39.11 Dashboard toggle (`security_manual_linking_enabled`) applied by Tech Lead on dev/prod; physical-device test of Connect fast path, merge path, and Disconnect remains pending. See `.agents/skills/release-history/references/v1-39-11-connect-account-fix.md`.
 8. **Prod device/QA checks from earlier batches:**
    - v1.35.0 Zero-Tap Sign-In: Google backup / D2D transfer restore test on preview/prod build (`release-history/references/v1-35-0-batch.md`).
    - v1.39.0 / v1.39.5 / v1.39.10–v1.41.0: physical device offline & multi-organizer QA.
 
-## Pending Uncommitted Work in Working Tree (v1.42.0 / Expo SDK 58)
+## Recent Shipped / Committed State on `main` (v1.42.0)
 
-- **Expo SDK 55 → 58 upgrade + 90/90 Dependabot alert resolution (`v1.42.0`):**
-  - `expo@^58.1.4`, `react-native@0.88.2`, `react@19.3.0`, `expo-router@~58.1.1`, `react-native-gesture-handler@~3.3.0`, `react-native-reanimated@4.7.1`, `react-native-worklets@0.13.3`, `nativewind@^4.2.7`, `zod@^4.6.7`, `i18next@^26.7.2`, `react-i18next@^17.1.13`, `sharp@^0.35.6`, `node-gyp@^13.2.0` (removed unused `sharp-cli` and `@react-navigation/native`).
-  - Minimal `overrides` in root `package.json`: `css-select@^7.0.0`, `@expo/fingerprint -> minimatch@^11.0.18`, `@sentry/bundler-plugins -> glob@^14.0.9`.
-  - Migrated `expo-calendar` imports to `expo-calendar/legacy`, updated `apps/mobile/app/+html.tsx` to render `useServerDocumentContext()` (`headNodes`/`bodyNodes`/`htmlAttributes`/`bodyAttributes`) for SDK 58 SSR, updated RN 0.88 instance/event types (`ScrollViewInstance`, `ViewInstance`, `TextInputInstance`, `TextInputKeyPressEvent`), TanStack Query `5.108.9` types, and synced `APP_VERSION = '1.42.0'` + rebuilt `docs/`.
-  - **Verified:** `typecheck`, `npm test`, `expo-doctor` (20/20), `npm audit` (0 vulnerabilities), 0/90 Dependabot alerts remaining, and live Chrome `npm run web` smoke check (hydration, NativeWind CSS, EN/DE i18n, `/` → `/login` redirect, and `/login` validation).
-  - **Pending before commit/release:** Full preview & production native builds (`eas build --profile preview --platform android` / `ios`) with physical-device QA (`expo-quick-actions`, Google Sign-In, MMKV/Nitro, `ExpoRestoreCredentials`, swipe-to-dismiss sheets, `react-native-view-shot@6`).
-
-## Recent Shipped / Committed State on `main` (v1.41.0)
+- **`v1.42.0` / Expo SDK 58 + 90/90 Dependabot alerts (`86fb1ca`, `29be9b6`):**
+  - Full Expo SDK 55 → 58 upgrade (`expo@^58.1.4`, `react-native@0.88.2`, `react@19.3.0`, `expo-router@~58.1.1`, `react-native-gesture-handler@~3.3.0`, `react-native-reanimated@4.7.1`, `react-native-worklets@0.13.3`, `nativewind@^4.2.7`, `typescript@~6.0.3`, `zod@^4.6.7`, `i18next@^26.7.2`, `react-i18next@^17.1.13`, `sharp@^0.35.6`, `node-gyp@^13.2.0`; removed unused `sharp-cli` and `@react-navigation/native`). Minimal `overrides` in root `package.json`: `css-select@^7.0.0`, `@expo/fingerprint -> minimatch@^11.0.18`, `@sentry/bundler-plugins -> glob@^14.0.9` (0 `npm audit` vulnerabilities, 0/90 Dependabot alerts remaining).
+  - Code & config adaptations: migrated `expo-calendar` imports to `expo-calendar/legacy`, removed stale Android SDK 36 pins from `apps/mobile/app.config.ts`, updated `apps/mobile/app/+html.tsx` to render `useServerDocumentContext()` for SDK 58 SSR, updated RN 0.88 / TanStack Query `5.108.9` types, synced `APP_VERSION = '1.42.0'` + rebuilt `docs/`, and added SSR-safe `apps/mobile/src/utils/webLocalStorage.ts` guards across 7 helpers + `mmkvStorage.web.ts` to fix the Vercel static-export build (`29be9b6`).
+  - Build/upload tooling: added `.easignore` (44 MB → 11.2 MB uncompressed) and `scripts/eas-throttled.mjs` (zero-dependency 15 Mbit/s default local `CONNECT` proxy wired into root EAS scripts).
+  - **Status:** `web.vacationist.app` is live on `v1.42.0`; Android dev build green on EAS and tested on device; full Android/iOS production store builds & submission in progress / pending Tech Lead confirmation.
+- **`v1.41.1` fixes (`d273ab9`, `8bc64a1`):**
+  - `create-example-trip` bulk-insert explicit `documents_enabled: false` + AST regression test, `restore-credential` challenge-matching + single-flight/sign-out epoch guard, ES2022/23 web array polyfills, and skipping Vercel tools on CAPTCHA routes.
 
 - **Apple Sign-In revocation secret (`APPLE_PRIVATE_KEY`) fixed on dev + prod (2026-12-17):** Full `AuthKey_U97P89Z82R.p8` PEM uploaded, SHA-256-verified on both projects (`ec873d8d...`), and live-tested/confirmed working by the Tech Lead, closing the 2026-12-14 blocker (see [[supabase-multiline-secrets-windows]]).
 
