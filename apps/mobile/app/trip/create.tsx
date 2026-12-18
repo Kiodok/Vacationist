@@ -237,7 +237,7 @@ export default function CreateTripScreen() {
         <View className="mt-md">
           <Button
             label={t('create.submit')}
-            onPress={handleSubmit(onSubmit)}
+            onPress={() => { void handleSubmit(onSubmit)(); }}
             loading={isMutationBusy(createTrip)}
           />
         </View>

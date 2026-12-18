@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { View, TextInput, Pressable } from 'react-native';
+import { View, TextInput, Pressable, type TextInputInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
 
@@ -15,7 +15,7 @@ export function AddIngredientInput({ onAdd, isPending }: AddIngredientInputProps
   const [title, setTitle] = useState('');
   const [quantity, setQuantity] = useState('1');
   const [unit, setUnit] = useState('');
-  const titleRef = useRef<TextInput>(null);
+  const titleRef = useRef<TextInputInstance>(null);
 
   const handleSubmit = () => {
     const trimmed = title.trim();

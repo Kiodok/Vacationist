@@ -1,5 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
-import { View, Text, ActivityIndicator, Pressable, KeyboardAvoidingView, Platform, StatusBar, RefreshControl } from 'react-native';
+import { View, Text, ActivityIndicator, Pressable, KeyboardAvoidingView, Platform, StatusBar, RefreshControl, type ViewInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { FlashList } from '@shopify/flash-list';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -59,7 +59,7 @@ export default function ShoppingListDetail() {
   const [showEditList, setShowEditList] = useState(false);
   const [confirmDeleteList, setConfirmDeleteList] = useState(false);
 
-  const kavContainerRef = useRef<View>(null);
+  const kavContainerRef = useRef<ViewInstance>(null);
   const [kavOffset, setKavOffset] = useState(0);
   const handleKavLayout = useCallback(() => {
     kavContainerRef.current?.measureInWindow((_x, y) => {
@@ -216,7 +216,7 @@ export default function ShoppingListDetail() {
             refreshControl={
               <RefreshControl
                 refreshing={ux.refreshing}
-                onRefresh={refetch}
+                onRefresh={() => { void refetch(); }}
                 tintColor={colors.primary}
                 colors={[colors.primary]}
               />

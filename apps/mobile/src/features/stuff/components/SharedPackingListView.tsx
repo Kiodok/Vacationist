@@ -91,7 +91,7 @@ export function SharedPackingListView({ tripId, currentUserId, role, memberNameM
           refreshControl={
             <RefreshControl
               refreshing={ux.refreshing}
-              onRefresh={refetch}
+              onRefresh={() => { void refetch(); }}
               tintColor={colors.primary}
               colors={[colors.primary]}
             />

@@ -134,7 +134,7 @@ export function EditNoteSheet({
                 </View>
 
                 <Pressable
-                  onPress={handleSubmit(onValid)}
+                  onPress={() => { void handleSubmit(onValid)(); }}
                   disabled={isUpdatePending}
                   className={`items-center py-sm rounded-md ${isUpdatePending ? 'bg-primary/50' : 'bg-primary'}`}
                   style={({ pressed }) => ({ minHeight: 48, opacity: pressed ? 0.7 : 1 })}

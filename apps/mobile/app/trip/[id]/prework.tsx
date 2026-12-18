@@ -7,6 +7,7 @@ import {
   Platform,
   StatusBar,
   TouchableOpacity,
+  type ViewInstance,
 } from 'react-native';
 import { ScrollView } from '@vacationist/ui';
 import { useLocalSearchParams } from 'expo-router';
@@ -163,7 +164,7 @@ export default function PreworkTab() {
 
   // The prework tab renders below the trip header + pill bar; measure the
   // container's absolute Y so KAV knows how much to compensate on Android.
-  const containerRef = useRef<View>(null);
+  const containerRef = useRef<ViewInstance>(null);
   const [kavOffset, setKavOffset] = useState(0);
   const handleContainerLayout = useCallback(() => {
     containerRef.current?.measureInWindow((_x, y) => {

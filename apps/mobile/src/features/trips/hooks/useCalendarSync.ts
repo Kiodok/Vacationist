@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
-import type { Calendar } from 'expo-calendar';
+import type { Calendar } from 'expo-calendar/legacy';
 import type { Trip } from '@vacationist/types';
 import {
   addTripToCalendar,

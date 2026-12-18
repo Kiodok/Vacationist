@@ -4,12 +4,11 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Vacationist',
   slug: 'vacationist',
-  version: '1.41.1',
+  version: '1.42.0',
   orientation: 'default',
   icon: './assets/images/icon.png',
   scheme: 'vacationist',
   userInterfaceStyle: 'automatic',
-  newArchEnabled: true,
   runtimeVersion: {
     policy: 'fingerprint',
   },
@@ -145,8 +144,6 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
       'expo-build-properties',
       {
         android: {
-          targetSdkVersion: 36,
-          compileSdkVersion: 36,
           enableProguardInReleaseBuilds: true,
           enableShrinkResourcesInReleaseBuilds: true,
         },

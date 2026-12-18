@@ -1,4 +1,4 @@
-import * as Calendar from 'expo-calendar';
+import * as Calendar from 'expo-calendar/legacy';
 import { storage } from '../../../utils/mmkvStorage';
 
 const EVENT_KEY_PREFIX = 'calendar_event_';

@@ -107,7 +107,7 @@ export function LostFoundListView({ tripId, currentUserId, role, members, member
           refreshControl={
             <RefreshControl
               refreshing={ux.refreshing}
-              onRefresh={refetch}
+              onRefresh={() => { void refetch(); }}
               tintColor={colors.primary}
               colors={[colors.primary]}
             />

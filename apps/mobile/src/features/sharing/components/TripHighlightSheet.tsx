@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { View, Text, Pressable, Modal, ScrollView, ActivityIndicator, useWindowDimensions, Platform } from 'react-native';
+import { View, Text, Pressable, Modal, ScrollView, ActivityIndicator, useWindowDimensions, Platform, type ViewInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { requireOptionalNativeModule } from 'expo-modules-core';
@@ -20,7 +20,7 @@ import { HighlightContentPicker } from './HighlightContentPicker';
 // at import time and triggers Metro's reportFatalError when the native module is
 // absent (e.g. an OTA update on a binary that predates the dependency), causing a
 // red screen that cannot be caught. requireOptionalNativeModule returns null safely.
-type CaptureRefFn = (ref: React.RefObject<View | null>, options?: { format?: string; quality?: number }) => Promise<string>;
+type CaptureRefFn = (ref: React.RefObject<ViewInstance | null>, options?: { format?: string; quality?: number }) => Promise<string>;
 const _viewShotNative = requireOptionalNativeModule('RNViewShot');
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const captureRef: CaptureRefFn | null = _viewShotNative ? require('react-native-view-shot').captureRef as CaptureRefFn : null;
@@ -55,7 +55,7 @@ export function TripHighlightSheet({ visible, onClose, tripId }: TripHighlightSh
     slotBudget,
   } = useHighlightSelection(tripId, candidates, isLoaded);
 
-  const cardRef = useRef<View>(null);
+  const cardRef = useRef<ViewInstance>(null);
   const [step, setStep] = useState<'select' | 'preview'>('select');
   const [isCapturing, setIsCapturing] = useState(false);
 

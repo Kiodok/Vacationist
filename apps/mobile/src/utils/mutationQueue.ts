@@ -1,5 +1,5 @@
 import { AppState } from 'react-native';
-import { dehydrate, hydrate, type QueryClient, type Mutation } from '@tanstack/react-query';
+import { dehydrate, hydrate, type DehydratedState, type QueryClient, type Mutation } from '@tanstack/react-query';
 import { storage } from './mmkvStorage';
 import { isPersistedMutationKey } from './queryClient';
 import { reapplyOptimisticRows } from './optimisticRehydrate';
@@ -25,7 +25,7 @@ interface StoredQueue {
   t: number;
   // DehydratedState['mutations'] — kept loose to avoid depending on TanStack's
   // internal dehydrated shape.
-  mutations: unknown[];
+  mutations: DehydratedState['mutations'];
 }
 
 function shouldDehydrateMutation(mutation: Mutation): boolean {

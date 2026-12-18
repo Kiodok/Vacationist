@@ -7,16 +7,16 @@
     "packages/*"
   ],
   "scripts": {
-    "build:dev": "cd apps/mobile && eas build --profile development --platform android",
-    "build:preview": "cd apps/mobile && eas build --profile preview --platform android",
-    "build:prod": "cd apps/mobile && eas build --profile production --platform android",
-    "submit:prod": "cd apps/mobile && eas submit --profile production --platform android",
-    "build:dev:ios": "cd apps/mobile && eas build --profile development --platform ios",
-    "build:preview:ios": "cd apps/mobile && eas build --profile preview --platform ios",
-    "build:prod:ios": "cd apps/mobile && eas build --profile production --platform ios",
-    "submit:prod:ios": "cd apps/mobile && eas submit --profile production --platform ios",
-    "ota:preview": "cd apps/mobile && eas update --branch preview --environment preview --message",
-    "ota:prod": "cd apps/mobile && eas update --branch production --environment production --message",
+    "build:dev": "node scripts/eas-throttled.mjs build --profile development --platform android",
+    "build:preview": "node scripts/eas-throttled.mjs build --profile preview --platform android",
+    "build:prod": "node scripts/eas-throttled.mjs build --profile production --platform android",
+    "submit:prod": "node scripts/eas-throttled.mjs submit --profile production --platform android",
+    "build:dev:ios": "node scripts/eas-throttled.mjs build --profile development --platform ios",
+    "build:preview:ios": "node scripts/eas-throttled.mjs build --profile preview --platform ios",
+    "build:prod:ios": "node scripts/eas-throttled.mjs build --profile production --platform ios",
+    "submit:prod:ios": "node scripts/eas-throttled.mjs submit --profile production --platform ios",
+    "ota:preview": "node scripts/eas-throttled.mjs update --branch preview --environment preview --message",
+    "ota:prod": "node scripts/eas-throttled.mjs update --branch production --environment production --message",
     "start": "npm run start --workspace=@vacationist/mobile",
     "android": "npm run android --workspace=@vacationist/mobile",
     "ios": "npm run ios --workspace=@vacationist/mobile",
@@ -48,20 +48,22 @@
     "@google-cloud/storage": "^8.2.0",
     "marked": "^18.0.6",
     "node-addon-api": "^8.5.0",
-    "node-gyp": "^11.0.0",
+    "node-gyp": "^13.2.0",
     "qrcode": "^1.5.4",
-    "sharp": "^0.34.2",
-    "sharp-cli": "^5.2.0",
+    "sharp": "^0.35.6",
     "zxing-wasm": "^3.1.0"
   },
   "allowScripts": {
-    "sharp@0.34.5": true,
-    "sharp@0.34.2": true,
+    "sharp@0.35.6": true,
     "@sentry/cli": false
   },
   "overrides": {
-    "expo": "^55.0.28",
-    "react-native-nitro-modules": "0.35.7",
-    "react-native-mmkv": "4.3.1"
+    "css-select": "^7.0.0",
+    "@expo/fingerprint": {
+      "minimatch": "^11.0.18"
+    },
+    "@sentry/bundler-plugins": {
+      "glob": "^14.0.9"
+    }
   }
 }

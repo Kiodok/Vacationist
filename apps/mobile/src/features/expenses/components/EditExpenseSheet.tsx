@@ -738,7 +738,7 @@ export function EditExpenseSheet({ visible, onClose, onSubmit, isPending, onSubm
 
               {/* Submit */}
               <Pressable
-                onPress={handleSubmit(onValid, onInvalid)}
+                onPress={() => { void handleSubmit(onValid, onInvalid)(); }}
                 disabled={!canSubmit}
                 className={`items-center py-sm rounded-md mt-sm ${!canSubmit ? 'bg-primary/50' : 'bg-primary'}`}
                 style={({ pressed }) => ({ minHeight: 48, opacity: pressed ? 0.7 : 1 })}

@@ -381,14 +381,14 @@ const flightBaseSchema = z.object({
 
 export const createTransferFlightSchema = flightBaseSchema.superRefine((data, ctx) => {
   if (data.departure_time && data.arrival_time && data.arrival_time < data.departure_time) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Arrival cannot be before departure', path: ['arrival_time'] });
+    ctx.addIssue({ code: 'custom', message: 'Arrival cannot be before departure', path: ['arrival_time'] });
   }
   if (data.direction === 'outbound-return') {
     if (data.return_departure_time && data.arrival_time && data.return_departure_time < data.arrival_time) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Return departure cannot be before outbound arrival', path: ['return_departure_time'] });
+      ctx.addIssue({ code: 'custom', message: 'Return departure cannot be before outbound arrival', path: ['return_departure_time'] });
     }
     if (data.return_departure_time && data.return_arrival_time && data.return_arrival_time < data.return_departure_time) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Return arrival cannot be before return departure', path: ['return_arrival_time'] });
+      ctx.addIssue({ code: 'custom', message: 'Return arrival cannot be before return departure', path: ['return_arrival_time'] });
     }
   }
 });
@@ -397,14 +397,14 @@ export const updateTransferFlightSchema = flightBaseSchema.partial().extend({
   status: z.enum(TRANSFER_FLIGHT_STATUS).optional(),
 }).superRefine((data, ctx) => {
   if (data.departure_time && data.arrival_time && data.arrival_time < data.departure_time) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Arrival cannot be before departure', path: ['arrival_time'] });
+    ctx.addIssue({ code: 'custom', message: 'Arrival cannot be before departure', path: ['arrival_time'] });
   }
   if (data.direction === 'outbound-return') {
     if (data.return_departure_time && data.arrival_time && data.return_departure_time < data.arrival_time) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Return departure cannot be before outbound arrival', path: ['return_departure_time'] });
+      ctx.addIssue({ code: 'custom', message: 'Return departure cannot be before outbound arrival', path: ['return_departure_time'] });
     }
     if (data.return_departure_time && data.return_arrival_time && data.return_arrival_time < data.return_departure_time) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Return arrival cannot be before return departure', path: ['return_arrival_time'] });
+      ctx.addIssue({ code: 'custom', message: 'Return arrival cannot be before return departure', path: ['return_arrival_time'] });
     }
   }
 });

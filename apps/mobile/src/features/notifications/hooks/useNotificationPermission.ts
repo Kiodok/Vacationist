@@ -49,10 +49,10 @@ export function useNotificationPermission(): {
 
   useFocusEffect(refresh);
 
-  const appStateRef = useRef<AppStateStatus>(AppState.currentState);
+  const appStateRef = useRef<AppStateStatus>((AppState.currentState as AppStateStatus | null) ?? 'active');
   useEffect(() => {
     const sub = AppState.addEventListener('change', (nextState: AppStateStatus) => {
-      if (appStateRef.current.match(/inactive|background/) && nextState === 'active') {
+      if (appStateRef.current?.match(/inactive|background/) && nextState === 'active') {
         refresh();
       }
       appStateRef.current = nextState;

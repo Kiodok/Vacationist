@@ -93,7 +93,7 @@ export default function TripNotificationsScreen() {
           refreshControl={
             <RefreshControl
               refreshing={ux.refreshing}
-              onRefresh={refetch}
+              onRefresh={() => { void refetch(); }}
               tintColor={themeColors.primary}
             />
           }

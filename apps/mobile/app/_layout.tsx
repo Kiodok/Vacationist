@@ -2,7 +2,7 @@ import '../global.css';
 import * as Sentry from '@sentry/react-native';
 import { initSentry } from '../src/utils/sentry';
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { Appearance, AppState, Platform, useColorScheme as useRNColorScheme } from 'react-native';
+import { Appearance, AppState, Platform, useColorScheme as useRNColorScheme, type AppStateStatus } from 'react-native';
 import { useColorScheme as useNWColorScheme } from 'nativewind';
 import { checkForUpdate } from '../src/utils/updateChecker';
 import { initI18n, I18nProvider, LOCALE_BCP47, onLocaleChange } from '@vacationist/i18n';
@@ -190,7 +190,7 @@ function AuthGate() {
     incrementAppOpenCount();
   }, []);
 
-  const appState = useRef(AppState.currentState);
+  const appState = useRef<AppStateStatus>((AppState.currentState as AppStateStatus | null) ?? 'active');
   const initialUrlHandled = useRef(false);
   // Tracks tokens already sent to join-confirm so the cold-start
   // Linking.getInitialURL() callback below (which resolves asynchronously,
@@ -199,7 +199,7 @@ function AuthGate() {
   const handledInviteTokenRef = useRef<string | null>(null);
   useEffect(() => {
     const sub = AppState.addEventListener('change', (nextState) => {
-      if (appState.current.match(/inactive|background/) && nextState === 'active') {
+      if (appState.current?.match(/inactive|background/) && nextState === 'active') {
         checkForUpdate();
       }
       appState.current = nextState;

@@ -524,7 +524,7 @@ export default function ExpensesTab() {
           refreshControl={
             <RefreshControl
               refreshing={ux.refreshing}
-              onRefresh={refetch}
+              onRefresh={() => { void refetch(); }}
               tintColor={colors.primary}
               colors={[colors.primary]}
             />
@@ -540,7 +540,7 @@ export default function ExpensesTab() {
                   ? <ActivityIndicator color={colors.primary} />
                   : <Text className="text-primary text-body font-semibold">{t('loadMore')}</Text>}
               </Pressable>
-            ) : null
+            ) : undefined
           }
         />
       )}

@@ -272,7 +272,7 @@ export function AddTravelDocumentSheet({
             </SheetScrollArea>
 
             <Pressable
-              onPress={handleSubmit(onValid)}
+              onPress={() => { void handleSubmit(onValid)(); }}
               disabled={isPending}
               className={`mt-md min-h-[48px] rounded-sm items-center justify-center ${
                 isPending ? 'bg-primary/50' : 'bg-primary'

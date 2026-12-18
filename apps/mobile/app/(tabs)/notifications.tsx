@@ -83,7 +83,7 @@ export default function NotificationsScreen() {
           refreshControl={
             <RefreshControl
               refreshing={ux.refreshing}
-              onRefresh={refetch}
+              onRefresh={() => { void refetch(); }}
               tintColor={colors.primary}
             />
           }

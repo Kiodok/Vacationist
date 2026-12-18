@@ -5,8 +5,8 @@ import {
   TextInput,
   Pressable,
   Platform,
-  type NativeSyntheticEvent,
-  type TextInputKeyPressEventData,
+  type TextInputInstance,
+  type TextInputKeyPressEvent,
 } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
@@ -40,7 +40,7 @@ export function ChatInputBar({
   // draft here is exactly the "restore on return" behavior task 10 asks for, with no extra
   // re-renders from a live store subscription on every keystroke.
   const [text, setText] = useState(() => useChatDraftStore.getState().draftsByTripId[tripId] ?? '');
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   // Tracks the previously-seen editingMessage id so the effect below can tell "just mounted,
   // never editing" apart from "was editing, now cancelled/saved" — both present as
   // editingMessage === null, but only the latter should clear text. Getting this wrong is
@@ -85,10 +85,10 @@ export function ChatInputBar({
 
   // Web: Enter sends, Shift+Enter inserts a newline. On native the return
   // key stays a newline and sending happens via the send button.
-  const handleKeyPress = (e: NativeSyntheticEvent<TextInputKeyPressEventData>) => {
+  const handleKeyPress = (e: TextInputKeyPressEvent) => {
     if (Platform.OS !== 'web') return;
     // react-native-web passes the DOM KeyboardEvent as nativeEvent.
-    const { key, shiftKey } = e.nativeEvent as TextInputKeyPressEventData & { shiftKey?: boolean };
+    const { key, shiftKey } = e.nativeEvent as TextInputKeyPressEvent['nativeEvent'] & { shiftKey?: boolean };
     if (key === 'Enter' && !shiftKey) {
       e.preventDefault();
       handleSubmit();

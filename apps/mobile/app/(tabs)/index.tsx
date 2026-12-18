@@ -266,7 +266,7 @@ export default function TripsScreen() {
                 {t('search.noResults', { query: searchQuery.trim() })}
               </Text>
             </View>
-          ) : null
+          ) : undefined
         }
         renderSectionHeader={({ section }) => (
           <CollapsibleSectionHeader
@@ -299,7 +299,7 @@ export default function TripsScreen() {
         refreshControl={
           <RefreshControl
             refreshing={ux.refreshing}
-            onRefresh={refetch}
+            onRefresh={() => { void refetch(); }}
             tintColor={colors.primary}
             colors={[colors.primary]}
           />

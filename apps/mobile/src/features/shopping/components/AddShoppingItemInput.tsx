@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { View, TextInput, Pressable } from 'react-native';
+import { View, TextInput, Pressable, type TextInputInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { colors, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
 
@@ -13,7 +13,7 @@ export function AddShoppingItemInput({ onAdd, isPending }: AddShoppingItemInputP
   const theme = useResolvedTheme();
   const isColorful = theme === 'colorful';
   const [title, setTitle] = useState('');
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
 
   const handleSubmit = () => {
     const trimmed = title.trim();

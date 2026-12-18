@@ -309,7 +309,7 @@ export default function ActivitiesTab() {
                   {t('search.noResults', { query: searchQuery.trim() })}
                 </Text>
               </View>
-            ) : null
+            ) : undefined
           }
           renderSectionHeader={({ section }) => {
             const cfg = ACTIVITY_SECTION_CONFIG[section.key ?? 'planned'] ?? ACTIVITY_SECTION_CONFIG.planned;
@@ -346,7 +346,7 @@ export default function ActivitiesTab() {
           refreshControl={
             <RefreshControl
               refreshing={ux.refreshing}
-              onRefresh={refetch}
+              onRefresh={() => { void refetch(); }}
               tintColor={colors.primary}
               colors={[colors.primary]}
             />
@@ -370,7 +370,7 @@ export default function ActivitiesTab() {
                   ? <ActivityIndicator color={colors.primary} />
                   : <Text className="text-primary text-body font-semibold">{t('loadMore')}</Text>}
               </Pressable>
-            ) : null
+            ) : undefined
           }
         />
       )}

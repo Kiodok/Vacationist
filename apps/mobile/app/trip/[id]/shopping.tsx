@@ -195,7 +195,7 @@ export default function ShoppingTab() {
           refreshControl={
             <RefreshControl
               refreshing={listsUx.refreshing}
-              onRefresh={refetch}
+              onRefresh={() => { void refetch(); }}
               tintColor={colors.primary}
               colors={[colors.primary]}
             />

@@ -55,7 +55,7 @@ export default function CostsOverviewScreen() {
           flexGrow: 1,
           ...(Platform.OS === 'web' ? { maxWidth: 960, width: '100%', alignSelf: 'center' } : {}),
         }}
-        refreshControl={<RefreshControl refreshing={ux.refreshing} onRefresh={refetch} tintColor={colors.primary} colors={[colors.primary]} />}
+        refreshControl={<RefreshControl refreshing={ux.refreshing} onRefresh={() => { void refetch(); }} tintColor={colors.primary} colors={[colors.primary]} />}
       >
         {ux.showOfflineEmpty ? (
           <OfflineEmptyState onRetry={refetch} />

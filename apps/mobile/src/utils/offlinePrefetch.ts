@@ -147,16 +147,19 @@ export async function prefetchTripData(qc: QueryClient, tripId: string, shouldSt
       queryKey: ['trips', tripId, 'activities'],
       queryFn: ({ pageParam }) => getActivitiesPage(tripId, (pageParam as number) ?? 0),
       initialPageParam: 0,
+      getNextPageParam: () => undefined,
     }),
     () => qc.prefetchInfiniteQuery({
       queryKey: ['trips', tripId, 'expenses'],
       queryFn: ({ pageParam }) => getExpenses(tripId, (pageParam as number) ?? 0),
       initialPageParam: 0,
+      getNextPageParam: () => undefined,
     }),
     () => qc.prefetchInfiniteQuery({
       queryKey: ['trips', tripId, 'messages'],
       queryFn: ({ pageParam }) => getTripMessages(tripId, pageParam as string | undefined),
       initialPageParam: undefined as string | undefined,
+      getNextPageParam: () => undefined,
     }),
   ];
   await runWithConcurrency(tasks, CONCURRENCY);

@@ -281,7 +281,7 @@ export function EditTripSheet({ visible, onClose, onSubmit, isPending, trip }: E
 
                 {/* Submit */}
                 <Pressable
-                  onPress={handleSubmit(onSubmit)}
+                  onPress={() => { void handleSubmit(onSubmit)(); }}
                   disabled={isPending}
                   className={`items-center py-sm rounded-md mt-sm ${
                     isPending ? 'bg-primary/50' : 'bg-primary'

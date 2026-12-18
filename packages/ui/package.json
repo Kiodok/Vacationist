@@ -6,12 +6,12 @@
   "types": "src/index.ts",
   "dependencies": {
     "@vacationist/utils": "*",
-    "nativewind": "^4.1.23",
+    "nativewind": "^4.2.7",
     "react": "*",
     "react-native": "*"
   },
   "devDependencies": {
     "tailwindcss": "^3.4.17",
-    "typescript": "~5.9.2"
+    "typescript": "~6.0.3"
   }
 }

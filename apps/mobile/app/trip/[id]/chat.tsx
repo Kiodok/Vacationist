@@ -6,6 +6,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   StatusBar,
+  type ViewInstance,
 } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
 import { useLocalSearchParams } from 'expo-router';
@@ -88,7 +89,7 @@ export default function ChatTab() {
   // coordinates against the keyboard's screen coordinates, which differ by
   // the status bar on Android — add StatusBar.currentHeight to compensate
   // (a slight overshoot only leaves a small gap above the keyboard).
-  const containerRef = useRef<View>(null);
+  const containerRef = useRef<ViewInstance>(null);
   const [kavOffset, setKavOffset] = useState(0);
   const handleContainerLayout = useCallback(() => {
     containerRef.current?.measureInWindow((_x, y) => {
@@ -164,7 +165,7 @@ export default function ChatTab() {
           refreshControl={
             <RefreshControl
               refreshing={ux.refreshing}
-              onRefresh={refetch}
+              onRefresh={() => { void refetch(); }}
               tintColor={colors.primary}
               colors={[colors.primary]}
             />

@@ -340,7 +340,7 @@ export function EditRentalSheet({ visible, onClose, onSubmit, isPending, rental,
                 />
 
                 <Pressable
-                  onPress={handleSubmit(onValid)}
+                  onPress={() => { void handleSubmit(onValid)(); }}
                   disabled={isPending}
                   className={`items-center py-sm rounded-md mt-sm ${isPending ? 'bg-primary/50' : 'bg-primary'}`}
                   style={({ pressed }) => ({ minHeight: 48, opacity: pressed ? 0.7 : 1 })}

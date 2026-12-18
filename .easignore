@@ -1,0 +1,57 @@
+# EAS Build upload ignore rules.
+# NOTE: When .easignore exists, EAS CLI ignores .gitignore completely, so all
+# rules from root .gitignore and apps/mobile/.gitignore must be mirrored here.
+
+# --- Dependencies & build outputs ---
+node_modules/
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+*.tsbuildinfo
+.kotlin/
+*.orig.*
+*.log
+.DS_Store
+.metro-health-check*
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# --- Secrets & local env ---
+.env
+.env.local
+.env*.local
+.env.production
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.pem
+/play-store-service-account.json
+/play-ratings-service-account.json
+
+# --- Generated native folders ---
+/android/
+/ios/
+/apps/mobile/android/
+/apps/mobile/ios/
+
+# --- Local-only reports ---
+/analytics-reports/
+/signups-reports/
+
+# --- Non-mobile-build repository directories (~32 MB excluded) ---
+/social-media/
+/docs/
+/play-store/
+/marketing/
+/supabase/
+/qr-codes/
+/app-store/
+/engineering/
+/.agents/
+/scripts/
+/GEMINI.md
+/vercel.json

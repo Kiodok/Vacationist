@@ -311,7 +311,7 @@ export function EditAccommodationSheet({ visible, onClose, onSubmit, isPending, 
 
               {/* Submit */}
               <Pressable
-                onPress={handleSubmit(onValid)}
+                onPress={() => { void handleSubmit(onValid)(); }}
                 disabled={isPending || dateOrderError}
                 className={`items-center py-sm rounded-md mt-sm ${
                   isPending || dateOrderError ? 'bg-primary/50' : 'bg-primary'

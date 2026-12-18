@@ -511,7 +511,7 @@ export default function TransferTab() {
             refreshControl={
               <RefreshControl
                 refreshing={flightsUx.refreshing}
-                onRefresh={refetchFlights}
+                onRefresh={() => { void refetchFlights(); }}
                 tintColor={colors.primary}
                 colors={[colors.primary]}
               />
@@ -567,7 +567,7 @@ export default function TransferTab() {
             refreshControl={
               <RefreshControl
                 refreshing={vehiclesUx.refreshing}
-                onRefresh={refetchVehicles}
+                onRefresh={() => { void refetchVehicles(); }}
                 tintColor={colors.primary}
                 colors={[colors.primary]}
               />
@@ -602,7 +602,7 @@ export default function TransferTab() {
             refreshControl={
               <RefreshControl
                 refreshing={rentalsUx.refreshing}
-                onRefresh={refetchRentals}
+                onRefresh={() => { void refetchRentals(); }}
                 tintColor={colors.primary}
                 colors={[colors.primary]}
               />
@@ -639,7 +639,7 @@ export default function TransferTab() {
             refreshControl={
               <RefreshControl
                 refreshing={publicTransportUx.refreshing}
-                onRefresh={refetchPublicTransport}
+                onRefresh={() => { void refetchPublicTransport(); }}
                 tintColor={colors.primary}
                 colors={[colors.primary]}
               />
