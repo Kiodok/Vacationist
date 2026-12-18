@@ -1,6 +1,7 @@
 import { ScrollViewStyleReset } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
 import { WEB_TITLE, WEB_DESCRIPTION } from '../src/constants/seo';
+import { WEB_COMPAT_POLYFILL_SCRIPT } from '../src/utils/webPolyfills';
 
 export default function Root({ children }: PropsWithChildren) {
   return (
@@ -56,15 +57,15 @@ export default function Root({ children }: PropsWithChildren) {
           dark-mode-resets-on-refresh bug.
         */}
         {/*
-          Object.hasOwn is ES2022 (Chrome 93+) — Metro's web bundle ships no polyfill for it,
-          and React Navigation's internals call it unconditionally, hard-crashing the whole app
-          with "TypeError: Object.hasOwn is not a function" on older browsers (seen on Chrome
-          Mobile 90 / Android 11, Sentry REACT-NATIVE-Q). This is a blocking <head> script, so it
-          runs before the bundle evaluates. Native builds are unaffected (Hermes already has it).
+          Polyfill ES2022/ES2023 globals missing on older browsers (Object.hasOwn,
+          Array.prototype.at, Array.prototype.findLast — seen on Chrome Mobile 90 /
+          Android 11, Sentry REACT-NATIVE-Q/Y/Z/10). Blocking <head> script so it
+          runs before both the Metro bundle and third-party scripts (Vercel Speed
+          Insights) evaluate. Native builds are unaffected (Hermes already has them).
         */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `if(!Object.hasOwn){Object.hasOwn=function(o,k){return Object.prototype.hasOwnProperty.call(o,k);};}`,
+            __html: WEB_COMPAT_POLYFILL_SCRIPT,
           }}
         />
         <script
