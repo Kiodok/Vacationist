@@ -66,6 +66,8 @@ export function RoadmapFeatureFormSheet({
 
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
+  const [titleDe, setTitleDe] = useState('');
+  const [descriptionDe, setDescriptionDe] = useState('');
   const [status, setStatus] = useState<RoadmapStatus>('idea');
   const [targetVersion, setTargetVersion] = useState('');
   const [sortOrder, setSortOrder] = useState('0');
@@ -76,14 +78,19 @@ export function RoadmapFeatureFormSheet({
   const [initialSnap, setInitialSnap] = useState('');
   const [titleError, setTitleError] = useState('');
   const [descriptionError, setDescriptionError] = useState('');
+  const [titleDeError, setTitleDeError] = useState('');
+  const [descriptionDeError, setDescriptionDeError] = useState('');
   const [targetVersionError, setTargetVersionError] = useState('');
   const [sortOrderError, setSortOrderError] = useState('');
   const [requesterEmailError, setRequesterEmailError] = useState('');
 
   useEffect(() => {
     if (!visible) return;
-    const nextTitle = editingFeature?.title ?? promotingRequest?.title ?? '';
-    const nextDesc = editingFeature?.description ?? promotingRequest?.description ?? '';
+    const isDeRequest = !editingFeature && promotingRequest?.locale === 'de';
+    const nextTitle = editingFeature?.title ?? (isDeRequest ? '' : (promotingRequest?.title ?? ''));
+    const nextDesc = editingFeature?.description ?? (isDeRequest ? '' : (promotingRequest?.description ?? ''));
+    const nextTitleDe = editingFeature?.title_de ?? (isDeRequest ? (promotingRequest?.title ?? '') : '');
+    const nextDescDe = editingFeature?.description_de ?? (isDeRequest ? (promotingRequest?.description ?? '') : '');
     const nextStatus: RoadmapStatus = editingFeature?.status ?? 'idea';
     const nextVersion = editingFeature?.target_version ?? '';
     const nextSort = String(editingFeature?.sort_order ?? 0);
@@ -93,6 +100,8 @@ export function RoadmapFeatureFormSheet({
 
     setTitle(nextTitle);
     setDescription(nextDesc);
+    setTitleDe(nextTitleDe);
+    setDescriptionDe(nextDescDe);
     setStatus(nextStatus);
     setTargetVersion(nextVersion);
     setSortOrder(nextSort);
@@ -101,17 +110,32 @@ export function RoadmapFeatureFormSheet({
     setSendEmail(nextSendEmail);
     setTitleError('');
     setDescriptionError('');
+    setTitleDeError('');
+    setDescriptionDeError('');
     setTargetVersionError('');
     setSortOrderError('');
     setRequesterEmailError('');
     setInitialSnap(
-      JSON.stringify([nextTitle, nextDesc, nextStatus, nextVersion, nextSort, nextReqEmail, nextReqLocale, nextSendEmail]),
+      JSON.stringify([
+        nextTitle,
+        nextDesc,
+        nextTitleDe,
+        nextDescDe,
+        nextStatus,
+        nextVersion,
+        nextSort,
+        nextReqEmail,
+        nextReqLocale,
+        nextSendEmail,
+      ]),
     );
   }, [visible, editingFeature, promotingRequest]);
 
   const currentSnap = JSON.stringify([
     title,
     description,
+    titleDe,
+    descriptionDe,
     status,
     targetVersion,
     sortOrder,
@@ -141,6 +165,8 @@ export function RoadmapFeatureFormSheet({
   async function handleSave() {
     setTitleError('');
     setDescriptionError('');
+    setTitleDeError('');
+    setDescriptionDeError('');
     setTargetVersionError('');
     setSortOrderError('');
     setRequesterEmailError('');
@@ -169,6 +195,8 @@ export function RoadmapFeatureFormSheet({
     const parsed = createRoadmapFeatureSchema.safeParse({
       title: title.trim(),
       description: description.trim(),
+      title_de: titleDe,
+      description_de: descriptionDe,
       status,
       target_version: cleanedVersion,
       sort_order: parsedSort,
@@ -182,6 +210,14 @@ export function RoadmapFeatureFormSheet({
       }
       if (parsed.error.issues.some((i) => i.path[0] === 'description')) {
         setDescriptionError(t('request.validationDescriptionRequired'));
+        showedFieldError = true;
+      }
+      if (parsed.error.issues.some((i) => i.path[0] === 'title_de')) {
+        setTitleDeError(t('admin.validationTitleDeMax'));
+        showedFieldError = true;
+      }
+      if (parsed.error.issues.some((i) => i.path[0] === 'description_de')) {
+        setDescriptionDeError(t('admin.validationDescriptionDeMax'));
         showedFieldError = true;
       }
       if (parsed.error.issues.some((i) => i.path[0] === 'target_version')) {
@@ -318,6 +354,41 @@ export function RoadmapFeatureFormSheet({
                       numberOfLines={4}
                       style={{ minHeight: 110, textAlignVertical: 'top' }}
                       error={descriptionError}
+                    />
+                  </View>
+
+                  <View className="gap-xs">
+                    <Text className="text-label font-semibold text-text-primary">
+                      {t('admin.fieldTitleDe')}
+                    </Text>
+                    <Input
+                      value={titleDe}
+                      onChangeText={(text) => {
+                        setTitleDe(text);
+                        if (titleDeError) setTitleDeError('');
+                      }}
+                      placeholder={t('admin.fieldTitleDePlaceholder')}
+                      maxLength={ROADMAP_TITLE_MAX_LENGTH}
+                      error={titleDeError}
+                    />
+                  </View>
+
+                  <View className="gap-xs">
+                    <Text className="text-label font-semibold text-text-primary">
+                      {t('admin.fieldDescriptionDe')}
+                    </Text>
+                    <Input
+                      value={descriptionDe}
+                      onChangeText={(text) => {
+                        setDescriptionDe(text);
+                        if (descriptionDeError) setDescriptionDeError('');
+                      }}
+                      placeholder={t('admin.fieldDescriptionDePlaceholder')}
+                      maxLength={ROADMAP_DESCRIPTION_MAX_LENGTH}
+                      multiline
+                      numberOfLines={4}
+                      style={{ minHeight: 110, textAlignVertical: 'top' }}
+                      error={descriptionDeError}
                     />
                   </View>
 

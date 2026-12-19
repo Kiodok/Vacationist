@@ -65,20 +65,43 @@ export function buildRoadmapFeatureUrl(featureId: string): string {
   return `${ROADMAP_BASE_URL}/feature/${featureId}`;
 }
 
+export function getLocalizedFeatureTitle(
+  feature: Pick<RoadmapFeature, 'title'> & { title_de?: string | null },
+  locale: SupportedLocale,
+): string {
+  if (locale === 'de') {
+    const de = feature.title_de?.trim();
+    if (de) return de;
+  }
+  return feature.title;
+}
+
+export function getLocalizedFeatureDescription(
+  feature: Pick<RoadmapFeature, 'description'> & { description_de?: string | null },
+  locale: SupportedLocale,
+): string {
+  if (locale === 'de') {
+    const de = feature.description_de?.trim();
+    if (de) return de;
+  }
+  return feature.description;
+}
+
 export function buildRoadmapShareText(
-  feature: Pick<RoadmapFeature, 'id' | 'title' | 'status'>,
+  feature: Pick<RoadmapFeature, 'id' | 'title' | 'status'> & { title_de?: string | null },
   locale: SupportedLocale,
 ): string {
   const url = buildRoadmapFeatureUrl(feature.id);
+  const displayTitle = getLocalizedFeatureTitle(feature, locale);
   const isShipped = feature.status === 'shipped';
   if (locale === 'de') {
     return isShipped
-      ? `Schau mal, dieses coole Feature gibt es jetzt bei Vacationist: "${feature.title}" ${url}`
-      : `Schau mal, was für ein cooles Feature demnächst bei Vacationist kommt: "${feature.title}" ${url}`;
+      ? `Schau mal, dieses coole Feature gibt es jetzt bei Vacationist: "${displayTitle}" ${url}`
+      : `Schau mal, was für ein cooles Feature demnächst bei Vacationist kommt: "${displayTitle}" ${url}`;
   }
   return isShipped
-    ? `Check out this feature now live in Vacationist: "${feature.title}" ${url}`
-    : `Check out this upcoming feature on the Vacationist roadmap: "${feature.title}" ${url}`;
+    ? `Check out this feature now live in Vacationist: "${displayTitle}" ${url}`
+    : `Check out this upcoming feature on the Vacationist roadmap: "${displayTitle}" ${url}`;
 }
 
 /**
@@ -157,7 +180,7 @@ export function groupFeaturesByStatus(
     if (versionFilter && normVer !== versionFilter) continue;
     if (q) {
       const versionTokens = normVer ? `${normVer} v${normVer}` : '';
-      const hay = `${f.title} ${f.description} ${versionTokens}`.toLowerCase();
+      const hay = `${f.title} ${f.description} ${f.title_de ?? ''} ${f.description_de ?? ''} ${versionTokens}`.toLowerCase();
       if (!hay.includes(q)) continue;
     }
     const bucket = grouped[f.status];

@@ -833,6 +833,18 @@ const roadmapSingleLineTitleSchema = z
   .transform((v) => v.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim())
   .pipe(z.string().min(1).max(ROADMAP_TITLE_MAX_LENGTH));
 
+const roadmapOptionalSingleLineTitleSchema = z
+  .string()
+  .transform((v) => v.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim())
+  .transform((v) => (v.length === 0 ? null : v))
+  .pipe(z.string().max(ROADMAP_TITLE_MAX_LENGTH).nullable());
+
+const roadmapOptionalDescriptionSchema = z
+  .string()
+  .transform((v) => v.trim())
+  .transform((v) => (v.length === 0 ? null : v))
+  .pipe(z.string().max(ROADMAP_DESCRIPTION_MAX_LENGTH).nullable());
+
 export const submitFeatureRequestSchema = z.object({
   title: roadmapSingleLineTitleSchema,
   description: z.string().trim().min(1).max(ROADMAP_DESCRIPTION_MAX_LENGTH),
@@ -854,6 +866,8 @@ export type SubmitFeatureRequestInput = z.infer<typeof submitFeatureRequestSchem
 export const createRoadmapFeatureSchema = z.object({
   title: roadmapSingleLineTitleSchema,
   description: z.string().trim().min(1).max(ROADMAP_DESCRIPTION_MAX_LENGTH),
+  title_de: roadmapOptionalSingleLineTitleSchema.nullable().optional(),
+  description_de: roadmapOptionalDescriptionSchema.nullable().optional(),
   status: z.enum(ROADMAP_STATUS).default('idea'),
   target_version: z.string().trim().max(ROADMAP_VERSION_MAX_LENGTH).nullable().optional(),
   sort_order: z.number().int().min(-10000).max(10000).optional(),
@@ -864,6 +878,8 @@ export type CreateRoadmapFeatureInput = z.infer<typeof createRoadmapFeatureSchem
 export const updateRoadmapFeatureSchema = z.object({
   title: roadmapSingleLineTitleSchema.optional(),
   description: z.string().trim().min(1).max(ROADMAP_DESCRIPTION_MAX_LENGTH).optional(),
+  title_de: roadmapOptionalSingleLineTitleSchema.nullable().optional(),
+  description_de: roadmapOptionalDescriptionSchema.nullable().optional(),
   status: z.enum(ROADMAP_STATUS).optional(),
   target_version: z.string().trim().max(ROADMAP_VERSION_MAX_LENGTH).nullable().optional(),
   sort_order: z.number().int().min(-10000).max(10000).optional(),

@@ -834,6 +834,8 @@ export interface RoadmapFeature {
   id: string;
   title: string;
   description: string;
+  title_de: string | null;
+  description_de: string | null;
   status: RoadmapStatus;
   target_version: string | null;
   sort_order: number;

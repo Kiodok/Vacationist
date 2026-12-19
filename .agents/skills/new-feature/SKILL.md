@@ -17,16 +17,20 @@ The public roadmap lives in `public.roadmap_features` (served at `https://web.va
 2. **Check the existing board for duplicates and version conventions:**
    - Preferred CLI: `npm run roadmap -- list` (reads `.env.production`, targeting prod `fsfsqghbejwvgxujoyne`).
    - If a duplicate already exists, stop and ask the Tech Lead whether to update it or link the requester to the existing card instead of creating a duplicate.
-3. **Polish the public card copy:**
-   - Keep `title` concise (max 120 chars) and `description` clear and user-facing (max 4000 chars).
-   - **Never** include `requester_email`, internal DB IDs, or private notes inside the public `title` or `description`.
-   - Avoid em dashes (`—`) in user-facing text.
+3. **Polish the public card copy (EN + DE):**
+   - **Always provide both languages** regardless of which language the user submitted in: canonical English (`title`, `description`) and natural German (`title_de`, `description_de`).
+   - Follow `[[german-copy-natural-not-literal]]` when writing `title_de` and `description_de` — draft natural, idiomatic German instead of literal calques.
+   - Keep `title` / `title_de` concise and single-line (max 120 chars each) and `description` / `description_de` clear and user-facing (max 4000 chars each).
+   - **Never** include `requester_email`, internal DB IDs, or private notes inside any public field (`title`, `description`, `title_de`, `description_de`).
+   - Avoid em dashes (`—`) in user-facing text in both languages.
 4. **Create the feature (and optionally notify the requester):**
    - Using the CLI helper (preferred):
      ```bash
      npm run roadmap -- add \
-       --title "<clean title>" \
-       --description "<clean description>" \
+       --title "<clean EN title>" \
+       --description "<clean EN description>" \
+       --title-de "<natural DE title>" \
+       --description-de "<natural DE description>" \
        --status=planned \
        --version=1.43.1 \
        --notify-email="user@example.com" \
@@ -34,9 +38,10 @@ The public roadmap lives in `public.roadmap_features` (served at `https://web.va
        --request-id="<uuid>"
      ```
      Omit `--notify-email` / `--locale` if the requester did not leave an email, and omit `--request-id` for internal ideas not promoted from a user request. Omit `--version` if no target release is decided yet.
-   - **Fallback if `.env.production` is not present locally:** insert via Supabase MCP `execute_sql` against prod (`fsfsqghbejwvgxujoyne`) into `public.roadmap_features` (`RETURNING id`), mark `public.roadmap_feature_requests` `status = 'approved', promoted_feature_id = '<id>'` if `request_id` was provided, and note that the Stage-2 requester email requires either `.env.production` (`SUPABASE_SERVICE_ROLE_KEY`) or clicking "Approve & Add" as `tdkiodok@gmail.com` in the web admin UI.
+     (`notify-roadmap-requester` automatically uses `title_de` in the email subject and body when `--locale=de`, falling back to `title` if empty.)
+   - **Fallback if `.env.production` is not present locally:** insert via Supabase MCP `execute_sql` against prod (`fsfsqghbejwvgxujoyne`) into `public.roadmap_features` including `title_de` and `description_de` (`RETURNING id`), mark `public.roadmap_feature_requests` `status = 'approved', promoted_feature_id = '<id>'` if `request_id` was provided, and note that the Stage-2 requester email requires either `.env.production` (`SUPABASE_SERVICE_ROLE_KEY`) or clicking "Approve & Add" as `tdkiodok@gmail.com` in the web admin UI.
 5. **Confirm & report:**
-   - Reply with the created feature ID, status, `target_version`, whether the Stage-2 email was sent, and the direct shareable link:
+   - Reply with the created feature ID, both EN and DE titles, status, `target_version`, whether the Stage-2 email was sent, and the direct shareable link:
      `https://web.vacationist.app/roadmap/feature/<id>`
    - **No git commit is needed** — roadmap additions write directly to prod Supabase.
 
@@ -44,4 +49,4 @@ The public roadmap lives in `public.roadmap_features` (served at `https://web.va
 - For testing against dev instead of prod, pass `--env=dev` (uses `.env.dev` or explicit `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY`).
 - Do **not** commit `.env.production` or print service-role keys.
 
-Related: [[roadmap-board]], [[commit-discipline]], [[release-strategy]].
+Related: [[roadmap-board]], [[german-copy-natural-not-literal]], [[commit-discipline]], [[release-strategy]].

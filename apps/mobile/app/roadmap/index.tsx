@@ -37,6 +37,7 @@ import {
 import {
   buildRoadmapShareText,
   extractTargetVersions,
+  getLocalizedFeatureTitle,
   groupFeaturesByStatus,
 } from '../../src/features/roadmap/utils/roadmapHelpers';
 import { RoadmapFeatureCard } from '../../src/features/roadmap/components/RoadmapFeatureCard';
@@ -137,7 +138,7 @@ function RoadmapWebScreen() {
 
   async function handleShare(feature: RoadmapFeature) {
     const text = buildRoadmapShareText(feature, currentLocale);
-    const result = await shareText({ text, title: feature.title });
+    const result = await shareText({ text, title: getLocalizedFeatureTitle(feature, currentLocale) });
     if (result === 'copied') {
       addToast('success', t('card.shareCopied'));
     }
@@ -527,7 +528,7 @@ function RoadmapWebScreen() {
                   {t('admin.deleteConfirmTitle')}
                 </Text>
                 <Text className="text-body-small text-text-secondary">
-                  {deleteTarget.title}: {t('admin.deleteConfirmBody')}
+                  {getLocalizedFeatureTitle(deleteTarget, currentLocale)}: {t('admin.deleteConfirmBody')}
                 </Text>
               </View>
               <View className="flex-row gap-xs">

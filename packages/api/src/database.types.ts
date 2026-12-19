@@ -1725,11 +1725,13 @@ export type Database = {
         Row: {
           created_at: string
           description: string
+          description_de: string | null
           id: string
           sort_order: number
           status: string
           target_version: string | null
           title: string
+          title_de: string | null
           updated_at: string
           upvote_count: number
         }
@@ -1737,22 +1739,26 @@ export type Database = {
         Insert: {
           created_at?: string
           description: string
+          description_de?: string | null
           id?: string
           sort_order?: number
           status?: string
           target_version?: string | null
           title: string
+          title_de?: string | null
           updated_at?: string
           upvote_count?: number
         }
         Update: {
           created_at?: string
           description?: string
+          description_de?: string | null
           id?: string
           sort_order?: number
           status?: string
           target_version?: string | null
           title?: string
+          title_de?: string | null
           updated_at?: string
           upvote_count?: number
         }
@@ -3313,12 +3319,14 @@ export type Database = {
         Returns: {
           created_at: string
           description: string
+          description_de: string
           has_upvoted: boolean
           id: string
           sort_order: number
           status: string
           target_version: string
           title: string
+          title_de: string
           updated_at: string
           upvote_count: number
         }[]
@@ -3328,12 +3336,14 @@ export type Database = {
         Returns: {
           created_at: string
           description: string
+          description_de: string
           has_upvoted: boolean
           id: string
           sort_order: number
           status: string
           target_version: string
           title: string
+          title_de: string
           updated_at: string
           upvote_count: number
         }[]

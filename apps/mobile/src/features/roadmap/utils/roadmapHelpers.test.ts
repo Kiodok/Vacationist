@@ -1,4 +1,10 @@
 import { describe, it, expect } from 'vitest';
+import {
+  ROADMAP_DESCRIPTION_MAX_LENGTH,
+  ROADMAP_TITLE_MAX_LENGTH,
+  createRoadmapFeatureSchema,
+  updateRoadmapFeatureSchema,
+} from '@vacationist/types';
 import type { RoadmapFeature } from '@vacationist/types';
 import {
   buildRoadmapFeatureUrl,
@@ -7,6 +13,8 @@ import {
   compareVersionsDesc,
   extractTargetVersions,
   getAdjacentStatus,
+  getLocalizedFeatureDescription,
+  getLocalizedFeatureTitle,
   getOrCreateRoadmapVoterId,
   groupFeaturesByStatus,
   isValidUuid,
@@ -19,6 +27,8 @@ function makeFeature(overrides: Partial<RoadmapFeature>): RoadmapFeature {
     id: '11111111-1111-4111-8111-111111111111',
     title: 'Sample feature',
     description: 'Sample description',
+    title_de: null,
+    description_de: null,
     status: 'idea',
     target_version: null,
     sort_order: 0,
@@ -195,5 +205,106 @@ describe('roadmapHelpers', () => {
     expect(getAdjacentStatus('planned', 'prev')).toBe('idea');
     expect(getAdjacentStatus('in_progress', 'next')).toBe('shipped');
     expect(getAdjacentStatus('shipped', 'next')).toBeNull();
+  });
+
+  it('localizes feature title and description with EN fallback', () => {
+    const bilingual = makeFeature({
+      title: 'No-Date Dream Drafts',
+      description: 'Create a trip without dates.',
+      title_de: 'Reise-Entwürfe ohne festes Datum',
+      description_de: 'Lege eine Reise ganz ohne festes Datum an.',
+    });
+    expect(getLocalizedFeatureTitle(bilingual, 'de')).toBe('Reise-Entwürfe ohne festes Datum');
+    expect(getLocalizedFeatureDescription(bilingual, 'de')).toBe('Lege eine Reise ganz ohne festes Datum an.');
+    expect(getLocalizedFeatureTitle(bilingual, 'en')).toBe('No-Date Dream Drafts');
+    expect(getLocalizedFeatureDescription(bilingual, 'en')).toBe('Create a trip without dates.');
+
+    const missingDe = makeFeature({
+      title: 'Fallback Title',
+      description: 'Fallback Description',
+      title_de: '   ',
+      description_de: null,
+    });
+    expect(getLocalizedFeatureTitle(missingDe, 'de')).toBe('Fallback Title');
+    expect(getLocalizedFeatureDescription(missingDe, 'de')).toBe('Fallback Description');
+  });
+
+  it('uses German title in German share messages when available and falls back to EN', () => {
+    const id = '11111111-1111-4111-8111-111111111111';
+    const url = buildRoadmapFeatureUrl(id);
+    const withDe = buildRoadmapShareText(
+      { id, title: 'No-Date Drafts', title_de: 'Entwürfe ohne Datum', status: 'planned' },
+      'de',
+    );
+    expect(withDe).toContain('Entwürfe ohne Datum');
+    expect(withDe).not.toContain('No-Date Drafts');
+    expect(withDe).toContain(url);
+
+    const withoutDe = buildRoadmapShareText(
+      { id, title: 'No-Date Drafts', title_de: null, status: 'planned' },
+      'de',
+    );
+    expect(withoutDe).toContain('No-Date Drafts');
+  });
+
+  it('searches across both EN and DE title and description fields', () => {
+    const list = [
+      makeFeature({
+        id: '1',
+        title: 'Ask My Friends',
+        description: 'Hidden gems from outside your trip.',
+        title_de: 'Freunde nach Geheimtipps fragen',
+        description_de: 'Liebste Restaurants eintragen.',
+      }),
+      makeFeature({
+        id: '2',
+        title: 'Unrelated',
+        description: 'Something else.',
+        title_de: 'Etwas anderes',
+        description_de: 'Nichts damit zu tun.',
+      }),
+    ];
+    expect(groupFeaturesByStatus(list, { query: 'geheimtipps' }).idea.map((f) => f.id)).toEqual(['1']);
+    expect(groupFeaturesByStatus(list, { query: 'restaurants' }).idea.map((f) => f.id)).toEqual(['1']);
+    expect(groupFeaturesByStatus(list, { query: 'hidden gems' }).idea.map((f) => f.id)).toEqual(['1']);
+  });
+
+  it('normalizes and validates optional DE fields in roadmap schemas', () => {
+    const normalized = createRoadmapFeatureSchema.parse({
+      title: 'English Title',
+      description: 'English description',
+      title_de: '   ',
+      description_de: '',
+    });
+    expect(normalized.title_de).toBeNull();
+    expect(normalized.description_de).toBeNull();
+
+    const collapsed = updateRoadmapFeatureSchema.parse({
+      title_de: '  Zeile 1\n\nZeile   2  ',
+      description_de: '  Absatz 1\nAbsatz 2  ',
+    });
+    expect(collapsed.title_de).toBe('Zeile 1 Zeile 2');
+    expect(collapsed.description_de).toBe('Absatz 1\nAbsatz 2');
+
+    const nullPass = updateRoadmapFeatureSchema.parse({
+      title_de: null,
+      description_de: null,
+    });
+    expect(nullPass.title_de).toBeNull();
+    expect(nullPass.description_de).toBeNull();
+
+    const tooLongTitle = createRoadmapFeatureSchema.safeParse({
+      title: 'EN',
+      description: 'EN desc',
+      title_de: 'a'.repeat(ROADMAP_TITLE_MAX_LENGTH + 1),
+    });
+    expect(tooLongTitle.success).toBe(false);
+
+    const tooLongDesc = createRoadmapFeatureSchema.safeParse({
+      title: 'EN',
+      description: 'EN desc',
+      description_de: 'b'.repeat(ROADMAP_DESCRIPTION_MAX_LENGTH + 1),
+    });
+    expect(tooLongDesc.success).toBe(false);
   });
 });

@@ -124,6 +124,8 @@ interface FeatureRow {
   id: string;
   title: string;
   description: string;
+  title_de: string | null;
+  description_de: string | null;
   status: string;
   target_version: string | null;
 }
@@ -132,7 +134,8 @@ function buildRequesterEmail(feature: FeatureRow, featureUrl: string, locale: 'e
   subject: string;
   html: string;
 } {
-  const safeSubjectTitle = feature.title.replace(/[\r\n]+/g, ' ').trim();
+  const rawTitle = locale === 'de' && feature.title_de?.trim() ? feature.title_de : feature.title;
+  const safeSubjectTitle = rawTitle.replace(/[\r\n]+/g, ' ').trim();
   const safeTitle = escapeHtml(safeSubjectTitle);
   const safeUrl = escapeHtml(featureUrl);
   const safeVersion = feature.target_version ? escapeHtml(feature.target_version) : null;
@@ -247,7 +250,7 @@ Deno.serve(async (req: Request) => {
 
   const { data: feature, error: featureErr } = await supabase
     .from('roadmap_features')
-    .select('id, title, description, status, target_version')
+    .select('id, title, description, title_de, description_de, status, target_version')
     .eq('id', featureId)
     .maybeSingle();
 

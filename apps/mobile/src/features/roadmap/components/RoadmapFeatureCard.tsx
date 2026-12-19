@@ -1,8 +1,13 @@
 import { View, Text, Pressable, TouchableOpacity, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { ThemedIcon, useThemeColors, useResolvedTheme } from '@vacationist/ui';
-import type { RoadmapFeature, RoadmapStatus } from '@vacationist/types';
-import { getAdjacentStatus, normalizeTargetVersion } from '../utils/roadmapHelpers';
+import type { RoadmapFeature, RoadmapStatus, SupportedLocale } from '@vacationist/types';
+import {
+  getAdjacentStatus,
+  getLocalizedFeatureDescription,
+  getLocalizedFeatureTitle,
+  normalizeTargetVersion,
+} from '../utils/roadmapHelpers';
 
 interface RoadmapFeatureCardProps {
   feature: RoadmapFeature;
@@ -27,9 +32,14 @@ export function RoadmapFeatureCard({
   onEdit,
   onDelete,
 }: RoadmapFeatureCardProps) {
-  const { t } = useTranslation('roadmap');
+  const { t, i18n } = useTranslation('roadmap');
   const tc = useThemeColors();
   const isColorful = useResolvedTheme() === 'colorful';
+
+  const currentLocale: SupportedLocale = i18n.language?.startsWith('de') ? 'de' : 'en';
+  const displayTitle = getLocalizedFeatureTitle(feature, currentLocale);
+  const displayDescription = getLocalizedFeatureDescription(feature, currentLocale);
+  const isMissingDe = !feature.title_de?.trim() || !feature.description_de?.trim();
 
   const prevStatus = getAdjacentStatus(feature.status, 'prev');
   const nextStatus = getAdjacentStatus(feature.status, 'next');
@@ -56,22 +66,40 @@ export function RoadmapFeatureCard({
           className="flex-1 gap-xs"
           style={({ pressed }) => (pressed ? { opacity: 0.8 } : undefined)}
         >
-          {normalizedVersion && (
-            <View
-              className="px-sm py-[2px] rounded-full self-start"
-              style={{
-                backgroundColor: isColorful ? tc.surfaceElevated : tc.background,
-                borderColor: tc.primary,
-                borderWidth: 1,
-              }}
-            >
-              <Text className="text-caption font-semibold" style={{ color: tc.primary }}>
-                {t('card.targetVersionBadge', { version: normalizedVersion })}
-              </Text>
+          {(normalizedVersion || (isAdmin && isMissingDe)) && (
+            <View className="flex-row items-center flex-wrap gap-xs">
+              {normalizedVersion && (
+                <View
+                  className="px-sm py-[2px] rounded-full self-start"
+                  style={{
+                    backgroundColor: isColorful ? tc.surfaceElevated : tc.background,
+                    borderColor: tc.primary,
+                    borderWidth: 1,
+                  }}
+                >
+                  <Text className="text-caption font-semibold" style={{ color: tc.primary }}>
+                    {t('card.targetVersionBadge', { version: normalizedVersion })}
+                  </Text>
+                </View>
+              )}
+              {isAdmin && isMissingDe && (
+                <View
+                  className="px-sm py-[2px] rounded-full self-start"
+                  style={{
+                    backgroundColor: isColorful ? tc.surfaceElevated : tc.background,
+                    borderColor: tc.warning,
+                    borderWidth: 1,
+                  }}
+                >
+                  <Text className="text-caption font-semibold" style={{ color: tc.warning }}>
+                    {t('admin.missingDeBadge')}
+                  </Text>
+                </View>
+              )}
             </View>
           )}
           <Text className="text-body font-bold text-text-primary" numberOfLines={2}>
-            {feature.title}
+            {displayTitle}
           </Text>
         </Pressable>
 
@@ -94,7 +122,7 @@ export function RoadmapFeatureCard({
         style={({ pressed }) => (pressed ? { opacity: 0.8 } : undefined)}
       >
         <Text className="text-body-small text-text-secondary" numberOfLines={3}>
-          {feature.description}
+          {displayDescription}
         </Text>
       </Pressable>
 
@@ -107,8 +135,8 @@ export function RoadmapFeatureCard({
           accessibilityState={{ selected: feature.has_upvoted }}
           accessibilityLabel={
             feature.has_upvoted
-              ? t('card.removeUpvoteA11y', { title: feature.title, count: feature.upvote_count })
-              : t('card.upvoteA11y', { title: feature.title, count: feature.upvote_count })
+              ? t('card.removeUpvoteA11y', { title: displayTitle, count: feature.upvote_count })
+              : t('card.upvoteA11y', { title: displayTitle, count: feature.upvote_count })
           }
           className="flex-row items-center gap-[6px] px-sm py-[6px] rounded-full"
           style={{

@@ -33,6 +33,8 @@ import {
 import {
   buildRoadmapFeatureUrl,
   buildRoadmapShareText,
+  getLocalizedFeatureDescription,
+  getLocalizedFeatureTitle,
   isValidUuid,
   normalizeTargetVersion,
 } from '../../../src/features/roadmap/utils/roadmapHelpers';
@@ -74,6 +76,8 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
 
   const currentLocale: SupportedLocale = i18n.language?.startsWith('de') ? 'de' : 'en';
   const feature = featureQuery.data ?? null;
+  const displayTitle = feature ? getLocalizedFeatureTitle(feature, currentLocale) : '';
+  const displayDescription = feature ? getLocalizedFeatureDescription(feature, currentLocale) : '';
 
   function handleLanguageSwitch(nextLocale: SupportedLocale) {
     persistLocale(nextLocale);
@@ -89,7 +93,7 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
   async function handleShare() {
     if (!feature) return;
     const text = buildRoadmapShareText(feature, currentLocale);
-    const result = await shareText({ text, title: feature.title });
+    const result = await shareText({ text, title: displayTitle });
     if (result === 'copied') {
       addToast('success', t('card.shareCopied'));
     }
@@ -98,7 +102,7 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
   async function handleCopyLink() {
     if (!feature) return;
     const url = buildRoadmapFeatureUrl(feature.id);
-    const result = await shareText({ text: url, title: feature.title });
+    const result = await shareText({ text: url, title: displayTitle });
     if (result === 'copied') {
       addToast('success', t('card.linkCopied'));
     }
@@ -139,7 +143,7 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
   }
 
   const pageTitle = feature
-    ? t('featurePageTitle', { title: feature.title })
+    ? t('featurePageTitle', { title: displayTitle })
     : t('pageTitle');
 
   const upvoteTextColor = feature?.has_upvoted
@@ -334,14 +338,14 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
                   )}
                 </View>
 
-                <Text className="text-heading-xl text-text-primary">{feature.title}</Text>
+                <Text className="text-heading-xl text-text-primary">{displayTitle}</Text>
 
                 <View className="gap-xs">
                   <Text className="text-label font-semibold text-text-muted uppercase">
                     {t('detail.descriptionLabel')}
                   </Text>
                   <Text className="text-body text-text-primary" style={{ lineHeight: 24 }}>
-                    {feature.description}
+                    {displayDescription}
                   </Text>
                 </View>
 

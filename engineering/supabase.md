@@ -8,7 +8,17 @@
   - **Prod project ref:** `fsfsqghbejwvgxujoyne` (`eu-central-2`, Zurich)
 - **Chronological layout note:** This log is split-ordered: the top section (`2026-12-15` security hardening down through `2026-06-15`) runs reverse-chronologically, while the lower marketing/infra/recent section (starting around line 5874, `2026-08-06` through `2026-12-15`) runs forward-chronologically. Always check both the top and the tail when looking for the latest entries.
 
-## 2026-12-19 (latest) — v1.43.0 Roadmap security audit fixes (1 migration + 3 Edge Functions)
+## 2026-12-19 (latest) — v1.43.0 German (DE) translations for Public Roadmap features (1 migration + Edge Function redeploy + prod backfill)
+
+- **Migration `20261219180000_roadmap_feature_de_translations.sql`:** Strictly additive schema for bilingual EN/DE roadmap cards:
+  - Added nullable `title_de TEXT` (`CHECK (title_de IS NULL OR char_length(trim(title_de)) BETWEEN 1 AND 120)`) and `description_de TEXT` (`CHECK (description_de IS NULL OR char_length(trim(description_de)) BETWEEN 1 AND 4000)`) on `public.roadmap_features`.
+  - Extended `roadmap_features_updated_at` trigger to include `title_de, description_de` so editing German copy bumps `updated_at` while visitor upvotes still do not.
+  - Dropped and recreated `public.get_roadmap_features(TEXT)` and `public.get_roadmap_feature(UUID, TEXT)` with the **exact same input signatures** (zero overloads) so `RETURNS TABLE` includes `title_de` and `description_de`; re-applied `REVOKE ALL ... FROM PUBLIC` and `GRANT EXECUTE ... TO anon, authenticated`.
+- **Edge Function `notify-roadmap-requester`:** Updated to select `title_de, description_de` and use `title_de` in `locale === 'de'` email subject/body (falling back to EN `title`). Redeployed with `--no-verify-jwt --use-api --yes` to both prod and dev.
+- **Types & Applied:** `npm run supabase:types` regenerated from dev (verified single non-overloaded signature for both RPCs); migration pushed to dev (`aejywkbkcwyanhyzhrle`) and prod (`fsfsqghbejwvgxujoyne`), CLI re-linked to dev, parity verified via `npx supabase migration list --remote`.
+- **Prod Backfill:** Backfilled natural German `title_de` and `description_de` for all 31 existing prod roadmap features via REST PATCH (`list --missing-de` returned 0 rows).
+
+## 2026-12-19 — v1.43.0 Roadmap security audit fixes (1 migration + 3 Edge Functions)
 
 - **Migration `20261219160000_roadmap_security_and_fixes.sql`:**
   - Scoped `roadmap_features_updated_at` trigger to `BEFORE UPDATE OF title, description, status, target_version, sort_order` so visitor upvotes no longer overwrite `updated_at`.

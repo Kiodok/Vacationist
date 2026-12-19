@@ -31,6 +31,8 @@ interface RawRoadmapFeatureRow {
   id: string;
   title: string;
   description: string;
+  title_de?: string | null;
+  description_de?: string | null;
   status: string;
   target_version: string | null;
   sort_order: number;
@@ -44,6 +46,18 @@ function sanitizeSingleLine(value: string): string {
   return value.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
+function sanitizeOptionalSingleLine(value?: string | null): string | null {
+  if (value == null) return null;
+  const cleaned = sanitizeSingleLine(value);
+  return cleaned.length > 0 ? cleaned : null;
+}
+
+function sanitizeOptionalMultiline(value?: string | null): string | null {
+  if (value == null) return null;
+  const cleaned = value.trim();
+  return cleaned.length > 0 ? cleaned : null;
+}
+
 function normalizeTargetVersion(value?: string | null): string | null {
   const cleaned = value?.trim().replace(/^v/i, '').trim() ?? '';
   return cleaned.length > 0 ? cleaned : null;
@@ -54,6 +68,8 @@ function mapFeature(row: RawRoadmapFeatureRow): RoadmapFeature {
     id: row.id,
     title: row.title,
     description: row.description,
+    title_de: row.title_de ?? null,
+    description_de: row.description_de ?? null,
     status: row.status as RoadmapStatus,
     target_version: row.target_version ?? null,
     sort_order: row.sort_order ?? 0,
@@ -197,11 +213,13 @@ export async function createRoadmapFeature(
     .insert({
       title: sanitizeSingleLine(input.title),
       description: input.description.trim(),
+      title_de: sanitizeOptionalSingleLine(input.title_de),
+      description_de: sanitizeOptionalMultiline(input.description_de),
       status: input.status,
       target_version: normalizeTargetVersion(input.target_version),
       sort_order: input.sort_order ?? 0,
     })
-    .select('id, title, description, status, target_version, sort_order, upvote_count, created_at, updated_at')
+    .select('id, title, description, title_de, description_de, status, target_version, sort_order, upvote_count, created_at, updated_at')
     .single();
   if (error) throw error;
   return mapFeature(data as RawRoadmapFeatureRow);
@@ -214,6 +232,8 @@ export async function updateRoadmapFeature(
   const patch: Database['public']['Tables']['roadmap_features']['Update'] = {};
   if (input.title !== undefined) patch.title = sanitizeSingleLine(input.title);
   if (input.description !== undefined) patch.description = input.description.trim();
+  if (input.title_de !== undefined) patch.title_de = sanitizeOptionalSingleLine(input.title_de);
+  if (input.description_de !== undefined) patch.description_de = sanitizeOptionalMultiline(input.description_de);
   if (input.status !== undefined) patch.status = input.status;
   if (input.target_version !== undefined) {
     patch.target_version = normalizeTargetVersion(input.target_version);
@@ -224,7 +244,7 @@ export async function updateRoadmapFeature(
     .from('roadmap_features')
     .update(patch)
     .eq('id', id)
-    .select('id, title, description, status, target_version, sort_order, upvote_count, created_at, updated_at')
+    .select('id, title, description, title_de, description_de, status, target_version, sort_order, upvote_count, created_at, updated_at')
     .single();
   if (error) throw error;
   return mapFeature(data as RawRoadmapFeatureRow);

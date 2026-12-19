@@ -9,10 +9,11 @@
  * Examples:
  *   npm run roadmap -- list
  *   npm run roadmap -- list --status=planned --version=1.43.1
+ *   npm run roadmap -- list --missing-de
  *   npm run roadmap -- get <feature-id>
- *   npm run roadmap -- add --title "PDF export" --description "Export trip itinerary" --status=planned --version=1.43.1
- *   npm run roadmap -- add --title "PDF export" --description "..." --notify-email=user@example.com --locale=de --request-id=<uuid>
- *   npm run roadmap -- update <id> --version=1.44.0 --status=in_progress
+ *   npm run roadmap -- add --title "PDF export" --description "Export trip itinerary" --title-de "PDF-Export" --description-de "Reiseplan exportieren" --status=planned --version=1.43.1
+ *   npm run roadmap -- add --title "PDF export" --description "..." --title-de "..." --description-de "..." --notify-email=user@example.com --locale=de --request-id=<uuid>
+ *   npm run roadmap -- update <id> --version=1.44.0 --status=in_progress --title-de "..." --description-de "..."
  *   npm run roadmap -- move <id> shipped --version=1.43.1
  *   npm run roadmap -- delete <id>
  *   npm run roadmap -- requests --status=pending
@@ -122,10 +123,27 @@ async function invokeNotifyRequester(cfg, payload) {
   return text ? JSON.parse(text) : { sent: true };
 }
 
+function sanitizeSingleLine(value) {
+  return value.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function sanitizeOptionalSingleLine(value) {
+  if (typeof value !== 'string') return null;
+  const cleaned = sanitizeSingleLine(value);
+  return cleaned.length > 0 ? cleaned : null;
+}
+
+function sanitizeOptionalMultiline(value) {
+  if (typeof value !== 'string') return null;
+  const cleaned = value.trim();
+  return cleaned.length > 0 ? cleaned : null;
+}
+
 function formatFeature(f) {
   const ver = f.target_version ? ` [v${f.target_version}]` : '';
+  const missingDe = !f.title_de || !f.description_de ? ' [missing DE]' : '';
   return [
-    `${f.id} | ${f.status.padEnd(11)} | ${String(f.upvote_count ?? 0).padStart(3)} votes${ver} | ${f.title}`,
+    `${f.id} | ${f.status.padEnd(11)} | ${String(f.upvote_count ?? 0).padStart(3)} votes${ver}${missingDe} | ${f.title}`,
     `  URL: ${ROADMAP_FEATURE_BASE_URL}/${f.id}`,
   ].join('\n');
 }
@@ -138,11 +156,13 @@ Global flag:
   --json           Print raw JSON output where supported
 
 Commands:
-  list [--status=idea|planned|in_progress|shipped] [--version=1.43.1]
+  list [--status=idea|planned|in_progress|shipped] [--version=1.43.1] [--missing-de]
   get <id>
-  add --title "..." --description "..." [--status=idea] [--version=1.43.1] [--sort=0]
+  add --title "..." --description "..." [--title-de "..."] [--description-de "..."]
+      [--status=idea] [--version=1.43.1] [--sort=0]
       [--notify-email=user@example.com] [--locale=de|en] [--request-id=<uuid>]
-  update <id> [--title "..."] [--description "..."] [--status=...] [--version=...] [--clear-version] [--sort=0]
+  update <id> [--title "..."] [--description "..."] [--title-de "..."] [--description-de "..."]
+      [--clear-title-de] [--clear-description-de] [--status=...] [--version=...] [--clear-version] [--sort=0]
   move <id> <idea|planned|in_progress|shipped> [--version=...]
   delete <id>
   requests [--status=pending|approved|rejected|all]
@@ -167,6 +187,9 @@ async function main() {
     }
     if (flags.version) {
       params.push(`target_version=eq.${encodeURIComponent(String(flags.version))}`);
+    }
+    if (flags['missing-de']) {
+      params.push('or=(title_de.is.null,description_de.is.null)');
     }
     const rows = await restRequest(cfg, `roadmap_features?${params.join('&')}`);
     if (flags.json) {
@@ -197,15 +220,18 @@ async function main() {
     }
     console.log(formatFeature(f));
     console.log(`  Sort order: ${f.sort_order}`);
-    console.log(`  Description:\n    ${f.description.replace(/\r?\n/g, '\n    ')}`);
+    console.log(`  Title (EN): ${f.title}`);
+    console.log(`  Description (EN):\n    ${f.description.replace(/\r?\n/g, '\n    ')}`);
+    console.log(`  Title (DE): ${f.title_de ?? '(not set)'}`);
+    console.log(`  Description (DE):\n    ${f.description_de ? f.description_de.replace(/\r?\n/g, '\n    ') : '(not set)'}`);
     return;
   }
 
   if (cmd === 'add') {
-    const title = typeof flags.title === 'string'
-      ? flags.title.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim()
-      : '';
+    const title = typeof flags.title === 'string' ? sanitizeSingleLine(flags.title) : '';
     const description = typeof flags.description === 'string' ? flags.description.trim() : '';
+    const titleDe = sanitizeOptionalSingleLine(flags['title-de']);
+    const descriptionDe = sanitizeOptionalMultiline(flags['description-de']);
     const status = typeof flags.status === 'string' ? flags.status.trim() : 'idea';
     const rawVersion = typeof flags.version === 'string' ? flags.version.trim().replace(/^v/i, '').trim() : '';
     const targetVersion = rawVersion || null;
@@ -224,6 +250,8 @@ async function main() {
       body: {
         title,
         description,
+        title_de: titleDe,
+        description_de: descriptionDe,
         status,
         target_version: targetVersion,
         sort_order: Number.isFinite(sortOrder) ? sortOrder : 0,
@@ -267,6 +295,9 @@ async function main() {
     }
     console.log(`Created feature: ${feature.id}`);
     console.log(`URL: ${featureUrl}`);
+    if (!titleDe || !descriptionDe) {
+      console.log('Note: created without full German translation (--title-de / --description-de).');
+    }
     if (emailError) {
       console.error(`Requester email to ${notifyEmail} (${locale}) FAILED: ${emailError}`);
     } else if (notifyEmail) {
@@ -280,9 +311,19 @@ async function main() {
     if (!id) throw new Error('Usage: update <id> [fields]');
     const patch = {};
     if (typeof flags.title === 'string') {
-      patch.title = flags.title.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+      patch.title = sanitizeSingleLine(flags.title);
     }
     if (typeof flags.description === 'string') patch.description = flags.description.trim();
+    if (flags['clear-title-de']) {
+      patch.title_de = null;
+    } else if (typeof flags['title-de'] === 'string') {
+      patch.title_de = sanitizeOptionalSingleLine(flags['title-de']);
+    }
+    if (flags['clear-description-de']) {
+      patch.description_de = null;
+    } else if (typeof flags['description-de'] === 'string') {
+      patch.description_de = sanitizeOptionalMultiline(flags['description-de']);
+    }
     if (typeof flags.status === 'string') {
       if (!VALID_STATUSES.has(flags.status)) throw new Error(`Invalid status: ${flags.status}`);
       patch.status = flags.status;
