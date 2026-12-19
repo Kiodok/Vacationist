@@ -10,6 +10,7 @@ window.VACATIONIST_I18N = {
   'meta.keywords': 'Gruppenreise planen App, Reise App Gruppe, Urlaubsplaner App Gruppe, Reisekosten teilen App, Kosten teilen Urlaub App, Gruppenreise-Planer, Reiseplaner Gruppe, Packliste App, Junggesellinnenabschied planen App',
 
   // Nav
+  'nav.roadmap': 'Roadmap',
   'nav.features': 'Funktionen',
   'nav.how': 'So funktioniert\'s',
   'nav.useCases': 'Anwendungsfälle',
@@ -347,6 +348,7 @@ window.VACATIONIST_I18N = {
 
   // Footer
   'footer.copy': '© 2026 Vacationist · Gary Lude, Schweiz',
+  'footer.roadmap': 'Roadmap',
   'footer.features': 'Funktionen',
   'footer.blog': 'Blog',
   'footer.pricing': 'Preise',

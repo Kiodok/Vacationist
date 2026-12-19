@@ -5,7 +5,7 @@ description: Use when checking current Vacationist release status, open operatio
 
 # Vacationist Project Status & Open Items
 
-Current snapshot reconciled against git `main` HEAD (`29be9b6`) on 2026-12-18.
+Current snapshot updated on 2026-12-19 (`v1.43.0` ready for Tech Lead testing, uncommitted).
 
 ## Active Open Blockers & Tech Lead Actions
 
@@ -27,7 +27,14 @@ Current snapshot reconciled against git `main` HEAD (`29be9b6`) on 2026-12-18.
    - v1.35.0 Zero-Tap Sign-In: Google backup / D2D transfer restore test on preview/prod build (`release-history/references/v1-35-0-batch.md`).
    - v1.39.0 / v1.39.5 / v1.39.10–v1.41.0: physical device offline & multi-organizer QA.
 
-## Recent Shipped / Committed State on `main` (v1.42.0)
+## Recent Shipped / Active Work (`v1.42.0` → `v1.43.0`)
+
+- **`v1.43.0` — Public Feature Roadmap (implemented, uncommitted, awaiting Tech Lead QA):**
+  - Web-only public Kanban board (`web.vacationist.app/roadmap`) and dedicated shareable pages (`/roadmap/feature/<id>`) with `AuthGate` exemption, `Ideas` / `Planned` / `In Progress` / `Shipped` columns, `target_version` tagging & filtering (shared across multiple features), anonymous/authed upvoting, Magic Wand FAB above `+` on the Trips start screen (native opens browser, web navigates to `/roadmap?request=1`), registered-user-only feature requests (`3 / 24h` per user + global `15 / 24h` Resend circuit breaker, `20261219140000_roadmap_request_auth_and_quota.sql`), two-stage Resend emails (`submit-feature-request` → `meetdeep.de@gmail.com`; `notify-roadmap-requester` → requester link email), server-enforced `tdkiodok@gmail.com` admin controls, CLI helper (`scripts/roadmap-admin.mjs`), and two agent skills (`[[new-feature]]`, `[[roadmap-board]]`).
+  - Switched `web.output` in `apps/mobile/app.config.ts` from `'static'` to `'single'` (HTML shell migrated to `apps/mobile/public/index.html`, `app/+html.tsx` removed) to permanently fix Expo SDK 58's local dev-SSR OOM leak.
+  - Migrations `20261219120000_create_public_roadmap.sql` and `20261219140000_roadmap_request_auth_and_quota.sql`, plus both Edge Functions, deployed to dev (`aejywkbkcwyanhyzhrle`) and prod (`fsfsqghbejwvgxujoyne`). Privacy policies (EN/DE) updated for feature requests and Resend; `APP_VERSION` synced to `1.43.0`.
+- **`v1.42.1` (A1 + A2 + A3) — Pushed & building:**
+  - Monthly store rating nudge (Cycle 1 native auto + Cycle 2+ neutral `StoreRatingSheet`), structured trip destination picker (`20261219100000_add_trip_destination.sql` live on dev + prod + `create-example-trip` redeployed), and side-by-side Invite People row.
 
 - **`v1.42.0` / Expo SDK 58 + 90/90 Dependabot alerts (`86fb1ca`, `29be9b6`):**
   - Full Expo SDK 55 → 58 upgrade (`expo@^58.1.4`, `react-native@0.88.2`, `react@19.3.0`, `expo-router@~58.1.1`, `react-native-gesture-handler@~3.3.0`, `react-native-reanimated@4.7.1`, `react-native-worklets@0.13.3`, `nativewind@^4.2.7`, `typescript@~6.0.3`, `zod@^4.6.7`, `i18next@^26.7.2`, `react-i18next@^17.1.13`, `sharp@^0.35.6`, `node-gyp@^13.2.0`; removed unused `sharp-cli` and `@react-navigation/native`). Minimal `overrides` in root `package.json`: `css-select@^7.0.0`, `@expo/fingerprint -> minimatch@^11.0.18`, `@sentry/bundler-plugins -> glob@^14.0.9` (0 `npm audit` vulnerabilities, 0/90 Dependabot alerts remaining).

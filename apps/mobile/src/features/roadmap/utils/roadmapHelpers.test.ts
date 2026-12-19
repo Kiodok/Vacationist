@@ -1,0 +1,103 @@
+import { describe, it, expect } from 'vitest';
+import type { RoadmapFeature } from '@vacationist/types';
+import {
+  buildRoadmapFeatureUrl,
+  buildRoadmapShareText,
+  compareVersionsDesc,
+  extractTargetVersions,
+  getAdjacentStatus,
+  groupFeaturesByStatus,
+  isValidUuid,
+} from './roadmapHelpers';
+
+function makeFeature(overrides: Partial<RoadmapFeature>): RoadmapFeature {
+  return {
+    id: '11111111-1111-4111-8111-111111111111',
+    title: 'Sample feature',
+    description: 'Sample description',
+    status: 'idea',
+    target_version: null,
+    sort_order: 0,
+    upvote_count: 0,
+    created_at: '2026-12-19T10:00:00.000Z',
+    updated_at: '2026-12-19T10:00:00.000Z',
+    has_upvoted: false,
+    ...overrides,
+  };
+}
+
+describe('roadmapHelpers', () => {
+  it('validates UUIDs accurately', () => {
+    expect(isValidUuid('11111111-1111-4111-8111-111111111111')).toBe(true);
+    expect(isValidUuid('  ABCDEF01-2345-4678-9ABC-DEF012345678  ')).toBe(true);
+    expect(isValidUuid('invalid-id')).toBe(false);
+    expect(isValidUuid('')).toBe(false);
+  });
+
+  it('builds shareable feature URLs and localized copy', () => {
+    const id = '11111111-1111-4111-8111-111111111111';
+    const url = buildRoadmapFeatureUrl(id);
+    expect(url).toBe(`https://web.vacationist.app/roadmap/feature/${id}`);
+
+    const deUpcoming = buildRoadmapShareText({ id, title: 'PDF Export', status: 'planned' }, 'de');
+    expect(deUpcoming).toContain('demnächst bei Vacationist');
+    expect(deUpcoming).toContain('PDF Export');
+    expect(deUpcoming).toContain(url);
+
+    const deShipped = buildRoadmapShareText({ id, title: 'PDF Export', status: 'shipped' }, 'de');
+    expect(deShipped).toContain('gibt es jetzt bei Vacationist');
+
+    const enUpcoming = buildRoadmapShareText({ id, title: 'PDF Export', status: 'idea' }, 'en');
+    expect(enUpcoming).toContain('upcoming feature on the Vacationist roadmap');
+    expect(enUpcoming).toContain(url);
+
+    const enShipped = buildRoadmapShareText({ id, title: 'PDF Export', status: 'shipped' }, 'en');
+    expect(enShipped).toContain('now live in Vacationist');
+  });
+
+  it('sorts target versions descending with numeric semver precedence', () => {
+    const versions = ['1.43.1', '1.44.0', '1.43.10', '1.43.2'];
+    expect([...versions].sort(compareVersionsDesc)).toEqual([
+      '1.44.0',
+      '1.43.10',
+      '1.43.2',
+      '1.43.1',
+    ]);
+  });
+
+  it('extracts unique trimmed target versions sorted descending', () => {
+    const list = [
+      makeFeature({ id: '1', target_version: '1.43.1' }),
+      makeFeature({ id: '2', target_version: ' 1.43.1 ' }),
+      makeFeature({ id: '3', target_version: '1.44.0' }),
+      makeFeature({ id: '4', target_version: null }),
+    ];
+    expect(extractTargetVersions(list)).toEqual(['1.44.0', '1.43.1']);
+  });
+
+  it('groups, filters by version and query, and sorts by sort_order then upvotes', () => {
+    const list = [
+      makeFeature({ id: 'a', title: 'Export PDF', status: 'planned', target_version: '1.43.1', sort_order: 2, upvote_count: 10 }),
+      makeFeature({ id: 'b', title: 'Trip Calendar', status: 'planned', target_version: '1.43.1', sort_order: 1, upvote_count: 2 }),
+      makeFeature({ id: 'c', title: 'Export CSV', status: 'planned', target_version: '1.44.0', sort_order: 0, upvote_count: 5 }),
+      makeFeature({ id: 'd', title: 'Dark mode polish', status: 'shipped', target_version: '1.43.1', sort_order: 0, upvote_count: 1 }),
+    ];
+
+    const byVersion = groupFeaturesByStatus(list, { targetVersion: '1.43.1' });
+    expect(byVersion.planned.map((f) => f.id)).toEqual(['b', 'a']);
+    expect(byVersion.shipped.map((f) => f.id)).toEqual(['d']);
+    expect(byVersion.idea).toEqual([]);
+
+    const byQuery = groupFeaturesByStatus(list, { query: 'export' });
+    expect(byQuery.planned.map((f) => f.id)).toEqual(['c', 'a']);
+    expect(byQuery.shipped).toEqual([]);
+  });
+
+  it('computes adjacent Kanban column transitions', () => {
+    expect(getAdjacentStatus('idea', 'prev')).toBeNull();
+    expect(getAdjacentStatus('idea', 'next')).toBe('planned');
+    expect(getAdjacentStatus('planned', 'prev')).toBe('idea');
+    expect(getAdjacentStatus('in_progress', 'next')).toBe('shipped');
+    expect(getAdjacentStatus('shipped', 'next')).toBeNull();
+  });
+});

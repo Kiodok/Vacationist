@@ -10,6 +10,7 @@ window.VACATIONIST_I18N = {
   'meta.keywords': 'group trip planner, group vacation planning app, trip planning app, group travel app, split travel expenses, activity voting app, bachelorette trip planning app, family vacation app, group road trip planner, vacation tracker, expense splitting app, shared trip organizer, holiday planner group',
 
   // Nav
+  'nav.roadmap': 'Roadmap',
   'nav.features': 'Features',
   'nav.how': 'How it works',
   'nav.useCases': 'Use cases',
@@ -347,6 +348,7 @@ window.VACATIONIST_I18N = {
 
   // Footer
   'footer.copy': '© 2026 Vacationist · Gary Lude, Switzerland',
+  'footer.roadmap': 'Roadmap',
   'footer.features': 'Features',
   'footer.blog': 'Blog',
   'footer.pricing': 'Pricing',

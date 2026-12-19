@@ -158,6 +158,15 @@ verify_jwt = false
 [functions.restore-credential]
 verify_jwt = false
 
+# v1.43.0 — Public Feature Roadmap (web.vacationist.app/roadmap). Documentation only:
+# never run `supabase config push` against this project. Deploy with
+# `npx supabase functions deploy <slug> --no-verify-jwt --use-api --yes --remote=<ref>`.
+[functions.submit-feature-request]
+verify_jwt = false
+
+[functions.notify-roadmap-requester]
+verify_jwt = false
+
 [edge_runtime]
 enabled = true
 policy = "per_worker"

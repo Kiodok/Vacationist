@@ -1634,6 +1634,127 @@ export type Database = {
           },
         ]
       }
+      roadmap_feature_requests: {
+        Row: {
+          created_at: string
+          description: string
+          email_sent: boolean
+          id: string
+          locale: string
+          promoted_feature_id: string | null
+          requester_email: string | null
+          status: string
+          submitted_by_user_id: string | null
+          title: string
+          updated_at: string
+          visitor_hash: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description: string
+          email_sent?: boolean
+          id?: string
+          locale?: string
+          promoted_feature_id?: string | null
+          requester_email?: string | null
+          status?: string
+          submitted_by_user_id?: string | null
+          title: string
+          updated_at?: string
+          visitor_hash: string
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          email_sent?: boolean
+          id?: string
+          locale?: string
+          promoted_feature_id?: string | null
+          requester_email?: string | null
+          status?: string
+          submitted_by_user_id?: string | null
+          title?: string
+          updated_at?: string
+          visitor_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "roadmap_feature_requests_promoted_feature_id_fkey"
+            columns: ["promoted_feature_id"]
+            isOneToOne: false
+            referencedRelation: "roadmap_features"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      roadmap_feature_upvotes: {
+        Row: {
+          created_at: string
+          feature_id: string
+          id: string
+          voter_key: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          feature_id: string
+          id?: string
+          voter_key: string
+        }
+        Update: {
+          created_at?: string
+          feature_id?: string
+          id?: string
+          voter_key?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "roadmap_feature_upvotes_feature_id_fkey"
+            columns: ["feature_id"]
+            isOneToOne: false
+            referencedRelation: "roadmap_features"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      roadmap_features: {
+        Row: {
+          created_at: string
+          description: string
+          id: string
+          sort_order: number
+          status: string
+          target_version: string | null
+          title: string
+          updated_at: string
+          upvote_count: number
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          description: string
+          id?: string
+          sort_order?: number
+          status?: string
+          target_version?: string | null
+          title: string
+          updated_at?: string
+          upvote_count?: number
+        }
+        Update: {
+          created_at?: string
+          description?: string
+          id?: string
+          sort_order?: number
+          status?: string
+          target_version?: string | null
+          title?: string
+          updated_at?: string
+          upvote_count?: number
+        }
+        Relationships: []
+      }
       settlement_receipts: {
         Row: {
           created_at: string
@@ -3167,6 +3288,36 @@ export type Database = {
           shopping_list_id: string
         }[]
       }
+      get_roadmap_feature: {
+        Args: { p_client_voter_id?: string; p_feature_id: string }
+        Returns: {
+          created_at: string
+          description: string
+          has_upvoted: boolean
+          id: string
+          sort_order: number
+          status: string
+          target_version: string
+          title: string
+          updated_at: string
+          upvote_count: number
+        }[]
+      }
+      get_roadmap_features: {
+        Args: { p_client_voter_id?: string }
+        Returns: {
+          created_at: string
+          description: string
+          has_upvoted: boolean
+          id: string
+          sort_order: number
+          status: string
+          target_version: string
+          title: string
+          updated_at: string
+          upvote_count: number
+        }[]
+      }
       get_shopping_lists_with_counts: {
         Args: { p_trip_id: string }
         Returns: {
@@ -3253,6 +3404,10 @@ export type Database = {
       invite_users_to_trip: {
         Args: { p_trip_id: string; p_user_ids: string[] }
         Returns: undefined
+      }
+      is_current_user_roadmap_admin: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
       }
       join_vehicle: { Args: { p_vehicle_id: string }; Returns: undefined }
       leave_vehicle: { Args: { p_vehicle_id: string }; Returns: undefined }
@@ -3388,6 +3543,13 @@ export type Database = {
       store_apple_refresh_token: {
         Args: { p_refresh_token: string }
         Returns: undefined
+      }
+      toggle_roadmap_upvote: {
+        Args: { p_client_voter_id?: string; p_feature_id: string }
+        Returns: {
+          upvote_count: number
+          upvoted: boolean
+        }[]
       }
       unarchive_expense: { Args: { p_expense_id: string }; Returns: undefined }
       unclaim_shared_packing_item: {

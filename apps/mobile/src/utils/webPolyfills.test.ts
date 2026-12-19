@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import vm from 'node:vm';
 import { describe, it, expect } from 'vitest';
 import { WEB_COMPAT_POLYFILL_SCRIPT } from './webPolyfills';
@@ -182,5 +184,11 @@ describe('WEB_COMPAT_POLYFILL_SCRIPT', () => {
     expect(vm.runInContext('Object.hasOwn === origHasOwn', ctx)).toBe(true);
     expect(vm.runInContext('Array.prototype.at === origAt', ctx)).toBe(true);
     expect(vm.runInContext('Array.prototype.findLast === origFindLast', ctx)).toBe(true);
+  });
+
+  it('is mirrored verbatim inside apps/mobile/public/index.html', () => {
+    const htmlPath = path.resolve(__dirname, '../../public/index.html');
+    const html = fs.readFileSync(htmlPath, 'utf8');
+    expect(html).toContain(WEB_COMPAT_POLYFILL_SCRIPT);
   });
 });

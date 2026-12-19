@@ -20,6 +20,7 @@ import type enSharing from './locales/en/sharing.json';
 import type enChat from './locales/en/chat.json';
 import type enConsent from './locales/en/consent.json';
 import type enCostsOverview from './locales/en/costsOverview.json';
+import type enRoadmap from './locales/en/roadmap.json';
 
 declare module 'i18next' {
   interface CustomTypeOptions {
@@ -47,6 +48,7 @@ declare module 'i18next' {
       chat: typeof enChat;
       consent: typeof enConsent;
       costsOverview: typeof enCostsOverview;
+      roadmap: typeof enRoadmap;
     };
   }
 }

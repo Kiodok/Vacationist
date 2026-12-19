@@ -23,6 +23,7 @@ import enSharing from './locales/en/sharing.json';
 import enChat from './locales/en/chat.json';
 import enConsent from './locales/en/consent.json';
 import enCostsOverview from './locales/en/costsOverview.json';
+import enRoadmap from './locales/en/roadmap.json';
 
 import deCommon from './locales/de/common.json';
 import deAuth from './locales/de/auth.json';
@@ -46,6 +47,7 @@ import deSharing from './locales/de/sharing.json';
 import deChat from './locales/de/chat.json';
 import deConsent from './locales/de/consent.json';
 import deCostsOverview from './locales/de/costsOverview.json';
+import deRoadmap from './locales/de/roadmap.json';
 
 const resources = {
   en: {
@@ -71,6 +73,7 @@ const resources = {
     chat: enChat,
     consent: enConsent,
     costsOverview: enCostsOverview,
+    roadmap: enRoadmap,
   },
   de: {
     common: deCommon,
@@ -95,6 +98,7 @@ const resources = {
     chat: deChat,
     consent: deConsent,
     costsOverview: deCostsOverview,
+    roadmap: deRoadmap,
   },
 } as const;
 
@@ -107,7 +111,7 @@ i18n.use(initReactI18next).init({
     'common', 'auth', 'trips', 'activities', 'activityNotes', 'accommodationNotes',
     'expenses', 'accommodations', 'transfer', 'shopping', 'recipes', 'calendar',
     'prework', 'notifications', 'profile', 'notes', 'stuff', 'validation', 'sharing',
-    'chat', 'consent', 'costsOverview',
+    'chat', 'consent', 'costsOverview', 'roadmap',
   ],
   interpolation: {
     escapeValue: false,

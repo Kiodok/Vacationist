@@ -1,0 +1,144 @@
+import { ROADMAP_STATUS } from '@vacationist/types';
+import type { RoadmapFeature, RoadmapStatus, SupportedLocale } from '@vacationist/types';
+import { safeLocalStorageGet, safeLocalStorageSet } from '../../../utils/webLocalStorage';
+
+export const ROADMAP_BASE_URL = 'https://web.vacationist.app/roadmap';
+export const ROADMAP_VOTER_STORAGE_KEY = 'roadmap_voter_id_v1';
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function isValidUuid(value: string): boolean {
+  return UUID_REGEX.test(value.trim());
+}
+
+function generateUuidV4(): string {
+  const c = typeof globalThis !== 'undefined' ? (globalThis as { crypto?: { randomUUID?: () => string; getRandomValues?: (arr: Uint8Array) => Uint8Array } }).crypto : undefined;
+  if (c && typeof c.randomUUID === 'function') {
+    return c.randomUUID();
+  }
+  const bytes = new Uint8Array(16);
+  if (c && typeof c.getRandomValues === 'function') {
+    c.getRandomValues(bytes);
+  } else {
+    for (let i = 0; i < 16; i += 1) bytes[i] = Math.floor(Math.random() * 256);
+  }
+  bytes[6] = (bytes[6]! & 0x0f) | 0x40;
+  bytes[8] = (bytes[8]! & 0x3f) | 0x80;
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+  return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
+}
+
+/**
+ * Returns a persistent anonymous UUID stored in browser localStorage for
+ * signed-out upvoting. Returns null during SSR (when localStorage is undefined).
+ */
+export function getOrCreateRoadmapVoterId(): string | null {
+  if (typeof window === 'undefined') return null;
+  const existing = safeLocalStorageGet(ROADMAP_VOTER_STORAGE_KEY);
+  if (existing && isValidUuid(existing)) return existing.toLowerCase();
+  const created = generateUuidV4().toLowerCase();
+  safeLocalStorageSet(ROADMAP_VOTER_STORAGE_KEY, created);
+  return created;
+}
+
+export function buildRoadmapFeatureUrl(featureId: string): string {
+  return `${ROADMAP_BASE_URL}/feature/${featureId}`;
+}
+
+export function buildRoadmapShareText(
+  feature: Pick<RoadmapFeature, 'id' | 'title' | 'status'>,
+  locale: SupportedLocale,
+): string {
+  const url = buildRoadmapFeatureUrl(feature.id);
+  const isShipped = feature.status === 'shipped';
+  if (locale === 'de') {
+    return isShipped
+      ? `Schau mal, dieses coole Feature gibt es jetzt bei Vacationist: "${feature.title}" ${url}`
+      : `Schau mal, was für ein cooles Feature demnächst bei Vacationist kommt: "${feature.title}" ${url}`;
+  }
+  return isShipped
+    ? `Check out this feature now live in Vacationist: "${feature.title}" ${url}`
+    : `Check out this upcoming feature on the Vacationist roadmap: "${feature.title}" ${url}`;
+}
+
+/**
+ * Descending semver-aware comparator for target_version badges (e.g. 1.44.0 > 1.43.10 > 1.43.1).
+ * Non-numeric suffixes fall back to localeCompare descending.
+ */
+export function compareVersionsDesc(a: string, b: string): number {
+  const parse = (v: string) =>
+    v
+      .replace(/^v/i, '')
+      .split('.')
+      .map((part) => (/^\d+$/.test(part) ? Number(part) : null));
+  const pa = parse(a);
+  const pb = parse(b);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i += 1) {
+    const na = pa[i];
+    const nb = pb[i];
+    if (na !== undefined && nb !== undefined && na !== null && nb !== null) {
+      if (na !== nb) return nb - na;
+    } else if (na !== undefined && nb === undefined) {
+      return -1;
+    } else if (na === undefined && nb !== undefined) {
+      return 1;
+    } else {
+      return b.localeCompare(a);
+    }
+  }
+  return b.localeCompare(a);
+}
+
+export function extractTargetVersions(features: Pick<RoadmapFeature, 'target_version'>[]): string[] {
+  const seen = new Set<string>();
+  for (const f of features) {
+    const v = f.target_version?.trim();
+    if (v) seen.add(v);
+  }
+  return Array.from(seen).sort(compareVersionsDesc);
+}
+
+export function groupFeaturesByStatus(
+  features: RoadmapFeature[],
+  filter?: { targetVersion?: string | null; query?: string },
+): Record<RoadmapStatus, RoadmapFeature[]> {
+  const grouped: Record<RoadmapStatus, RoadmapFeature[]> = {
+    idea: [],
+    planned: [],
+    in_progress: [],
+    shipped: [],
+  };
+  const versionFilter = filter?.targetVersion?.trim() || null;
+  const q = filter?.query?.trim().toLowerCase() || '';
+
+  for (const f of features) {
+    if (versionFilter && f.target_version?.trim() !== versionFilter) continue;
+    if (q) {
+      const hay = `${f.title} ${f.description} ${f.target_version ?? ''}`.toLowerCase();
+      if (!hay.includes(q)) continue;
+    }
+    const bucket = grouped[f.status];
+    if (bucket) bucket.push(f);
+  }
+
+  for (const status of ROADMAP_STATUS) {
+    grouped[status].sort((a, b) => {
+      if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
+      if (a.upvote_count !== b.upvote_count) return b.upvote_count - a.upvote_count;
+      return b.created_at.localeCompare(a.created_at);
+    });
+  }
+
+  return grouped;
+}
+
+export function getAdjacentStatus(
+  status: RoadmapStatus,
+  direction: 'prev' | 'next',
+): RoadmapStatus | null {
+  const idx = ROADMAP_STATUS.indexOf(status);
+  if (idx < 0) return null;
+  const nextIdx = direction === 'next' ? idx + 1 : idx - 1;
+  return ROADMAP_STATUS[nextIdx] ?? null;
+}

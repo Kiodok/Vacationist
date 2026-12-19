@@ -348,3 +348,20 @@ export {
   deleteRestoreCredential,
   signInWithRestoreTokenHash,
 } from './restoreCredentials';
+
+export {
+  RoadmapRateLimitError,
+  RoadmapAuthRequiredError,
+  getRoadmapFeatures,
+  getRoadmapFeature,
+  toggleRoadmapUpvote,
+  submitFeatureRequest,
+  isCurrentUserRoadmapAdmin,
+  createRoadmapFeature,
+  updateRoadmapFeature,
+  deleteRoadmapFeature,
+  getRoadmapFeatureRequests,
+  updateRoadmapFeatureRequestStatus,
+  deleteRoadmapFeatureRequest,
+  notifyRoadmapRequester,
+} from './roadmap';

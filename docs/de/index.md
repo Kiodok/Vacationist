@@ -3,7 +3,7 @@ url: https://vacationist.app/de/
 title: Gruppenreise-Planer App - Ausgaben teilen | Vacationist
 description: Gruppenreisen gemeinsam planen: über Aktivitäten abstimmen, Kosten teilen und Packlisten führen. Kostenlos, Beitritt ohne Konto.
 lang: de
-updated: 2026-12-15
+updated: 2026-12-19
 ---
 
 # Reisen gemeinsam planen.

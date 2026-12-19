@@ -149,7 +149,7 @@ Every new component and screen **must be verified across all four modes**: `dark
 3. Primary button/badge text: `theme === 'colorful' ? colors.surface : '#ffffff'` (white on `#8c6196` fails contrast).
 4. Vote/status borders in colorful: success `#00A864`, negative/blocker `colors.danger` (not orange), `borderWidth` 1 → 2.
 5. Use `useResolvedTheme()` from `@vacationist/ui` (never read theme directly from Zustand in components).
-6. If adding a token to `global.css`, update the inline pre-mount script in `apps/mobile/app/+html.tsx`.
+6. If adding a token to `global.css`, update the inline pre-mount script in `apps/mobile/public/index.html`.
 
 Checklist: dark, light, colorful (contrast + borders + web `boxShadow`), zero hardcoded `'#ffffff'` / `'#000000'` in JSX styles.
 

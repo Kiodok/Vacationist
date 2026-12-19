@@ -257,8 +257,10 @@ function AuthGate() {
     // '/(tabs)') and drop the return target before captcha-callback gets to use it.
     const isCaptchaScreen =
       inAuth && (segments[1] === 'captcha-redirect' || segments[1] === 'captcha-callback');
+    // Cast avoids stale .expo/types/router.d.ts union error before Metro regenerates typed routes.
+    const isRoadmapScreen = (segments[0] as string) === 'roadmap';
 
-    if (isCaptchaScreen) {
+    if (isCaptchaScreen || isRoadmapScreen) {
       return;
     }
 
@@ -272,6 +274,20 @@ function AuthGate() {
       const redirect = resolveAuthedJoinRedirect(segments, globalParams.token);
       if (redirect.pathname === '/trip/join-confirm') {
         handledInviteTokenRef.current = redirect.params.token;
+        router.replace(redirect as never);
+        return;
+      }
+      if (Platform.OS === 'web' && typeof sessionStorage !== 'undefined') {
+        try {
+          const postAuthRedirect = sessionStorage.getItem('postAuthRedirect');
+          if (postAuthRedirect && postAuthRedirect.startsWith('/roadmap')) {
+            sessionStorage.removeItem('postAuthRedirect');
+            router.replace(postAuthRedirect as never);
+            return;
+          }
+        } catch {
+          // ignore storage restrictions
+        }
       }
       router.replace(redirect as never);
     }

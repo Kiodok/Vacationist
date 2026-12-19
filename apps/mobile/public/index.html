@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="%LANG_ISO_CODE%">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, shrink-to-fit=no, viewport-fit=cover"
+    />
+    <title>Group Trip Planner — Vote &amp; Split Expenses | Vacationist</title>
+    <meta
+      name="description"
+      content="Plan group trips together: vote on activities, split travel expenses, and share packing lists. Free, and no account needed to join."
+    />
+    <meta
+      name="keywords"
+      content="group trip planner, group vacation planning app, split travel expenses, activity voting app, bachelorette trip planning, family vacation app, group road trip planner, vacation tracker, shared trip organizer"
+    />
+    <!-- web.vacationist.app is the authenticated app, not a marketing surface —
+         vacationist.app owns SEO. Reinforced by the X-Robots-Tag header in
+         vercel.json and the full Disallow in public/robots.txt. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#0F0F0F" />
+    <meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)" />
+    <link rel="canonical" href="https://web.vacationist.app/" />
+    <meta property="og:title" content="Group Trip Planner — Vote &amp; Split Expenses | Vacationist" />
+    <meta
+      property="og:description"
+      content="The free group trip planning app. Vote on activities, split travel expenses, share packing lists, manage accommodations — all in one place. No account needed to join."
+    />
+    <meta property="og:url" content="https://web.vacationist.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content="https://vacationist.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:site_name" content="Vacationist" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Group Trip Planner — Vote &amp; Split Expenses | Vacationist" />
+    <meta
+      name="twitter:description"
+      content="The free group trip planner. Vote on activities, split expenses, share packing lists — perfect for group vacations, road trips, and bachelorette trips."
+    />
+    <meta name="twitter:image" content="https://vacationist.app/og-image.png" />
+    <script type="application/ld+json">
+      {"@context":"https://schema.org","@type":"WebApplication","name":"Vacationist","url":"https://web.vacationist.app/","applicationCategory":"TravelApplication","description":"The free group trip planning app. Vote on activities, split travel expenses, share packing lists, and manage accommodations — all in one place.","keywords":"group trip planner, group vacation planning app, split travel expenses, activity voting app, bachelorette trip planning, family vacation app, shared trip organizer","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+    </script>
+    <!-- Polyfill ES2022/ES2023 globals missing on older browsers (keep in sync with apps/mobile/src/utils/webPolyfills.ts — enforced by webPolyfills.test.ts). -->
+    <script>if(!Object.hasOwn){Object.defineProperty(Object,'hasOwn',{value:function(o,k){return Object.prototype.hasOwnProperty.call(o,k);},writable:true,configurable:true});}if(!Array.prototype.at){Object.defineProperty(Array.prototype,'at',{value:function(n){var a=Object(this),l=a.length>>>0,i=Number(n);i=i!==i||i===0?0:i<0?Math.ceil(i):Math.floor(i);if(i<0)i+=l;return i<0||i>=l?undefined:a[i];},writable:true,configurable:true});}if(!Array.prototype.findLast){Object.defineProperty(Array.prototype,'findLast',{value:function(fn,t){if(typeof fn!=='function')throw new TypeError(fn+' is not a function');var a=Object(this),l=a.length>>>0;for(var k=l-1;k>=0;k--){var v=a[k];if(fn.call(t,v,k,a))return v;}return undefined;},writable:true,configurable:true});}</script>
+    <!-- Apply the stored theme preference to <html> before React mounts to prevent FOUC and theme reset on refresh. -->
+    <script>(function(){try{var t=localStorage.getItem('mmkv:theme_preference');var colorful=t===null||t==='colorful';var dark=!colorful&&(t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches));document.documentElement.classList.toggle('dark',dark);document.documentElement.classList.toggle('colorful',colorful);document.documentElement.style.backgroundColor=colorful?'#FDA444':dark?'#0F0F0F':'#FFFFFF';}catch(e){}})();</script>
+    <style id="expo-reset">
+      /* These styles make the body full-height */
+      html,
+      body {
+        height: 100%;
+      }
+      /* These styles disable body scrolling if you are using <ScrollView> */
+      body {
+        overflow: hidden;
+      }
+      /* These styles make the root element full-height */
+      #root {
+        display: flex;
+        height: 100%;
+        flex: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <noscript>You need to enable JavaScript to run this app.</noscript>
+    <div id="root"></div>
+  </body>
+</html>

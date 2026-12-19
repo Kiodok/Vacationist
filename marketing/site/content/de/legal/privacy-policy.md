@@ -6,14 +6,14 @@ lang: de
 type: legal
 schema: WebPage
 date: 2026-08-09
-updated: 2026-09-24
+updated: 2026-12-19
 altPath: /privacy-policy.html
 breadcrumbLabel: Datenschutz
 ---
 
 # Datenschutzerklärung
 
-*Gültig ab: 1. Juni 2026 · Zuletzt aktualisiert: 3. September 2026*
+*Gültig ab: 1. Juni 2026 · Zuletzt aktualisiert: 19. Dezember 2026*
 
 <p class="lede">Vacationist erhebt nur die Daten, die für die Reiseplanung nötig sind, speichert sie auf Supabase-Infrastruktur in der Schweiz (Zürich) und verschlüsselt Reisedokumente zusätzlich mit AES-256 - diese Seite erklärt im Detail, welche Daten das sind und wie du sie löschen kannst.</p>
 
@@ -55,6 +55,10 @@ Wir erheben nur die Daten, die zur Bereitstellung des Dienstes erforderlich sind
 Wenn du Vacationist im Webbrowser nutzt und bei Aufforderung die Benachrichtigungserlaubnis erteilst, speichern wir zusätzlich ein Browser-Push-Abonnement - eine Endpunkt-URL sowie ein Paar kryptografischer Schlüssel, das der Browser erzeugt und das wir benötigen, um Push-Benachrichtigungen an diesen Browser zuzustellen. Im Abonnement selbst werden keine persönlichen Inhalte gespeichert, nur diese Schlüssel. Es wird gelöscht, wenn du dich abmeldest oder die Benachrichtigungserlaubnis in deinem Browser widerrufst.
 
 Unter Android speichern wir, wenn du mit einem vollständigen Konto (kein Gast) angemeldet bist, einen „Wiederherstellungs-Berechtigungsnachweis" (Restore Credential), damit du beim Einrichten eines neuen Android-Geräts und dem Übertragen deiner Apps angemeldet bleibst. Dabei handelt es sich ausschließlich um einen öffentlichen Schlüssel und eine Kennung - der zugehörige private Schlüssel wird von Androids Credential Manager auf deinem Gerät und, sofern du Backups aktiviert hast, in Googles Ende-zu-Ende-verschlüsseltem Backup erzeugt und verwahrt, niemals von uns. Er enthält keine persönlichen Inhalte. Er wird gelöscht, wenn du dich abmeldest und wenn du dein Konto löschst.
+
+**Öffentliche Roadmap & Feature-Wünsche**
+
+Wenn du auf unserer öffentlichen Roadmap unter [web.vacationist.app/roadmap](https://web.vacationist.app/roadmap) einen Feature-Wunsch einreichst, brauchst du ein registriertes Konto (Stöbern und Abstimmen bleiben für alle offen). Wir speichern Titel, Beschreibung, deine Sprache, deine Konto-ID (für das tägliche Einreichungslimit, wird beim Löschen deines Kontos automatisch entfernt) und, nur falls du sie freiwillig angibst, deine E-Mail-Adresse in einem privaten Postfach, auf das ausschließlich der Entwickler Zugriff hat. Deine E-Mail-Adresse nutzen wir nur einmalig, um dir den Link zu schicken, falls dein Vorschlag auf die Roadmap kommt; sie erscheint niemals öffentlich auf dem Board. Zum Schutz vor Missbrauch berechnen wir zusätzlich einen täglich wechselnden Einweg-Hash aus deiner IP-Adresse; die IP-Adresse selbst wird nicht gespeichert. Wenn du ohne Anmeldung für ein Feature abstimmst, speichert dein Browser eine zufällige, anonyme Kennung (`roadmap_voter_id_v1`) im `localStorage`, damit du deine Stimme auch wieder zurückziehen kannst. Bist du angemeldet, wird deine Stimme intern deinem Konto zugeordnet, ohne nach außen sichtbar zu sein.
 
 **Website-Analyse- & Werbemessdaten**
 
@@ -101,6 +105,7 @@ Die Authentifizierung übernimmt Supabase Auth. Google-Sign-In-Tokens werden ser
 - **GitHub (Microsoft Corporation)** - hostet diese Website und verarbeitet Besucheranfragen und IP-Adressen auf Infrastrukturebene ([Datenschutzhinweis](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement))
 - **Vercel Inc.** - hostet die Web-Version der App unter web.vacationist.app und stellt anonymisierte Analyse- und Performance-Daten ausschliesslich innerhalb der Web-Version bereit ([Datenschutzerklärung](https://vercel.com/legal/privacy-notice))
 - **Cloudflare, Inc.** - Bot- und Missbrauchsschutz (Turnstile, läuft unsichtbar im Hintergrund) bei ausgewählten Formularen, gemäß Cloudflares [Turnstile-Datenschutzzusatz](https://www.cloudflare.com/turnstile-privacy-policy/) und [Datenschutzerklärung](https://www.cloudflare.com/privacypolicy/)
+- **Resend, Inc.** - Versand transaktionaler E-Mails (Anmelde-Magic-Links, Benachrichtigungen über eingegangene Feature-Wünsche sowie auf Wunsch der einmalige Link zu deinem Vorschlag auf der Roadmap) ([Datenschutzerklärung](https://resend.com/legal/privacy-policy))
 
 ## 6. Analyse & Cookies
 

@@ -16,6 +16,9 @@ import type {
   AccessRequestDuration,
   SharedPackingItemType,
   LostFoundCaseType,
+  SupportedLocale,
+  RoadmapStatus,
+  RoadmapRequestStatus,
 } from './enums';
 
 export interface User {
@@ -825,4 +828,34 @@ export interface TripTabContent {
   stuff: boolean;
   shopping: boolean;
   notes: boolean;
+}
+
+export interface RoadmapFeature {
+  id: string;
+  title: string;
+  description: string;
+  status: RoadmapStatus;
+  target_version: string | null;
+  sort_order: number;
+  upvote_count: number;
+  created_at: string;
+  updated_at: string;
+  has_upvoted: boolean;
+}
+
+export interface RoadmapFeatureRequest {
+  id: string;
+  title: string;
+  description: string;
+  requester_email: string | null;
+  locale: SupportedLocale;
+  status: RoadmapRequestStatus;
+  promoted_feature_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ToggleRoadmapUpvoteResult {
+  upvoted: boolean;
+  upvote_count: number;
 }

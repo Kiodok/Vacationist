@@ -58,7 +58,7 @@
     "applicationCategory": "TravelApplication",
     "applicationSubCategory": "Group Trip Planner",
     "operatingSystem": "Android, iOS, Web",
-    "softwareVersion": "1.42.1",
+    "softwareVersion": "1.43.0",
     "description": "The free group trip planning app. Vote on activities, split travel expenses with receipts attached, flag business costs on bookings and transport, track what each trip cost you across every trip, share packing lists, manage accommodations and transfers, keep flights and tickets with the trip, work for a week offline with no connection, and keep the whole group in sync - from the first idea to the last flight home.",
     "url": "https://vacationist.app/",
     "installUrl": [
@@ -499,10 +499,11 @@
     }
     .nav-logo-icon { width: 32px; height: 32px; flex-shrink: 0; }
 
-    .nav-links { display: flex; align-items: center; gap: 2rem; }
+    .nav-links { display: flex; align-items: center; gap: clamp(0.9rem, 1.5vw, 1.75rem); }
     .nav-links a {
       color: var(--text2); text-decoration: none;
       font-size: 0.875rem; font-weight: 500;
+      white-space: nowrap;
       transition: color 0.2s;
     }
     .nav-links a:hover { color: var(--text); }
@@ -1192,6 +1193,7 @@
     Vacationist
   </a>
   <div class="nav-links">
+    <a href="https://web.vacationist.app/roadmap" target="_blank" rel="noopener noreferrer" data-i18n="nav.roadmap">Roadmap</a>
     <a href="#features" data-i18n="nav.features">Features</a>
     <a href="#how" data-i18n="nav.how">How it works</a>
     <a href="#use-cases" data-i18n="nav.useCases">Use cases</a>
@@ -1949,7 +1951,7 @@
     </div>
     <p class="page-updated">
       <span data-i18n="updated.label">Last updated</span>
-      <time datetime="2026-12-15" id="home-updated">2026-12-15</time>
+      <time datetime="2026-12-19" id="home-updated">2026-12-19</time>
     </p>
   </div>
 </section>
@@ -2014,6 +2016,7 @@
 <footer>
   <span class="f-copy" data-i18n="footer.copy">© 2026 Vacationist · Gary Lude, Switzerland</span>
   <div class="f-links">
+    <a href="https://web.vacationist.app/roadmap" target="_blank" rel="noopener noreferrer" data-i18n="footer.roadmap">Roadmap</a>
     <a href="./features/" data-i18n="footer.features" data-i18n-href="features.href">Features</a>
     <a href="./blog/" data-i18n="footer.blog" data-i18n-href="blog.href">Blog</a>
     <a href="./pricing/" data-i18n="footer.pricing" data-i18n-href="pricing.href">Pricing</a>

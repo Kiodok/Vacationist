@@ -8,7 +8,34 @@
   - **Prod project ref:** `fsfsqghbejwvgxujoyne` (`eu-central-2`, Zurich)
 - **Chronological layout note:** This log is split-ordered: the top section (`2026-12-15` security hardening down through `2026-06-15`) runs reverse-chronologically, while the lower marketing/infra/recent section (starting around line 5874, `2026-08-06` through `2026-12-15`) runs forward-chronologically. Always check both the top and the tail when looking for the latest entries.
 
-## 2026-12-19 (latest) — v1.42.1 (A2): Optional structured destination columns on `public.trips` + example-trip seed (1 migration + Edge Function)
+## 2026-12-19 (latest) — v1.43.0 (Option 1 hardening): Registered-user gate & Resend circuit breaker on `roadmap_feature_requests` (1 migration + Edge Function redeploy)
+
+- **Migration `20261219140000_roadmap_request_auth_and_quota.sql`:** Strictly additive columns on `public.roadmap_feature_requests`:
+  - `submitted_by_user_id UUID DEFAULT NULL REFERENCES auth.users(id) ON DELETE SET NULL` (clears automatically on account deletion — no change needed to `delete_own_account()` / `merge_account_data()`).
+  - `email_sent BOOLEAN NOT NULL DEFAULT false` (tracks actual Resend deliveries for the global circuit breaker).
+  - Partial indexes `idx_roadmap_feature_requests_user_recent` and `idx_roadmap_feature_requests_email_recent`.
+- **Edge Function `submit-feature-request` (redeployed to dev + prod with `--no-verify-jwt --use-api --yes`):**
+  - Requires valid registered-user JWT (`401` if missing/invalid, `403 registered_account_required` if anonymous/guest or missing email).
+  - IP-only daily-salted `visitorHash` (dropped `user-agent` to stop header-rotation spoofing).
+  - Per-user rate limit: max **3 requests / 24h** (`429 rate_limited`).
+  - Global Resend circuit breaker: max **15 roadmap emails / 24h** across all users so Auth Magic Links can never lose quota (requests still save safely to the private admin inbox with `email_sent = false`).
+- **Types & Applied:** `npm run supabase:types` regenerated; migration pushed to dev (`aejywkbkcwyanhyzhrle`) and prod (`fsfsqghbejwvgxujoyne`), CLI re-linked to dev.
+
+## 2026-12-19 — v1.43.0: Public Feature Roadmap tables, RPCs, and 2 Resend Edge Functions (1 migration + 2 Edge Functions)
+
+- **Migration `20261219120000_create_public_roadmap.sql`:** Strictly additive schema for `web.vacationist.app/roadmap` and `/roadmap/feature/<id>`:
+  - `private.is_roadmap_admin()` (`SECURITY DEFINER STABLE`) checking `auth.users` for `lower(email) = 'tdkiodok@gmail.com'`, `email_confirmed_at IS NOT NULL`, and `COALESCE(is_anonymous, false) = false`.
+  - `public.roadmap_features`: public SELECT (`anon` + `authenticated`), admin-only INSERT/UPDATE/DELETE, `target_version` nullable non-unique column (multiple features may share one version), `set_updated_at` trigger, board + target_version indexes.
+  - `public.roadmap_feature_upvotes`: opaque `voter_key` (`'u:' || auth.uid()` or `'v:' || lower(uuid)` — zero FK to `public.users`, zero PII, no change needed to `delete_own_account()` / `merge_account_data()`), RLS enabled with zero direct client policies (RPC-only).
+  - `public.roadmap_feature_requests`: private inbox (admin SELECT/UPDATE/DELETE, Edge Function service-role INSERT only), stores optional `requester_email`, `locale`, daily-salted `visitor_hash`, `status`, and `promoted_feature_id`.
+  - Public RPCs (`anon` + `authenticated`): `is_current_user_roadmap_admin()`, `get_roadmap_features(p_client_voter_id)`, `get_roadmap_feature(p_feature_id, p_client_voter_id)`, `toggle_roadmap_upvote(p_feature_id, p_client_voter_id)` (row-locked toggle + 60/hr burst limit).
+- **Edge Functions (both deployed with `--no-verify-jwt --use-api --yes` to dev + prod; documented in `supabase/config.toml`):**
+  - `submit-feature-request`: browser-facing CORS, honeypot, 5/hr per-`visitor_hash` limit, inserts pending request, sends Stage-1 Resend email to `meetdeep.de@gmail.com` with ready-to-paste `new-feature` skill prompt.
+  - `notify-roadmap-requester`: dual-gate auth (secret/service-role key OR confirmed `tdkiodok@gmail.com` JWT), marks optional `request_id` approved, sends Stage-2 EN/DE Resend email with `https://web.vacationist.app/roadmap/feature/<id>`.
+- **Types:** `npm run supabase:types` regenerated from dev (`aejywkbkcwyanhyzhrle`).
+- **Applied:** Pushed to dev (`aejywkbkcwyanhyzhrle`), pushed to prod (`fsfsqghbejwvgxujoyne`), CLI re-linked to dev.
+
+## 2026-12-19 — v1.42.1 (A2): Optional structured destination columns on `public.trips` + example-trip seed (1 migration + Edge Function)
 
 - **Migration `20261219100000_add_trip_destination.sql`:** Strictly additive nullable columns on `public.trips`:
   - `destination_name TEXT DEFAULT NULL CHECK (destination_name IS NULL OR char_length(destination_name) <= 120)`

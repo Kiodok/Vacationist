@@ -1,9 +1,10 @@
 import { useState, useMemo } from 'react';
-import { View, Text, Pressable, RefreshControl, SectionList, Platform } from 'react-native';
+import { View, Text, Pressable, RefreshControl, SectionList, Platform, Linking } from 'react-native';
 import { Image } from 'expo-image';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
+import { ROADMAP_BASE_URL } from '../../src/features/roadmap/utils/roadmapHelpers';
 import { dayjs } from '@vacationist/utils';
 import { useTrips } from '../../src/features/trips/hooks/useTrips';
 import { TripCard, getEffectiveStatus } from '../../src/features/trips/components/TripCard';
@@ -64,6 +65,7 @@ export default function TripsScreen() {
   const theme = useResolvedTheme();
   const isColorful = theme === 'colorful';
   const { t } = useTranslation('trips');
+  const { t: tRoadmap } = useTranslation('roadmap');
   const router = useRouter();
   const tripsQuery = useTrips();
   const { data: trips, refetch } = tripsQuery;
@@ -170,6 +172,14 @@ export default function TripsScreen() {
     router.push('/trip/create' as never);
   }
 
+  function handleOpenRoadmapRequest() {
+    if (Platform.OS === 'web') {
+      router.push('/roadmap?request=1' as never);
+    } else {
+      void Linking.openURL(`${ROADMAP_BASE_URL}?request=1`);
+    }
+  }
+
   function handleTripPress(tripId: string) {
     router.push({ pathname: '/trip/[id]', params: { id: tripId } } as never);
   }
@@ -200,6 +210,24 @@ export default function TripsScreen() {
     return (
       <SafeAreaView className="flex-1 bg-background" edges={['top']}>
         <EmptyTrips onCreateTrip={handleCreateTrip} />
+        <Pressable
+          onPress={handleOpenRoadmapRequest}
+          accessibilityRole="button"
+          accessibilityLabel={tRoadmap('fab.label')}
+          testID="roadmap-fab"
+          className="absolute right-md w-[48px] h-[48px] rounded-full bg-surface-elevated border border-border items-center justify-center"
+          style={{
+            bottom: 84,
+            zIndex: 10,
+            elevation: 4,
+            ...Platform.select({
+              web: { boxShadow: '0 2px 8px rgba(0,0,0,0.16)' },
+              default: { shadowColor: colors.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.18, shadowRadius: 4 },
+            }),
+          }}
+        >
+          <ThemedIcon name="color-wand-outline" size={22} color={colors.primary} />
+        </Pressable>
       </SafeAreaView>
     );
   }
@@ -213,7 +241,7 @@ export default function TripsScreen() {
         windowSize={5}
         maxToRenderPerBatch={10}
         initialNumToRender={10}
-        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 80 }}
+        contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 140 }}
         ListHeaderComponent={
           <View className="pt-md pb-sm gap-sm">
             <View className="flex-row items-center justify-between gap-sm">
@@ -316,13 +344,36 @@ export default function TripsScreen() {
         }
       />
 
-      <Pressable
-        onPress={handleCreateTrip}
-        className="absolute bottom-md right-md w-[56px] h-[56px] rounded-full bg-primary items-center justify-center"
-        style={{ elevation: 6, zIndex: 10, ...Platform.select({ web: { boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }, default: { shadowColor: colors.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4 } }) }}
+      <View
+        className="absolute bottom-md right-md items-center gap-sm"
+        style={{ zIndex: 10 }}
       >
-        <ThemedIcon name="add" size={28} color={isColorful ? colors.surfaceElevated : '#FFFFFF'} />
-      </Pressable>
+        <Pressable
+          onPress={handleOpenRoadmapRequest}
+          accessibilityRole="button"
+          accessibilityLabel={tRoadmap('fab.label')}
+          testID="roadmap-fab"
+          className="w-[48px] h-[48px] rounded-full bg-surface-elevated border border-border items-center justify-center"
+          style={{
+            elevation: 4,
+            ...Platform.select({
+              web: { boxShadow: '0 2px 8px rgba(0,0,0,0.16)' },
+              default: { shadowColor: colors.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.18, shadowRadius: 4 },
+            }),
+          }}
+        >
+          <ThemedIcon name="color-wand-outline" size={22} color={colors.primary} />
+        </Pressable>
+
+        <Pressable
+          onPress={handleCreateTrip}
+          testID="create-trip-fab"
+          className="w-[56px] h-[56px] rounded-full bg-primary items-center justify-center"
+          style={{ elevation: 6, ...Platform.select({ web: { boxShadow: '0 2px 8px rgba(0,0,0,0.2)' }, default: { shadowColor: colors.primary, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.3, shadowRadius: 4 } }) }}
+        >
+          <ThemedIcon name="add" size={28} color={isColorful ? colors.surfaceElevated : '#FFFFFF'} />
+        </Pressable>
+      </View>
 
       <GuestUpgradeSheet
         visible={guestUpgradeSheetVisible}

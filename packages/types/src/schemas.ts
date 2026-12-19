@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { SUPPORTED_LOCALES, TRIP_STATUS, ACTIVITY_STATUS, ACCOMMODATION_STATUS, EXPENSE_RELATED_TYPE, EXPENSE_SPLIT_METHOD, SHOPPING_ITEM_STATUS, TRANSFER_FLIGHT_STATUS, TRANSFER_DIRECTION, DOCUMENT_TYPE, SHARED_PACKING_ITEM_TYPE, LOST_FOUND_CASE_TYPE, HIGHLIGHT_FORMAT } from './enums';
+import { SUPPORTED_LOCALES, TRIP_STATUS, ACTIVITY_STATUS, ACCOMMODATION_STATUS, EXPENSE_RELATED_TYPE, EXPENSE_SPLIT_METHOD, SHOPPING_ITEM_STATUS, TRANSFER_FLIGHT_STATUS, TRANSFER_DIRECTION, DOCUMENT_TYPE, SHARED_PACKING_ITEM_TYPE, LOST_FOUND_CASE_TYPE, HIGHLIGHT_FORMAT, ROADMAP_STATUS } from './enums';
 import type { VOTE_TYPE } from './enums';
 
 // Structural ISO-4217 shape check only — Currency is DB-driven (public.currency_catalog),
@@ -821,3 +821,47 @@ export const restoreAuthenticationVerifyResponseSchema = z.object({
 });
 
 export type RestoreAuthenticationVerifyResponse = z.infer<typeof restoreAuthenticationVerifyResponseSchema>;
+
+// --- Public Feature Roadmap (v1.43.0) ---
+
+export const ROADMAP_TITLE_MAX_LENGTH = 120;
+export const ROADMAP_DESCRIPTION_MAX_LENGTH = 4000;
+export const ROADMAP_VERSION_MAX_LENGTH = 32;
+
+export const submitFeatureRequestSchema = z.object({
+  title: z.string().trim().min(1).max(ROADMAP_TITLE_MAX_LENGTH),
+  description: z.string().trim().min(1).max(ROADMAP_DESCRIPTION_MAX_LENGTH),
+  requester_email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email()
+    .max(254)
+    .optional()
+    .or(z.literal('')),
+  locale: z.enum(SUPPORTED_LOCALES).default('en'),
+  /** Honeypot field — always empty for real users. */
+  website: z.string().optional(),
+});
+
+export type SubmitFeatureRequestInput = z.infer<typeof submitFeatureRequestSchema>;
+
+export const createRoadmapFeatureSchema = z.object({
+  title: z.string().trim().min(1).max(ROADMAP_TITLE_MAX_LENGTH),
+  description: z.string().trim().min(1).max(ROADMAP_DESCRIPTION_MAX_LENGTH),
+  status: z.enum(ROADMAP_STATUS).default('idea'),
+  target_version: z.string().trim().max(ROADMAP_VERSION_MAX_LENGTH).nullable().optional(),
+  sort_order: z.number().int().min(-10000).max(10000).optional(),
+});
+
+export type CreateRoadmapFeatureInput = z.infer<typeof createRoadmapFeatureSchema>;
+
+export const updateRoadmapFeatureSchema = z.object({
+  title: z.string().trim().min(1).max(ROADMAP_TITLE_MAX_LENGTH).optional(),
+  description: z.string().trim().min(1).max(ROADMAP_DESCRIPTION_MAX_LENGTH).optional(),
+  status: z.enum(ROADMAP_STATUS).optional(),
+  target_version: z.string().trim().max(ROADMAP_VERSION_MAX_LENGTH).nullable().optional(),
+  sort_order: z.number().int().min(-10000).max(10000).optional(),
+});
+
+export type UpdateRoadmapFeatureInput = z.infer<typeof updateRoadmapFeatureSchema>;

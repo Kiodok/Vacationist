@@ -95,3 +95,9 @@ export type SupportedLocale = (typeof SUPPORTED_LOCALES)[number];
 
 export const HIGHLIGHT_FORMAT = ['square', 'story'] as const;
 export type HighlightFormat = (typeof HIGHLIGHT_FORMAT)[number];
+
+export const ROADMAP_STATUS = ['idea', 'planned', 'in_progress', 'shipped'] as const;
+export type RoadmapStatus = (typeof ROADMAP_STATUS)[number];
+
+export const ROADMAP_REQUEST_STATUS = ['pending', 'approved', 'rejected'] as const;
+export type RoadmapRequestStatus = (typeof ROADMAP_REQUEST_STATUS)[number];

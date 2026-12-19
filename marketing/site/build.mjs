@@ -76,7 +76,7 @@ const pageOgImage = (page) => `${SITE}/assets/og/${ogImagePath(page)}`;
    feeds SoftwareApplication.softwareVersion (see softwareApplicationLd). site.test.js's
    "softwareVersion drift check" asserts exact equality regardless of SEMVER bump size
    (the "MINOR/MAJOR" wording in this comment was itself stale drift — fixed 2026-10-03). */
-const APP_VERSION = '1.42.1';
+const APP_VERSION = '1.43.0';
 
 /* Growth Plan Q4 2026, Phase 2 — "harvest social proof". 25+ reviews is a documented
    threshold (marketing/growth-plan-2026-q4.md), not a gradient: below it, no rating is shown
@@ -396,7 +396,7 @@ function webSiteLd(lang) {
    #home-updated <time> injected into both homepages (see syncEnglishHomepageAppLd
    / renderGermanHome). Previously two independently hardcoded dates that only
    stayed in sync by discipline — collapsed into one constant here. */
-const HOME_LASTMOD = '2026-12-15';
+const HOME_LASTMOD = '2026-12-19';
 const DE_HOME_LASTMOD = HOME_LASTMOD;
 
 /* ── Hand-authored pages included in the sitemap (not generated here) ── */
@@ -442,7 +442,7 @@ const STATIC_SITEMAP_ENTRIES = [
 
 const STR = {
   en: {
-    navFeatures: 'Features', navBlog: 'Blog', navWebApp: '🌐 Web app', navGetApp: 'Get the app',
+    navRoadmap: 'Roadmap', navFeatures: 'Features', navBlog: 'Blog', navWebApp: '🌐 Web app', navGetApp: 'Get the app',
     breadcrumbHome: 'Home', breadcrumbBlog: 'Blog', breadcrumbFeatures: 'Features', breadcrumbUseCases: 'Use cases',
     breadcrumbVs: 'Comparisons', breadcrumbAlternatives: 'Alternatives',
     ctaTitle: 'Plan your next group trip with Vacationist',
@@ -458,7 +458,7 @@ const STR = {
     blogIndexIntro: 'Practical, honest guides on planning group trips: coordination, expense splitting, voting, and everything in between.',
   },
   de: {
-    navFeatures: 'Funktionen', navBlog: 'Blog', navWebApp: '🌐 Web-App', navGetApp: 'App holen',
+    navRoadmap: 'Roadmap', navFeatures: 'Funktionen', navBlog: 'Blog', navWebApp: '🌐 Web-App', navGetApp: 'App holen',
     breadcrumbHome: 'Startseite', breadcrumbBlog: 'Blog', breadcrumbFeatures: 'Funktionen', breadcrumbUseCases: 'Anwendungsfälle',
     breadcrumbVs: 'Vergleiche', breadcrumbAlternatives: 'Alternativen',
     ctaTitle: 'Plane deine nächste Gruppenreise mit Vacationist',
@@ -478,6 +478,7 @@ const STR = {
 const FOOTER_LINKS = {
   en: {
     product: [
+      [`${WEB_APP_URL}/roadmap`, 'Roadmap'],
       ['/features/', 'All features'],
       ['/features/voting/', 'Activity voting'],
       ['/features/expenses/', 'Expense splitting'],
@@ -528,6 +529,7 @@ const FOOTER_LINKS = {
   },
   de: {
     product: [
+      [`${WEB_APP_URL}/roadmap`, 'Roadmap'],
       ['/de/features/', 'Alle Funktionen'],
       ['/de/features/voting/', 'Aktivitäten-Voting'],
       ['/de/features/expenses/', 'Kosten teilen'],
@@ -929,6 +931,7 @@ function navHtml(page) {
     Vacationist
   </a>
   <div class="nav-links">
+    <a href="${WEB_APP_URL}/roadmap" target="_blank" rel="noopener noreferrer">${t.navRoadmap}</a>
     <a href="${isDe ? '/de/features/' : '/features/'}">${t.navFeatures}</a>
     <a href="${isDe ? '/de/blog/' : '/blog/'}">${t.navBlog}</a>
     <a href="${WEB_APP_URL}" class="nav-cta-web" target="_blank" rel="noopener noreferrer">${t.navWebApp}</a>
@@ -980,7 +983,7 @@ function footerHtml(lang) {
   const links = FOOTER_LINKS[lang];
   const col = (title, items) => `    <div class="footer-col">
       <h4>${esc(title)}</h4>
-${items.map(([href, label]) => `      <a href="${href}">${esc(label)}</a>`).join('\n')}
+${items.map(([href, label]) => `      <a href="${href}"${href.startsWith('https://') ? ' target="_blank" rel="noopener noreferrer"' : ''}>${esc(label)}</a>`).join('\n')}
     </div>`;
   return `<footer class="site-footer">
   <div class="footer-inner">
