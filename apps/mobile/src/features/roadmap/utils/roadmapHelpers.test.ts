@@ -3,6 +3,7 @@ import type { RoadmapFeature } from '@vacationist/types';
 import {
   buildRoadmapFeatureUrl,
   buildRoadmapShareText,
+  compareVersionsAsc,
   compareVersionsDesc,
   extractTargetVersions,
   getAdjacentStatus,
@@ -55,7 +56,7 @@ describe('roadmapHelpers', () => {
     expect(enShipped).toContain('now live in Vacationist');
   });
 
-  it('sorts target versions descending with numeric semver precedence', () => {
+  it('sorts target versions descending and ascending with numeric semver precedence', () => {
     const versions = ['1.43.1', '1.44.0', '1.43.10', '1.43.2'];
     expect([...versions].sort(compareVersionsDesc)).toEqual([
       '1.44.0',
@@ -63,16 +64,22 @@ describe('roadmapHelpers', () => {
       '1.43.2',
       '1.43.1',
     ]);
+    expect([...versions].sort(compareVersionsAsc)).toEqual([
+      '1.43.1',
+      '1.43.2',
+      '1.43.10',
+      '1.44.0',
+    ]);
   });
 
-  it('extracts unique trimmed target versions sorted descending', () => {
+  it('extracts unique trimmed target versions sorted ascending', () => {
     const list = [
       makeFeature({ id: '1', target_version: '1.43.1' }),
       makeFeature({ id: '2', target_version: ' 1.43.1 ' }),
       makeFeature({ id: '3', target_version: '1.44.0' }),
       makeFeature({ id: '4', target_version: null }),
     ];
-    expect(extractTargetVersions(list)).toEqual(['1.44.0', '1.43.1']);
+    expect(extractTargetVersions(list)).toEqual(['1.43.1', '1.44.0']);
   });
 
   it('groups, filters by version and query, and sorts by sort_order then upvotes', () => {
@@ -89,8 +96,43 @@ describe('roadmapHelpers', () => {
     expect(byVersion.idea).toEqual([]);
 
     const byQuery = groupFeaturesByStatus(list, { query: 'export' });
-    expect(byQuery.planned.map((f) => f.id)).toEqual(['c', 'a']);
+    expect(byQuery.planned.map((f) => f.id)).toEqual(['a', 'c']);
     expect(byQuery.shipped).toEqual([]);
+  });
+
+  it('sorts planned & in_progress by version ascending and shipped descending (null versions last)', () => {
+    const list = [
+      makeFeature({ id: 'p-null', status: 'planned', target_version: null, sort_order: 0, upvote_count: 99 }),
+      makeFeature({ id: 'p-1432', status: 'planned', target_version: '1.43.2', sort_order: 1, upvote_count: 1 }),
+      makeFeature({ id: 'p-1431-b', status: 'planned', target_version: '1.43.1', sort_order: 20, upvote_count: 5 }),
+      makeFeature({ id: 'p-1431-a', status: 'planned', target_version: '1.43.1', sort_order: 10, upvote_count: 1 }),
+      makeFeature({ id: 'p-14310', status: 'planned', target_version: '1.43.10', sort_order: 0, upvote_count: 1 }),
+      makeFeature({ id: 'ip-null', status: 'in_progress', target_version: null, sort_order: 0 }),
+      makeFeature({ id: 'ip-1440', status: 'in_progress', target_version: '1.44.0', sort_order: 0 }),
+      makeFeature({ id: 'ip-1432', status: 'in_progress', target_version: '1.43.2', sort_order: 0 }),
+      makeFeature({ id: 's-null', status: 'shipped', target_version: null, sort_order: 0 }),
+      makeFeature({ id: 's-1421', status: 'shipped', target_version: '1.42.1', sort_order: 0 }),
+      makeFeature({ id: 's-1430', status: 'shipped', target_version: '1.43.0', sort_order: 0 }),
+    ];
+
+    const grouped = groupFeaturesByStatus(list);
+    expect(grouped.planned.map((f) => f.id)).toEqual([
+      'p-1431-a',
+      'p-1431-b',
+      'p-1432',
+      'p-14310',
+      'p-null',
+    ]);
+    expect(grouped.in_progress.map((f) => f.id)).toEqual([
+      'ip-1432',
+      'ip-1440',
+      'ip-null',
+    ]);
+    expect(grouped.shipped.map((f) => f.id)).toEqual([
+      's-1430',
+      's-1421',
+      's-null',
+    ]);
   });
 
   it('computes adjacent Kanban column transitions', () => {

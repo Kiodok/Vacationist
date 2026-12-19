@@ -90,13 +90,33 @@ export function compareVersionsDesc(a: string, b: string): number {
   return b.localeCompare(a);
 }
 
+/**
+ * Ascending semver-aware comparator for target_version badges (e.g. 1.43.1 < 1.43.10 < 1.44.0).
+ */
+export function compareVersionsAsc(a: string, b: string): number {
+  return compareVersionsDesc(b, a);
+}
+
+function compareNullableVersions(
+  a: string | null,
+  b: string | null,
+  direction: 'asc' | 'desc',
+): number {
+  const av = a?.trim() || '';
+  const bv = b?.trim() || '';
+  if (av && !bv) return -1;
+  if (!av && bv) return 1;
+  if (!av && !bv) return 0;
+  return direction === 'asc' ? compareVersionsAsc(av, bv) : compareVersionsDesc(av, bv);
+}
+
 export function extractTargetVersions(features: Pick<RoadmapFeature, 'target_version'>[]): string[] {
   const seen = new Set<string>();
   for (const f of features) {
     const v = f.target_version?.trim();
     if (v) seen.add(v);
   }
-  return Array.from(seen).sort(compareVersionsDesc);
+  return Array.from(seen).sort(compareVersionsAsc);
 }
 
 export function groupFeaturesByStatus(
@@ -124,6 +144,13 @@ export function groupFeaturesByStatus(
 
   for (const status of ROADMAP_STATUS) {
     grouped[status].sort((a, b) => {
+      if (status === 'planned' || status === 'in_progress') {
+        const verCmp = compareNullableVersions(a.target_version, b.target_version, 'asc');
+        if (verCmp !== 0) return verCmp;
+      } else if (status === 'shipped') {
+        const verCmp = compareNullableVersions(a.target_version, b.target_version, 'desc');
+        if (verCmp !== 0) return verCmp;
+      }
       if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
       if (a.upvote_count !== b.upvote_count) return b.upvote_count - a.upvote_count;
       return b.created_at.localeCompare(a.created_at);
