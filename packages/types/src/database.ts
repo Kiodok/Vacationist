@@ -36,6 +36,9 @@ export interface Trip {
   id: string;
   title: string;
   description: string | null;
+  destination_name: string | null;
+  destination_slug: string | null;
+  destination_country_code: string | null;
   start_date: string;
   end_date: string;
   budget_per_person: number | null;

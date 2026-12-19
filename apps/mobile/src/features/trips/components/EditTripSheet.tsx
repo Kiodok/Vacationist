@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { updateTripSchema, type UpdateTripInput, TRIP_DESCRIPTION_MAX_LENGTH } from '@vacationist/types';
 import type { Trip } from '@vacationist/types';
 import { DateTimePickerField } from '../../../components/DateTimePickerField';
+import { DestinationField } from './DestinationField';
 import { ThemedIcon, colors, useResolvedTheme } from '@vacationist/ui';
 import { useCurrencies } from '../../currencies/hooks/useCurrencies';
 import { useExpenses } from '../../expenses/hooks/useExpenses';
@@ -38,9 +39,12 @@ export function EditTripSheet({ visible, onClose, onSubmit, isPending, trip }: E
   // This is the UX-side heads-up so the picker never shows a value the server will reject.
   const { data: expensesData } = useExpenses(trip.id);
   const hasExpenses = (expensesData?.pages[0]?.items.length ?? 0) > 0;
-  const { control, handleSubmit, reset, formState: { errors, isDirty } } = useForm<UpdateTripInput>({
+  const { control, handleSubmit, reset, watch, setValue, formState: { errors, isDirty } } = useForm<UpdateTripInput>({
     resolver: zodResolver(updateTripSchema),
   });
+  const destinationName = watch('destination_name') ?? null;
+  const destinationSlug = watch('destination_slug') ?? null;
+  const destinationCountryCode = watch('destination_country_code') ?? null;
 
   const handleClose = () => {
     reset();
@@ -68,6 +72,9 @@ export function EditTripSheet({ visible, onClose, onSubmit, isPending, trip }: E
       reset({
         title: trip.title,
         description: trip.description ?? undefined,
+        destination_name: trip.destination_name ?? null,
+        destination_slug: trip.destination_slug ?? null,
+        destination_country_code: trip.destination_country_code ?? null,
         start_date: trip.start_date,
         end_date: trip.end_date,
         budget_per_person: trip.budget_per_person ?? null,
@@ -187,6 +194,21 @@ export function EditTripSheet({ visible, onClose, onSubmit, isPending, trip }: E
                     />
                   </View>
                 </View>
+
+                {/* Destination */}
+                <DestinationField
+                  value={{
+                    name: destinationName,
+                    slug: destinationSlug,
+                    countryCode: destinationCountryCode,
+                  }}
+                  onChange={(next) => {
+                    setValue('destination_name', next.destination_name, { shouldDirty: true });
+                    setValue('destination_slug', next.destination_slug, { shouldDirty: true });
+                    setValue('destination_country_code', next.destination_country_code, { shouldDirty: true });
+                  }}
+                  labelClassName="text-label text-text-muted uppercase"
+                />
 
                 {/* Budget + Currency */}
                 <View className="flex-row gap-md">

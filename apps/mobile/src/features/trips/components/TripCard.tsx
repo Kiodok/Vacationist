@@ -1,5 +1,5 @@
 import { Pressable, View, Text } from 'react-native';
-import { dayjs, formatDateRange } from '@vacationist/utils';
+import { dayjs, formatDateRange, countryCodeToFlag } from '@vacationist/utils';
 import type { Trip, TripStatus } from '@vacationist/types';
 import { colors, RichText, ThemedIcon } from '@vacationist/ui';
 import { StatusBadge } from './StatusBadge';
@@ -31,9 +31,22 @@ export function TripCard({ trip, onPress }: TripCardProps) {
       </View>
 
       {trip.description ? (
-        <RichText className="text-body-small text-text-secondary mb-md" numberOfLines={2} linksInteractive={false}>
+        <RichText className="text-body-small text-text-secondary mb-sm" numberOfLines={2} linksInteractive={false}>
           {trip.description}
         </RichText>
+      ) : null}
+
+      {trip.destination_name ? (
+        <View className="flex-row items-center gap-xs mb-sm">
+          {trip.destination_country_code ? (
+            <Text className="text-body-small">{countryCodeToFlag(trip.destination_country_code)}</Text>
+          ) : (
+            <ThemedIcon name="location-outline" size={14} color={colors.primary} />
+          )}
+          <Text className="text-body-small text-text-secondary flex-1" numberOfLines={1}>
+            {trip.destination_name}
+          </Text>
+        </View>
       ) : null}
 
       <View className="flex-row items-center gap-lg">

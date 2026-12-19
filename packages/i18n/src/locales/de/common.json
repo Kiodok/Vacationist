@@ -58,5 +58,10 @@
   "option.none": "Keine",
   "quickAction.addExpense": "Ausgabe hinzufügen",
   "confirm.discardChanges": "Änderungen verwerfen? Deine Eingaben gehen dabei verloren.",
-  "confirm.discardYes": "Verwerfen"
+  "confirm.discardYes": "Verwerfen",
+  "storeRating.title": "Gefällt dir Vacationist?",
+  "storeRating.subtitle": "Eine kurze Bewertung im Store hilft anderen Reisegruppen, Vacationist zu entdecken.",
+  "storeRating.rateNow": "Im Store bewerten",
+  "storeRating.alreadyRated": "Schon bewertet",
+  "storeRating.later": "Später erinnern"
 }

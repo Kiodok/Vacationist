@@ -2657,6 +2657,9 @@ export type Database = {
           created_by: string
           deleted_at: string | null
           description: string | null
+          destination_country_code: string | null
+          destination_name: string | null
+          destination_slug: string | null
           end_date: string
           id: string
           is_example: boolean
@@ -2676,6 +2679,9 @@ export type Database = {
           created_by: string
           deleted_at?: string | null
           description?: string | null
+          destination_country_code?: string | null
+          destination_name?: string | null
+          destination_slug?: string | null
           end_date: string
           id?: string
           is_example?: boolean
@@ -2694,6 +2700,9 @@ export type Database = {
           created_by?: string
           deleted_at?: string | null
           description?: string | null
+          destination_country_code?: string | null
+          destination_name?: string | null
+          destination_slug?: string | null
           end_date?: string
           id?: string
           is_example?: boolean

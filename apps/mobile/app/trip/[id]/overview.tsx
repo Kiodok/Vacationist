@@ -5,7 +5,7 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { useTranslation } from 'react-i18next';
 import { i18n as i18nInstance } from '@vacationist/i18n';
-import { dayjs, formatCurrency, computeBudgetProgress } from '@vacationist/utils';
+import { dayjs, formatCurrency, computeBudgetProgress, countryCodeToFlag } from '@vacationist/utils';
 import type { UpdateTripInput } from '@vacationist/types';
 import { useTrip, useUpdateTrip } from '../../../src/features/trips/hooks/useTrips';
 import { useTripCostSummary } from '../../../src/features/trips/hooks/useTripCostSummary';
@@ -115,6 +115,24 @@ export default function OverviewTab({ onTabChange }: OverviewTabProps) {
             {/* RichText: https:// links in the description are tappable (same component the activity/notes text uses).
                 selectable: not inside a tappable card here, so long-press-to-copy is safe (task 1). */}
             <RichText className="text-body text-text-primary" selectable>{trip.description}</RichText>
+          </View>
+        ) : null}
+
+        {trip.destination_name ? (
+          <View className="bg-surface border border-border rounded-md px-md py-sm flex-row items-center gap-sm">
+            {trip.destination_country_code ? (
+              <Text className="text-heading-m">{countryCodeToFlag(trip.destination_country_code)}</Text>
+            ) : (
+              <View style={styles.iconBadgePrimary}>
+                <ThemedIcon name="location-outline" size={18} color={colors.primary} />
+              </View>
+            )}
+            <View className="flex-1">
+              <Text className="text-label text-text-muted uppercase">{t('overview.destination')}</Text>
+              <Text className="text-body text-text-primary font-semibold" numberOfLines={1}>
+                {trip.destination_name}
+              </Text>
+            </View>
           </View>
         ) : null}
 

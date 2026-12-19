@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { View, Text, Pressable, TouchableOpacity } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { colors, ThemedIcon } from '@vacationist/ui';
+import { ThemedIcon, useThemeColors } from '@vacationist/ui';
 import { useAuthStore } from '../../../stores/authStore';
 import { useToastStore } from '../../../stores/toastStore';
 import { useTrips } from '../hooks/useTrips';
@@ -19,6 +19,7 @@ interface InvitePeopleSectionProps {
 
 export function InvitePeopleSection({ selectedUserIds, onChange }: InvitePeopleSectionProps) {
   const { t } = useTranslation('trips');
+  const tc = useThemeColors();
   const addToast = useToastStore((s) => s.addToast);
   const currentUser = useAuthStore((s) => s.user);
   const { data: collaborators = [] } = useRecentCollaborators();
@@ -68,23 +69,33 @@ export function InvitePeopleSection({ selectedUserIds, onChange }: InvitePeopleS
     <View className="gap-sm">
       <Text className="text-label text-text-secondary uppercase">{t('invite.sectionTitle')}</Text>
 
-      <Pressable
-        onPress={() => setRecentSheetVisible(true)}
-        className="bg-surface border border-border rounded-sm px-md py-sm flex-row items-center justify-between min-h-[48px]"
-        style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-      >
-        <Text className="text-body text-text-primary">{t('invite.recentCollaboratorsTrigger')}</Text>
-        <ThemedIcon name="chevron-down" size={16} color={colors.textSecondary} />
-      </Pressable>
+      <View className="flex-row gap-sm">
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={() => setRecentSheetVisible(true)}
+          className="bg-surface border border-border rounded-sm px-sm py-sm flex-row items-center justify-between gap-xs min-h-[48px]"
+          style={{ flex: 1 }}
+        >
+          <ThemedIcon name="people-outline" size={16} color={tc.primary} />
+          <Text className="text-body-small text-text-primary flex-1" numberOfLines={2}>
+            {t('invite.recentCollaboratorsTrigger')}
+          </Text>
+          <ThemedIcon name="chevron-down" size={14} color={tc.textSecondary} />
+        </TouchableOpacity>
 
-      <Pressable
-        onPress={() => setPastTripSheetVisible(true)}
-        className="bg-surface border border-border rounded-sm px-md py-sm flex-row items-center justify-between min-h-[48px]"
-        style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-      >
-        <Text className="text-body text-text-primary">{t('invite.pastTripTrigger')}</Text>
-        <ThemedIcon name="chevron-down" size={16} color={colors.textSecondary} />
-      </Pressable>
+        <TouchableOpacity
+          activeOpacity={0.7}
+          onPress={() => setPastTripSheetVisible(true)}
+          className="bg-surface border border-border rounded-sm px-sm py-sm flex-row items-center justify-between gap-xs min-h-[48px]"
+          style={{ flex: 1 }}
+        >
+          <ThemedIcon name="time-outline" size={16} color={tc.primary} />
+          <Text className="text-body-small text-text-primary flex-1" numberOfLines={2}>
+            {t('invite.pastTripTrigger')}
+          </Text>
+          <ThemedIcon name="chevron-down" size={14} color={tc.textSecondary} />
+        </TouchableOpacity>
+      </View>
 
       {selectedUserIds.length > 0 && (
         <View className="flex-row flex-wrap gap-xs mt-xs">
@@ -99,7 +110,7 @@ export function InvitePeopleSection({ selectedUserIds, onChange }: InvitePeopleS
               >
                 <MemberAvatar name={name} avatarUrl={null} size="sm" />
                 <Text className="text-body-small text-text-primary" numberOfLines={1}>{name}</Text>
-                <ThemedIcon name="close" size={12} color={colors.textMuted} />
+                <ThemedIcon name="close" size={12} color={tc.textMuted} />
               </Pressable>
             );
           })}

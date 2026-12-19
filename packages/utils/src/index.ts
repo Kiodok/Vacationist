@@ -28,3 +28,11 @@ export {
   generateMonthGrid,
   getActiveMonths,
 } from './calendar';
+export {
+  DESTINATIONS,
+  countryCodeToFlag,
+  formatDestinationLabel,
+  slugifyDestination,
+  searchDestinations,
+} from './destinations';
+export type { DestinationType, DestinationItem } from './destinations';

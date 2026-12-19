@@ -1,47 +1,105 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import * as StoreReview from 'expo-store-review';
-import { storage } from '../utils/mmkvStorage';
 import { getEffectiveStatus } from '../features/trips/components/TripCard';
 import { useAuthStore } from '../stores/authStore';
 import { isGuest } from '@vacationist/types';
 import type { Trip } from '@vacationist/types';
-
-const REVIEW_PROMPTED_TRIPS_KEY = 'review_prompted_trips';
-const REVIEW_LAST_PROMPTED_KEY = 'review_last_prompted';
-const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+import {
+  decideReviewPromptAction,
+  readReviewState,
+  recordNativeAutoPrompt,
+  recordRatedForever,
+  recordSheetSnoozed,
+} from '../utils/storeReviewState';
+import { openStoreReviewOrFallback } from '../utils/openStoreReview';
 
 type TripWithCount = Trip & { member_count: number };
 
-export function useStoreReviewNudge(trips: TripWithCount[] | undefined) {
+export function useStoreReviewNudge(
+  trips: TripWithCount[] | undefined,
+  blockedByBanner = false,
+) {
   const user = useAuthStore((s) => s.user);
+  const [ratingSheetVisible, setRatingSheetVisible] = useState(false);
+  const checkedThisMountRef = useRef(false);
 
   useEffect(() => {
+    if (checkedThisMountRef.current) return;
     if (Platform.OS === 'web' || !trips || trips.length === 0) return;
     if (!user || isGuest(user)) return;
+    if (blockedByBanner) return;
 
-    const trigger = async () => {
-      const lastPrompted = storage.getNumber(REVIEW_LAST_PROMPTED_KEY);
-      if (lastPrompted && Date.now() - lastPrompted < THIRTY_DAYS_MS) return;
+    const hasCompletedRealTrip = trips.some(
+      (t) => !t.is_example && getEffectiveStatus(t) === 'completed',
+    );
+    if (!hasCompletedRealTrip) return;
 
-      const promptedRaw = storage.getString(REVIEW_PROMPTED_TRIPS_KEY);
-      const prompted: string[] = promptedRaw ? (JSON.parse(promptedRaw) as string[]) : [];
+    checkedThisMountRef.current = true;
+    let cancelled = false;
 
-      const eligible = trips.find(
-        (t) => !t.is_example && getEffectiveStatus(t) === 'completed' && !prompted.includes(t.id),
-      );
-      if (!eligible) return;
+    const timer = setTimeout(() => {
+      void (async () => {
+        const state = readReviewState();
+        let nativeAvailable = false;
+        try {
+          nativeAvailable = await StoreReview.isAvailableAsync();
+        } catch {
+          nativeAvailable = false;
+        }
+        if (cancelled) return;
 
-      const available = await StoreReview.isAvailableAsync();
-      if (!available) return;
+        const action = decideReviewPromptAction({
+          isWeb: false,
+          isGuest: isGuest(user),
+          hasCompletedRealTrip,
+          blockedByBanner,
+          ratedForever: state.ratedForever,
+          lastPromptedAt: state.lastPromptedAt,
+          autoPromptCount: state.autoPromptCount,
+          nativeAvailable,
+          now: Date.now(),
+        });
 
-      storage.set(REVIEW_PROMPTED_TRIPS_KEY, JSON.stringify([...prompted, eligible.id]));
-      storage.set(REVIEW_LAST_PROMPTED_KEY, Date.now());
+        if (action === 'native_auto') {
+          recordNativeAutoPrompt();
+          try {
+            await StoreReview.requestReview();
+          } catch {
+            // Silent — OS may decline or throw on unsupported environments.
+          }
+        } else if (action === 'sheet') {
+          setRatingSheetVisible(true);
+        }
+      })();
+    }, 2500);
 
-      await StoreReview.requestReview();
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
     };
+  }, [trips, user, blockedByBanner]);
 
-    const timer = setTimeout(trigger, 3000);
-    return () => clearTimeout(timer);
-  }, [trips, user]);
+  function handleRateInStore() {
+    recordRatedForever();
+    setRatingSheetVisible(false);
+    void openStoreReviewOrFallback();
+  }
+
+  function handleAlreadyRated() {
+    recordRatedForever();
+    setRatingSheetVisible(false);
+  }
+
+  function handleRemindLater() {
+    recordSheetSnoozed();
+    setRatingSheetVisible(false);
+  }
+
+  return {
+    ratingSheetVisible,
+    handleRateInStore,
+    handleAlreadyRated,
+    handleRemindLater,
+  };
 }

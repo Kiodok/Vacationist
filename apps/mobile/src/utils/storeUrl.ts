@@ -6,8 +6,13 @@ import { Platform } from 'react-native';
 export const PLAY_STORE_URL =
   'https://play.google.com/store/apps/details?id=com.vacationist.mobile';
 export const APP_STORE_URL = 'https://apps.apple.com/us/app/vacationist/id6800049398';
+export const APP_STORE_REVIEW_URL = `${APP_STORE_URL}?action=write-review`;
 
-// The single per-platform URL used by native-only consumers (ForceUpdateGate, the review-nudge
-// fallback) — resolves to the store the current build was installed from. On web this yields the
-// Play URL; web surfaces that need both stores use the named constants above instead.
+// The single per-platform URL used by native-only consumers (ForceUpdateGate) — resolves to the
+// store the current build was installed from. On web this yields the Play URL; web surfaces that
+// need both stores use the named constants above instead.
 export const STORE_URL = Platform.OS === 'ios' ? APP_STORE_URL : PLAY_STORE_URL;
+
+// Direct write-review destination for explicit user taps (notification tap, StoreRatingSheet CTA).
+// Apple documents `?action=write-review`; Play opens the app listing directly.
+export const STORE_REVIEW_URL = Platform.OS === 'ios' ? APP_STORE_REVIEW_URL : PLAY_STORE_URL;

@@ -40,9 +40,15 @@ export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
 /** Trip description limit (was 1000). There is no DB constraint on `trips.description` (plain TEXT). */
 export const TRIP_DESCRIPTION_MAX_LENGTH = 5000;
 
+/** Trip destination name/slug limit — matches CHECK constraints in 20261219100000_add_trip_destination.sql. */
+export const TRIP_DESTINATION_MAX_LENGTH = 120;
+
 export const createTripSchema = z.object({
   title: z.string().min(1).max(100),
   description: z.string().max(TRIP_DESCRIPTION_MAX_LENGTH).optional(),
+  destination_name: z.string().trim().max(TRIP_DESTINATION_MAX_LENGTH).nullable().optional(),
+  destination_slug: z.string().trim().max(TRIP_DESTINATION_MAX_LENGTH).nullable().optional(),
+  destination_country_code: z.string().regex(/^[A-Z]{2}$/).nullable().optional(),
   start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   budget_per_person: z.number().positive().nullable().optional(),
@@ -56,6 +62,9 @@ export const createTripSchema = z.object({
 export const updateTripSchema = z.object({
   title: z.string().min(1).max(100).optional(),
   description: z.string().max(TRIP_DESCRIPTION_MAX_LENGTH).nullable().optional(),
+  destination_name: z.string().trim().max(TRIP_DESTINATION_MAX_LENGTH).nullable().optional(),
+  destination_slug: z.string().trim().max(TRIP_DESTINATION_MAX_LENGTH).nullable().optional(),
+  destination_country_code: z.string().regex(/^[A-Z]{2}$/).nullable().optional(),
   start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   budget_per_person: z.number().positive().nullable().optional(),

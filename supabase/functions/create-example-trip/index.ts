@@ -86,6 +86,9 @@ Deno.serve(async (req: Request) => {
       .insert({
         title: 'Barcelona Weekend 🇪🇸',
         description: 'An example trip to explore Vacationist. Edit or delete anything!',
+        destination_name: 'Barcelona, Spain',
+        destination_slug: 'barcelona-es',
+        destination_country_code: 'ES',
         start_date: startStr,
         end_date: endStr,
         budget_per_person: 600,

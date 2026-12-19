@@ -8,7 +8,19 @@
   - **Prod project ref:** `fsfsqghbejwvgxujoyne` (`eu-central-2`, Zurich)
 - **Chronological layout note:** This log is split-ordered: the top section (`2026-12-15` security hardening down through `2026-06-15`) runs reverse-chronologically, while the lower marketing/infra/recent section (starting around line 5874, `2026-08-06` through `2026-12-15`) runs forward-chronologically. Always check both the top and the tail when looking for the latest entries.
 
-## 2026-12-17 (latest) — Fixed `create-example-trip` `documents_enabled` bulk-insert failure + `restore-credential` challenge race (Edge Functions + client guard, no migration)
+## 2026-12-19 (latest) — v1.42.1 (A2): Optional structured destination columns on `public.trips` + example-trip seed (1 migration + Edge Function)
+
+- **Migration `20261219100000_add_trip_destination.sql`:** Strictly additive nullable columns on `public.trips`:
+  - `destination_name TEXT DEFAULT NULL CHECK (destination_name IS NULL OR char_length(destination_name) <= 120)`
+  - `destination_slug TEXT DEFAULT NULL CHECK (destination_slug IS NULL OR char_length(destination_slug) <= 120)`
+  - `destination_country_code TEXT DEFAULT NULL CHECK (destination_country_code IS NULL OR destination_country_code ~ '^[A-Z]{2}$')`
+  - Partial index `idx_trips_destination_slug` on `(destination_slug) WHERE destination_slug IS NOT NULL AND deleted_at IS NULL`.
+  - Verified existing `public.trips` triggers (`on_trip_created`, `on_trip_update_restrict_base_currency`, `trips_updated_at`) have no column whitelist blocking the new columns. No user FK added, so `delete_own_account()` / `merge_account_data()` need no change.
+- **Types:** `npm run supabase:types` regenerated from dev (`aejywkbkcwyanhyzhrle`) into `packages/api/src/database.types.ts`.
+- **Edge Function `create-example-trip`:** Step 1 (`Barcelona Weekend 🇪🇸`) now explicitly seeds `destination_name: 'Barcelona, Spain'`, `destination_slug: 'barcelona-es'`, and `destination_country_code: 'ES'`. Redeployed with `--no-verify-jwt --use-api` to both dev and prod.
+- **Applied:** Pushed to dev (`aejywkbkcwyanhyzhrle`), pushed to prod (`fsfsqghbejwvgxujoyne`), CLI re-linked to dev, parity verified via `npx supabase migration list --remote`.
+
+## 2026-12-17 — Fixed `create-example-trip` `documents_enabled` bulk-insert failure + `restore-credential` challenge race (Edge Functions + client guard, no migration)
 
 Found via prod `function_logs` / `function_edge_logs` check on 2026-12-17:
 

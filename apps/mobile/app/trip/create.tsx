@@ -14,6 +14,7 @@ import { useCreateTrip } from '../../src/features/trips/hooks/useTrips';
 import { useCurrencies } from '../../src/features/currencies/hooks/useCurrencies';
 import { useInviteUsersToTrip } from '../../src/features/trips/hooks/useInvites';
 import { InvitePeopleSection } from '../../src/features/trips/components/InvitePeopleSection';
+import { DestinationField } from '../../src/features/trips/components/DestinationField';
 import { DateTimePickerField } from '../../src/components/DateTimePickerField';
 import { getDeviceTimezone } from '../../src/utils/deviceTimezone';
 import { isMutationBusy } from '../../src/utils/mutationStatus';
@@ -40,11 +41,14 @@ export default function CreateTripScreen() {
       )
     : currencies;
 
-  const { control, handleSubmit, formState: { errors } } = useForm<CreateTripInput>({
+  const { control, handleSubmit, watch, setValue, formState: { errors } } = useForm<CreateTripInput>({
     resolver: zodResolver(createTripSchema),
     defaultValues: {
       title: '',
       description: '',
+      destination_name: null,
+      destination_slug: null,
+      destination_country_code: null,
       start_date: '',
       end_date: '',
       budget_per_person: null,
@@ -53,6 +57,10 @@ export default function CreateTripScreen() {
       timezone: getDeviceTimezone(),
     },
   });
+
+  const destinationName = watch('destination_name') ?? null;
+  const destinationSlug = watch('destination_slug') ?? null;
+  const destinationCountryCode = watch('destination_country_code') ?? null;
 
   async function onSubmit(data: CreateTripInput) {
     // Creating a trip is deliberately NOT queueable: it fans out into membership, RLS and the example-trip
@@ -156,6 +164,19 @@ export default function CreateTripScreen() {
             />
           </View>
         </View>
+
+        <DestinationField
+          value={{
+            name: destinationName,
+            slug: destinationSlug,
+            countryCode: destinationCountryCode,
+          }}
+          onChange={(next) => {
+            setValue('destination_name', next.destination_name, { shouldDirty: true });
+            setValue('destination_slug', next.destination_slug, { shouldDirty: true });
+            setValue('destination_country_code', next.destination_country_code, { shouldDirty: true });
+          }}
+        />
 
         <View className="flex-row gap-md">
           <View className="flex-1">

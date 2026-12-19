@@ -26,6 +26,7 @@ import { usePostUpgradeCtaStore } from '../../src/stores/postUpgradeCtaStore';
 import { PostUpgradeBanner } from '../../src/features/profile/components/PostUpgradeBanner';
 import { GuestStartupBanner } from '../../src/features/profile/components/GuestStartupBanner';
 import { GuestUpgradeSheet } from '../../src/features/profile/components/GuestUpgradeSheet';
+import { StoreRatingSheet } from '../../src/features/profile/components/StoreRatingSheet';
 import { getAppOpenCount, isGuestStartupBannerSnoozed, snoozeGuestStartupBanner } from '../../src/utils/appOpenCounter';
 import { trackFeatureEvent } from '../../src/utils/trackFeatureEvent';
 
@@ -76,14 +77,22 @@ export default function TripsScreen() {
   const showPostUpgradeCta = usePostUpgradeCtaStore((s) => s.shouldShow);
   const clearPostUpgradeCta = usePostUpgradeCtaStore((s) => s.clear);
 
-  useStoreReviewNudge(trips as TripWithCount[] | undefined);
-
   // Growth Loop batch (v1.41.0), Item 2.3 — guest-only, starting with the 3rd app open,
   // snoozable for 2 weeks. Re-evaluated once per mount rather than reactively, since
   // app-open count and the snooze timestamp only change on the next cold start/dismiss.
   const showGuestStartupBanner =
     !!user && isGuest(user) && !startupBannerDismissed &&
     getAppOpenCount() >= 3 && !isGuestStartupBannerSnoozed();
+
+  const {
+    ratingSheetVisible,
+    handleRateInStore,
+    handleAlreadyRated,
+    handleRemindLater,
+  } = useStoreReviewNudge(
+    trips as TripWithCount[] | undefined,
+    showPostUpgradeCta || showGuestStartupBanner,
+  );
 
   const SECTIONS = useMemo(() => [
     {
@@ -116,7 +125,8 @@ export default function TripsScreen() {
     return (trips as TripWithCount[]).filter(
       (trip) =>
         trip.title.toLowerCase().includes(q) ||
-        trip.description?.toLowerCase().includes(q),
+        trip.description?.toLowerCase().includes(q) ||
+        trip.destination_name?.toLowerCase().includes(q),
     );
   }, [trips, searchQuery]);
 
@@ -317,6 +327,13 @@ export default function TripsScreen() {
       <GuestUpgradeSheet
         visible={guestUpgradeSheetVisible}
         onClose={() => setGuestUpgradeSheetVisible(false)}
+      />
+
+      <StoreRatingSheet
+        visible={ratingSheetVisible}
+        onRateNow={handleRateInStore}
+        onAlreadyRated={handleAlreadyRated}
+        onLater={handleRemindLater}
       />
     </SafeAreaView>
   );

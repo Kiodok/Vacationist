@@ -1,21 +1,11 @@
 import { Linking } from 'react-native';
-import * as StoreReview from 'expo-store-review';
-import { STORE_URL } from './storeUrl';
+import { STORE_REVIEW_URL } from './storeUrl';
 
-// Used by the review_nudge notification tap handlers (in-app list + push tap).
-// Prefers the native in-app review sheet (SKStoreReviewController on iOS, Play
-// In-App Review on Android); falls back to opening the platform store page
-// when the native prompt is unavailable (rate-limited, unsupported OS version,
-// or the promise rejects).
+// Used by explicit user taps (review_nudge notification tap handlers and StoreRatingSheet's
+// "Rate in Store" button). Opens the platform store review page directly rather than calling
+// StoreReview.requestReview(): Apple HIG & Play In-App Review guidelines prohibit wiring buttons
+// to requestReview() because OS quotas silently suppress it, making the button appear broken.
+// Automatic native in-app sheets are fired strictly from useStoreReviewNudge.ts.
 export async function openStoreReviewOrFallback(): Promise<void> {
-  try {
-    const available = await StoreReview.isAvailableAsync();
-    if (available) {
-      await StoreReview.requestReview();
-      return;
-    }
-  } catch {
-    // fall through to the store URL below
-  }
-  Linking.openURL(STORE_URL);
+  await Linking.openURL(STORE_REVIEW_URL);
 }

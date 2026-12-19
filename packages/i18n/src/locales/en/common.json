@@ -58,5 +58,10 @@
   "option.none": "None",
   "quickAction.addExpense": "Add Expense",
   "confirm.discardChanges": "Discard changes? Anything you entered will be lost.",
-  "confirm.discardYes": "Discard"
+  "confirm.discardYes": "Discard",
+  "storeRating.title": "Enjoying Vacationist?",
+  "storeRating.subtitle": "A quick rating in the store helps other travel groups discover Vacationist.",
+  "storeRating.rateNow": "Rate in Store",
+  "storeRating.alreadyRated": "Already rated",
+  "storeRating.later": "Remind me later"
 }
