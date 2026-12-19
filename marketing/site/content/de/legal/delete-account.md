@@ -6,14 +6,14 @@ lang: de
 type: legal
 schema: WebPage
 date: 2026-08-09
-updated: 2026-09-24
+updated: 2026-12-19
 altPath: /delete-account.html
 breadcrumbLabel: Konto löschen
 ---
 
 # Konto löschen
 
-*Gültig ab: 9. August 2026 · Zuletzt aktualisiert: 24. September 2026*
+*Gültig ab: 9. August 2026 · Zuletzt aktualisiert: 19. Dezember 2026*
 
 <p class="lede">Du kannst dein Vacationist-Konto und deine Daten jederzeit dauerhaft löschen - in der App, im Web oder per E-Mail; diese Seite listet genau, was sofort gelöscht wird und was anonymisiert erhalten bleibt.</p>
 
@@ -43,6 +43,7 @@ Falls du dich nicht anmelden kannst (z. B. keinen Zugriff mehr auf deine E-Mail-
 - Push-Benachrichtigungs-Tokens deiner Geräte
 - Von dir eingegebene Reisedokumente, einschließlich verschlüsselter Felder (Dokumentennummer, Geburtsdatum, vollständiger Name, Notizen)
 - Deine Stimmen und In-App-Benachrichtigungen
+- Deine E-Mail-Adresse und die Verknüpfung zu deinem Konto bei eingereichten Roadmap-Wünschen (mit deinem Konto verknüpfte Roadmap-Stimmen werden anonymisiert, während die Gesamtzahl der Stimmen erhalten bleibt)
 - Deine Mitgliedschaft in allen Reisen
 
 ## Was erhalten bleibt, und warum

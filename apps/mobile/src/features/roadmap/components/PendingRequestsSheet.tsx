@@ -6,7 +6,9 @@ import { Button, ThemedIcon, useThemeColors, useResolvedTheme } from '@vacationi
 import type { RoadmapFeatureRequest } from '@vacationist/types';
 import { SwipeToDismiss } from '../../../components/SwipeToDismiss';
 import { SheetScrollArea } from '../../../components/SheetScrollArea';
+import { getQueryDisplayState } from '../../../hooks/useOfflineAwareQuery';
 import { useToastStore } from '../../../stores/toastStore';
+import { isMutationBusy } from '../../../utils/mutationStatus';
 import {
   useDeleteRoadmapFeatureRequest,
   useRoadmapFeatureRequests,
@@ -27,9 +29,12 @@ export function PendingRequestsSheet({ visible, onClose, onPromote }: PendingReq
   const addToast = useToastStore((s) => s.addToast);
 
   const [tab, setTab] = useState<'pending' | 'all'>('pending');
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const requestsQuery = useRoadmapFeatureRequests(visible);
+  const requestsUx = getQueryDisplayState(requestsQuery);
   const updateStatus = useUpdateRoadmapFeatureRequestStatus();
   const deleteRequest = useDeleteRoadmapFeatureRequest();
+  const mutBusy = isMutationBusy(updateStatus) || isMutationBusy(deleteRequest);
 
   const items = (requestsQuery.data ?? []).filter((r) =>
     tab === 'pending' ? r.status === 'pending' : true,
@@ -47,6 +52,7 @@ export function PendingRequestsSheet({ visible, onClose, onPromote }: PendingReq
   async function handleDelete(id: string) {
     try {
       await deleteRequest.mutateAsync(id);
+      setConfirmDeleteId(null);
       addToast('success', t('admin.requestDeletedToast'));
     } catch {
       addToast('error', t('admin.deleteError'));
@@ -105,9 +111,35 @@ export function PendingRequestsSheet({ visible, onClose, onPromote }: PendingReq
             contentContainerStyle={{ gap: 12, paddingBottom: 12 }}
             style={{ minHeight: 160, maxHeight: 500 }}
           >
-            {requestsQuery.isLoading ? (
+            {requestsUx.showSkeleton ? (
               <View className="py-xl items-center">
                 <ActivityIndicator color={tc.primary} />
+              </View>
+            ) : requestsUx.showOfflineEmpty ? (
+              <View className="py-xl items-center gap-sm">
+                <Text className="text-body text-text-secondary text-center">
+                  {t('board.offlineError')}
+                </Text>
+                <Button
+                  label={t('board.retry')}
+                  variant="secondary"
+                  onPress={() => {
+                    void requestsQuery.refetch();
+                  }}
+                />
+              </View>
+            ) : requestsUx.showError ? (
+              <View className="py-xl items-center gap-sm">
+                <Text className="text-body text-text-secondary text-center">
+                  {t('admin.requestsLoadError')}
+                </Text>
+                <Button
+                  label={t('board.retry')}
+                  variant="secondary"
+                  onPress={() => {
+                    void requestsQuery.refetch();
+                  }}
+                />
               </View>
             ) : items.length === 0 ? (
               <View className="py-xl items-center">
@@ -144,30 +176,71 @@ export function PendingRequestsSheet({ visible, onClose, onPromote }: PendingReq
                     {req.requester_email ?? t('admin.noEmailProvided')} · {req.locale.toUpperCase()}
                   </Text>
 
-                  <View className="flex-row gap-xs mt-xs flex-wrap">
-                    {req.status === 'pending' && (
-                      <>
-                        <Button
-                          label={t('admin.approveAndAdd')}
-                          onPress={() => onPromote(req)}
-                        />
-                        <Button
-                          label={t('admin.dismiss')}
-                          variant="secondary"
-                          onPress={() => handleDismiss(req.id)}
-                        />
-                      </>
-                    )}
-                    <Pressable
-                      onPress={() => handleDelete(req.id)}
-                      className="px-sm py-xs rounded-md justify-center"
-                      hitSlop={6}
-                    >
-                      <Text className="text-body-small font-semibold" style={{ color: tc.danger }}>
-                        {t('admin.deleteRequest')}
+                  {confirmDeleteId === req.id ? (
+                    <View className="flex-row items-center justify-between gap-sm mt-xs flex-wrap">
+                      <Text className="text-body-small text-text-secondary flex-1">
+                        {t('admin.deleteRequestConfirm')}
                       </Text>
-                    </Pressable>
-                  </View>
+                      <View className="flex-row gap-xs">
+                        <Button
+                          label={t('request.cancel')}
+                          variant="secondary"
+                          disabled={mutBusy}
+                          onPress={() => setConfirmDeleteId(null)}
+                        />
+                        <Pressable
+                          onPress={() => {
+                            void handleDelete(req.id);
+                          }}
+                          disabled={mutBusy}
+                          className="min-h-[48px] rounded-md px-md items-center justify-center"
+                          style={{
+                            backgroundColor: tc.danger,
+                            opacity: mutBusy ? 0.5 : 1,
+                          }}
+                        >
+                          <Text
+                            className="text-body font-semibold"
+                            style={{ color: isColorful ? tc.surface : '#FFFFFF' }}
+                          >
+                            {t('admin.deleteRequest')}
+                          </Text>
+                        </Pressable>
+                      </View>
+                    </View>
+                  ) : (
+                    <View className="flex-row gap-xs mt-xs flex-wrap">
+                      {req.status === 'pending' && (
+                        <>
+                          <Button
+                            label={t('admin.approveAndAdd')}
+                            disabled={mutBusy}
+                            onPress={() => onPromote(req)}
+                          />
+                          <Button
+                            label={t('admin.dismiss')}
+                            variant="secondary"
+                            disabled={mutBusy}
+                            loading={isMutationBusy(updateStatus) && updateStatus.variables?.id === req.id}
+                            onPress={() => {
+                              void handleDismiss(req.id);
+                            }}
+                          />
+                        </>
+                      )}
+                      <Pressable
+                        onPress={() => setConfirmDeleteId(req.id)}
+                        disabled={mutBusy}
+                        className="px-sm py-xs rounded-md justify-center"
+                        style={{ opacity: mutBusy ? 0.5 : 1 }}
+                        hitSlop={6}
+                      >
+                        <Text className="text-body-small font-semibold" style={{ color: tc.danger }}>
+                          {t('admin.deleteRequest')}
+                        </Text>
+                      </Pressable>
+                    </View>
+                  )}
                 </View>
               ))
             )}

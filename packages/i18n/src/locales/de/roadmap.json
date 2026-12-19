@@ -27,6 +27,9 @@
     "emptyColumn": "Hier ist noch nichts.",
     "emptyFilter": "Keine Features passen zu deinem Filter.",
     "loadError": "Die Roadmap konnte gerade nicht geladen werden.",
+    "offlineError": "Du bist gerade offline. Verbinde dich erneut und versuche es noch einmal.",
+    "upvoteError": "Deine Stimme konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "upvoteRateLimitError": "Du stimmst zu schnell ab. Bitte warte kurz und versuche es erneut.",
     "retry": "Erneut versuchen"
   },
   "card": {
@@ -38,8 +41,6 @@
     "copyLink": "Link kopieren",
     "linkCopied": "Link in die Zwischenablage kopiert",
     "shareCopied": "Text zum Teilen kopiert",
-    "shareMessage": "Schau mal, was für ein cooles Feature demnächst bei Vacationist kommt: \"{{title}}\" {{url}}",
-    "shareMessageShipped": "Schau mal, dieses coole Feature gibt es jetzt bei Vacationist: \"{{title}}\" {{url}}",
     "targetVersion": "Zielversion v{{version}}",
     "targetVersionBadge": "v{{version}}"
   },
@@ -117,9 +118,14 @@
     "requestsTabPending": "Offen",
     "requestsTabAll": "Alle",
     "requestsEmpty": "Keine Feature-Wünsche vorhanden.",
+    "requestsLoadError": "Feature-Wünsche konnten nicht geladen werden.",
+    "validationTargetVersion": "Die Zielversion darf höchstens 32 Zeichen lang sein.",
+    "validationSortOrder": "Die Sortierung muss eine ganze Zahl zwischen -10000 und 10000 sein.",
+    "validationEmailInvalid": "Bitte gib eine gültige E-Mail-Adresse ein.",
     "approveAndAdd": "Prüfen & übernehmen",
     "dismiss": "Verwerfen",
     "deleteRequest": "Löschen",
+    "deleteRequestConfirm": "Diesen Wunsch dauerhaft löschen?",
     "requestDismissedToast": "Anfrage verworfen.",
     "requestDeletedToast": "Anfrage gelöscht.",
     "requestStatusPending": "Offen",

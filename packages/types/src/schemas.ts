@@ -828,8 +828,13 @@ export const ROADMAP_TITLE_MAX_LENGTH = 120;
 export const ROADMAP_DESCRIPTION_MAX_LENGTH = 4000;
 export const ROADMAP_VERSION_MAX_LENGTH = 32;
 
+const roadmapSingleLineTitleSchema = z
+  .string()
+  .transform((v) => v.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim())
+  .pipe(z.string().min(1).max(ROADMAP_TITLE_MAX_LENGTH));
+
 export const submitFeatureRequestSchema = z.object({
-  title: z.string().trim().min(1).max(ROADMAP_TITLE_MAX_LENGTH),
+  title: roadmapSingleLineTitleSchema,
   description: z.string().trim().min(1).max(ROADMAP_DESCRIPTION_MAX_LENGTH),
   requester_email: z
     .string()
@@ -847,7 +852,7 @@ export const submitFeatureRequestSchema = z.object({
 export type SubmitFeatureRequestInput = z.infer<typeof submitFeatureRequestSchema>;
 
 export const createRoadmapFeatureSchema = z.object({
-  title: z.string().trim().min(1).max(ROADMAP_TITLE_MAX_LENGTH),
+  title: roadmapSingleLineTitleSchema,
   description: z.string().trim().min(1).max(ROADMAP_DESCRIPTION_MAX_LENGTH),
   status: z.enum(ROADMAP_STATUS).default('idea'),
   target_version: z.string().trim().max(ROADMAP_VERSION_MAX_LENGTH).nullable().optional(),
@@ -857,7 +862,7 @@ export const createRoadmapFeatureSchema = z.object({
 export type CreateRoadmapFeatureInput = z.infer<typeof createRoadmapFeatureSchema>;
 
 export const updateRoadmapFeatureSchema = z.object({
-  title: z.string().trim().min(1).max(ROADMAP_TITLE_MAX_LENGTH).optional(),
+  title: roadmapSingleLineTitleSchema.optional(),
   description: z.string().trim().min(1).max(ROADMAP_DESCRIPTION_MAX_LENGTH).optional(),
   status: z.enum(ROADMAP_STATUS).optional(),
   target_version: z.string().trim().max(ROADMAP_VERSION_MAX_LENGTH).nullable().optional(),

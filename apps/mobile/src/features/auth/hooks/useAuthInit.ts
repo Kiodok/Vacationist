@@ -12,6 +12,7 @@ import {
 import type { User } from '@vacationist/types';
 import { useAuthStore } from '../../../stores/authStore';
 import { saveUserToCache, loadUserFromCache, clearUserCache } from '../../../utils/userCache';
+import { storage } from '../../../utils/mmkvStorage';
 import { getInitialOnlineStatus } from '../../../hooks/netInfoUtils';
 import { persistLocale, SUPPORTED_LOCALES } from '@vacationist/i18n';
 import { setSentryUser, clearSentryUser } from '../../../utils/sentry';
@@ -267,6 +268,8 @@ export function useAuthInit() {
           if (!localSession && mounted) {
             clearUserCache();
             clearSentryUser();
+            queryClient.clear();
+            storage.remove('REACT_QUERY_CACHE_v2');
             void clearAuthSnapshot();
             reset();
           }

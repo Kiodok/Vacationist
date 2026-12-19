@@ -8,7 +8,23 @@
   - **Prod project ref:** `fsfsqghbejwvgxujoyne` (`eu-central-2`, Zurich)
 - **Chronological layout note:** This log is split-ordered: the top section (`2026-12-15` security hardening down through `2026-06-15`) runs reverse-chronologically, while the lower marketing/infra/recent section (starting around line 5874, `2026-08-06` through `2026-12-15`) runs forward-chronologically. Always check both the top and the tail when looking for the latest entries.
 
-## 2026-12-19 (latest) — v1.43.0 (Option 1 hardening): Registered-user gate & Resend circuit breaker on `roadmap_feature_requests` (1 migration + Edge Function redeploy)
+## 2026-12-19 (latest) — v1.43.0 Roadmap security audit fixes (1 migration + 3 Edge Functions)
+
+- **Migration `20261219160000_roadmap_security_and_fixes.sql`:**
+  - Scoped `roadmap_features_updated_at` trigger to `BEFORE UPDATE OF title, description, status, target_version, sort_order` so visitor upvotes no longer overwrite `updated_at`.
+  - Added `ip_hash` column + partial indexes (`idx_roadmap_feature_upvotes_ip_recent`, `idx_roadmap_feature_upvotes_feature_ip`) on `public.roadmap_feature_upvotes`.
+  - Added service-role-only `public.toggle_roadmap_upvote_v2(p_feature_id, p_voter_key, p_ip_hash, p_is_authenticated)` with advisory locks enforcing 30/hr per-IP burst, 5 per-(feature, IP) stuffing cap for anonymous voters, and 60/hr per-voter burst.
+  - Hardened legacy `public.toggle_roadmap_upvote(UUID, TEXT)` **in place** (same signature, no overload) to extract caller IP from `request.headers`, compute daily SHA-256 `ip_hash` via `extensions.digest`, and delegate to `toggle_roadmap_upvote_v2`.
+  - Added service-role-only `public.create_roadmap_feature_request_atomic(...)` using deterministic advisory locks to eliminate TOCTOU races on both the 3/24h per-user quota and the 15/24h global Resend circuit breaker.
+  - Updated `public.delete_own_account()` (copied verbatim from `20261016100000_transfer_document_leg_prod.sql`) to scrub `requester_email` + `submitted_by_user_id` on `roadmap_feature_requests` and anonymize account-scoped `roadmap_feature_upvotes.voter_key` (`'d:' || id::text`).
+  - Tightened default table grants on `roadmap_feature_upvotes`, `roadmap_feature_requests`, and `roadmap_features`.
+- **Edge Functions (deployed with `--no-verify-jwt --use-api --yes` to dev + prod; documented in `supabase/config.toml`):**
+  - `toggle-roadmap-upvote` (new): server-side upvote toggle deriving identity from verified JWT or anonymous UUID + daily salted IP hash (`cf-connecting-ip` → `x-real-ip` → `x-forwarded-for`), calling `toggle_roadmap_upvote_v2`.
+  - `submit-feature-request` (updated): prod origin allowlist excludes `localhost`, omits empty `Access-Control-Allow-Origin`, enforces UTF-8 byte length limit, collapses `\r`/`\n` in `title`, calls `create_roadmap_feature_request_atomic` (releasing `email_sent = false` only if Resend fails), adds `Account email` + mismatch warning, and frames untrusted text inside `<untrusted-feature-request>`.
+  - `notify-roadmap-requester` (updated): prod origin allowlist excludes `localhost`, collapses `\r`/`\n` in email subject title.
+- **Types & Applied:** `npm run supabase:types` regenerated from dev; migration pushed to dev (`aejywkbkcwyanhyzhrle`) and prod (`fsfsqghbejwvgxujoyne`), CLI re-linked to dev.
+
+## 2026-12-19 — v1.43.0 (Option 1 hardening): Registered-user gate & Resend circuit breaker on `roadmap_feature_requests` (1 migration + Edge Function redeploy)
 
 - **Migration `20261219140000_roadmap_request_auth_and_quota.sql`:** Strictly additive columns on `public.roadmap_feature_requests`:
   - `submitted_by_user_id UUID DEFAULT NULL REFERENCES auth.users(id) ON DELETE SET NULL` (clears automatically on account deletion — no change needed to `delete_own_account()` / `merge_account_data()`).

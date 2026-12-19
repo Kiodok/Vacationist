@@ -4,6 +4,8 @@ import { signOut, deletePushToken } from '@vacationist/api';
 import { useAuthStore } from '../../../stores/authStore';
 import { clearUserCache } from '../../../utils/userCache';
 import { clearSentryUser } from '../../../utils/sentry';
+import { queryClient } from '../../../utils/queryClient';
+import { storage } from '../../../utils/mmkvStorage';
 import { unregisterWebPushAsync } from '../../notifications/utils/unregisterWebPush';
 import { clearRestoreKey } from '../utils/restoreCredential';
 
@@ -45,6 +47,8 @@ export function useSignOut(): SignOutResult {
       });
     clearUserCache();
     clearSentryUser();
+    queryClient.clear();
+    storage.remove('REACT_QUERY_CACHE_v2');
     reset();
   }, [pushToken, setPushToken, reset]);
 

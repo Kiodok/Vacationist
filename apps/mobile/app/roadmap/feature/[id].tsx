@@ -16,6 +16,9 @@ import { dayjs } from '@vacationist/utils';
 import { Button, ThemedIcon, useThemeColors, useResolvedTheme } from '@vacationist/ui';
 import { ROADMAP_STATUS } from '@vacationist/types';
 import type { RoadmapStatus, SupportedLocale } from '@vacationist/types';
+import { RoadmapRateLimitError } from '@vacationist/api';
+import { getQueryDisplayState } from '../../../src/hooks/useOfflineAwareQuery';
+import { savePostAuthRedirect } from '../../../src/features/roadmap/utils/postAuthRedirect';
 import { useAuthStore } from '../../../src/stores/authStore';
 import { useToastStore } from '../../../src/stores/toastStore';
 import { shareText } from '../../../src/utils/share';
@@ -31,6 +34,7 @@ import {
   buildRoadmapFeatureUrl,
   buildRoadmapShareText,
   isValidUuid,
+  normalizeTargetVersion,
 } from '../../../src/features/roadmap/utils/roadmapHelpers';
 import { RoadmapStatusBadge } from '../../../src/features/roadmap/components/RoadmapStatusBadge';
 import { RoadmapFeatureFormSheet } from '../../../src/features/roadmap/components/RoadmapFeatureFormSheet';
@@ -38,10 +42,10 @@ import { RoadmapNativeFallback } from '../../../src/features/roadmap/components/
 
 export default function RoadmapFeatureDetailScreen() {
   const params = useLocalSearchParams<{ id?: string }>();
-  const featureId = typeof params.id === 'string' ? params.id : '';
+  const featureId = typeof params.id === 'string' ? params.id.trim() : '';
 
   if (Platform.OS !== 'web') {
-    return <RoadmapNativeFallback path={featureId ? `/feature/${featureId}` : ''} />;
+    return <RoadmapNativeFallback path={isValidUuid(featureId) ? `/feature/${featureId}` : ''} />;
   }
   return <RoadmapFeatureDetailWeb featureId={featureId} />;
 }
@@ -52,10 +56,12 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
   const isColorful = useResolvedTheme() === 'colorful';
   const router = useRouter();
   const hasSession = useAuthStore((s) => s.hasSession);
+  const isAuthLoading = useAuthStore((s) => s.isLoading);
   const addToast = useToastStore((s) => s.addToast);
 
   const valid = isValidUuid(featureId);
   const featureQuery = useRoadmapFeature(featureId);
+  const featureUx = getQueryDisplayState(featureQuery);
   const isAdminQuery = useIsRoadmapAdmin();
   const isAdmin = Boolean(isAdminQuery.data);
 
@@ -74,12 +80,8 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
   }
 
   function handleSignIn() {
-    if (Platform.OS === 'web' && typeof sessionStorage !== 'undefined') {
-      try {
-        sessionStorage.setItem('postAuthRedirect', `/roadmap/feature/${featureId}`);
-      } catch {
-        // ignore storage restrictions
-      }
+    if (Platform.OS === 'web') {
+      savePostAuthRedirect(valid ? `/roadmap/feature/${featureId}` : '/roadmap');
     }
     router.push('/(auth)/login' as never);
   }
@@ -106,8 +108,12 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
     if (!feature) return;
     try {
       await toggleUpvote.mutateAsync(feature.id);
-    } catch {
-      addToast('error', t('board.loadError'));
+    } catch (err) {
+      if (err instanceof RoadmapRateLimitError) {
+        addToast('error', t('board.upvoteRateLimitError'));
+      } else {
+        addToast('error', t('board.upvoteError'));
+      }
     }
   }
 
@@ -160,7 +166,13 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
           {/* Header navigation */}
           <View className="flex-row items-center justify-between flex-wrap gap-sm">
             <Pressable
-              onPress={() => router.push('/roadmap' as never)}
+              onPress={() => {
+                if (router.canGoBack()) {
+                  router.back();
+                } else {
+                  router.replace('/roadmap' as never);
+                }
+              }}
               className="flex-row items-center gap-xs py-xs"
             >
               <ThemedIcon name="arrow-back-outline" size={20} color={tc.primary} />
@@ -208,7 +220,7 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
             </View>
           </View>
 
-          {!valid || (!featureQuery.isLoading && !featureQuery.isError && !feature) ? (
+          {!valid ? (
             <View
               className="bg-surface rounded-lg p-xl items-center gap-md"
               style={{
@@ -229,14 +241,38 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
                 onPress={() => router.replace('/roadmap' as never)}
               />
             </View>
-          ) : featureQuery.isLoading ? (
+          ) : featureUx.showSkeleton || isAuthLoading ? (
             <View className="py-3xl items-center">
               <ActivityIndicator size="large" color={tc.primary} />
             </View>
-          ) : featureQuery.isError || !feature ? (
+          ) : featureUx.showOfflineEmpty ? (
             <View
               className="bg-surface rounded-lg p-xl items-center gap-md"
-              style={{ borderColor: tc.border, borderWidth: 1 }}
+              style={{
+                borderColor: tc.border,
+                borderWidth: isColorful ? 1.5 : 1,
+                ...(isColorful ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : {}),
+              }}
+            >
+              <Text className="text-body text-text-secondary text-center">
+                {t('board.offlineError')}
+              </Text>
+              <Button
+                label={t('board.retry')}
+                variant="secondary"
+                onPress={() => {
+                  void featureQuery.refetch();
+                }}
+              />
+            </View>
+          ) : featureUx.showError ? (
+            <View
+              className="bg-surface rounded-lg p-xl items-center gap-md"
+              style={{
+                borderColor: tc.border,
+                borderWidth: isColorful ? 1.5 : 1,
+                ...(isColorful ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : {}),
+              }}
             >
               <Text className="text-body text-text-secondary text-center">
                 {t('board.loadError')}
@@ -247,6 +283,27 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
                 onPress={() => {
                   void featureQuery.refetch();
                 }}
+              />
+            </View>
+          ) : !feature ? (
+            <View
+              className="bg-surface rounded-lg p-xl items-center gap-md"
+              style={{
+                borderColor: tc.border,
+                borderWidth: isColorful ? 1.5 : 1,
+                ...(isColorful ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : {}),
+              }}
+            >
+              <ThemedIcon name="compass-outline" size={40} color={tc.textMuted} />
+              <Text className="text-heading-lg text-text-primary text-center">
+                {t('detail.notFoundTitle')}
+              </Text>
+              <Text className="text-body text-text-secondary text-center">
+                {t('detail.notFoundBody')}
+              </Text>
+              <Button
+                label={t('detail.viewAll')}
+                onPress={() => router.replace('/roadmap' as never)}
               />
             </View>
           ) : (
@@ -261,7 +318,7 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
               >
                 <View className="flex-row items-center flex-wrap gap-sm">
                   <RoadmapStatusBadge status={feature.status} />
-                  {feature.target_version && (
+                  {normalizeTargetVersion(feature.target_version) && (
                     <View
                       className="px-sm py-[3px] rounded-full"
                       style={{
@@ -271,7 +328,7 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
                       }}
                     >
                       <Text className="text-caption font-semibold" style={{ color: tc.primary }}>
-                        {t('card.targetVersion', { version: feature.target_version })}
+                        {t('card.targetVersion', { version: normalizeTargetVersion(feature.target_version) })}
                       </Text>
                     </View>
                   )}
@@ -290,7 +347,7 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
 
                 <Text className="text-caption text-text-muted">
                   {t('detail.updatedLabel', {
-                    date: dayjs(feature.updated_at).format('YYYY-MM-DD'),
+                    date: dayjs(feature.updated_at).format(currentLocale === 'de' ? 'DD.MM.YYYY' : 'MMM D, YYYY'),
                   })}
                 </Text>
 
@@ -299,7 +356,7 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
                     onPress={() => {
                       void handleUpvote();
                     }}
-                    disabled={isMutationBusy(toggleUpvote)}
+                    disabled={toggleUpvote.isFeatureUpvoting(feature.id)}
                     accessibilityRole="button"
                     className="flex-row items-center gap-xs px-md py-sm rounded-full"
                     style={{
@@ -357,11 +414,13 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
                           onPress={() => {
                             void handleStatusChange(s);
                           }}
+                          disabled={isMutationBusy(updateFeature)}
                           className="px-md py-xs rounded-full"
                           style={{
                             backgroundColor: active ? tc.primary : tc.background,
                             borderColor: active ? tc.primary : tc.border,
                             borderWidth: 1,
+                            opacity: isMutationBusy(updateFeature) ? 0.5 : 1,
                           }}
                         >
                           <Text

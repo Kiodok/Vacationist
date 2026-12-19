@@ -14,13 +14,20 @@ const ROADMAP_FROM_ADDRESS = 'Vacationist Roadmap <roadmap@vacationist.app>';
 const ADMIN_EMAIL = 'tdkiodok@gmail.com';
 const ROADMAP_FEATURE_BASE_URL = 'https://web.vacationist.app/roadmap/feature';
 
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
+const IS_DEV_PROJECT = SUPABASE_URL.includes('aejywkbkcwyanhyzhrle');
+
 const ALLOWED_ORIGINS = new Set([
   'https://web.vacationist.app',
   'https://vacationist.app',
-  'http://localhost:3000',
-  'http://localhost:3001',
-  'http://localhost:8081',
-  'http://127.0.0.1:8081',
+  ...(IS_DEV_PROJECT
+    ? [
+        'http://localhost:3000',
+        'http://localhost:3001',
+        'http://localhost:8081',
+        'http://127.0.0.1:8081',
+      ]
+    : []),
 ]);
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -45,7 +52,7 @@ function getAllowedSecretKeys(): string[] {
 const secretKeys = getAllowedSecretKeys();
 
 const supabase = createClient(
-  Deno.env.get('SUPABASE_URL')!,
+  SUPABASE_URL,
   secretKeys[0]!,
   { auth: { persistSession: false } },
 );
@@ -125,7 +132,8 @@ function buildRequesterEmail(feature: FeatureRow, featureUrl: string, locale: 'e
   subject: string;
   html: string;
 } {
-  const safeTitle = escapeHtml(feature.title);
+  const safeSubjectTitle = feature.title.replace(/[\r\n]+/g, ' ').trim();
+  const safeTitle = escapeHtml(safeSubjectTitle);
   const safeUrl = escapeHtml(featureUrl);
   const safeVersion = feature.target_version ? escapeHtml(feature.target_version) : null;
 
@@ -134,7 +142,7 @@ function buildRequesterEmail(feature: FeatureRow, featureUrl: string, locale: 'e
       ? `<p style="margin: 0 0 16px; color: #374151;"><strong>Geplant für Version:</strong> ${safeVersion}</p>`
       : '';
     return {
-      subject: `Deine Idee ist auf der Vacationist-Roadmap: ${feature.title}`,
+      subject: `Deine Idee ist auf der Vacationist-Roadmap: ${safeSubjectTitle}`,
       html: `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1f2937; max-width: 600px; margin: 0 auto; line-height: 1.6;">
           <h2 style="margin: 0 0 12px; color: #111827;">Danke für deine Idee!</h2>
@@ -163,7 +171,7 @@ function buildRequesterEmail(feature: FeatureRow, featureUrl: string, locale: 'e
     ? `<p style="margin: 0 0 16px; color: #374151;"><strong>Target version:</strong> ${safeVersion}</p>`
     : '';
   return {
-    subject: `Your idea is on the Vacationist roadmap: ${feature.title}`,
+    subject: `Your idea is on the Vacationist roadmap: ${safeSubjectTitle}`,
     html: `
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: #1f2937; max-width: 600px; margin: 0 auto; line-height: 1.6;">
         <h2 style="margin: 0 0 12px; color: #111827;">Thanks for sharing your idea!</h2>

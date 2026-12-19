@@ -202,10 +202,13 @@ async function main() {
   }
 
   if (cmd === 'add') {
-    const title = typeof flags.title === 'string' ? flags.title.trim() : '';
+    const title = typeof flags.title === 'string'
+      ? flags.title.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim()
+      : '';
     const description = typeof flags.description === 'string' ? flags.description.trim() : '';
     const status = typeof flags.status === 'string' ? flags.status.trim() : 'idea';
-    const targetVersion = typeof flags.version === 'string' && flags.version.trim() ? flags.version.trim() : null;
+    const rawVersion = typeof flags.version === 'string' ? flags.version.trim().replace(/^v/i, '').trim() : '';
+    const targetVersion = rawVersion || null;
     const sortOrder = flags.sort !== undefined ? Number.parseInt(String(flags.sort), 10) : 0;
     const notifyEmail = typeof flags['notify-email'] === 'string' ? flags['notify-email'].trim().toLowerCase() : '';
     const locale = flags.locale === 'de' ? 'de' : 'en';
@@ -230,13 +233,26 @@ async function main() {
     const featureUrl = `${ROADMAP_FEATURE_BASE_URL}/${feature.id}`;
 
     let emailResult = null;
+    let emailError = null;
     if (notifyEmail) {
-      emailResult = await invokeNotifyRequester(cfg, {
-        feature_id: feature.id,
-        requester_email: notifyEmail,
-        locale,
-        ...(requestId ? { request_id: requestId } : {}),
-      });
+      try {
+        emailResult = await invokeNotifyRequester(cfg, {
+          feature_id: feature.id,
+          requester_email: notifyEmail,
+          locale,
+          ...(requestId ? { request_id: requestId } : {}),
+        });
+      } catch (err) {
+        emailError = err instanceof Error ? err.message : String(err);
+        if (requestId) {
+          await restRequest(cfg, `roadmap_feature_requests?id=eq.${encodeURIComponent(requestId)}`, {
+            method: 'PATCH',
+            prefer: 'return=minimal',
+            body: { status: 'approved', promoted_feature_id: feature.id },
+          }).catch(() => {});
+        }
+        process.exitCode = 1;
+      }
     } else if (requestId) {
       await restRequest(cfg, `roadmap_feature_requests?id=eq.${encodeURIComponent(requestId)}`, {
         method: 'PATCH',
@@ -246,12 +262,14 @@ async function main() {
     }
 
     if (flags.json) {
-      console.log(JSON.stringify({ feature, url: featureUrl, email_result: emailResult }, null, 2));
+      console.log(JSON.stringify({ feature, url: featureUrl, email_result: emailResult, email_error: emailError }, null, 2));
       return;
     }
     console.log(`Created feature: ${feature.id}`);
     console.log(`URL: ${featureUrl}`);
-    if (notifyEmail) {
+    if (emailError) {
+      console.error(`Requester email to ${notifyEmail} (${locale}) FAILED: ${emailError}`);
+    } else if (notifyEmail) {
       console.log(`Requester email sent to ${notifyEmail} (${locale}): ${emailResult?.sent ? 'yes' : 'unknown'}`);
     }
     return;
@@ -261,7 +279,9 @@ async function main() {
     const id = positionals[1];
     if (!id) throw new Error('Usage: update <id> [fields]');
     const patch = {};
-    if (typeof flags.title === 'string') patch.title = flags.title.trim();
+    if (typeof flags.title === 'string') {
+      patch.title = flags.title.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+    }
     if (typeof flags.description === 'string') patch.description = flags.description.trim();
     if (typeof flags.status === 'string') {
       if (!VALID_STATUSES.has(flags.status)) throw new Error(`Invalid status: ${flags.status}`);
@@ -270,7 +290,7 @@ async function main() {
     if (flags['clear-version']) {
       patch.target_version = null;
     } else if (typeof flags.version === 'string') {
-      patch.target_version = flags.version.trim() || null;
+      patch.target_version = flags.version.trim().replace(/^v/i, '').trim() || null;
     }
     if (flags.sort !== undefined) {
       const n = Number.parseInt(String(flags.sort), 10);
@@ -300,7 +320,9 @@ async function main() {
       throw new Error('Usage: move <id> <idea|planned|in_progress|shipped> [--version=...]');
     }
     const patch = { status: nextStatus };
-    if (typeof flags.version === 'string') patch.target_version = flags.version.trim() || null;
+    if (typeof flags.version === 'string') {
+      patch.target_version = flags.version.trim().replace(/^v/i, '').trim() || null;
+    }
 
     const rows = await restRequest(cfg, `roadmap_features?id=eq.${encodeURIComponent(id)}`, {
       method: 'PATCH',
@@ -315,10 +337,11 @@ async function main() {
   if (cmd === 'delete') {
     const id = positionals[1];
     if (!id) throw new Error('Usage: delete <id>');
-    await restRequest(cfg, `roadmap_features?id=eq.${encodeURIComponent(id)}`, {
+    const rows = await restRequest(cfg, `roadmap_features?id=eq.${encodeURIComponent(id)}`, {
       method: 'DELETE',
-      prefer: 'return=minimal',
+      prefer: 'return=representation',
     });
+    if (!rows || !rows.length) throw new Error(`Feature not found: ${id}`);
     console.log(`Deleted feature ${id}`);
     return;
   }
@@ -347,11 +370,12 @@ async function main() {
   if (cmd === 'reject-request') {
     const requestId = positionals[1];
     if (!requestId) throw new Error('Usage: reject-request <request-id>');
-    await restRequest(cfg, `roadmap_feature_requests?id=eq.${encodeURIComponent(requestId)}`, {
+    const rows = await restRequest(cfg, `roadmap_feature_requests?id=eq.${encodeURIComponent(requestId)}`, {
       method: 'PATCH',
-      prefer: 'return=minimal',
+      prefer: 'return=representation',
       body: { status: 'rejected' },
     });
+    if (!rows || !rows.length) throw new Error(`Feature request not found: ${requestId}`);
     console.log(`Dismissed request ${requestId}`);
     return;
   }

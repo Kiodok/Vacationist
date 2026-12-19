@@ -27,6 +27,9 @@
     "emptyColumn": "Nothing here yet.",
     "emptyFilter": "No features match your filter.",
     "loadError": "Could not load the roadmap right now.",
+    "offlineError": "You appear to be offline. Reconnect and try again.",
+    "upvoteError": "Could not save your vote. Please try again.",
+    "upvoteRateLimitError": "You are voting too quickly. Please wait a moment and try again.",
     "retry": "Retry"
   },
   "card": {
@@ -38,8 +41,6 @@
     "copyLink": "Copy link",
     "linkCopied": "Link copied to clipboard",
     "shareCopied": "Share message copied to clipboard",
-    "shareMessage": "Check out this upcoming feature on the Vacationist roadmap: \"{{title}}\" {{url}}",
-    "shareMessageShipped": "Check out this feature now live in Vacationist: \"{{title}}\" {{url}}",
     "targetVersion": "Target v{{version}}",
     "targetVersionBadge": "v{{version}}"
   },
@@ -117,9 +118,14 @@
     "requestsTabPending": "Pending",
     "requestsTabAll": "All",
     "requestsEmpty": "No feature requests here.",
+    "requestsLoadError": "Could not load feature requests.",
+    "validationTargetVersion": "Target version must be 32 characters or fewer.",
+    "validationSortOrder": "Sort order must be a whole number between -10000 and 10000.",
+    "validationEmailInvalid": "Please enter a valid email address.",
     "approveAndAdd": "Approve & Add",
     "dismiss": "Dismiss",
     "deleteRequest": "Delete",
+    "deleteRequestConfirm": "Permanently delete this request?",
     "requestDismissedToast": "Request dismissed.",
     "requestDeletedToast": "Request deleted.",
     "requestStatusPending": "Pending",

@@ -76,6 +76,9 @@ export function RoadmapFeatureFormSheet({
   const [initialSnap, setInitialSnap] = useState('');
   const [titleError, setTitleError] = useState('');
   const [descriptionError, setDescriptionError] = useState('');
+  const [targetVersionError, setTargetVersionError] = useState('');
+  const [sortOrderError, setSortOrderError] = useState('');
+  const [requesterEmailError, setRequesterEmailError] = useState('');
 
   useEffect(() => {
     if (!visible) return;
@@ -98,6 +101,9 @@ export function RoadmapFeatureFormSheet({
     setSendEmail(nextSendEmail);
     setTitleError('');
     setDescriptionError('');
+    setTargetVersionError('');
+    setSortOrderError('');
+    setRequesterEmailError('');
     setInitialSnap(
       JSON.stringify([nextTitle, nextDesc, nextStatus, nextVersion, nextSort, nextReqEmail, nextReqLocale, nextSendEmail]),
     );
@@ -129,27 +135,65 @@ export function RoadmapFeatureFormSheet({
   const busy =
     isMutationBusy(createMutation) ||
     isMutationBusy(updateMutation) ||
-    isMutationBusy(notifyMutation);
+    isMutationBusy(notifyMutation) ||
+    isMutationBusy(updateReqStatus);
 
   async function handleSave() {
     setTitleError('');
     setDescriptionError('');
+    setTargetVersionError('');
+    setSortOrderError('');
+    setRequesterEmailError('');
 
-    const parsedSort = Number.parseInt(sortOrder.trim() || '0', 10);
+    const rawSort = sortOrder.trim() || '0';
+    if (!/^-?\d+$/.test(rawSort)) {
+      setSortOrderError(t('admin.validationSortOrder'));
+      return;
+    }
+    const parsedSort = Number.parseInt(rawSort, 10);
+    if (!Number.isInteger(parsedSort) || parsedSort < -10000 || parsedSort > 10000) {
+      setSortOrderError(t('admin.validationSortOrder'));
+      return;
+    }
+
+    const emailToNotify = requesterEmail.trim().toLowerCase();
+    if (!isEditing && sendEmail) {
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      if (!emailToNotify || emailToNotify.length > 254 || !emailRegex.test(emailToNotify)) {
+        setRequesterEmailError(t('admin.validationEmailInvalid'));
+        return;
+      }
+    }
+
+    const cleanedVersion = targetVersion.trim().replace(/^v/i, '').trim() || null;
     const parsed = createRoadmapFeatureSchema.safeParse({
       title: title.trim(),
       description: description.trim(),
       status,
-      target_version: targetVersion.trim() || null,
-      sort_order: Number.isFinite(parsedSort) ? parsedSort : 0,
+      target_version: cleanedVersion,
+      sort_order: parsedSort,
     });
 
     if (!parsed.success) {
+      let showedFieldError = false;
       if (parsed.error.issues.some((i) => i.path[0] === 'title')) {
         setTitleError(t('request.validationTitleRequired'));
+        showedFieldError = true;
       }
       if (parsed.error.issues.some((i) => i.path[0] === 'description')) {
         setDescriptionError(t('request.validationDescriptionRequired'));
+        showedFieldError = true;
+      }
+      if (parsed.error.issues.some((i) => i.path[0] === 'target_version')) {
+        setTargetVersionError(t('admin.validationTargetVersion'));
+        showedFieldError = true;
+      }
+      if (parsed.error.issues.some((i) => i.path[0] === 'sort_order')) {
+        setSortOrderError(t('admin.validationSortOrder'));
+        showedFieldError = true;
+      }
+      if (!showedFieldError) {
+        addToast('error', t('admin.saveError'));
       }
       return;
     }
@@ -163,7 +207,6 @@ export function RoadmapFeatureFormSheet({
       }
 
       const created = await createMutation.mutateAsync(parsed.data);
-      const emailToNotify = requesterEmail.trim().toLowerCase();
 
       if (sendEmail && emailToNotify) {
         try {
@@ -319,10 +362,14 @@ export function RoadmapFeatureFormSheet({
                       </Text>
                       <Input
                         value={targetVersion}
-                        onChangeText={setTargetVersion}
+                        onChangeText={(text) => {
+                          setTargetVersion(text);
+                          if (targetVersionError) setTargetVersionError('');
+                        }}
                         placeholder={t('admin.fieldTargetVersionPlaceholder')}
                         maxLength={ROADMAP_VERSION_MAX_LENGTH}
                         autoCapitalize="none"
+                        error={targetVersionError}
                       />
                     </View>
                     <View style={{ flex: 1 }} className="gap-xs">
@@ -331,8 +378,12 @@ export function RoadmapFeatureFormSheet({
                       </Text>
                       <Input
                         value={sortOrder}
-                        onChangeText={setSortOrder}
+                        onChangeText={(text) => {
+                          setSortOrder(text);
+                          if (sortOrderError) setSortOrderError('');
+                        }}
                         keyboardType="numeric"
+                        error={sortOrderError}
                       />
                     </View>
                   </View>
@@ -350,11 +401,18 @@ export function RoadmapFeatureFormSheet({
                           value={requesterEmail}
                           onChangeText={(text) => {
                             setRequesterEmail(text);
-                            if (text.trim() && !requesterEmail.trim()) setSendEmail(true);
+                            if (requesterEmailError) setRequesterEmailError('');
+                            if (!text.trim()) {
+                              setSendEmail(false);
+                            } else if (!requesterEmail.trim()) {
+                              setSendEmail(true);
+                            }
                           }}
                           placeholder="user@example.com"
                           keyboardType="email-address"
                           autoCapitalize="none"
+                          maxLength={254}
+                          error={requesterEmailError}
                         />
                       </View>
 
@@ -401,6 +459,7 @@ export function RoadmapFeatureFormSheet({
                           onValueChange={setSendEmail}
                           disabled={!requesterEmail.trim()}
                           trackColor={{ false: tc.border, true: tc.primary }}
+                          thumbColor={isColorful ? tc.surface : '#FFFFFF'}
                         />
                       </View>
                     </View>

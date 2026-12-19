@@ -13,6 +13,19 @@ export async function getGoogleOAuthUrl(redirectTo: string): Promise<string> {
   return data.url;
 }
 
+export async function getGoogleGuestUpgradeOAuthUrl(redirectTo: string): Promise<string> {
+  const { data, error } = await supabase.auth.linkIdentity({
+    provider: 'google',
+    options: {
+      redirectTo,
+      skipBrowserRedirect: true,
+    },
+  });
+  if (error) throw error;
+  if (!data?.url) throw new Error('No OAuth redirect URL returned');
+  return data.url;
+}
+
 export async function signInWithMagicLink(email: string, redirectTo: string, captchaToken?: string) {
   const { data, error } = await supabase.auth.signInWithOtp({
     email,

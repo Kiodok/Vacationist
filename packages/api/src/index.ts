@@ -21,6 +21,7 @@ export type { StoredSession, StoredSessionResult } from './session';
 
 export {
   getGoogleOAuthUrl,
+  getGoogleGuestUpgradeOAuthUrl,
   signInWithMagicLink,
   signInAnonymously,
   setSessionFromUrl,

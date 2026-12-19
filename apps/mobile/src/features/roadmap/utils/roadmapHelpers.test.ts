@@ -7,8 +7,11 @@ import {
   compareVersionsDesc,
   extractTargetVersions,
   getAdjacentStatus,
+  getOrCreateRoadmapVoterId,
   groupFeaturesByStatus,
   isValidUuid,
+  normalizeTargetVersion,
+  resetRoadmapVoterIdForTests,
 } from './roadmapHelpers';
 
 function makeFeature(overrides: Partial<RoadmapFeature>): RoadmapFeature {
@@ -133,6 +136,57 @@ describe('roadmapHelpers', () => {
       's-1421',
       's-null',
     ]);
+  });
+
+  it('normalizes target versions by stripping leading v and deduplicates', () => {
+    expect(normalizeTargetVersion(' v1.43.1 ')).toBe('1.43.1');
+    expect(normalizeTargetVersion('V2.0.0')).toBe('2.0.0');
+    expect(normalizeTargetVersion('   ')).toBeNull();
+    expect(normalizeTargetVersion(null)).toBeNull();
+
+    const list = [
+      makeFeature({ id: '1', target_version: '1.43.1' }),
+      makeFeature({ id: '2', target_version: 'v1.43.1' }),
+      makeFeature({ id: '3', target_version: ' 1.44.0 ' }),
+      makeFeature({ id: '4', target_version: null }),
+    ];
+    expect(extractTargetVersions(list)).toEqual(['1.43.1', '1.44.0']);
+
+    const byPrefixedVersion = groupFeaturesByStatus(list, { targetVersion: 'v1.43.1' });
+    expect(byPrefixedVersion.idea.map((f) => f.id)).toEqual(['1', '2']);
+
+    const byQuery = groupFeaturesByStatus(list, { query: 'v1.44.0' });
+    expect(byQuery.idea.map((f) => f.id)).toEqual(['3']);
+  });
+
+  it('returns a stable in-memory fallback voter ID when localStorage throws', () => {
+    const origWindow = globalThis.window;
+    const origLocal = globalThis.localStorage;
+    resetRoadmapVoterIdForTests();
+    Object.defineProperty(globalThis, 'window', { value: {}, configurable: true, writable: true });
+    Object.defineProperty(globalThis, 'localStorage', {
+      value: {
+        getItem() {
+          throw new Error('SecurityError');
+        },
+        setItem() {
+          throw new Error('SecurityError');
+        },
+      },
+      configurable: true,
+      writable: true,
+    });
+    try {
+      const first = getOrCreateRoadmapVoterId();
+      const second = getOrCreateRoadmapVoterId();
+      expect(first).not.toBeNull();
+      expect(isValidUuid(first!)).toBe(true);
+      expect(second).toBe(first);
+    } finally {
+      resetRoadmapVoterIdForTests();
+      Object.defineProperty(globalThis, 'window', { value: origWindow, configurable: true, writable: true });
+      Object.defineProperty(globalThis, 'localStorage', { value: origLocal, configurable: true, writable: true });
+    }
   });
 
   it('computes adjacent Kanban column transitions', () => {

@@ -1,6 +1,12 @@
 import { useState, useCallback } from 'react';
 import { Platform } from 'react-native';
-import { linkGuestWithGoogle, linkGuestWithApple, exchangeAppleAuthCode, linkGuestWithMagicLink } from '@vacationist/api';
+import {
+  linkGuestWithGoogle,
+  linkGuestWithApple,
+  exchangeAppleAuthCode,
+  linkGuestWithMagicLink,
+  getGoogleGuestUpgradeOAuthUrl,
+} from '@vacationist/api';
 import { tryStartGoogleSignIn, endGoogleSignIn } from '../utils/googleSignInGuard';
 import { tryStartAppleSignIn, endAppleSignIn } from '../utils/appleSignInGuard';
 import { performNativeAppleAuth, isAppleSignInCancelled, maybeSaveAppleName } from '../utils/appleAuth';
@@ -13,6 +19,25 @@ export function useGuestUpgrade() {
   const [magicLinkSent, setMagicLinkSent] = useState(false);
 
   const upgradeWithGoogle = useCallback(async (captchaToken?: string) => {
+    if (Platform.OS === 'web') {
+      if (!tryStartGoogleSignIn()) return;
+      setIsPending(true);
+      setError(null);
+      try {
+        const { makeRedirectUri } = require('expo-auth-session');
+        const redirectTo = makeRedirectUri() as string;
+        const url = await getGoogleGuestUpgradeOAuthUrl(redirectTo);
+        window.location.href = url;
+        return;
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : 'Sign-in failed');
+      } finally {
+        endGoogleSignIn();
+        setIsPending(false);
+      }
+      return;
+    }
+
     // configure() the singleton here too — this sheet is reachable without the
     // login screen (which is the only other place it's configured) ever mounting.
     const GoogleSignin = getConfiguredGoogleSignin();

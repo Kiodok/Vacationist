@@ -18,8 +18,12 @@ export interface ShareFileOptions {
 
 export async function shareText(options: ShareTextOptions): Promise<ShareResult> {
   if (Platform.OS === 'web') {
-    await Clipboard.setStringAsync(options.text);
-    return 'copied';
+    try {
+      await Clipboard.setStringAsync(options.text);
+      return 'copied';
+    } catch {
+      return 'dismissed';
+    }
   }
   try {
     const result = await Share.share({

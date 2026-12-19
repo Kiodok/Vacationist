@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Modal,
   View,
   Text,
+  TextInput,
   ScrollView,
   KeyboardAvoidingView,
   Platform,
@@ -28,6 +29,7 @@ import { useAuthStore } from '../../../stores/authStore';
 import { useToastStore } from '../../../stores/toastStore';
 import { isMutationBusy } from '../../../utils/mutationStatus';
 import { GuestUpgradeSheet } from '../../profile/components/GuestUpgradeSheet';
+import { savePostAuthRedirect } from '../utils/postAuthRedirect';
 import { useSubmitFeatureRequest } from '../hooks/useRoadmap';
 
 interface FeatureRequestSheetProps {
@@ -58,8 +60,9 @@ export function FeatureRequestSheet({ visible, onClose }: FeatureRequestSheetPro
   const [emailError, setEmailError] = useState('');
   const [upgradeSheetVisible, setUpgradeSheetVisible] = useState(false);
 
+  const prevVisibleRef = useRef(false);
   useEffect(() => {
-    if (visible) {
+    if (visible && !prevVisibleRef.current) {
       setTitle('');
       setDescription('');
       setEmail(defaultEmail);
@@ -68,7 +71,15 @@ export function FeatureRequestSheet({ visible, onClose }: FeatureRequestSheetPro
       setDescriptionError('');
       setEmailError('');
     }
+    prevVisibleRef.current = visible;
   }, [visible, defaultEmail]);
+
+  // Hydrate email asynchronously once profile loads without wiping an in-progress draft.
+  useEffect(() => {
+    if (visible && defaultEmail && !email) {
+      setEmail(defaultEmail);
+    }
+  }, [visible, defaultEmail, email]);
 
   const hasUnsavedInput =
     isRegisteredUser &&
@@ -95,12 +106,8 @@ export function FeatureRequestSheet({ visible, onClose }: FeatureRequestSheetPro
     });
 
   function handleSignInPress() {
-    if (Platform.OS === 'web' && typeof sessionStorage !== 'undefined') {
-      try {
-        sessionStorage.setItem('postAuthRedirect', '/roadmap?request=1');
-      } catch {
-        // ignore storage restrictions
-      }
+    if (Platform.OS === 'web') {
+      savePostAuthRedirect('/roadmap?request=1');
     }
     handleClose();
     router.push('/(auth)/login' as never);
@@ -160,7 +167,7 @@ export function FeatureRequestSheet({ visible, onClose }: FeatureRequestSheetPro
 
   return (
     <>
-      <Modal visible={visible} transparent animationType="slide" onRequestClose={requestClose}>
+      <Modal visible={visible && !upgradeSheetVisible} transparent animationType="slide" onRequestClose={requestClose}>
         <KeyboardAvoidingView
           behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
           className="flex-1"
@@ -308,12 +315,40 @@ export function FeatureRequestSheet({ visible, onClose }: FeatureRequestSheetPro
                         keyboardType="email-address"
                         autoCapitalize="none"
                         autoComplete="email"
+                        maxLength={254}
                         error={emailError}
                       />
                       <Text className="text-caption text-text-muted">
                         {t('request.emailHint')}
                       </Text>
                     </View>
+
+                    {Platform.OS === 'web' && (
+                      <View
+                        pointerEvents="none"
+                        accessible={false}
+                        accessibilityElementsHidden
+                        importantForAccessibility="no-hide-descendants"
+                        style={{
+                          position: 'absolute',
+                          left: -9999,
+                          width: 1,
+                          height: 1,
+                          opacity: 0,
+                          overflow: 'hidden',
+                        }}
+                      >
+                        <TextInput
+                          value={website}
+                          onChangeText={setWebsite}
+                          autoComplete="off"
+                          autoCapitalize="none"
+                          autoCorrect={false}
+                          tabIndex={-1}
+                          aria-hidden
+                        />
+                      </View>
+                    )}
 
                     <View className="flex-row gap-sm mt-xs">
                       <View style={{ flex: 1 }}>
@@ -343,6 +378,7 @@ export function FeatureRequestSheet({ visible, onClose }: FeatureRequestSheetPro
       <GuestUpgradeSheet
         visible={upgradeSheetVisible}
         onClose={() => setUpgradeSheetVisible(false)}
+        postAuthRedirect="/roadmap?request=1"
       />
     </>
   );

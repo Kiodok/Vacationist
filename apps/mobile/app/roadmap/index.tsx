@@ -6,6 +6,7 @@ import {
   Pressable,
   Platform,
   ActivityIndicator,
+  Linking,
   useWindowDimensions,
   TouchableOpacity,
 } from 'react-native';
@@ -18,6 +19,9 @@ import { Button, ThemedIcon, useThemeColors, useResolvedTheme } from '@vacationi
 import { ROADMAP_STATUS } from '@vacationist/types';
 import type { RoadmapFeature, RoadmapFeatureRequest, RoadmapStatus, SupportedLocale } from '@vacationist/types';
 import { SearchInput } from '../../src/components/SearchInput';
+import { RoadmapRateLimitError } from '@vacationist/api';
+import { getQueryDisplayState } from '../../src/hooks/useOfflineAwareQuery';
+import { savePostAuthRedirect } from '../../src/features/roadmap/utils/postAuthRedirect';
 import { useAuthStore } from '../../src/stores/authStore';
 import { useToastStore } from '../../src/stores/toastStore';
 import { shareText } from '../../src/utils/share';
@@ -57,9 +61,11 @@ function RoadmapWebScreen() {
   const { width } = useWindowDimensions();
 
   const hasSession = useAuthStore((s) => s.hasSession);
+  const isAuthLoading = useAuthStore((s) => s.isLoading);
   const addToast = useToastStore((s) => s.addToast);
 
   const featuresQuery = useRoadmapFeatures();
+  const featuresUx = getQueryDisplayState(featuresQuery);
   const isAdminQuery = useIsRoadmapAdmin();
   const isAdmin = Boolean(isAdminQuery.data);
   const requestsQuery = useRoadmapFeatureRequests(isAdmin);
@@ -101,6 +107,11 @@ function RoadmapWebScreen() {
   const currentLocale: SupportedLocale = i18n.language?.startsWith('de') ? 'de' : 'en';
   const features = featuresQuery.data ?? [];
   const versions = useMemo(() => extractTargetVersions(features), [features]);
+  useEffect(() => {
+    if (selectedVersion !== null && !versions.includes(selectedVersion)) {
+      setSelectedVersion(null);
+    }
+  }, [selectedVersion, versions]);
   const grouped = useMemo(
     () => groupFeaturesByStatus(features, { targetVersion: selectedVersion, query: searchQuery }),
     [features, selectedVersion, searchQuery],
@@ -118,12 +129,8 @@ function RoadmapWebScreen() {
   }
 
   function handleSignInPress() {
-    if (Platform.OS === 'web' && typeof sessionStorage !== 'undefined') {
-      try {
-        sessionStorage.setItem('postAuthRedirect', '/roadmap');
-      } catch {
-        // ignore storage restrictions
-      }
+    if (Platform.OS === 'web') {
+      savePostAuthRedirect('/roadmap');
     }
     router.push('/(auth)/login' as never);
   }
@@ -139,8 +146,12 @@ function RoadmapWebScreen() {
   async function handleUpvote(featureId: string) {
     try {
       await toggleUpvote.mutateAsync(featureId);
-    } catch {
-      addToast('error', t('board.loadError'));
+    } catch (err) {
+      if (err instanceof RoadmapRateLimitError) {
+        addToast('error', t('board.upvoteRateLimitError'));
+      } else {
+        addToast('error', t('board.upvoteError'));
+      }
     }
   }
 
@@ -193,6 +204,7 @@ function RoadmapWebScreen() {
             backgroundColor: tc.surface,
             borderColor: tc.border,
             borderWidth: isColorful ? 1.5 : 1,
+            ...(isColorful && Platform.OS === 'web' ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : {}),
           }}
         >
           <View className="flex-row items-center gap-xs">
@@ -227,6 +239,7 @@ function RoadmapWebScreen() {
               borderWidth: 1,
               borderStyle: 'dashed',
               minHeight: 88,
+              ...(isColorful && Platform.OS === 'web' ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : {}),
             }}
           >
             <Text className="text-body-small text-text-muted text-center">
@@ -242,7 +255,7 @@ function RoadmapWebScreen() {
                 key={feature.id}
                 feature={feature}
                 isAdmin={isAdmin}
-                isUpvoting={isMutationBusy(toggleUpvote) && toggleUpvote.variables === feature.id}
+                isUpvoting={toggleUpvote.isFeatureUpvoting(feature.id)}
                 onPress={() => router.push(`/roadmap/feature/${feature.id}` as never)}
                 onUpvote={() => {
                   void handleUpvote(feature.id);
@@ -300,7 +313,13 @@ function RoadmapWebScreen() {
           <View className="flex-row items-center justify-between flex-wrap gap-sm">
             <View className="flex-row items-center gap-sm">
               <Pressable
-                onPress={() => router.push((hasSession ? '/' : '/roadmap') as never)}
+                onPress={() => {
+                  if (hasSession) {
+                    router.push('/' as never);
+                  } else {
+                    void Linking.openURL('https://vacationist.app');
+                  }
+                }}
                 className="flex-row items-center gap-xs"
               >
                 <ThemedIcon name="color-wand-outline" size={24} color={tc.primary} />
@@ -500,6 +519,7 @@ function RoadmapWebScreen() {
                 backgroundColor: tc.surface,
                 borderColor: tc.danger,
                 borderWidth: isColorful ? 2 : 1,
+                ...(isColorful && Platform.OS === 'web' ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : {}),
               }}
             >
               <View className="flex-1 gap-[2px]" style={{ minWidth: 220 }}>
@@ -543,14 +563,40 @@ function RoadmapWebScreen() {
           )}
 
           {/* Kanban Board */}
-          {featuresQuery.isLoading ? (
+          {featuresUx.showSkeleton || isAuthLoading ? (
             <View className="py-3xl items-center justify-center">
               <ActivityIndicator size="large" color={tc.primary} />
             </View>
-          ) : featuresQuery.isError ? (
+          ) : featuresUx.showOfflineEmpty ? (
             <View
               className="rounded-md p-xl items-center gap-sm"
-              style={{ backgroundColor: tc.surface, borderColor: tc.border, borderWidth: 1 }}
+              style={{
+                backgroundColor: tc.surface,
+                borderColor: tc.border,
+                borderWidth: isColorful ? 1.5 : 1,
+                ...(isColorful && Platform.OS === 'web' ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : {}),
+              }}
+            >
+              <Text className="text-body text-text-secondary text-center">
+                {t('board.offlineError')}
+              </Text>
+              <Button
+                label={t('board.retry')}
+                variant="secondary"
+                onPress={() => {
+                  void featuresQuery.refetch();
+                }}
+              />
+            </View>
+          ) : featuresUx.showError ? (
+            <View
+              className="rounded-md p-xl items-center gap-sm"
+              style={{
+                backgroundColor: tc.surface,
+                borderColor: tc.border,
+                borderWidth: isColorful ? 1.5 : 1,
+                ...(isColorful && Platform.OS === 'web' ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : {}),
+              }}
             >
               <Text className="text-body text-text-secondary text-center">
                 {t('board.loadError')}

@@ -51,6 +51,7 @@ import { captureInstallReferrerOnce } from '../src/features/attribution/utils/in
 import { captureWebAttributionOnce } from '../src/features/consent/utils/webAttribution';
 import { extractInviteToken } from '../src/features/auth/utils/extractInviteToken';
 import { resolveAuthedJoinRedirect } from '../src/features/auth/utils/resolveAuthedJoinRedirect';
+import { consumePostAuthRedirect } from '../src/features/roadmap/utils/postAuthRedirect';
 import { incrementAppOpenCount } from '../src/utils/appOpenCounter';
 
 // Module-level, not a component effect — must run before AuthGate's redirect effect can send
@@ -266,30 +267,34 @@ function AuthGate() {
 
     if (!hasSession && !inAuth) {
       router.replace('/(auth)/login');
-    } else if (hasSession && inAuth) {
-      // An authenticated user landing on the join screen must not lose the
-      // invite token to the generic (tabs) redirect — hand it to join-confirm.
-      // See resolveAuthedJoinRedirect for why this never gates on
-      // handledInviteTokenRef.
-      const redirect = resolveAuthedJoinRedirect(segments, globalParams.token);
-      if (redirect.pathname === '/trip/join-confirm') {
-        handledInviteTokenRef.current = redirect.params.token;
-        router.replace(redirect as never);
-        return;
-      }
-      if (Platform.OS === 'web' && typeof sessionStorage !== 'undefined') {
-        try {
-          const postAuthRedirect = sessionStorage.getItem('postAuthRedirect');
-          if (postAuthRedirect && postAuthRedirect.startsWith('/roadmap')) {
-            sessionStorage.removeItem('postAuthRedirect');
-            router.replace(postAuthRedirect as never);
+    } else if (hasSession) {
+      if (inAuth) {
+        // An authenticated user landing on the join screen must not lose the
+        // invite token to the generic (tabs) redirect — hand it to join-confirm.
+        // See resolveAuthedJoinRedirect for why this never gates on
+        // handledInviteTokenRef.
+        const redirect = resolveAuthedJoinRedirect(segments, globalParams.token);
+        if (redirect.pathname === '/trip/join-confirm') {
+          handledInviteTokenRef.current = redirect.params.token;
+          router.replace(redirect as never);
+          return;
+        }
+        if (Platform.OS === 'web') {
+          const postAuth = consumePostAuthRedirect();
+          if (postAuth) {
+            router.replace(postAuth as never);
             return;
           }
-        } catch {
-          // ignore storage restrictions
+        }
+        router.replace(redirect as never);
+      } else if (Platform.OS === 'web') {
+        // Web OAuth / Magic Link returns to `/` (segments[0] === '(tabs)'), not
+        // `/(auth)`, so consume any pending roadmap return target here as well.
+        const postAuth = consumePostAuthRedirect();
+        if (postAuth) {
+          router.replace(postAuth as never);
         }
       }
-      router.replace(redirect as never);
     }
   }, [hasSession, isLoading, offlineReauthRequired, segments, globalParams.token, router]);
 

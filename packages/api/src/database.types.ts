@@ -1693,6 +1693,7 @@ export type Database = {
           created_at: string
           feature_id: string
           id: string
+          ip_hash: string | null
           voter_key: string
         }
         ComputedFields: never
@@ -1700,12 +1701,14 @@ export type Database = {
           created_at?: string
           feature_id: string
           id?: string
+          ip_hash?: string | null
           voter_key: string
         }
         Update: {
           created_at?: string
           feature_id?: string
           id?: string
+          ip_hash?: string | null
           voter_key?: string
         }
         Relationships: [
@@ -3146,6 +3149,23 @@ export type Database = {
         }
         Returns: string
       }
+      create_roadmap_feature_request_atomic: {
+        Args: {
+          p_description: string
+          p_global_email_cap?: number
+          p_locale: string
+          p_requester_email: string
+          p_title: string
+          p_user_id: string
+          p_user_limit?: number
+          p_visitor_hash: string
+        }
+        Returns: {
+          error_code: string
+          request_id: string
+          should_send_email: boolean
+        }[]
+      }
       create_trip_message: {
         Args: { p_text: string; p_trip_id: string }
         Returns: {
@@ -3546,6 +3566,18 @@ export type Database = {
       }
       toggle_roadmap_upvote: {
         Args: { p_client_voter_id?: string; p_feature_id: string }
+        Returns: {
+          upvote_count: number
+          upvoted: boolean
+        }[]
+      }
+      toggle_roadmap_upvote_v2: {
+        Args: {
+          p_feature_id: string
+          p_ip_hash?: string
+          p_is_authenticated?: boolean
+          p_voter_key: string
+        }
         Returns: {
           upvote_count: number
           upvoted: boolean

@@ -90,6 +90,11 @@ export function QueryProvider({ children }: Props) {
             if (typeof key === 'string' && EXCLUDED_QUERY_KEYS.includes(key)) {
               return false;
             }
+            // Private roadmap admin inbox contains requester emails; never persist
+            // admin status or request rows into localStorage/MMKV.
+            if (key === 'roadmap' && (query.queryKey[1] === 'requests' || query.queryKey[1] === 'is-admin')) {
+              return false;
+            }
             // `data !== undefined`, not just `status === 'success'`: a query that errors on its
             // MOST RECENT refetch still holds its last-successful data (TanStack never clears it on
             // an error transition) — but the old `status === 'success'`-only check dropped that good

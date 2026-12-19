@@ -28,17 +28,37 @@ function generateUuidV4(): string {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 }
 
+let sessionFallbackVoterId: string | null = null;
+
+/** Test helper to clear the in-memory fallback voter UUID. */
+export function resetRoadmapVoterIdForTests(): void {
+  sessionFallbackVoterId = null;
+}
+
 /**
  * Returns a persistent anonymous UUID stored in browser localStorage for
- * signed-out upvoting. Returns null during SSR (when localStorage is undefined).
+ * signed-out upvoting. Falls back to a stable in-memory UUID when storage is
+ * unavailable/blocked so renders never trigger an infinite refetch loop.
+ * Returns null during SSR (when window is undefined).
  */
 export function getOrCreateRoadmapVoterId(): string | null {
   if (typeof window === 'undefined') return null;
   const existing = safeLocalStorageGet(ROADMAP_VOTER_STORAGE_KEY);
-  if (existing && isValidUuid(existing)) return existing.toLowerCase();
+  if (existing && isValidUuid(existing)) {
+    const normalized = existing.toLowerCase();
+    sessionFallbackVoterId = normalized;
+    return normalized;
+  }
+  if (sessionFallbackVoterId) return sessionFallbackVoterId;
   const created = generateUuidV4().toLowerCase();
+  sessionFallbackVoterId = created;
   safeLocalStorageSet(ROADMAP_VOTER_STORAGE_KEY, created);
   return created;
+}
+
+export function normalizeTargetVersion(version?: string | null): string | null {
+  const cleaned = version?.trim().replace(/^v/i, '').trim() ?? '';
+  return cleaned.length > 0 ? cleaned : null;
 }
 
 export function buildRoadmapFeatureUrl(featureId: string): string {
@@ -102,8 +122,8 @@ function compareNullableVersions(
   b: string | null,
   direction: 'asc' | 'desc',
 ): number {
-  const av = a?.trim() || '';
-  const bv = b?.trim() || '';
+  const av = normalizeTargetVersion(a) ?? '';
+  const bv = normalizeTargetVersion(b) ?? '';
   if (av && !bv) return -1;
   if (!av && bv) return 1;
   if (!av && !bv) return 0;
@@ -113,7 +133,7 @@ function compareNullableVersions(
 export function extractTargetVersions(features: Pick<RoadmapFeature, 'target_version'>[]): string[] {
   const seen = new Set<string>();
   for (const f of features) {
-    const v = f.target_version?.trim();
+    const v = normalizeTargetVersion(f.target_version);
     if (v) seen.add(v);
   }
   return Array.from(seen).sort(compareVersionsAsc);
@@ -129,13 +149,15 @@ export function groupFeaturesByStatus(
     in_progress: [],
     shipped: [],
   };
-  const versionFilter = filter?.targetVersion?.trim() || null;
+  const versionFilter = normalizeTargetVersion(filter?.targetVersion);
   const q = filter?.query?.trim().toLowerCase() || '';
 
   for (const f of features) {
-    if (versionFilter && f.target_version?.trim() !== versionFilter) continue;
+    const normVer = normalizeTargetVersion(f.target_version);
+    if (versionFilter && normVer !== versionFilter) continue;
     if (q) {
-      const hay = `${f.title} ${f.description} ${f.target_version ?? ''}`.toLowerCase();
+      const versionTokens = normVer ? `${normVer} v${normVer}` : '';
+      const hay = `${f.title} ${f.description} ${versionTokens}`.toLowerCase();
       if (!hay.includes(q)) continue;
     }
     const bucket = grouped[f.status];

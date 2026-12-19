@@ -9,10 +9,13 @@ interface RoadmapNativeFallbackProps {
   path?: string;
 }
 
+const SAFE_FEATURE_PATH_REGEX = /^\/feature\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 export function RoadmapNativeFallback({ path = '' }: RoadmapNativeFallbackProps) {
   const { t } = useTranslation('roadmap');
   const tc = useThemeColors();
   const router = useRouter();
+  const safePath = SAFE_FEATURE_PATH_REGEX.test(path) ? path : '';
 
   return (
     <SafeAreaView className="flex-1 bg-background items-center justify-center px-lg">
@@ -28,7 +31,7 @@ export function RoadmapNativeFallback({ path = '' }: RoadmapNativeFallbackProps)
           <Button
             label={t('nativeFallback.openBrowser')}
             onPress={() => {
-              void Linking.openURL(`${ROADMAP_BASE_URL}${path}`);
+              void Linking.openURL(`${ROADMAP_BASE_URL}${safePath}`);
             }}
           />
           <Button

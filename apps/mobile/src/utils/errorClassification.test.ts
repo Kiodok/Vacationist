@@ -48,6 +48,16 @@ describe('isExpectedMutationError', () => {
     ).toBe(false);
   });
 
+  it('treats roadmap rate-limit and auth-required errors as expected', () => {
+    const rateLimit = new Error('rate_limited');
+    rateLimit.name = 'RoadmapRateLimitError';
+    expect(isExpectedMutationError(rateLimit)).toBe(true);
+
+    const authRequired = new Error('auth_required');
+    authRequired.name = 'RoadmapAuthRequiredError';
+    expect(isExpectedMutationError(authRequired)).toBe(true);
+  });
+
   it('handles null / primitive / empty inputs', () => {
     expect(isExpectedMutationError(null)).toBe(false);
     expect(isExpectedMutationError(undefined)).toBe(false);

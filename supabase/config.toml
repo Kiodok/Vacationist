@@ -167,6 +167,9 @@ verify_jwt = false
 [functions.notify-roadmap-requester]
 verify_jwt = false
 
+[functions.toggle-roadmap-upvote]
+verify_jwt = false
+
 [edge_runtime]
 enabled = true
 policy = "per_worker"

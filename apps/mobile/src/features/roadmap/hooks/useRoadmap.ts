@@ -1,3 +1,4 @@
+import { useCallback, useMemo, useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   createRoadmapFeature,
@@ -34,29 +35,35 @@ export const roadmapKeys = {
 };
 
 function useRoadmapVoter() {
+  const isAuthLoading = useAuthStore((s) => s.isLoading);
+  const hasSession = useAuthStore((s) => s.hasSession);
   const user = useAuthStore((s) => s.user);
-  const clientVoterId = user ? null : getOrCreateRoadmapVoterId();
+  const clientVoterId = useMemo(
+    () => (!isAuthLoading && !hasSession && !user ? getOrCreateRoadmapVoterId() : null),
+    [isAuthLoading, hasSession, user],
+  );
   const voterKey = user ? `u:${user.id}` : clientVoterId ? `v:${clientVoterId}` : 'anon';
-  return { clientVoterId, voterKey, user };
+  return { clientVoterId, voterKey, user, isAuthLoading };
 }
 
 export function useRoadmapFeatures() {
-  const { clientVoterId, voterKey } = useRoadmapVoter();
+  const { clientVoterId, voterKey, isAuthLoading } = useRoadmapVoter();
   return useQuery({
     queryKey: roadmapKeys.list(voterKey),
     queryFn: () => getRoadmapFeatures(clientVoterId),
+    enabled: !isAuthLoading,
     staleTime: 30_000,
     networkMode: 'online',
   });
 }
 
 export function useRoadmapFeature(featureId: string) {
-  const { clientVoterId, voterKey } = useRoadmapVoter();
+  const { clientVoterId, voterKey, isAuthLoading } = useRoadmapVoter();
   const valid = isValidUuid(featureId);
   return useQuery({
     queryKey: roadmapKeys.detail(featureId, voterKey),
     queryFn: () => getRoadmapFeature(featureId, clientVoterId),
-    enabled: valid,
+    enabled: valid && !isAuthLoading,
     staleTime: 30_000,
     networkMode: 'online',
   });
@@ -86,14 +93,35 @@ export function useRoadmapFeatureRequests(enabled: boolean) {
   });
 }
 
+interface UpvoteRollbackContext {
+  listKey: ReturnType<typeof roadmapKeys.list>;
+  detailKey: ReturnType<typeof roadmapKeys.detail>;
+  prevUpvoted: boolean | null;
+  prevCount: number | null;
+}
+
 export function useToggleRoadmapUpvote() {
   const queryClient = useQueryClient();
   const { clientVoterId, voterKey } = useRoadmapVoter();
+  const [pendingCounts, setPendingCounts] = useState<Record<string, number>>({});
 
-  return useMutation({
+  const bumpPending = useCallback((featureId: string, delta: 1 | -1) => {
+    setPendingCounts((prev) => {
+      const next = Math.max(0, (prev[featureId] ?? 0) + delta);
+      if (next === 0) {
+        const { [featureId]: _removed, ...rest } = prev;
+        return rest;
+      }
+      return { ...prev, [featureId]: next };
+    });
+  }, []);
+
+  const mutation = useMutation({
     mutationFn: (featureId: string) => toggleRoadmapUpvote(featureId, clientVoterId),
-    networkMode: 'online',
-    onMutate: async (featureId: string) => {
+    networkMode: 'always',
+    retry: false,
+    onMutate: async (featureId: string): Promise<UpvoteRollbackContext> => {
+      bumpPending(featureId, 1);
       const listKey = roadmapKeys.list(voterKey);
       const detailKey = roadmapKeys.detail(featureId, voterKey);
       await Promise.all([
@@ -101,8 +129,14 @@ export function useToggleRoadmapUpvote() {
         queryClient.cancelQueries({ queryKey: detailKey }),
       ]);
 
-      const previousList = queryClient.getQueryData<RoadmapFeature[]>(listKey);
-      const previousDetail = queryClient.getQueryData<RoadmapFeature | null>(detailKey);
+      const currentList = queryClient.getQueryData<RoadmapFeature[]>(listKey);
+      const currentDetail = queryClient.getQueryData<RoadmapFeature | null>(detailKey);
+      const existing =
+        currentList?.find((f) => f.id === featureId) ??
+        (currentDetail && currentDetail.id === featureId ? currentDetail : null);
+
+      const prevUpvoted = existing ? existing.has_upvoted : null;
+      const prevCount = existing ? existing.upvote_count : null;
 
       const patchFeature = (f: RoadmapFeature): RoadmapFeature => {
         if (f.id !== featureId) return f;
@@ -114,23 +148,36 @@ export function useToggleRoadmapUpvote() {
         };
       };
 
-      if (previousList) {
-        queryClient.setQueryData<RoadmapFeature[]>(listKey, previousList.map(patchFeature));
+      if (currentList) {
+        queryClient.setQueryData<RoadmapFeature[]>(listKey, currentList.map(patchFeature));
       }
-      if (previousDetail) {
-        queryClient.setQueryData<RoadmapFeature>(detailKey, patchFeature(previousDetail));
+      if (currentDetail) {
+        queryClient.setQueryData<RoadmapFeature>(detailKey, patchFeature(currentDetail));
       }
 
-      return { previousList, previousDetail, listKey, detailKey };
+      return { listKey, detailKey, prevUpvoted, prevCount };
     },
-    onError: (_err, _featureId, context) => {
+    onError: (_err, featureId, context) => {
       if (!context) return;
-      if (context.previousList !== undefined) {
-        queryClient.setQueryData(context.listKey, context.previousList);
-      }
-      if (context.previousDetail !== undefined) {
-        queryClient.setQueryData(context.detailKey, context.previousDetail);
-      }
+      const rollback = (f: RoadmapFeature): RoadmapFeature => {
+        if (f.id !== featureId) return f;
+        if (context.prevUpvoted !== null && context.prevCount !== null) {
+          return { ...f, has_upvoted: context.prevUpvoted, upvote_count: context.prevCount };
+        }
+        const revertedUpvoted = !f.has_upvoted;
+        return {
+          ...f,
+          has_upvoted: revertedUpvoted,
+          upvote_count: Math.max(0, f.upvote_count + (revertedUpvoted ? 1 : -1)),
+        };
+      };
+
+      queryClient.setQueryData<RoadmapFeature[]>(context.listKey, (old) =>
+        old ? old.map(rollback) : old,
+      );
+      queryClient.setQueryData<RoadmapFeature | null>(context.detailKey, (old) =>
+        old ? rollback(old) : old,
+      );
     },
     onSuccess: (result, featureId) => {
       const listKey = roadmapKeys.list(voterKey);
@@ -148,13 +195,24 @@ export function useToggleRoadmapUpvote() {
         old ? applyServer(old) : old,
       );
     },
+    onSettled: (_data, _err, featureId) => {
+      bumpPending(featureId, -1);
+    },
   });
+
+  const isFeatureUpvoting = useCallback(
+    (featureId: string) => Boolean(pendingCounts[featureId]),
+    [pendingCounts],
+  );
+
+  return { ...mutation, isFeatureUpvoting };
 }
 
 export function useSubmitFeatureRequest() {
   return useMutation({
     mutationFn: (input: SubmitFeatureRequestInput) => submitFeatureRequest(input),
-    networkMode: 'online',
+    networkMode: 'always',
+    retry: false,
   });
 }
 
@@ -162,7 +220,8 @@ export function useCreateRoadmapFeature() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateRoadmapFeatureInput) => createRoadmapFeature(input),
-    networkMode: 'online',
+    networkMode: 'always',
+    retry: false,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: roadmapKeys.all });
     },
@@ -174,7 +233,8 @@ export function useUpdateRoadmapFeature() {
   return useMutation({
     mutationFn: ({ id, input }: { id: string; input: UpdateRoadmapFeatureInput }) =>
       updateRoadmapFeature(id, input),
-    networkMode: 'online',
+    networkMode: 'always',
+    retry: false,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: roadmapKeys.all });
     },
@@ -185,7 +245,8 @@ export function useDeleteRoadmapFeature() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteRoadmapFeature(id),
-    networkMode: 'online',
+    networkMode: 'always',
+    retry: false,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: roadmapKeys.all });
     },
@@ -204,7 +265,8 @@ export function useUpdateRoadmapFeatureRequestStatus() {
       status: RoadmapRequestStatus;
       promotedFeatureId?: string | null;
     }) => updateRoadmapFeatureRequestStatus(id, status, promotedFeatureId),
-    networkMode: 'online',
+    networkMode: 'always',
+    retry: false,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: roadmapKeys.all });
     },
@@ -215,7 +277,8 @@ export function useDeleteRoadmapFeatureRequest() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: string) => deleteRoadmapFeatureRequest(id),
-    networkMode: 'online',
+    networkMode: 'always',
+    retry: false,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: roadmapKeys.all });
     },
@@ -231,7 +294,8 @@ export function useNotifyRoadmapRequester() {
       locale: SupportedLocale;
       request_id?: string | null;
     }) => notifyRoadmapRequester(input),
-    networkMode: 'online',
+    networkMode: 'always',
+    retry: false,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: roadmapKeys.all });
     },

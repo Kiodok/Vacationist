@@ -59,6 +59,13 @@ function looksLikePostgresError(e: MaybePgError): boolean {
 export function isExpectedMutationError(error: unknown): boolean {
   if (!error || typeof error !== 'object') return false;
 
+  if (
+    error instanceof Error &&
+    (error.name === 'RoadmapRateLimitError' || error.name === 'RoadmapAuthRequiredError')
+  ) {
+    return true;
+  }
+
   const e = error as MaybePgError;
   const { code, message } = e;
 

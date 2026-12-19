@@ -31,7 +31,7 @@ export function RoadmapStatusBadge({ status }: RoadmapStatusBadgeProps) {
     shipped: {
       bg: isColorful ? tc.surface : tc.background,
       border: isColorful ? '#00A864' : tc.success,
-      text: isColorful ? '#00A864' : tc.success,
+      text: tc.success,
     },
   }[status];
 

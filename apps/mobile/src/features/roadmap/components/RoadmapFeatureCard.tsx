@@ -2,7 +2,7 @@ import { View, Text, Pressable, TouchableOpacity, Platform } from 'react-native'
 import { useTranslation } from 'react-i18next';
 import { ThemedIcon, useThemeColors, useResolvedTheme } from '@vacationist/ui';
 import type { RoadmapFeature, RoadmapStatus } from '@vacationist/types';
-import { getAdjacentStatus } from '../utils/roadmapHelpers';
+import { getAdjacentStatus, normalizeTargetVersion } from '../utils/roadmapHelpers';
 
 interface RoadmapFeatureCardProps {
   feature: RoadmapFeature;
@@ -33,6 +33,7 @@ export function RoadmapFeatureCard({
 
   const prevStatus = getAdjacentStatus(feature.status, 'prev');
   const nextStatus = getAdjacentStatus(feature.status, 'next');
+  const normalizedVersion = normalizeTargetVersion(feature.target_version);
   const upvoteColor = feature.has_upvoted
     ? (isColorful ? tc.surface : '#FFFFFF')
     : tc.textPrimary;
@@ -41,23 +42,23 @@ export function RoadmapFeatureCard({
     <View
       className="bg-surface rounded-md p-md border"
       style={{
-        borderColor: isColorful ? tc.border : tc.border,
+        borderColor: tc.border,
         borderWidth: isColorful ? 1.5 : 1,
         ...(isColorful && Platform.OS === 'web'
           ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' }
           : {}),
       }}
     >
-      <Pressable
-        onPress={onPress}
-        accessibilityRole="link"
-        className="gap-xs"
-        style={({ pressed }) => (pressed ? { opacity: 0.8 } : undefined)}
-      >
-        <View className="flex-row items-center justify-between gap-xs">
-          {feature.target_version ? (
+      <View className="flex-row items-start justify-between gap-xs">
+        <Pressable
+          onPress={onPress}
+          accessibilityRole="link"
+          className="flex-1 gap-xs"
+          style={({ pressed }) => (pressed ? { opacity: 0.8 } : undefined)}
+        >
+          {normalizedVersion && (
             <View
-              className="px-sm py-[2px] rounded-full"
+              className="px-sm py-[2px] rounded-full self-start"
               style={{
                 backgroundColor: isColorful ? tc.surfaceElevated : tc.background,
                 borderColor: tc.primary,
@@ -65,30 +66,33 @@ export function RoadmapFeatureCard({
               }}
             >
               <Text className="text-caption font-semibold" style={{ color: tc.primary }}>
-                {t('card.targetVersionBadge', { version: feature.target_version })}
+                {t('card.targetVersionBadge', { version: normalizedVersion })}
               </Text>
             </View>
-          ) : (
-            <View />
           )}
-          <Pressable
-            onPress={(e) => {
-              e.stopPropagation?.();
-              onShare();
-            }}
-            hitSlop={8}
-            accessibilityRole="button"
-            accessibilityLabel={t('card.share')}
-            className="p-[4px] rounded-full"
-            style={({ pressed }) => (pressed ? { opacity: 0.65 } : undefined)}
-          >
-            <ThemedIcon name="share-outline" size={16} color={tc.textSecondary} />
-          </Pressable>
-        </View>
+          <Text className="text-body font-bold text-text-primary" numberOfLines={2}>
+            {feature.title}
+          </Text>
+        </Pressable>
 
-        <Text className="text-body font-bold text-text-primary" numberOfLines={2}>
-          {feature.title}
-        </Text>
+        <Pressable
+          onPress={onShare}
+          hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={t('card.share')}
+          className="p-[4px] rounded-full"
+          style={({ pressed }) => (pressed ? { opacity: 0.65 } : undefined)}
+        >
+          <ThemedIcon name="share-outline" size={16} color={tc.textSecondary} />
+        </Pressable>
+      </View>
+
+      <Pressable
+        onPress={onPress}
+        accessibilityRole="link"
+        className="mt-xs"
+        style={({ pressed }) => (pressed ? { opacity: 0.8 } : undefined)}
+      >
         <Text className="text-body-small text-text-secondary" numberOfLines={3}>
           {feature.description}
         </Text>

@@ -40,6 +40,15 @@ interface RawRoadmapFeatureRow {
   has_upvoted?: boolean;
 }
 
+function sanitizeSingleLine(value: string): string {
+  return value.replace(/[\r\n]+/g, ' ').replace(/\s+/g, ' ').trim();
+}
+
+function normalizeTargetVersion(value?: string | null): string | null {
+  const cleaned = value?.trim().replace(/^v/i, '').trim() ?? '';
+  return cleaned.length > 0 ? cleaned : null;
+}
+
 function mapFeature(row: RawRoadmapFeatureRow): RoadmapFeature {
   return {
     id: row.id,
@@ -77,7 +86,7 @@ export async function getRoadmapFeature(
   clientVoterId?: string | null,
 ): Promise<RoadmapFeature | null> {
   const { data, error } = await supabase.rpc('get_roadmap_feature', {
-    p_feature_id: featureId,
+    p_feature_id: featureId.trim(),
     p_client_voter_id: clientVoterId ?? undefined,
   });
   if (error) throw error;
@@ -86,23 +95,39 @@ export async function getRoadmapFeature(
 }
 
 /**
- * Public upvote toggle via SECURITY DEFINER RPC. Uses auth.uid() when signed in
- * or the caller-supplied anonymous voter UUID when signed out.
+ * Public upvote toggle via the toggle-roadmap-upvote Edge Function, which derives
+ * voter identity server-side (authenticated JWT or anonymous UUID + daily IP hash)
+ * and enforces per-IP/per-feature burst limits inside Postgres.
  */
 export async function toggleRoadmapUpvote(
   featureId: string,
   clientVoterId?: string | null,
 ): Promise<ToggleRoadmapUpvoteResult> {
-  const { data, error } = await supabase.rpc('toggle_roadmap_upvote', {
-    p_feature_id: featureId,
-    p_client_voter_id: clientVoterId ?? undefined,
+  const { data: { session } } = await supabase.auth.getSession().catch(() => ({ data: { session: null } }));
+  const headers = session?.access_token
+    ? { Authorization: `Bearer ${session.access_token}` }
+    : undefined;
+
+  const { data, error } = await supabase.functions.invoke('toggle-roadmap-upvote', {
+    body: {
+      feature_id: featureId.trim(),
+      client_voter_id: clientVoterId ?? undefined,
+    },
+    ...(headers ? { headers } : {}),
   });
+
   if (error) {
-    if (error.message?.includes('rate_limited')) throw new RoadmapRateLimitError();
+    const status = (error as { context?: { status?: number } }).context?.status;
+    if (status === 429 || error.message?.includes('rate_limited')) {
+      throw new RoadmapRateLimitError();
+    }
     throw error;
   }
-  const row = Array.isArray(data) ? data[0] : data;
-  if (!row) throw new Error('toggle_roadmap_upvote returned no row');
+
+  const row = (Array.isArray(data) ? data[0] : data) as
+    | { upvoted?: boolean; upvote_count?: number }
+    | null;
+  if (!row) throw new Error('toggle-roadmap-upvote returned no row');
   return {
     upvoted: Boolean(row.upvoted),
     upvote_count: Number(row.upvote_count ?? 0),
@@ -120,7 +145,7 @@ export async function submitFeatureRequest(
   if (!session) throw new RoadmapAuthRequiredError();
 
   const payload = {
-    title: input.title.trim(),
+    title: sanitizeSingleLine(input.title),
     description: input.description.trim(),
     requester_email: input.requester_email?.trim() || undefined,
     locale: input.locale,
@@ -170,10 +195,10 @@ export async function createRoadmapFeature(
   const { data, error } = await supabase
     .from('roadmap_features')
     .insert({
-      title: input.title.trim(),
+      title: sanitizeSingleLine(input.title),
       description: input.description.trim(),
       status: input.status,
-      target_version: input.target_version?.trim() || null,
+      target_version: normalizeTargetVersion(input.target_version),
       sort_order: input.sort_order ?? 0,
     })
     .select('id, title, description, status, target_version, sort_order, upvote_count, created_at, updated_at')
@@ -187,11 +212,11 @@ export async function updateRoadmapFeature(
   input: UpdateRoadmapFeatureInput,
 ): Promise<RoadmapFeature> {
   const patch: Database['public']['Tables']['roadmap_features']['Update'] = {};
-  if (input.title !== undefined) patch.title = input.title.trim();
+  if (input.title !== undefined) patch.title = sanitizeSingleLine(input.title);
   if (input.description !== undefined) patch.description = input.description.trim();
   if (input.status !== undefined) patch.status = input.status;
   if (input.target_version !== undefined) {
-    patch.target_version = input.target_version?.trim() || null;
+    patch.target_version = normalizeTargetVersion(input.target_version);
   }
   if (input.sort_order !== undefined) patch.sort_order = input.sort_order;
 

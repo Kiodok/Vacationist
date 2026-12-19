@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   View,
@@ -17,21 +17,36 @@ import { AppleAuthButton } from '../../auth/components/AppleAuthButton';
 import { useGuestUpgrade } from '../../auth/hooks/useGuestUpgrade';
 import { useCaptchaToken } from '../../auth/hooks/useCaptchaToken';
 import { TurnstileWidget } from '../../auth/components/TurnstileWidget';
+import { isGuest } from '@vacationist/types';
+import { useAuthStore } from '../../../stores/authStore';
+import { savePostAuthRedirect } from '../../roadmap/utils/postAuthRedirect';
 import { SwipeToDismiss } from '../../../components/SwipeToDismiss';
 
 interface GuestUpgradeSheetProps {
   visible: boolean;
   onClose: () => void;
+  /** Optional web return path (restricted to `/roadmap*`) restored after OAuth/Magic Link. */
+  postAuthRedirect?: string;
 }
 
-export function GuestUpgradeSheet({ visible, onClose }: GuestUpgradeSheetProps) {
+export function GuestUpgradeSheet({ visible, onClose, postAuthRedirect }: GuestUpgradeSheetProps) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('profile');
   const { t: tCommon } = useTranslation('common');
+  const user = useAuthStore((s) => s.user);
   const [email, setEmail] = useState('');
   const captcha = useCaptchaToken();
   const { upgradeWithGoogle, upgradeWithApple, upgradeWithMagicLink, isPending, error, magicLinkSent, clearError } =
     useGuestUpgrade();
+
+  useEffect(() => {
+    if (visible && user && !isGuest(user)) {
+      setEmail('');
+      clearError();
+      captcha.consumeToken();
+      onClose();
+    }
+  }, [visible, user, clearError, captcha, onClose]);
 
   function handleClose() {
     setEmail('');
@@ -41,6 +56,11 @@ export function GuestUpgradeSheet({ visible, onClose }: GuestUpgradeSheetProps) 
   }
 
   async function handleGoogleUpgrade() {
+    if (Platform.OS === 'web') {
+      if (postAuthRedirect) savePostAuthRedirect(postAuthRedirect);
+      await upgradeWithGoogle();
+      return;
+    }
     const captchaToken = await captcha.getToken();
     if (!captchaToken) return;
     try {
@@ -69,6 +89,9 @@ export function GuestUpgradeSheet({ visible, onClose }: GuestUpgradeSheetProps) 
   async function handleMagicLink() {
     const trimmed = email.trim().toLowerCase();
     if (!trimmed) return;
+    if (Platform.OS === 'web' && postAuthRedirect) {
+      savePostAuthRedirect(postAuthRedirect);
+    }
     await upgradeWithMagicLink(trimmed);
   }
 
@@ -80,7 +103,10 @@ export function GuestUpgradeSheet({ visible, onClose }: GuestUpgradeSheetProps) 
         <SwipeToDismiss
           onDismiss={handleClose}
           className="bg-surface-elevated rounded-t-lg px-md pt-md"
-          style={{ paddingBottom: Math.max(insets.bottom, 32) + 16 }}
+          style={{
+            paddingBottom: Math.max(insets.bottom, 32) + 16,
+            ...(Platform.OS === 'web' ? { maxWidth: 520, width: '100%', alignSelf: 'center' } : {}),
+          }}
         >
             {/* Drag handle */}
             <View className="items-center mb-md">
