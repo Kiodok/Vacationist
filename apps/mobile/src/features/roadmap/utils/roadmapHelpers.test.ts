@@ -11,6 +11,8 @@ import {
   buildRoadmapShareText,
   compareVersionsAsc,
   compareVersionsDesc,
+  computeHorizontalScrollState,
+  computeNextHorizontalScrollOffset,
   extractTargetVersions,
   getAdjacentStatus,
   getLocalizedFeatureDescription,
@@ -306,5 +308,44 @@ describe('roadmapHelpers', () => {
       description_de: 'b'.repeat(ROADMAP_DESCRIPTION_MAX_LENGTH + 1),
     });
     expect(tooLongDesc.success).toBe(false);
+  });
+
+  it('computes horizontal scroll overflow button visibility accurately', () => {
+    expect(computeHorizontalScrollState(0, 0, 500)).toEqual({
+      canScrollLeft: false,
+      canScrollRight: false,
+    });
+    expect(computeHorizontalScrollState(0, 800, 800)).toEqual({
+      canScrollLeft: false,
+      canScrollRight: false,
+    });
+    expect(computeHorizontalScrollState(0, 800, 802)).toEqual({
+      canScrollLeft: false,
+      canScrollRight: false,
+    });
+    expect(computeHorizontalScrollState(0, 600, 1200)).toEqual({
+      canScrollLeft: false,
+      canScrollRight: true,
+    });
+    expect(computeHorizontalScrollState(250, 600, 1200)).toEqual({
+      canScrollLeft: true,
+      canScrollRight: true,
+    });
+    expect(computeHorizontalScrollState(599, 600, 1200)).toEqual({
+      canScrollLeft: true,
+      canScrollRight: false,
+    });
+  });
+
+  it('computes horizontal step scroll offsets and clamps to bounds', () => {
+    // clientWidth = 600 -> step = max(180, round(390)) = 390; maxScroll = 600
+    expect(computeNextHorizontalScrollOffset(0, 600, 1200, 'right')).toBe(390);
+    expect(computeNextHorizontalScrollOffset(390, 600, 1200, 'right')).toBe(600);
+    expect(computeNextHorizontalScrollOffset(500, 600, 1200, 'left')).toBe(110);
+    expect(computeNextHorizontalScrollOffset(110, 600, 1200, 'left')).toBe(0);
+    // Small viewport enforces minimum step of 180
+    expect(computeNextHorizontalScrollOffset(0, 200, 600, 'right')).toBe(180);
+    // No overflow clamps cleanly to 0
+    expect(computeNextHorizontalScrollOffset(0, 800, 500, 'right')).toBe(0);
   });
 });

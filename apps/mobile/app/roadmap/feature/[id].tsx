@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Head from 'expo-router/head';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Link, useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { persistLocale } from '@vacationist/i18n';
 import { dayjs } from '@vacationist/utils';
@@ -169,21 +169,14 @@ function RoadmapFeatureDetailWeb({ featureId }: { featureId: string }) {
         >
           {/* Header navigation */}
           <View className="flex-row items-center justify-between flex-wrap gap-sm">
-            <Pressable
-              onPress={() => {
-                if (router.canGoBack()) {
-                  router.back();
-                } else {
-                  router.replace('/roadmap' as never);
-                }
-              }}
-              className="flex-row items-center gap-xs py-xs"
-            >
-              <ThemedIcon name="arrow-back-outline" size={20} color={tc.primary} />
-              <Text className="text-body font-semibold" style={{ color: tc.primary }}>
-                {t('header.backToRoadmap')}
-              </Text>
-            </Pressable>
+            <Link href={'/roadmap' as Href} dismissTo asChild>
+              <Pressable className="flex-row items-center gap-xs py-xs">
+                <ThemedIcon name="arrow-back-outline" size={20} color={tc.primary} />
+                <Text className="text-body font-semibold" style={{ color: tc.primary }}>
+                  {t('header.backToRoadmap')}
+                </Text>
+              </Pressable>
+            </Link>
 
             <View className="flex-row items-center gap-sm">
               <View

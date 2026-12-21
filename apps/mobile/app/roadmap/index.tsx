@@ -12,7 +12,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Head from 'expo-router/head';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter, type Href } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { persistLocale } from '@vacationist/i18n';
 import { Button, ThemedIcon, useThemeColors, useResolvedTheme } from '@vacationist/ui';
@@ -41,6 +41,7 @@ import {
   groupFeaturesByStatus,
 } from '../../src/features/roadmap/utils/roadmapHelpers';
 import { RoadmapFeatureCard } from '../../src/features/roadmap/components/RoadmapFeatureCard';
+import { RoadmapVersionFilterBar } from '../../src/features/roadmap/components/RoadmapVersionFilterBar';
 import { FeatureRequestSheet } from '../../src/features/roadmap/components/FeatureRequestSheet';
 import { RoadmapFeatureFormSheet } from '../../src/features/roadmap/components/RoadmapFeatureFormSheet';
 import { PendingRequestsSheet } from '../../src/features/roadmap/components/PendingRequestsSheet';
@@ -257,7 +258,7 @@ function RoadmapWebScreen() {
                 feature={feature}
                 isAdmin={isAdmin}
                 isUpvoting={toggleUpvote.isFeatureUpvoting(feature.id)}
-                onPress={() => router.push(`/roadmap/feature/${feature.id}` as never)}
+                href={`/roadmap/feature/${feature.id}` as Href}
                 onUpvote={() => {
                   void handleUpvote(feature.id);
                 }}
@@ -454,61 +455,15 @@ function RoadmapWebScreen() {
             </View>
 
             {versions.length > 0 && (
-              <ScrollView
-                horizontal
-                showsHorizontalScrollIndicator={false}
-                style={{ flexGrow: 0 }}
-                contentContainerStyle={{ gap: 8, alignItems: 'center' }}
-              >
-                <Pressable
-                  onPress={() => setSelectedVersion(null)}
-                  className="px-md py-xs rounded-full"
-                  style={{
-                    backgroundColor: selectedVersion === null ? tc.primary : tc.surface,
-                    borderColor: selectedVersion === null ? tc.primary : tc.border,
-                    borderWidth: 1,
-                  }}
-                >
-                  <Text
-                    className="text-body-small font-semibold"
-                    style={{
-                      color:
-                        selectedVersion === null
-                          ? (isColorful ? tc.surface : '#FFFFFF')
-                          : tc.textPrimary,
-                    }}
-                  >
-                    {t('filter.allVersions')}
-                  </Text>
-                </Pressable>
-
-                {versions.map((ver) => {
-                  const active = selectedVersion === ver;
-                  return (
-                    <Pressable
-                      key={ver}
-                      onPress={() => setSelectedVersion(active ? null : ver)}
-                      className="px-md py-xs rounded-full"
-                      style={{
-                        backgroundColor: active ? tc.primary : tc.surface,
-                        borderColor: active ? tc.primary : tc.border,
-                        borderWidth: 1,
-                      }}
-                    >
-                      <Text
-                        className="text-body-small font-semibold"
-                        style={{
-                          color: active
-                            ? (isColorful ? tc.surface : '#FFFFFF')
-                            : tc.textPrimary,
-                        }}
-                      >
-                        {t('filter.versionPrefix', { version: ver })}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
-              </ScrollView>
+              <RoadmapVersionFilterBar
+                versions={versions}
+                selectedVersion={selectedVersion}
+                onSelectVersion={setSelectedVersion}
+                allVersionsLabel={t('filter.allVersions')}
+                formatVersionLabel={(ver) => t('filter.versionPrefix', { version: ver })}
+                scrollLeftLabel={t('filter.scrollLeft')}
+                scrollRightLabel={t('filter.scrollRight')}
+              />
             )}
           </View>
 

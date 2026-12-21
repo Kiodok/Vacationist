@@ -214,3 +214,32 @@ export function getAdjacentStatus(
   const nextIdx = direction === 'next' ? idx + 1 : idx - 1;
   return ROADMAP_STATUS[nextIdx] ?? null;
 }
+
+export function computeHorizontalScrollState(
+  scrollLeft: number,
+  clientWidth: number,
+  scrollWidth: number,
+  threshold = 2,
+): { canScrollLeft: boolean; canScrollRight: boolean } {
+  if (clientWidth <= 0 || scrollWidth <= clientWidth + threshold) {
+    return { canScrollLeft: false, canScrollRight: false };
+  }
+  return {
+    canScrollLeft: scrollLeft > threshold,
+    canScrollRight: scrollLeft + clientWidth < scrollWidth - threshold,
+  };
+}
+
+export function computeNextHorizontalScrollOffset(
+  scrollLeft: number,
+  clientWidth: number,
+  scrollWidth: number,
+  direction: 'left' | 'right',
+): number {
+  const maxScroll = Math.max(0, scrollWidth - clientWidth);
+  const step = Math.max(180, Math.round(clientWidth * 0.65));
+  if (direction === 'left') {
+    return Math.max(0, scrollLeft - step);
+  }
+  return Math.min(maxScroll, scrollLeft + step);
+}

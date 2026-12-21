@@ -21,7 +21,9 @@
   "filter": {
     "searchPlaceholder": "Search features...",
     "allVersions": "All versions",
-    "versionPrefix": "v{{version}}"
+    "versionPrefix": "v{{version}}",
+    "scrollLeft": "Scroll versions left",
+    "scrollRight": "Scroll versions right"
   },
   "board": {
     "emptyColumn": "Nothing here yet.",

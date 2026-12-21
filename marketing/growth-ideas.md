@@ -227,6 +227,7 @@ delivers no network effect — it's Section 2's referral mechanics with extra st
   gaps" section) — this is a free-tier feature regardless of monetization status.
 
 ### 3.2 — Crowd-sourced trip templates (public itinerary marketplace) — *network effect, expensive*
+=> roadmap/feature/3e4005b1-c908-40c8-a29d-8f23ec15ecfe + roadmap/feature/b68ef99b-f58b-4473-8564-2716d957a503
 
 **Mechanic.** Users (anonymously or with credit) publish an itinerary structure — "Group ski trip,
 5 days, Chamonix" — as a template other users can clone into their own trip. More active users
