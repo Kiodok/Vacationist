@@ -30,7 +30,6 @@ interface WebScrollableElement {
   scrollLeft: number;
   clientWidth: number;
   scrollWidth: number;
-  scrollTo?: (options: { left: number; behavior?: 'smooth' | 'auto' }) => void;
   addEventListener: (
     type: 'wheel',
     listener: (e: WheelEvent) => void,
@@ -186,11 +185,10 @@ export function RoadmapVersionFilterBar({
         scrollWidth,
         direction,
       );
-      if (node && typeof node.scrollTo === 'function') {
-        node.scrollTo({ left: nextLeft, behavior: 'smooth' });
-      } else {
-        scrollViewRef.current?.scrollTo({ x: nextLeft, animated: true });
-      }
+      // react-native-web overwrites DOM node.scrollTo with RN's { x, y, animated }
+      // signature, so calling node.scrollTo({ left }) leaves x undefined (scrolls to 0).
+      // Use the ScrollView ref method, which delegates to native node.scroll({ left, behavior }).
+      scrollViewRef.current?.scrollTo({ x: nextLeft, y: 0, animated: true });
     },
     [],
   );
