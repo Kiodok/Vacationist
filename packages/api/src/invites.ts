@@ -61,7 +61,7 @@ export async function revokeInvite(tokenId: string): Promise<void> {
 
 export async function previewInviteToken(
   tokenValue: string
-): Promise<{ trip_title: string; start_date: string; end_date: string } | null> {
+): Promise<{ trip_title: string; start_date: string | null; end_date: string | null } | null> {
   const { data, error } = await supabase.rpc('preview_invite_token', { p_token: tokenValue });
   if (error || !data || data.length === 0) return null;
   return data[0];

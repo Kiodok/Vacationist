@@ -123,7 +123,7 @@ export function computeBudgetProgress(total: number, budgetPerPerson: number | n
 }
 
 export interface BudgetTripInput {
-  start_date: string;
+  start_date: string | null;
   budget_per_person: number | null;
   base_currency: string;
 }
@@ -148,7 +148,7 @@ export function computeBudgetByYear(
   const byYear = new Map<number, number>();
 
   for (const trip of trips) {
-    if (trip.budget_per_person == null) continue;
+    if (trip.budget_per_person == null || !trip.start_date) continue;
 
     let converted: number;
     if (trip.base_currency === displayCurrency) {
@@ -174,8 +174,8 @@ export function computeBudgetByYear(
 export interface MyTripCostShare {
   tripId: string;
   tripTitle: string;
-  startDate: string;
-  year: number;
+  startDate: string | null;
+  year: number | null;
   /** In `displayCurrency`. */
   share: number;
 }
@@ -297,12 +297,15 @@ export function computeMyCostShares(rows: MyCostShareRow[], rates: CurrencyRateM
         expenseOwed.transport +
         expenseOwed.activity,
     );
-    trips.push({ tripId, tripTitle, startDate, year: Number(startDate.slice(0, 4)), share });
+    const year = startDate ? Number(startDate.slice(0, 4)) : null;
+    trips.push({ tripId, tripTitle, startDate, year, share });
   }
 
   const totalByYear: Record<number, number> = {};
   for (const t of trips) {
-    totalByYear[t.year] = roundCurrency((totalByYear[t.year] ?? 0) + t.share);
+    if (t.year != null) {
+      totalByYear[t.year] = roundCurrency((totalByYear[t.year] ?? 0) + t.share);
+    }
   }
   const total = roundCurrency(trips.reduce((sum, t) => sum + t.share, 0));
 

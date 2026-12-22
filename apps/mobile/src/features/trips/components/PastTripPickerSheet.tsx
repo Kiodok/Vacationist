@@ -94,7 +94,7 @@ export function PastTripPickerSheet({ visible, onClose, trips, excludeUserIds, o
                 <View className="flex-1">
                   <Text className="text-body text-text-primary font-medium" numberOfLines={1}>{trip.title}</Text>
                   <Text className="text-body-small text-text-muted">
-                    {formatDateRange(trip.start_date, trip.end_date)}
+                    {formatDateRange(trip.start_date, trip.end_date, t('dates.flexible'))}
                   </Text>
                 </View>
                 {loadingTripId === trip.id ? (

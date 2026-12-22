@@ -6,14 +6,14 @@ lang: de
 type: legal
 schema: WebPage
 date: 2026-08-09
-updated: 2026-12-19
+updated: 2026-12-22
 altPath: /privacy-policy.html
 breadcrumbLabel: Datenschutz
 ---
 
 # Datenschutzerklärung
 
-*Gültig ab: 1. Juni 2026 · Zuletzt aktualisiert: 19. Dezember 2026*
+*Gültig ab: 1. Juni 2026 · Zuletzt aktualisiert: 22. Dezember 2026*
 
 <p class="lede">Vacationist erhebt nur die Daten, die für die Reiseplanung nötig sind, speichert sie auf Supabase-Infrastruktur in der Schweiz (Zürich) und verschlüsselt Reisedokumente zusätzlich mit AES-256 - diese Seite erklärt im Detail, welche Daten das sind und wie du sie löschen kannst.</p>
 
@@ -42,6 +42,7 @@ Wir erheben nur die Daten, die zur Bereitstellung des Dienstes erforderlich sind
 - Dateien, die du zu einer Reise hochlädst - Ausgabenbelege, Flug- oder ÖPNV-Tickets sowie Aktivitätsdokumente (Bilder oder PDFs). Sie werden in privatem, zugriffsgeschütztem Speicher abgelegt, der nur für Mitglieder dieser Reise lesbar ist; sie werden nicht im Ruhezustand verschlüsselt wie die Felder von Reisedokumenten.
 - Chat-Nachrichten innerhalb einer Reise (verschlüsselt gespeichert, siehe unten)
 - Einladungslinks, die du erzeugst oder verwendest
+- Link-Vorschauen: Wenn du einen `https://`-Link bei einer Aktivität oder Unterkunft einfügst, ruft unser Server einmalig die öffentlichen Metadaten der Seite (Titel, Beschreibung und Vorschaubild-URL) ab, um sie in der Reise anzuzeigen. Dabei werden keine persönlichen Nutzerdaten an die verlinkte Website übertragen. Wenn Mitglieder die Karte ansehen, lädt ihr Gerät das Vorschaubild direkt vom Server der verlinkten Website.
 
 **Reisedokumente**
 

@@ -74,6 +74,7 @@ export default function GlobalCalendarScreen() {
       }
 
       for (const trip of trips) {
+        if (!trip.start_date || !trip.end_date) continue;
         // Trip start/end are plain DATE strings (no timezone) — parsing them with bare
         // dayjs() reads/writes local device fields against a UTC-midnight instant, which
         // silently drops the end date (or shifts the whole range by a day) on any device
@@ -139,7 +140,7 @@ export default function GlobalCalendarScreen() {
 
   const [previewActivity, setPreviewActivity] = useState<Activity | null>(null);
   const [editingActivity, setEditingActivity] = useState<Activity | null>(null);
-  const [editingTripDates, setEditingTripDates] = useState<{ start_date: string; end_date: string; trip_id: string; base_currency: string } | null>(null);
+  const [editingTripDates, setEditingTripDates] = useState<{ start_date: string | null; end_date: string | null; trip_id: string; base_currency: string } | null>(null);
 
   const updateActivityMutation = useUpdateActivity();
 

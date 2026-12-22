@@ -51,9 +51,10 @@ export function generateTripMarkdown(input: TripMarkdownInput, options: TripMark
   const { includeExpenses } = options;
   const lines: string[] = [];
 
-  const startDate = dayjs(trip.start_date).format('MMM D, YYYY');
-  const endDate = dayjs(trip.end_date).format('MMM D, YYYY');
-  const duration = dayjs(trip.end_date).diff(dayjs(trip.start_date), 'day') + 1;
+  const hasDates = !!(trip.start_date && trip.end_date);
+  const startDate = hasDates ? dayjs.utc(trip.start_date).format('MMM D, YYYY') : null;
+  const endDate = hasDates ? dayjs.utc(trip.end_date).format('MMM D, YYYY') : null;
+  const duration = hasDates ? dayjs.utc(trip.end_date).diff(dayjs.utc(trip.start_date), 'day') + 1 : null;
 
   lines.push(`# ${trip.title}`);
   if (trip.description) {
@@ -61,7 +62,11 @@ export function generateTripMarkdown(input: TripMarkdownInput, options: TripMark
     lines.push(trip.description);
   }
   lines.push('');
-  lines.push(`**Dates:** ${startDate} – ${endDate} (${duration} day${duration !== 1 ? 's' : ''})`);
+  if (hasDates && startDate && endDate && duration != null) {
+    lines.push(`**Dates:** ${startDate} – ${endDate} (${duration} day${duration !== 1 ? 's' : ''})`);
+  } else {
+    lines.push('**Dates:** Flexible (not set yet)');
+  }
   lines.push(`**Members:** ${trip.member_count ?? members.length}`);
   if (trip.budget_per_person != null) {
     lines.push(`**Budget/person:** ${formatCurrency(trip.budget_per_person, trip.base_currency)}`);

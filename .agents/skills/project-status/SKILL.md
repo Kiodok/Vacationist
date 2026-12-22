@@ -5,7 +5,7 @@ description: Use when checking current Vacationist release status, open operatio
 
 # Vacationist Project Status & Open Items
 
-Current snapshot updated on 2026-12-19 (`v1.43.0` ready for Tech Lead testing, uncommitted).
+Current snapshot updated on 2026-12-22 (`v1.43.1` ready for commit/rollout).
 
 ## Active Open Blockers & Tech Lead Actions
 
@@ -27,7 +27,14 @@ Current snapshot updated on 2026-12-19 (`v1.43.0` ready for Tech Lead testing, u
    - v1.35.0 Zero-Tap Sign-In: Google backup / D2D transfer restore test on preview/prod build (`release-history/references/v1-35-0-batch.md`).
    - v1.39.0 / v1.39.5 / v1.39.10–v1.41.0: physical device offline & multi-organizer QA.
 
-## Recent Shipped / Active Work (`v1.42.0` → `v1.43.0`)
+## Recent Shipped / Active Work (`v1.42.0` → `v1.43.1`)
+
+- **`v1.43.1` — Dream Drafts, Trip Readiness, Co-Author Credits, Link Previews & Maps Routes (shipped on roadmap, uncommitted pending Tech Lead commit/rollout):**
+  - No-Date Dream Drafts (`20261223100000_no_date_dream_drafts.sql` live on dev + prod): nullable `trips.start_date`/`end_date` with paired invariant, activities stay unscheduled until dates are set, active drafts suppress planning nudges, null-safe calendar/costs/export/highlight flows.
+  - Trip Readiness Progress Bar on Overview (`Invite friends` → conditional `Lock in trip dates` → `Choose accommodation` → `Add activities` → `Set a budget`, per-trip MMKV/localStorage dismissal).
+  - Co-Author Credits on winning activities & accommodations (multi-member trips only, resolved from `useTripMembers` cache, hides deleted/former members).
+  - Smart Link Previews (`20261223110000_link_preview_metadata.sql` + SSRF-hardened `fetch-link-preview` Edge Function live on dev + prod, empty-title auto-fill, EN/DE privacy policy note) & one-tap today/day stops launcher for Google Maps / Apple Maps. Also fixed pre-existing optimistic `maps_url: null` bug in `useCreateActivity`.
+  - Bumped `apps/mobile/app.config.ts` and `marketing/site/build.mjs` `APP_VERSION` to `1.43.1`. All 4 roadmap cards moved to `shipped`.
 
 - **`v1.43.0` — Public Feature Roadmap (implemented, uncommitted, awaiting Tech Lead QA):**
   - Web-only public Kanban board (`web.vacationist.app/roadmap`) and dedicated shareable pages (`/roadmap/feature/<id>`) with `AuthGate` exemption, `Ideas` / `Planned` / `In Progress` / `Shipped` columns, `target_version` tagging & filtering (shared across multiple features), anonymous/authed upvoting, Magic Wand FAB above `+` on the Trips start screen (native opens browser, web navigates to `/roadmap?request=1`), registered-user-only feature requests (`3 / 24h` per user + global `15 / 24h` Resend circuit breaker, `20261219140000_roadmap_request_auth_and_quota.sql`), two-stage Resend emails (`submit-feature-request` → `meetdeep.de@gmail.com`; `notify-roadmap-requester` → requester link email), server-enforced `tdkiodok@gmail.com` admin controls, CLI helper (`scripts/roadmap-admin.mjs`), and two agent skills (`[[new-feature]]`, `[[roadmap-board]]`).

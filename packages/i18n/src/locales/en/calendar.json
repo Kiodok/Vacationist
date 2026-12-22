@@ -11,5 +11,10 @@
   "voteCount_other": "{{count}} votes",
   "noVotes": "No votes yet",
   "viewFullDetails": "View full details",
-  "today": "Today"
+  "today": "Today",
+  "noTripDates.title": "No trip dates yet",
+  "noTripDates.subtitle": "Set your start and end dates in Overview to plan day by day.",
+  "noTripDates.setDates": "Set dates",
+  "maps.openTodayStops": "Open today's stops in Maps",
+  "maps.openDayStops": "Open day's stops in Maps"
 }

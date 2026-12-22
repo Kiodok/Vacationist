@@ -138,4 +138,12 @@ describe('resolveActiveTrip', () => {
     ];
     expect(resolveActiveTrip(trips)?.id).toBe('newer');
   });
+
+  it('allows undated dream drafts in the tier-3 fallback without crashing', () => {
+    const trips = [
+      makeTrip({ id: 'older-past', start_date: '2019-01-01', end_date: '2019-01-02', created_at: '2019-01-01T00:00:00.000Z' }),
+      makeTrip({ id: 'draft', start_date: null, end_date: null, created_at: '2026-12-01T00:00:00.000Z' }),
+    ];
+    expect(resolveActiveTrip(trips)?.id).toBe('draft');
+  });
 });

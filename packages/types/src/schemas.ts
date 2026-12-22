@@ -43,21 +43,46 @@ export const TRIP_DESCRIPTION_MAX_LENGTH = 5000;
 /** Trip destination name/slug limit — matches CHECK constraints in 20261219100000_add_trip_destination.sql. */
 export const TRIP_DESTINATION_MAX_LENGTH = 120;
 
+const httpsUrlSchema = z
+  .string()
+  .max(2048)
+  .refine((v) => v.startsWith('https://'), { message: 'URL must start with https://' });
+
+export const linkPreviewSchema = z.object({
+  url: httpsUrlSchema,
+  title: z.string().max(200).nullable(),
+  description: z.string().max(300).nullable(),
+  image_url: httpsUrlSchema.nullable(),
+  site_name: z.string().max(100).nullable(),
+  fetched_at: z.string().max(64),
+});
+
+export type LinkPreviewInput = z.infer<typeof linkPreviewSchema>;
+
+const nullableDateStringSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable();
+
 export const createTripSchema = z.object({
   title: z.string().min(1).max(100),
   description: z.string().max(TRIP_DESCRIPTION_MAX_LENGTH).optional(),
   destination_name: z.string().trim().max(TRIP_DESTINATION_MAX_LENGTH).nullable().optional(),
   destination_slug: z.string().trim().max(TRIP_DESTINATION_MAX_LENGTH).nullable().optional(),
   destination_country_code: z.string().regex(/^[A-Z]{2}$/).nullable().optional(),
-  start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-  end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  start_date: nullableDateStringSchema.optional(),
+  end_date: nullableDateStringSchema.optional(),
   budget_per_person: z.number().positive().nullable().optional(),
   base_currency: currencyCodeSchema,
   timezone: timezoneSchema,
-}).refine(
-  (data) => data.end_date >= data.start_date,
-  { message: 'End date must be on or after start date', path: ['end_date'] }
-);
+}).superRefine((data, ctx) => {
+  const start = data.start_date ?? null;
+  const end = data.end_date ?? null;
+  if (start && !end) {
+    ctx.addIssue({ code: 'custom', message: 'Please set an end date or clear the start date', path: ['end_date'] });
+  } else if (!start && end) {
+    ctx.addIssue({ code: 'custom', message: 'Please set a start date or clear the end date', path: ['start_date'] });
+  } else if (start && end && end < start) {
+    ctx.addIssue({ code: 'custom', message: 'End date must be on or after start date', path: ['end_date'] });
+  }
+});
 
 export const updateTripSchema = z.object({
   title: z.string().min(1).max(100).optional(),
@@ -65,21 +90,28 @@ export const updateTripSchema = z.object({
   destination_name: z.string().trim().max(TRIP_DESTINATION_MAX_LENGTH).nullable().optional(),
   destination_slug: z.string().trim().max(TRIP_DESTINATION_MAX_LENGTH).nullable().optional(),
   destination_country_code: z.string().regex(/^[A-Z]{2}$/).nullable().optional(),
-  start_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  end_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  start_date: nullableDateStringSchema.optional(),
+  end_date: nullableDateStringSchema.optional(),
   budget_per_person: z.number().positive().nullable().optional(),
   base_currency: currencyCodeSchema.optional(),
   timezone: timezoneSchema.optional(),
   status: z.enum(TRIP_STATUS).optional(),
-}).refine(
-  (data) => {
-    if (data.start_date && data.end_date) {
-      return data.end_date >= data.start_date;
+}).superRefine((data, ctx) => {
+  const hasStartProp = data.start_date !== undefined;
+  const hasEndProp = data.end_date !== undefined;
+  if (!hasStartProp && !hasEndProp) return;
+  const start = data.start_date ?? null;
+  const end = data.end_date ?? null;
+  if (hasStartProp && hasEndProp) {
+    if (start && !end) {
+      ctx.addIssue({ code: 'custom', message: 'Please set an end date or clear the start date', path: ['end_date'] });
+    } else if (!start && end) {
+      ctx.addIssue({ code: 'custom', message: 'Please set a start date or clear the end date', path: ['start_date'] });
+    } else if (start && end && end < start) {
+      ctx.addIssue({ code: 'custom', message: 'End date must be on or after start date', path: ['end_date'] });
     }
-    return true;
-  },
-  { message: 'End date must be on or after start date', path: ['end_date'] }
-);
+  }
+});
 
 export type CreateTripInput = z.infer<typeof createTripSchema>;
 export type UpdateTripInput = z.infer<typeof updateTripSchema>;
@@ -100,11 +132,6 @@ export const ACTIVITY_CATEGORIES = [
 ] as const;
 export type ActivityCategory = (typeof ACTIVITY_CATEGORIES)[number];
 
-const httpsUrlSchema = z
-  .string()
-  .max(2048)
-  .refine((v) => v.startsWith('https://'), { message: 'URL must start with https://' });
-
 export const createActivitySchema = z.object({
   title: z.string().min(1).max(100),
   description: z.string().max(1000).optional(),
@@ -116,6 +143,7 @@ export const createActivitySchema = z.object({
   end_time: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/).nullable().optional(),
   external_url: httpsUrlSchema.nullable().optional(),
   maps_url: httpsUrlSchema.nullable().optional(),
+  link_preview: linkPreviewSchema.nullable().optional(),
   reservation_required: z.boolean().optional(),
   auto_close: z.boolean().optional(),
   documents_enabled: z.boolean().optional(),
@@ -125,30 +153,46 @@ export const updateActivitySchema = createActivitySchema.partial().extend({
   status: z.enum(ACTIVITY_STATUS).optional(),
 });
 
-export function createActivitySchemaForTrip(tripStartDate: string, tripEndDate: string) {
-  return createActivitySchema.refine(
-    (data) => {
-      if (!data.activity_date) return true;
-      return data.activity_date >= tripStartDate && data.activity_date <= tripEndDate;
-    },
-    {
-      message: `Date must be within the trip dates (${tripStartDate} – ${tripEndDate})`,
-      path: ['activity_date'],
-    },
-  );
+export function createActivitySchemaForTrip(tripStartDate: string | null, tripEndDate: string | null) {
+  return createActivitySchema.superRefine((data, ctx) => {
+    if (!data.activity_date) return;
+    if (!tripStartDate || !tripEndDate) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Set trip dates first to schedule an activity on a specific day',
+        path: ['activity_date'],
+      });
+      return;
+    }
+    if (data.activity_date < tripStartDate || data.activity_date > tripEndDate) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `Date must be within the trip dates (${tripStartDate} – ${tripEndDate})`,
+        path: ['activity_date'],
+      });
+    }
+  });
 }
 
-export function updateActivitySchemaForTrip(tripStartDate: string, tripEndDate: string) {
-  return updateActivitySchema.refine(
-    (data) => {
-      if (!data.activity_date) return true;
-      return data.activity_date >= tripStartDate && data.activity_date <= tripEndDate;
-    },
-    {
-      message: `Date must be within the trip dates (${tripStartDate} – ${tripEndDate})`,
-      path: ['activity_date'],
-    },
-  );
+export function updateActivitySchemaForTrip(tripStartDate: string | null, tripEndDate: string | null) {
+  return updateActivitySchema.superRefine((data, ctx) => {
+    if (!data.activity_date) return;
+    if (!tripStartDate || !tripEndDate) {
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Set trip dates first to schedule an activity on a specific day',
+        path: ['activity_date'],
+      });
+      return;
+    }
+    if (data.activity_date < tripStartDate || data.activity_date > tripEndDate) {
+      ctx.addIssue({
+        code: 'custom',
+        message: `Date must be within the trip dates (${tripStartDate} – ${tripEndDate})`,
+        path: ['activity_date'],
+      });
+    }
+  });
 }
 
 export type CreateActivityInput = z.infer<typeof createActivitySchema>;
@@ -164,6 +208,7 @@ export const createAccommodationSchema = z.object({
   is_business: z.boolean().optional(),
   external_url: httpsUrlSchema.nullable().optional(),
   maps_url: httpsUrlSchema.nullable().optional(),
+  link_preview: linkPreviewSchema.nullable().optional(),
   notes: z.string().max(500).optional(),
   auto_close: z.boolean().optional(),
   check_in_date: z.string().optional(),

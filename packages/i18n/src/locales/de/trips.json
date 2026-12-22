@@ -145,5 +145,22 @@
   "search.placeholder": "Reisen suchen...",
   "search.noResults": "Keine Reisen für \"{{query}}\"",
   "overview.shareHighlights": "Highlights teilen",
-  "overview.exportTrip": "Reise exportieren"
+  "overview.exportTrip": "Reise exportieren",
+  "dates.flexible": "Datum offen",
+  "create.datesOptionalHint": "Optional, ihr könnt den Termin später festlegen.",
+  "overview.datesTbd": "Offen",
+  "overview.setDates": "Datum festlegen",
+  "overview.todayStops_one": "Heute: {{count}} Stopp",
+  "overview.todayStops_other": "Heute: {{count}} Stopps",
+  "overview.openInMaps": "In Maps öffnen",
+  "overview.readiness.title": "Reise-Checkliste",
+  "overview.readiness.progress": "{{done}} von {{total}} erledigt",
+  "overview.readiness.allSet": "Alles bereit! Eure Reise steht.",
+  "overview.readiness.setDates": "Reisedatum festlegen",
+  "overview.readiness.inviteFriends": "Freunde einladen",
+  "overview.readiness.chooseAccommodation": "Unterkunft wählen",
+  "overview.readiness.addActivities": "Aktivitäten planen",
+  "overview.readiness.setBudget": "Budget festlegen",
+  "overview.readiness.organizerOnly": "Nur für Organisatoren",
+  "overview.readiness.dismiss": "Checkliste ausblenden"
 }

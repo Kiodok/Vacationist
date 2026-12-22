@@ -34,7 +34,12 @@ export function useGlobalCalendarActivities() {
           },
           activities: byTrip[t.id],
         }))
-        .sort((a, b) => a.trip.start_date.localeCompare(b.trip.start_date));
+        .sort((a, b) => {
+          if (!a.trip.start_date && !b.trip.start_date) return 0;
+          if (!a.trip.start_date) return 1;
+          if (!b.trip.start_date) return -1;
+          return a.trip.start_date.localeCompare(b.trip.start_date);
+        });
     },
     retry: 2,
     enabled: tripIds.length > 0,

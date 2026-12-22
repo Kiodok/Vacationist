@@ -75,7 +75,10 @@ export function useHighlightCandidates(tripId: string): {
   const candidates = useMemo((): HighlightCandidates | null => {
     if (!trip) return null;
 
-    const durationDays = dayjs(trip.end_date).diff(dayjs(trip.start_date), 'day') + 1;
+    const durationDays =
+      trip.start_date && trip.end_date
+        ? dayjs.utc(trip.end_date).diff(dayjs.utc(trip.start_date), 'day') + 1
+        : null;
     const memberFirstNames = members.slice(0, 5).map((m) => m.user.name.split(' ')[0]);
 
     const sortedActivities = activities.filter((a) => !a.deleted_at).sort(compareActivities);

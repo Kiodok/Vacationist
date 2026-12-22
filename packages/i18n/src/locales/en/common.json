@@ -63,5 +63,15 @@
   "storeRating.subtitle": "A quick rating in the store helps other travel groups discover Vacationist.",
   "storeRating.rateNow": "Rate in Store",
   "storeRating.alreadyRated": "Already rated",
-  "storeRating.later": "Remind me later"
+  "storeRating.later": "Remind me later",
+  "coAuthor.suggestedBy": "Suggested by {{name}}",
+  "coAuthor.suggestedByYou": "Suggested by you",
+  "linkPreview.loading": "Fetching link preview…",
+  "linkPreview.remove": "Remove preview",
+  "linkPreview.open": "Open link",
+  "maps.chooseApp": "Open route in",
+  "maps.appleMaps": "Apple Maps",
+  "maps.googleMaps": "Google Maps",
+  "maps.rememberChoice": "Remember my choice",
+  "maps.truncatedNotice": "Showing the first {{count}} stops in Maps."
 }

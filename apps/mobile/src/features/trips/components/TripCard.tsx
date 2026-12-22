@@ -1,4 +1,5 @@
 import { Pressable, View, Text } from 'react-native';
+import { useTranslation } from 'react-i18next';
 import { dayjs, formatDateRange, countryCodeToFlag } from '@vacationist/utils';
 import type { Trip, TripStatus } from '@vacationist/types';
 import { colors, RichText, ThemedIcon } from '@vacationist/ui';
@@ -11,6 +12,7 @@ interface TripCardProps {
 
 export function getEffectiveStatus(trip: Trip): TripStatus {
   if (trip.status === 'archived' || trip.status === 'completed') return trip.status;
+  if (!trip.start_date || !trip.end_date) return trip.status;
   const today = dayjs().format('YYYY-MM-DD');
   if (trip.end_date < today) return 'completed';
   if (trip.start_date <= today) return 'active';
@@ -18,6 +20,7 @@ export function getEffectiveStatus(trip: Trip): TripStatus {
 }
 
 export function TripCard({ trip, onPress }: TripCardProps) {
+  const { t } = useTranslation('trips');
   return (
     <Pressable
       onPress={onPress}
@@ -53,7 +56,7 @@ export function TripCard({ trip, onPress }: TripCardProps) {
         <View className="flex-row items-center gap-xs">
           <ThemedIcon name="calendar-outline" size={14} color={colors.info} />
           <Text className="text-body-small text-text-secondary">
-            {formatDateRange(trip.start_date, trip.end_date)}
+            {formatDateRange(trip.start_date, trip.end_date, t('dates.flexible'))}
           </Text>
         </View>
 

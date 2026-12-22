@@ -21,8 +21,8 @@ export default function JoinConfirmScreen() {
   const [tokenInvalid, setTokenInvalid] = useState(false);
   const [tripPreview, setTripPreview] = useState<{
     trip_title: string;
-    start_date: string;
-    end_date: string;
+    start_date: string | null;
+    end_date: string | null;
   } | null>(null);
 
   useEffect(() => {
@@ -106,7 +106,7 @@ export default function JoinConfirmScreen() {
 
               {tripPreview && (
                 <Text className="text-body text-primary text-center font-medium mt-xs">
-                  {'📅 ' + formatDateRange(tripPreview.start_date, tripPreview.end_date)}
+                  {'📅 ' + formatDateRange(tripPreview.start_date, tripPreview.end_date, t('join.datesFlexible'))}
                 </Text>
               )}
 

@@ -746,4 +746,32 @@ describe('computeBudgetByYear', () => {
     );
     expect(result[2026]).toBeCloseTo(66.67, 2);
   });
+
+  it('skips undated dream drafts in the year-keyed budget map', () => {
+    const result = computeBudgetByYear(
+      [
+        budgetTrip({ start_date: null, budget_per_person: 400 }),
+        budgetTrip({ start_date: '2026-05-01', budget_per_person: 200 }),
+      ],
+      {},
+      'EUR',
+    );
+    expect(result).toEqual({ 2026: 200 });
+  });
+});
+
+describe('computeMyCostShares undated dream drafts', () => {
+  it('assigns year null and includes undated trip in total without polluting totalByYear', () => {
+    const result = computeMyCostShares(
+      [
+        shareRow({ trip_id: 'dated', start_date: '2026-06-01', source: 'accommodation', amount: 100, member_count: 1 }),
+        shareRow({ trip_id: 'draft', start_date: null, source: 'accommodation', amount: 50, member_count: 1 }),
+      ],
+      {},
+      'EUR',
+    );
+    expect(result.totalByYear).toEqual({ 2026: 100 });
+    expect(result.total).toBe(150);
+    expect(result.trips.find((t) => t.tripId === 'draft')?.year).toBeNull();
+  });
 });

@@ -4,6 +4,7 @@ import { FlashList } from '@shopify/flash-list';
 import { useLocalSearchParams } from 'expo-router';
 
 import { useTranslation } from 'react-i18next';
+import { isWinningAccommodation, resolveCoAuthor } from '@vacationist/utils';
 import type { Accommodation, VoteType, CreateAccommodationInput, UpdateAccommodationInput, CreateExpenseInput } from '@vacationist/types';
 import { useAccommodations, useCreateAccommodation, useUpdateAccommodation, useBookAccommodation, useUnbookAccommodation, useDeleteAccommodation, useCloseAccommodationVoting, useReopenAccommodationVoting } from '../../../src/features/accommodations/hooks/useAccommodations';
 import { useAccommodationVotes, useCastAccommodationVote, useRemoveAccommodationVote } from '../../../src/features/accommodations/hooks/useAccommodationVotes';
@@ -464,6 +465,10 @@ function AccommodationCardWithVotes({
     </View>
   ) : undefined;
 
+  const coAuthor = isWinningAccommodation(accommodation)
+    ? resolveCoAuthor(accommodation.created_by, members ?? [], currentUserId)
+    : null;
+
   return (
     <>
       <AccommodationCard
@@ -473,6 +478,7 @@ function AccommodationCardWithVotes({
         onPress={() => setShowDetail(!showDetail)}
         onVotePress={() => setShowVoteSheet(true)}
         detail={detailContent}
+        coAuthor={coAuthor}
       />
 
       <VoteSheet

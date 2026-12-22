@@ -1,9 +1,11 @@
 import { View, Text, Pressable, TouchableOpacity, Linking, Animated, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { dayjs, formatCurrency } from '@vacationist/utils';
+import { dayjs, formatCurrency, type CoAuthorInfo } from '@vacationist/utils';
 import type { Activity, ActivityVote } from '@vacationist/types';
 import { VoteChip, VoteSummary } from './VoteChip';
 import { StatusIndicator } from './StatusIndicator';
+import { CoAuthorBadge } from '../../../components/CoAuthorBadge';
+import { LinkPreviewCard } from '../../../components/LinkPreviewCard';
 import { colors, CATEGORY_ICON_COLORS, METADATA_ICON_COLORS, RichText, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
 import { useHighlightAnimation } from '../../../hooks/useHighlightAnimation';
 import { getVoteBorderColor } from '../../../utils/voteUtils';
@@ -17,9 +19,10 @@ interface ActivityCardProps {
   detail?: React.ReactNode;
   displayStatus?: string;
   highlight?: boolean;
+  coAuthor?: CoAuthorInfo | null;
 }
 
-export function ActivityCard({ activity, votes, currentUserId, onPress, onVotePress, detail, displayStatus, highlight }: ActivityCardProps) {
+export function ActivityCard({ activity, votes, currentUserId, onPress, onVotePress, detail, displayStatus, highlight, coAuthor }: ActivityCardProps) {
   const { t } = useTranslation('activities');
   const theme = useResolvedTheme();
   const isColorful = theme === 'colorful';
@@ -67,6 +70,12 @@ export function ActivityCard({ activity, votes, currentUserId, onPress, onVotePr
           {activity.description}
         </RichText>
       ) : null}
+
+      {activity.link_preview && activity.external_url && !detail ? (
+        <LinkPreviewCard preview={activity.link_preview} compact />
+      ) : null}
+
+      {coAuthor ? <CoAuthorBadge author={coAuthor} /> : null}
 
       <View className="flex-row flex-wrap items-center gap-sm">
         {activity.activity_date ? (

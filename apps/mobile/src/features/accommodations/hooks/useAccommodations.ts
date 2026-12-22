@@ -62,6 +62,7 @@ export function useCreateAccommodation() {
         is_business: input.is_business ?? false,
         external_url: input.external_url ?? null,
         maps_url: input.maps_url ?? null,
+        link_preview: input.link_preview ?? null,
         notes: input.notes ?? null,
         status: 'suggested',
         voting_open: true,

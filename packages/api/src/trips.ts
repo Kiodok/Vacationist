@@ -14,7 +14,7 @@ export async function getTrips(): Promise<(Trip & { member_count: number })[]> {
   const { data, error } = await supabase
     .from('trips')
     .select('*')
-    .order('start_date', { ascending: true });
+    .order('start_date', { ascending: true, nullsFirst: false });
 
   if (error) throw error;
   return trustEmptyList(data as unknown as (Trip & { member_count: number })[]);
@@ -65,8 +65,8 @@ export async function createTrip(input: CreateTripInput): Promise<Trip> {
       destination_name: input.destination_name ?? null,
       destination_slug: input.destination_slug ?? null,
       destination_country_code: input.destination_country_code ?? null,
-      start_date: input.start_date,
-      end_date: input.end_date,
+      start_date: input.start_date ?? null,
+      end_date: input.end_date ?? null,
       budget_per_person: input.budget_per_person ?? null,
       base_currency: input.base_currency,
       timezone: input.timezone,

@@ -81,7 +81,7 @@ export default function SettingsTab() {
 
       const lines: string[] = [
         t('invite.share.header', { name: currentUser?.name ?? 'Someone', trip: trip?.title ?? 'my trip' }),
-        t('invite.share.dates', { dateRange: trip?.start_date && trip?.end_date ? formatDateRange(trip.start_date, trip.end_date) : '' }),
+        t('invite.share.dates', { dateRange: formatDateRange(trip?.start_date, trip?.end_date, t('dates.flexible')) }),
         '',
         t('invite.share.peoplePlanning', { count: memberCount }),
         '',

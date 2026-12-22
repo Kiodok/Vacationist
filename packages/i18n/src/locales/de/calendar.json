@@ -11,5 +11,10 @@
   "voteCount_other": "{{count}} Stimmen",
   "noVotes": "Noch keine Stimmen",
   "viewFullDetails": "Vollständige Details anzeigen",
-  "today": "Heute"
+  "today": "Heute",
+  "noTripDates.title": "Noch kein Reisedatum festgelegt",
+  "noTripDates.subtitle": "Lege in der Übersicht Start- und Enddatum fest, um Tag für Tag zu planen.",
+  "noTripDates.setDates": "Datum festlegen",
+  "maps.openTodayStops": "Heutige Stopps in Maps öffnen",
+  "maps.openDayStops": "Tagesstopps in Maps öffnen"
 }

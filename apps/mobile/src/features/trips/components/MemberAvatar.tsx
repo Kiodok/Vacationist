@@ -3,9 +3,10 @@ import { View, Text } from 'react-native';
 import { Image } from 'expo-image';
 import { AVATAR_COLORS } from '@vacationist/ui';
 
-type AvatarSize = 'sm' | 'md' | 'lg';
+type AvatarSize = 'xs' | 'sm' | 'md' | 'lg';
 
 const sizeConfig: Record<AvatarSize, { sizePx: number; text: string }> = {
+  xs: { sizePx: 18, text: 'text-[9px]' },
   sm: { sizePx: 32, text: 'text-[12px]' },
   md: { sizePx: 40, text: 'text-[14px]' },
   lg: { sizePx: 56, text: 'text-[18px]' },

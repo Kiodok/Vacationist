@@ -209,4 +209,14 @@ describe('generateTripMarkdown', () => {
 
     expect(md.match(/Kayaking/g)?.length).toBe(1);
   });
+
+  it('renders flexible dates for undated dream drafts', () => {
+    const draft: Trip & { member_count?: number } = { ...baseTrip, start_date: null, end_date: null };
+    const md = generateTripMarkdown(
+      { trip: draft, members, activities: [], accommodations: [], ...empty },
+      { includeExpenses: false },
+    );
+
+    expect(md).toContain('**Dates:** Flexible (not set yet)');
+  });
 });

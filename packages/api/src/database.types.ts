@@ -158,6 +158,7 @@ export type Database = {
           external_url: string | null
           id: string
           is_business: boolean
+          link_preview: Json | null
           maps_url: string | null
           notes: string | null
           price_total: number | null
@@ -180,6 +181,7 @@ export type Database = {
           external_url?: string | null
           id?: string
           is_business?: boolean
+          link_preview?: Json | null
           maps_url?: string | null
           notes?: string | null
           price_total?: number | null
@@ -201,6 +203,7 @@ export type Database = {
           external_url?: string | null
           id?: string
           is_business?: boolean
+          link_preview?: Json | null
           maps_url?: string | null
           notes?: string | null
           price_total?: number | null
@@ -249,6 +252,7 @@ export type Database = {
           end_time: string | null
           external_url: string | null
           id: string
+          link_preview: Json | null
           maps_url: string | null
           reservation_required: boolean
           start_time: string | null
@@ -273,6 +277,7 @@ export type Database = {
           end_time?: string | null
           external_url?: string | null
           id?: string
+          link_preview?: Json | null
           maps_url?: string | null
           reservation_required?: boolean
           start_time?: string | null
@@ -296,6 +301,7 @@ export type Database = {
           end_time?: string | null
           external_url?: string | null
           id?: string
+          link_preview?: Json | null
           maps_url?: string | null
           reservation_required?: boolean
           start_time?: string | null
@@ -2790,12 +2796,12 @@ export type Database = {
           destination_country_code: string | null
           destination_name: string | null
           destination_slug: string | null
-          end_date: string
+          end_date: string | null
           id: string
           is_example: boolean
           member_count: number
           review_nudge_sent_at: string | null
-          start_date: string
+          start_date: string | null
           status: string
           timezone: string
           title: string
@@ -2812,12 +2818,12 @@ export type Database = {
           destination_country_code?: string | null
           destination_name?: string | null
           destination_slug?: string | null
-          end_date: string
+          end_date?: string | null
           id?: string
           is_example?: boolean
           member_count?: number
           review_nudge_sent_at?: string | null
-          start_date: string
+          start_date?: string | null
           status?: string
           timezone?: string
           title: string
@@ -2833,12 +2839,12 @@ export type Database = {
           destination_country_code?: string | null
           destination_name?: string | null
           destination_slug?: string | null
-          end_date?: string
+          end_date?: string | null
           id?: string
           is_example?: boolean
           member_count?: number
           review_nudge_sent_at?: string | null
-          start_date?: string
+          start_date?: string | null
           status?: string
           timezone?: string
           title?: string
@@ -3092,6 +3098,14 @@ export type Database = {
         }
         Returns: undefined
       }
+      check_link_preview_rate_limit: {
+        Args: {
+          p_max_requests?: number
+          p_user_id: string
+          p_window_seconds?: number
+        }
+        Returns: boolean
+      }
       claim_shared_packing_item: {
         Args: { p_item_id: string }
         Returns: undefined
@@ -3124,6 +3138,7 @@ export type Database = {
           p_documents_enabled?: boolean
           p_end_time?: string
           p_external_url?: string
+          p_link_preview?: Json
           p_maps_url?: string
           p_reservation_required?: boolean
           p_start_time?: string

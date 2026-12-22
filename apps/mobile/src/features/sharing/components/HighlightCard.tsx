@@ -16,11 +16,14 @@ interface HighlightCardProps {
 
 export function HighlightCard({ data, format, width }: HighlightCardProps) {
   const { t } = useTranslation('sharing');
+  const { t: tTrips } = useTranslation('trips');
   const colors = useThemeColors();
   const height = format === 'square' ? width : Math.round(width * (16 / 9));
 
-  const startFormatted = dayjs(data.startDate).format('D MMM');
-  const endFormatted = dayjs(data.endDate).format('D MMM YYYY');
+  const dateLabel =
+    data.startDate && data.endDate
+      ? `${dayjs.utc(data.startDate).format('D MMM')} – ${dayjs.utc(data.endDate).format('D MMM YYYY')}`
+      : tTrips('dates.flexible');
 
   const sectionLabels: Record<CardSection, string> = {
     activities: t('highlights.topActivities'),
@@ -166,7 +169,7 @@ export function HighlightCard({ data, format, width }: HighlightCardProps) {
           {data.tripTitle}
         </Text>
         <Text style={s.dates}>
-          {startFormatted} – {endFormatted}
+          {dateLabel}
         </Text>
       </View>
 
@@ -203,10 +206,12 @@ export function HighlightCard({ data, format, width }: HighlightCardProps) {
       <View style={s.footer}>
         {data.stats && (
           <View style={s.stats}>
-            <View style={s.stat}>
-              <Text style={s.statNumber}>{data.stats.durationDays}</Text>
-              <Text style={s.statLabel}>{t('highlights.days')}</Text>
-            </View>
+            {data.stats.durationDays !== null && (
+              <View style={s.stat}>
+                <Text style={s.statNumber}>{data.stats.durationDays}</Text>
+                <Text style={s.statLabel}>{t('highlights.days')}</Text>
+              </View>
+            )}
             <View style={s.stat}>
               <Text style={s.statNumber}>{data.stats.memberCount}</Text>
               <Text style={s.statLabel}>{t('highlights.members')}</Text>

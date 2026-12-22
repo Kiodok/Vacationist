@@ -2,6 +2,7 @@ import { supabase, freshChannel } from './client';
 import { getUserIdOfflineSafe, trustEmptyList } from './session';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { Activity, ActivityVote, VoteType, CreateActivityInput, UpdateActivityInput } from '@vacationist/types';
+import type { Json } from './database.types';
 
 export const ACTIVITY_PAGE_SIZE = 50;
 
@@ -104,6 +105,7 @@ export async function createActivity(tripId: string, input: CreateActivityInput)
     p_auto_close: input.auto_close ?? false,
     p_documents_enabled: input.documents_enabled ?? false,
     p_currency: input.currency,
+    p_link_preview: (input.link_preview ?? undefined) as Json | undefined,
   });
 
   if (error) throw error;
@@ -114,7 +116,10 @@ export async function createActivity(tripId: string, input: CreateActivityInput)
 export async function updateActivity(activityId: string, input: UpdateActivityInput): Promise<Activity> {
   const { data, error } = await supabase
     .from('activities')
-    .update(input)
+    .update({
+      ...input,
+      ...(input.link_preview !== undefined ? { link_preview: (input.link_preview ?? null) as Json | null } : {}),
+    })
     .eq('id', activityId)
     .select()
     .single();

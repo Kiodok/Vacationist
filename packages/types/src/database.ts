@@ -42,8 +42,8 @@ export interface Trip {
   destination_name: string | null;
   destination_slug: string | null;
   destination_country_code: string | null;
-  start_date: string;
-  end_date: string;
+  start_date: string | null;
+  end_date: string | null;
   budget_per_person: number | null;
   base_currency: Currency;
   timezone: string;
@@ -86,6 +86,15 @@ export interface RecentCollaborator {
   last_shared_trip_at: string;
 }
 
+export interface LinkPreview {
+  url: string;
+  title: string | null;
+  description: string | null;
+  image_url: string | null;
+  site_name: string | null;
+  fetched_at: string;
+}
+
 export interface Activity {
   id: string;
   trip_id: string;
@@ -99,6 +108,7 @@ export interface Activity {
   end_time: string | null;
   external_url: string | null;
   maps_url: string | null;
+  link_preview: LinkPreview | null;
   status: ActivityStatus;
   voting_open: boolean;
   auto_close: boolean;
@@ -138,6 +148,7 @@ export interface Accommodation {
   is_business: boolean;
   external_url: string | null;
   maps_url: string | null;
+  link_preview: LinkPreview | null;
   notes: string | null;
   status: AccommodationStatus;
   voting_open: boolean;
@@ -269,7 +280,7 @@ export interface CostSummaryRow {
 export interface MyCostShareRow {
   trip_id: string;
   trip_title: string;
-  start_date: string;
+  start_date: string | null;
   member_count: number;
   source: string;
   currency: string;

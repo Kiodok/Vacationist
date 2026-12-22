@@ -63,5 +63,15 @@
   "storeRating.subtitle": "Eine kurze Bewertung im Store hilft anderen Reisegruppen, Vacationist zu entdecken.",
   "storeRating.rateNow": "Im Store bewerten",
   "storeRating.alreadyRated": "Schon bewertet",
-  "storeRating.later": "Später erinnern"
+  "storeRating.later": "Später erinnern",
+  "coAuthor.suggestedBy": "Idee von {{name}}",
+  "coAuthor.suggestedByYou": "Deine Idee",
+  "linkPreview.loading": "Link-Vorschau wird geladen…",
+  "linkPreview.remove": "Vorschau entfernen",
+  "linkPreview.open": "Link öffnen",
+  "maps.chooseApp": "Route öffnen mit",
+  "maps.appleMaps": "Apple Karten",
+  "maps.googleMaps": "Google Maps",
+  "maps.rememberChoice": "Auswahl merken",
+  "maps.truncatedNotice": "Die ersten {{count}} Stopps werden in Maps geöffnet."
 }

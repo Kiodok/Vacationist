@@ -170,6 +170,12 @@ verify_jwt = false
 [functions.toggle-roadmap-upvote]
 verify_jwt = false
 
+# v1.43.1 — Smart Link Previews (SSRF-hardened OG metadata fetcher).
+# Documentation only — deploy remotely with
+# `npx supabase functions deploy fetch-link-preview --no-verify-jwt --use-api --project-ref <ref>`.
+[functions.fetch-link-preview]
+verify_jwt = false
+
 [edge_runtime]
 enabled = true
 policy = "per_worker"

@@ -33,7 +33,8 @@ import { trackFeatureEvent } from '../../src/utils/trackFeatureEvent';
 
 type TripWithCount = Trip & { member_count: number };
 type YearDivider = { __type: 'year_divider'; year: number; sectionKey: string };
-type SectionItem = TripWithCount | YearDivider;
+type FlexibleDivider = { __type: 'flexible_divider'; sectionKey: string };
+type SectionItem = TripWithCount | YearDivider | FlexibleDivider;
 
 function insertYearDividers(
   trips: TripWithCount[],
@@ -42,16 +43,27 @@ function insertYearDividers(
   sectionKey: string,
 ): SectionItem[] {
   if (trips.length === 0) return [];
-  const sorted = [...trips].sort((a, b) => {
-    const diff = a[dateField].localeCompare(b[dateField]);
+  const undated = trips.filter((t) => !t[dateField]);
+  const dated = trips.filter((t) => !!t[dateField]);
+  const sorted = [...dated].sort((a, b) => {
+    const diff = a[dateField]!.localeCompare(b[dateField]!);
     return descending ? -diff : diff;
   });
-  const years = new Set(sorted.map((t) => dayjs(t[dateField]).year()));
-  if (years.size <= 1) return sorted;
+  const years = new Set(sorted.map((t) => dayjs(t[dateField]!).year()));
   const items: SectionItem[] = [];
+  if (undated.length > 0) {
+    if (dated.length > 0) {
+      items.push({ __type: 'flexible_divider', sectionKey });
+    }
+    items.push(...undated);
+  }
+  if (years.size <= 1) {
+    items.push(...sorted);
+    return items;
+  }
   let currentYear: number | null = null;
   for (const trip of sorted) {
-    const year = dayjs(trip[dateField]).year();
+    const year = dayjs(trip[dateField]!).year();
     if (year !== currentYear) {
       items.push({ __type: 'year_divider', year, sectionKey });
       currentYear = year;
@@ -236,7 +248,14 @@ export default function TripsScreen() {
     <SafeAreaView className="flex-1 bg-background" edges={['top']}>
       <SectionList
         sections={sections}
-        keyExtractor={(item) => '__type' in item ? `${item.sectionKey}-year-${item.year}` : item.id}
+        keyExtractor={(item) => {
+          if ('__type' in item) {
+            return item.__type === 'flexible_divider'
+              ? `${item.sectionKey}-flexible`
+              : `${item.sectionKey}-year-${item.year}`;
+          }
+          return item.id;
+        }}
         stickySectionHeadersEnabled={false}
         windowSize={5}
         maxToRenderPerBatch={10}
@@ -321,7 +340,7 @@ export default function TripsScreen() {
           if ('__type' in item) {
             return (
               <Text className="text-label text-text-muted font-semibold uppercase px-xs pt-sm pb-xs tracking-widest">
-                {item.year}
+                {item.__type === 'flexible_divider' ? t('dates.flexible') : item.year}
               </Text>
             );
           }

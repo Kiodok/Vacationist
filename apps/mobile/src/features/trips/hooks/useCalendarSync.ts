@@ -26,7 +26,7 @@ export function useCalendarSync(trip: Trip | undefined) {
 
   // Auto-update calendar event when trip dates change
   useEffect(() => {
-    if (!trip || Platform.OS === 'web') return;
+    if (!trip || Platform.OS === 'web' || !trip.start_date || !trip.end_date) return;
     const datesKey = `${trip.start_date}_${trip.end_date}`;
     if (prevDatesRef.current === '' || prevDatesRef.current === datesKey) {
       prevDatesRef.current = datesKey;
@@ -57,7 +57,7 @@ export function useCalendarSync(trip: Trip | undefined) {
   }
 
   async function confirmAddToCalendar(calendarId: string): Promise<boolean> {
-    if (!trip) return false;
+    if (!trip || !trip.start_date || !trip.end_date) return false;
     setIsLoading(true);
     const success = await addTripToCalendar(
       trip.id,

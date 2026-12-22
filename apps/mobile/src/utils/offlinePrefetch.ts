@@ -74,6 +74,7 @@ export function isTripPrefetchFresh(tripId: string, now = Date.now()): boolean {
 /** Trips worth downloading unprompted: still being planned, or under way. */
 export function isAutoPrefetchTrip(trip: Pick<Trip, 'status' | 'start_date' | 'end_date'>, today: string): boolean {
   if (trip.status === 'archived' || trip.status === 'completed') return false;
+  if (!trip.end_date) return true; // active dateless dream draft
   return trip.end_date >= today; // planning or ongoing; a trip that ended without being closed is history
 }
 

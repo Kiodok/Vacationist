@@ -3,9 +3,11 @@ import { View, Text, Pressable, Modal, ScrollView, ActivityIndicator } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import type { Activity, VoteType } from '@vacationist/types';
-import { formatActivityTime, dayjs } from '@vacationist/utils';
+import { formatActivityTime, dayjs, isWinningActivity, resolveCoAuthor } from '@vacationist/utils';
 import { StatusIndicator } from '../../activities/components/StatusIndicator';
 import { VoteSummary } from '../../activities/components/VoteChip';
+import { CoAuthorBadge } from '../../../components/CoAuthorBadge';
+import { LinkPreviewCard } from '../../../components/LinkPreviewCard';
 import { useActivityVotes } from '../../activities/hooks/useVotes';
 import { useTripMembers, useCurrentMemberRole } from '../../trips/hooks/useMembers';
 import { useAuthStore } from '../../../stores/authStore';
@@ -62,6 +64,10 @@ export function CalendarActivitySheet({
 
   const hasBlocker = votes?.some((v) => v.vote === 'group_blocker');
   const displayStatus = hasBlocker && !activity?.voting_open ? 'blocked' : activity?.status;
+  const coAuthor =
+    activity && isWinningActivity(activity, !!hasBlocker)
+      ? resolveCoAuthor(activity.created_by, members ?? [], currentUserId)
+      : null;
 
   if (!activity) return null;
 
@@ -123,6 +129,18 @@ export function CalendarActivitySheet({
             <RichText className="text-body-small text-text-secondary mb-sm">
               {activity.description}
             </RichText>
+          ) : null}
+
+          {coAuthor ? (
+            <View className="mb-sm">
+              <CoAuthorBadge author={coAuthor} />
+            </View>
+          ) : null}
+
+          {activity.link_preview && activity.external_url ? (
+            <View className="mb-sm">
+              <LinkPreviewCard preview={activity.link_preview} />
+            </View>
           ) : null}
 
           {/* Attendees */}

@@ -1,8 +1,10 @@
 import { View, Text, Pressable, TouchableOpacity, Linking, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { dayjs, formatCurrency } from '@vacationist/utils';
+import { dayjs, formatCurrency, type CoAuthorInfo } from '@vacationist/utils';
 import type { Accommodation, AccommodationVote } from '@vacationist/types';
 import { VoteChip, VoteSummary } from '../../activities/components/VoteChip';
+import { CoAuthorBadge } from '../../../components/CoAuthorBadge';
+import { LinkPreviewCard } from '../../../components/LinkPreviewCard';
 import { colors, METADATA_ICON_COLORS, RichText, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
 import { getVoteBorderColor } from '../../../utils/voteUtils';
 
@@ -13,9 +15,10 @@ interface AccommodationCardProps {
   onPress: () => void;
   onVotePress: () => void;
   detail?: React.ReactNode;
+  coAuthor?: CoAuthorInfo | null;
 }
 
-export function AccommodationCard({ accommodation, votes, currentUserId, onPress, onVotePress, detail }: AccommodationCardProps) {
+export function AccommodationCard({ accommodation, votes, currentUserId, onPress, onVotePress, detail, coAuthor }: AccommodationCardProps) {
   const { t, i18n } = useTranslation('accommodations');
   const theme = useResolvedTheme();
   const isColorful = theme === 'colorful';
@@ -87,17 +90,23 @@ export function AccommodationCard({ accommodation, votes, currentUserId, onPress
         )}
 
         {accommodation.external_url && (
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={() => accommodation.external_url?.startsWith('https://') && Linking.openURL(accommodation.external_url)}
-            className="flex-row items-center gap-xs self-start"
-          >
-            <ThemedIcon name="link-outline" size={14} color={METADATA_ICON_COLORS.link.color} />
-            <Text className="text-primary text-body-small underline" numberOfLines={1}>
-              {t('field.externalLink')}
-            </Text>
-          </TouchableOpacity>
+          accommodation.link_preview ? (
+            <LinkPreviewCard preview={accommodation.link_preview} compact />
+          ) : (
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => accommodation.external_url?.startsWith('https://') && Linking.openURL(accommodation.external_url)}
+              className="flex-row items-center gap-xs self-start"
+            >
+              <ThemedIcon name="link-outline" size={14} color={METADATA_ICON_COLORS.link.color} />
+              <Text className="text-primary text-body-small underline" numberOfLines={1}>
+                {t('field.externalLink')}
+              </Text>
+            </TouchableOpacity>
+          )
         )}
+
+        {coAuthor ? <CoAuthorBadge author={coAuthor} /> : null}
 
         {accommodation.maps_url && (
           <TouchableOpacity

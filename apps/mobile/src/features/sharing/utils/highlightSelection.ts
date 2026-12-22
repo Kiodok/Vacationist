@@ -30,9 +30,9 @@ export interface CandidateItem {
 
 export interface HighlightCandidates {
   tripTitle: string;
-  startDate: string;
-  endDate: string;
-  durationDays: number;
+  startDate: string | null;
+  endDate: string | null;
+  durationDays: number | null;
   memberCount: number;
   memberFirstNames: string[];
   shoppingItemCount: number;
@@ -46,11 +46,11 @@ export interface HighlightCandidates {
 
 export interface HighlightRenderData {
   tripTitle: string;
-  startDate: string;
-  endDate: string;
+  startDate: string | null;
+  endDate: string | null;
   accommodationName: string | null;
   sections: { key: CardSection; items: string[] }[];
-  stats: { durationDays: number; memberCount: number; shoppingItemCount: number | null } | null;
+  stats: { durationDays: number | null; memberCount: number; shoppingItemCount: number | null } | null;
   memberFirstNames: string[] | null;
 }
 

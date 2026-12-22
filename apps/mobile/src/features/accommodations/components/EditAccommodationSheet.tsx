@@ -14,6 +14,8 @@ import { SwipeToDismiss } from '../../../components/SwipeToDismiss';
 import { SheetScrollArea } from '../../../components/SheetScrollArea';
 import { DiscardConfirmBar } from '../../../components/DiscardConfirmBar';
 import { useDiscardGuard } from '../../../hooks/useDiscardGuard';
+import { LinkPreviewCard } from '../../../components/LinkPreviewCard';
+import { useLinkPreviewFetch } from '../../../hooks/useLinkPreviewFetch';
 
 interface EditAccommodationSheetProps {
   visible: boolean;
@@ -34,9 +36,22 @@ export function EditAccommodationSheet({ visible, onClose, onSubmit, isPending, 
   const isColorful = theme === 'colorful';
   const [priceText, setPriceText] = useState('');
   const [initialPriceText, setInitialPriceText] = useState('');
-  const { control, handleSubmit, reset, watch, setValue, formState: { errors, isDirty } } = useForm<UpdateAccommodationInput>({
+  const { control, handleSubmit, reset, watch, setValue, formState: { errors, isDirty, dirtyFields } } = useForm<UpdateAccommodationInput>({
     resolver: zodResolver(updateAccommodationSchema),
   });
+  const externalUrl = watch('external_url');
+  const titleValue = watch('title');
+  const { preview, isLoading: previewLoading, clearPreview } = useLinkPreviewFetch({
+    url: externalUrl,
+    initialPreview: accommodation.link_preview ?? null,
+    enabled: visible,
+  });
+
+  useEffect(() => {
+    if (visible && preview?.title && !titleValue?.trim() && !dirtyFields.title) {
+      setValue('title', preview.title.slice(0, 100), { shouldDirty: true });
+    }
+  }, [visible, preview?.title, titleValue, dirtyFields.title, setValue]);
 
   const selectedCurrency = (watch('currency') || accommodation.currency || currency) as Currency;
   const currencyField = useAccommodationCurrencyField(selectedCurrency, (code) => setValue('currency', code));
@@ -71,10 +86,12 @@ export function EditAccommodationSheet({ visible, onClose, onSubmit, isPending, 
   const onValid = (data: UpdateAccommodationInput) => {
     if (dateOrderError) return;
     Keyboard.dismiss();
-    onSubmit(data);
+    const matchedPreview = preview && data.external_url && preview.url === data.external_url ? preview : null;
+    onSubmit({ ...data, link_preview: matchedPreview });
   };
 
-  const hasUnsavedInput = isDirty || priceText !== initialPriceText;
+  const previewChanged = (preview?.url ?? null) !== (accommodation.link_preview?.url ?? null);
+  const hasUnsavedInput = isDirty || priceText !== initialPriceText || previewChanged;
   const { requestClose, swipeProps, discardConfirmVisible, confirmDiscard, cancelDiscard } =
     useDiscardGuard({ visible, hasUnsavedInput, onClose });
 
@@ -224,6 +241,11 @@ export function EditAccommodationSheet({ visible, onClose, onSubmit, isPending, 
                 {errors.external_url && (
                   <Text className="text-danger text-body-small">{errors.external_url.message}</Text>
                 )}
+                {previewLoading ? (
+                  <Text className="text-label text-text-muted">{tCommon('linkPreview.loading')}</Text>
+                ) : preview ? (
+                  <LinkPreviewCard preview={preview} compact onRemove={clearPreview} />
+                ) : null}
               </View>
 
               {/* Maps URL */}

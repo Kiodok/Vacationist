@@ -75,8 +75,8 @@ export function EditTripSheet({ visible, onClose, onSubmit, isPending, trip }: E
         destination_name: trip.destination_name ?? null,
         destination_slug: trip.destination_slug ?? null,
         destination_country_code: trip.destination_country_code ?? null,
-        start_date: trip.start_date,
-        end_date: trip.end_date,
+        start_date: trip.start_date ?? null,
+        end_date: trip.end_date ?? null,
         budget_per_person: trip.budget_per_person ?? null,
         base_currency: trip.base_currency,
       });
@@ -160,39 +160,44 @@ export function EditTripSheet({ visible, onClose, onSubmit, isPending, trip }: E
                 </View>
 
                 {/* Dates */}
-                <View className="flex-row gap-md">
-                  <View className="flex-1">
-                    <Controller
-                      control={control}
-                      name="start_date"
-                      render={({ field: { onChange, value } }) => (
-                        <DateTimePickerField
-                          label={t('field.startDate')}
-                          required
-                          mode="date"
-                          value={value}
-                          onChange={(v) => onChange(v ?? '')}
-                          error={errors.start_date?.message}
-                        />
-                      )}
-                    />
+                <View className="gap-xs">
+                  <View className="flex-row gap-md">
+                    <View className="flex-1">
+                      <Controller
+                        control={control}
+                        name="start_date"
+                        render={({ field: { onChange, value } }) => (
+                          <DateTimePickerField
+                            label={t('field.startDate')}
+                            mode="date"
+                            value={value ?? null}
+                            onChange={(v) => onChange(v || null)}
+                            error={errors.start_date?.message}
+                            clearable
+                          />
+                        )}
+                      />
+                    </View>
+                    <View className="flex-1">
+                      <Controller
+                        control={control}
+                        name="end_date"
+                        render={({ field: { onChange, value } }) => (
+                          <DateTimePickerField
+                            label={t('field.endDate')}
+                            mode="date"
+                            value={value ?? null}
+                            onChange={(v) => onChange(v || null)}
+                            error={errors.end_date?.message}
+                            clearable
+                          />
+                        )}
+                      />
+                    </View>
                   </View>
-                  <View className="flex-1">
-                    <Controller
-                      control={control}
-                      name="end_date"
-                      render={({ field: { onChange, value } }) => (
-                        <DateTimePickerField
-                          label={t('field.endDate')}
-                          required
-                          mode="date"
-                          value={value}
-                          onChange={(v) => onChange(v ?? '')}
-                          error={errors.end_date?.message}
-                        />
-                      )}
-                    />
-                  </View>
+                  <Text className="text-body-small text-text-muted">
+                    {t('create.datesOptionalHint')}
+                  </Text>
                 </View>
 
                 {/* Destination */}

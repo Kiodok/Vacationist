@@ -2,6 +2,7 @@ import { supabase, freshChannel } from './client';
 import { getUserIdOfflineSafe, trustEmptyList } from './session';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { Accommodation, AccommodationVote, VoteType, CreateAccommodationInput, UpdateAccommodationInput } from '@vacationist/types';
+import type { Json } from './database.types';
 
 export async function getAccommodations(tripId: string): Promise<Accommodation[]> {
   const { data, error } = await supabase
@@ -39,6 +40,7 @@ export async function createAccommodation(tripId: string, input: CreateAccommoda
       is_business: input.is_business ?? false,
       external_url: input.external_url ?? null,
       maps_url: input.maps_url ?? null,
+      link_preview: (input.link_preview ?? null) as Json | null,
       notes: input.notes ?? null,
       auto_close: input.auto_close ?? false,
       check_in_date: input.check_in_date ?? null,
@@ -55,7 +57,10 @@ export async function createAccommodation(tripId: string, input: CreateAccommoda
 export async function updateAccommodation(accommodationId: string, input: UpdateAccommodationInput): Promise<Accommodation> {
   const { data, error } = await supabase
     .from('accommodations')
-    .update(input)
+    .update({
+      ...input,
+      ...(input.link_preview !== undefined ? { link_preview: (input.link_preview ?? null) as Json | null } : {}),
+    })
     .eq('id', accommodationId)
     .select()
     .single();

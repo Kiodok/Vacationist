@@ -145,5 +145,22 @@
   "search.placeholder": "Search trips...",
   "search.noResults": "No trips matching \"{{query}}\"",
   "overview.shareHighlights": "Share Trip Highlights",
-  "overview.exportTrip": "Export Trip"
+  "overview.exportTrip": "Export Trip",
+  "dates.flexible": "Dates flexible",
+  "create.datesOptionalHint": "Optional - you can lock in dates later.",
+  "overview.datesTbd": "TBD",
+  "overview.setDates": "Set dates",
+  "overview.todayStops_one": "Today: {{count}} stop",
+  "overview.todayStops_other": "Today: {{count}} stops",
+  "overview.openInMaps": "Open in Maps",
+  "overview.readiness.title": "Trip readiness",
+  "overview.readiness.progress": "{{done}} of {{total}} ready",
+  "overview.readiness.allSet": "All set! Your trip is ready.",
+  "overview.readiness.setDates": "Lock in trip dates",
+  "overview.readiness.inviteFriends": "Invite friends",
+  "overview.readiness.chooseAccommodation": "Choose accommodation",
+  "overview.readiness.addActivities": "Add activities",
+  "overview.readiness.setBudget": "Set a budget",
+  "overview.readiness.organizerOnly": "Organizer only",
+  "overview.readiness.dismiss": "Dismiss checklist"
 }

@@ -366,3 +366,5 @@ export {
   deleteRoadmapFeatureRequest,
   notifyRoadmapRequester,
 } from './roadmap';
+
+export { fetchLinkPreview } from './linkPreview';

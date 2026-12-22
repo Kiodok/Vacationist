@@ -25,14 +25,16 @@ export function resolveActiveTrip(trips: Trip[]): Trip | null {
 
   const today = dayjs().format('YYYY-MM-DD');
 
-  const ongoing = candidates.filter((t) => t.start_date <= today && today <= t.end_date);
+  const ongoing = candidates.filter(
+    (t) => t.start_date != null && t.end_date != null && t.start_date <= today && today <= t.end_date,
+  );
   if (ongoing.length > 0) {
-    return ongoing.reduce((soonest, t) => (t.end_date < soonest.end_date ? t : soonest));
+    return ongoing.reduce((soonest, t) => (t.end_date! < soonest.end_date! ? t : soonest));
   }
 
-  const upcoming = candidates.filter((t) => t.start_date > today);
+  const upcoming = candidates.filter((t) => t.start_date != null && t.start_date > today);
   if (upcoming.length > 0) {
-    return upcoming.reduce((soonest, t) => (t.start_date < soonest.start_date ? t : soonest));
+    return upcoming.reduce((soonest, t) => (t.start_date! < soonest.start_date! ? t : soonest));
   }
 
   return candidates.reduce((newest, t) => (t.created_at > newest.created_at ? t : newest));

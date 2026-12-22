@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View, Text, Pressable, Modal, ActivityIndicator, ScrollView, TextInput } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { dayjs } from '@vacationist/utils';
+import { dayjs, formatDateRange } from '@vacationist/utils';
 import { colors , ThemedIcon } from '@vacationist/ui';
 import { useTrips } from '../../trips/hooks/useTrips';
 import { useCopyPackingList } from '../hooks/usePackingItems';
@@ -20,6 +20,7 @@ export function CopyPackingListSheet({ visible, currentTripId, onClose }: CopyPa
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('stuff');
   const { t: tCommon } = useTranslation('common');
+  const { t: tTrips } = useTranslation('trips');
   const { data: trips, isLoading } = useTrips();
   const copyList = useCopyPackingList();
   const [query, setQuery] = useState('');
@@ -29,7 +30,7 @@ export function CopyPackingListSheet({ visible, currentTripId, onClose }: CopyPa
   const eligibleTrips = (trips ?? []).filter((trip) =>
     trip.id !== currentTripId &&
     (trip.status === 'planning' || trip.status === 'active') &&
-    trip.end_date >= today,
+    (!trip.end_date || trip.end_date >= today),
   );
 
   const filteredTrips = query.trim()
@@ -112,7 +113,7 @@ export function CopyPackingListSheet({ visible, currentTripId, onClose }: CopyPa
                     <View className="flex-1">
                       <Text className="text-body text-text-primary" numberOfLines={1}>{trip.title}</Text>
                       <Text className="text-body-small text-text-secondary">
-                        {dayjs(trip.start_date).format('D MMM')} – {dayjs(trip.end_date).format('D MMM YYYY')}
+                        {formatDateRange(trip.start_date, trip.end_date, tTrips('dates.flexible'))}
                       </Text>
                     </View>
                     <ThemedIcon name="chevron-forward" size={16} color={colors.textSecondary} />

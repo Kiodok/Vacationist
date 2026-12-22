@@ -8,7 +8,7 @@ vi.mock('@vacationist/api', () => ({ getAccommodations: vi.fn(), getActivitiesFo
 
 import { isAutoPrefetchTrip, isTripPrefetchFresh, PREFETCH_FRESH_MS } from './offlinePrefetch';
 
-const trip = (status: string, start: string, end: string) => ({ status, start_date: start, end_date: end }) as never;
+const trip = (status: string, start: string | null, end: string | null) => ({ status, start_date: start, end_date: end }) as never;
 
 describe('isAutoPrefetchTrip', () => {
   const today = '2026-09-21';
@@ -16,6 +16,9 @@ describe('isAutoPrefetchTrip', () => {
     expect(isAutoPrefetchTrip(trip('planning', '2026-10-01', '2026-10-10'), today)).toBe(true);
     expect(isAutoPrefetchTrip(trip('planning', '2026-09-20', '2026-09-25'), today)).toBe(true);
     expect(isAutoPrefetchTrip(trip('planning', '2026-09-21', '2026-09-21'), today)).toBe(true); // last day counts
+  });
+  it('downloads active undated dream drafts', () => {
+    expect(isAutoPrefetchTrip(trip('planning', null, null), today)).toBe(true);
   });
   it('leaves completed/archived trips (and ones already past their end date) to the on-open cache', () => {
     expect(isAutoPrefetchTrip(trip('completed', '2026-01-01', '2026-01-10'), today)).toBe(false);

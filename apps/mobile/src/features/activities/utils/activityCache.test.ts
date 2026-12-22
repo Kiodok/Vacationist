@@ -27,6 +27,7 @@ function activity(overrides: Partial<Activity> & { id: string }): Activity {
     end_time: null,
     external_url: null,
     maps_url: null,
+    link_preview: null,
     status: 'planned',
     voting_open: true,
     auto_close: false,

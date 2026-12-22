@@ -94,5 +94,9 @@
   "search.placeholder": "Aktivitäten suchen...",
   "search.noResults": "Keine Aktivitäten für \"{{query}}\"",
   "search.loadingAll": "Alle Aktivitäten werden durchsucht…",
-  "loadMore": "Mehr laden"
+  "loadMore": "Mehr laden",
+  "field.dateRequiresTripDates": "Lege zuerst das Reisedatum fest, um einen Tag auszuwählen.",
+  "maps.todayBanner_one": "Heute: {{count}} Stopp",
+  "maps.todayBanner_other": "Heute: {{count}} Stopps",
+  "maps.openStops": "Route in Maps"
 }

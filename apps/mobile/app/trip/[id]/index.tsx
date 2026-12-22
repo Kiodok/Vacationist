@@ -264,11 +264,19 @@ export default function TripDetailScreen() {
               {trip.title}
             </Text>
             <Pressable
-              onPress={() => router.push({ pathname: '/(tabs)/calendar', params: { date: trip.start_date } } as never)}
+              onPress={() => {
+                if (trip.start_date) {
+                  router.push({ pathname: '/(tabs)/calendar', params: { date: trip.start_date } } as never);
+                } else {
+                  handleTabChange('Overview');
+                }
+              }}
               style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
             >
               <Text className="text-body-small text-text-secondary">
-                {dayjs(trip.start_date).format('D MMM')} – {dayjs(trip.end_date).format('D MMM YYYY')}
+                {trip.start_date && trip.end_date
+                  ? `${dayjs.utc(trip.start_date).format('D MMM')} – ${dayjs.utc(trip.end_date).format('D MMM YYYY')}`
+                  : t('dates.flexible')}
               </Text>
             </Pressable>
           </View>

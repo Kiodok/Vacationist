@@ -79,6 +79,12 @@ describe('generateDateRange (timezone independence)', () => {
       '2027-01-03',
     ]);
   });
+
+  it('returns an empty array for undated dream drafts', () => {
+    expect(generateDateRange(null, null)).toEqual([]);
+    expect(generateDateRange('2026-07-01', null)).toEqual([]);
+    expect(generateDateRange(null, '2026-07-05')).toEqual([]);
+  });
 });
 
 describe('formatCalendarDayHeader', () => {

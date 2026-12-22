@@ -14,6 +14,8 @@ import { SwipeToDismiss } from '../../../components/SwipeToDismiss';
 import { SheetScrollArea } from '../../../components/SheetScrollArea';
 import { DiscardConfirmBar } from '../../../components/DiscardConfirmBar';
 import { useDiscardGuard } from '../../../hooks/useDiscardGuard';
+import { LinkPreviewCard } from '../../../components/LinkPreviewCard';
+import { useLinkPreviewFetch } from '../../../hooks/useLinkPreviewFetch';
 
 interface CreateAccommodationSheetProps {
   visible: boolean;
@@ -32,7 +34,7 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
   const theme = useResolvedTheme();
   const isColorful = theme === 'colorful';
   const [priceText, setPriceText] = useState('');
-  const { control, handleSubmit, reset, watch, setValue, formState: { errors, isDirty } } = useForm<CreateAccommodationInput>({
+  const { control, handleSubmit, reset, watch, setValue, formState: { errors, isDirty, dirtyFields } } = useForm<CreateAccommodationInput>({
     resolver: zodResolver(createAccommodationSchema),
     defaultValues: {
       title: '',
@@ -43,6 +45,18 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
       check_out_date: tripEndDate ?? undefined,
     },
   });
+  const externalUrl = watch('external_url');
+  const titleValue = watch('title');
+  const { preview, isLoading: previewLoading, clearPreview } = useLinkPreviewFetch({
+    url: externalUrl,
+    enabled: visible,
+  });
+
+  useEffect(() => {
+    if (visible && preview?.title && !titleValue?.trim() && !dirtyFields.title) {
+      setValue('title', preview.title.slice(0, 100), { shouldDirty: true });
+    }
+  }, [visible, preview?.title, titleValue, dirtyFields.title, setValue]);
 
   const selectedCurrency = (watch('currency') || currency) as Currency;
   const currencyField = useAccommodationCurrencyField(selectedCurrency, (code) => setValue('currency', code));
@@ -76,12 +90,15 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
   const onValid = (data: CreateAccommodationInput) => {
     if (dateOrderError) return;
     Keyboard.dismiss();
-    onSubmit(data);
+    const matchedPreview = preview && data.external_url && preview.url === data.external_url ? preview : null;
+    onSubmit({ ...data, link_preview: matchedPreview });
+    clearPreview();
     reset(resetValues());
     setPriceText('');
   };
 
   const handleClose = () => {
+    clearPreview();
     reset(resetValues());
     setPriceText('');
     onClose();
@@ -219,6 +236,11 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
                 {errors.external_url && (
                   <Text className="text-danger text-body-small">{errors.external_url.message}</Text>
                 )}
+                {previewLoading ? (
+                  <Text className="text-label text-text-muted">{tCommon('linkPreview.loading')}</Text>
+                ) : preview ? (
+                  <LinkPreviewCard preview={preview} compact onRemove={clearPreview} />
+                ) : null}
               </View>
 
               {/* Maps URL */}

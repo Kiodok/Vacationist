@@ -5,9 +5,13 @@ import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useCollapsibleSections } from '../../../src/hooks/useCollapsibleSections';
 import { CollapsibleSectionHeader } from '../../../src/components/CollapsibleSectionHeader';
-import { dayjs, isActivityAutoCompleted, isActivityOngoing } from '@vacationist/utils';
+import { dayjs, isActivityAutoCompleted, isActivityOngoing, getDayMapStops, isWinningActivity, resolveCoAuthor } from '@vacationist/utils';
 import type { Activity, VoteType, CreateActivityInput, UpdateActivityInput, Currency } from '@vacationist/types';
 import { useActivities, useAllActivities, useCreateActivity, useUpdateActivity, useDeleteActivity, useCloseVoting, useReopenVoting } from '../../../src/features/activities/hooks/useActivities';
+import { useCalendarActivities } from '../../../src/features/calendar/hooks/useCalendarActivities';
+import { LinkPreviewCard } from '../../../src/components/LinkPreviewCard';
+import { MapsProviderSheet } from '../../../src/components/MapsProviderSheet';
+import { useOpenStopsInMaps } from '../../../src/hooks/useOpenStopsInMaps';
 import { useActivityVotes, useCastVote, useRemoveVote, useTripActivityVotes } from '../../../src/features/activities/hooks/useVotes';
 import { useActivityVotesRealtime } from '../../../src/features/activities/hooks/useActivityVotesRealtime';
 import { useTrip } from '../../../src/features/trips/hooks/useTrips';
@@ -81,6 +85,13 @@ export default function ActivitiesTab() {
 
   const { data: role } = useCurrentMemberRole(tripId!);
   const { data: allVotes } = useTripActivityVotes(tripId!);
+  const { data: activitiesByDate } = useCalendarActivities(tripId!);
+  const {
+    triggerOpenStops,
+    providerSheetVisible,
+    handleSelectProvider,
+    handleCloseSheet,
+  } = useOpenStopsInMaps();
   const blockedActivityIds = useMemo(() => {
     if (!allVotes) return new Set<string>();
     const blocked = new Set<string>();
@@ -89,6 +100,11 @@ export default function ActivitiesTab() {
     }
     return blocked;
   }, [allVotes]);
+  const todayStr = dayjs().format('YYYY-MM-DD');
+  const todayStops = useMemo(
+    () => getDayMapStops(activitiesByDate?.[todayStr] ?? [], todayStr, blockedActivityIds, trip?.destination_name),
+    [activitiesByDate, todayStr, blockedActivityIds, trip?.destination_name],
+  );
   const createActivity = useCreateActivity();
   const updateActivityMutation = useUpdateActivity();
   const deleteActivity = useDeleteActivity();
@@ -293,12 +309,32 @@ export default function ActivitiesTab() {
           }}
           contentContainerStyle={{ paddingHorizontal: 16, paddingVertical: 16, paddingBottom: 88 }}
           ListHeaderComponent={
-            <View className="mb-sm">
+            <View className="mb-sm gap-sm">
               <SearchInput
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 placeholder={t('search.placeholder')}
               />
+              {!searchActive && todayStops.length > 0 && (
+                <Pressable
+                  onPress={() => triggerOpenStops(todayStops, true)}
+                  className="bg-surface border border-border rounded-md px-md py-sm flex-row items-center justify-between gap-sm"
+                  style={({ pressed }) => ({
+                    opacity: pressed ? 0.8 : 1,
+                    ...(isColorful && Platform.OS === 'web' ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : {}),
+                  })}
+                >
+                  <View className="flex-row items-center gap-xs flex-1">
+                    <ThemedIcon name="navigate-outline" size={16} color={colors.primary} />
+                    <Text className="text-body-small font-medium text-text-primary">
+                      {t('maps.todayBanner', { count: todayStops.length })}
+                    </Text>
+                  </View>
+                  <Text className="text-body-small font-semibold text-primary">
+                    {t('maps.openStops')}
+                  </Text>
+                </Pressable>
+              )}
             </View>
           }
           ListEmptyComponent={
@@ -390,8 +426,8 @@ export default function ActivitiesTab() {
         onSubmit={handleCreate}
         isPending={isMutationBusy(createActivity)}
         currency={currency}
-        tripStartDate={trip?.start_date ?? ''}
-        tripEndDate={trip?.end_date ?? ''}
+        tripStartDate={trip?.start_date ?? null}
+        tripEndDate={trip?.end_date ?? null}
       />
 
       {editingActivity && (
@@ -402,10 +438,16 @@ export default function ActivitiesTab() {
           isPending={isMutationBusy(updateActivityMutation)}
           activity={editingActivity}
           currency={currency}
-          tripStartDate={trip?.start_date ?? ''}
-          tripEndDate={trip?.end_date ?? ''}
+          tripStartDate={trip?.start_date ?? null}
+          tripEndDate={trip?.end_date ?? null}
         />
       )}
+
+      <MapsProviderSheet
+        visible={providerSheetVisible}
+        onClose={handleCloseSheet}
+        onSelect={handleSelectProvider}
+      />
     </View>
   );
 }
@@ -498,16 +540,20 @@ function ActivityCardWithVotes({
         </View>
       )}
       {activity.external_url && (
-        <TouchableOpacity
-          activeOpacity={0.7}
-          onPress={() => Linking.openURL(activity.external_url!)}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', maxWidth: '100%' }}
-        >
-          <ThemedIcon name="link-outline" size={14} color={colors.primary} />
-          <Text className="text-primary text-body-small underline shrink" numberOfLines={1}>
-            {activity.external_url}
-          </Text>
-        </TouchableOpacity>
+        activity.link_preview ? (
+          <LinkPreviewCard preview={activity.link_preview} />
+        ) : (
+          <TouchableOpacity
+            activeOpacity={0.7}
+            onPress={() => Linking.openURL(activity.external_url!)}
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', maxWidth: '100%' }}
+          >
+            <ThemedIcon name="link-outline" size={14} color={colors.primary} />
+            <Text className="text-primary text-body-small underline shrink" numberOfLines={1}>
+              {activity.external_url}
+            </Text>
+          </TouchableOpacity>
+        )
       )}
       {activity.maps_url && (
         <TouchableOpacity
@@ -676,6 +722,10 @@ function ActivityCardWithVotes({
     </View>
   ) : undefined;
 
+  const coAuthor = isWinningActivity(activity, isBlocked)
+    ? resolveCoAuthor(activity.created_by, members ?? [], currentUserId)
+    : null;
+
   return (
     <>
       <ActivityCard
@@ -687,6 +737,7 @@ function ActivityCardWithVotes({
         detail={detailContent}
         displayStatus={isBlocked ? 'blocked' : undefined}
         highlight={shouldHighlight}
+        coAuthor={coAuthor}
       />
 
       <VoteSheet

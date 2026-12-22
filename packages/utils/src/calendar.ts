@@ -22,10 +22,15 @@ initDayjs();
 // from start to end, inclusive" is pure date arithmetic with no dependency on DST or UTC offset.
 // Parsing with dayjs.utc() (fixed, engine-independent UTC math, no timezone database lookup)
 // gives the same correct result without the Hermes-dependent failure mode.
-export function generateDateRange(startDate: string, endDate: string): string[] {
+export function generateDateRange(
+  startDate: string | null | undefined,
+  endDate: string | null | undefined,
+): string[] {
+  if (!startDate || !endDate) return [];
   const dates: string[] = [];
   let current = dayjs.utc(startDate);
   const end = dayjs.utc(endDate);
+  if (!current.isValid() || !end.isValid()) return [];
 
   while (current.isBefore(end) || current.isSame(end, 'day')) {
     dates.push(current.format('YYYY-MM-DD'));
@@ -76,7 +81,7 @@ export function formatActivityTime(
 }
 
 export function buildTripCalendarData(
-  trip: { id: string; start_date: string; end_date: string },
+  trip: { id: string; start_date: string | null; end_date: string | null },
   activities: Activity[],
 ): TripCalendarData {
   const dateRange = generateDateRange(trip.start_date, trip.end_date);

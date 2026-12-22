@@ -24,7 +24,7 @@ export default function JoinScreen() {
   const [nameError, setNameError] = useState('');
   const [loading, setLoading] = useState(false);
   const captcha = useCaptchaToken();
-  const [tripPreview, setTripPreview] = useState<{ trip_title: string; start_date: string; end_date: string } | null>(null);
+  const [tripPreview, setTripPreview] = useState<{ trip_title: string; start_date: string | null; end_date: string | null } | null>(null);
   const [tokenInvalid, setTokenInvalid] = useState(false);
   const [previewLoading, setPreviewLoading] = useState(!!token);
 
@@ -136,7 +136,9 @@ export default function JoinScreen() {
 
           {tripPreview && !previewLoading ? (
             <Text className="text-body text-primary text-center font-medium mt-xs">
-              {t('join.tripDates', { dateRange: formatDateRange(tripPreview.start_date, tripPreview.end_date) })}
+              {t('join.tripDates', {
+                dateRange: formatDateRange(tripPreview.start_date, tripPreview.end_date, t('join.datesFlexible')),
+              })}
             </Text>
           ) : null}
 

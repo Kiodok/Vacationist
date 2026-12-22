@@ -8,7 +8,20 @@
   - **Prod project ref:** `fsfsqghbejwvgxujoyne` (`eu-central-2`, Zurich)
 - **Chronological layout note:** This log is split-ordered: the top section (`2026-12-15` security hardening down through `2026-06-15`) runs reverse-chronologically, while the lower marketing/infra/recent section (starting around line 5874, `2026-08-06` through `2026-12-15`) runs forward-chronologically. Always check both the top and the tail when looking for the latest entries.
 
-## 2026-12-19 (latest) — v1.43.0 German (DE) translations for Public Roadmap features (1 migration + Edge Function redeploy + prod backfill)
+## 2026-12-22 (latest) — v1.43.1 No-Date Dream Drafts & Smart Link Previews (2 migrations + 1 Edge Function)
+
+- **Migration `20261223100000_no_date_dream_drafts.sql`:**
+  - Dropped `NOT NULL` on `public.trips.start_date` and `public.trips.end_date`; replaced `trips_dates_check` with a paired invariant (both NULL together, or both non-NULL with `end_date >= start_date`).
+  - Updated `public.check_activity_date_within_trip()` (latest body from `20260512220744`) to reject non-null `activity_date` until parent trip dates are set.
+  - Updated `private.create_trip_reminders()` (explicit `start_date IS NOT NULL`) and `private.create_planning_nudge_notifications()` (latest bodies from `20260924110000`) so active dateless dream drafts suppress planning nudges.
+- **Migration `20261223110000_link_preview_metadata.sql`:**
+  - Added nullable `link_preview JSONB DEFAULT NULL` (`jsonb_typeof = 'object'`, `pg_column_size <= 4096`) to `public.activities` and `public.accommodations`. No user FK added, so `delete_own_account()` / `merge_account_data()` are unaffected.
+  - Dropped and recreated `public.create_activity` (single overload, latest prior body `20261004100000`) with trailing 15th parameter `p_link_preview JSONB DEFAULT NULL` (backwards-compatible with 14-arg callers).
+  - Created `private.link_preview_rate_limits` (`ON DELETE CASCADE` on `public.users(id)`) and service-role-only `public.check_link_preview_rate_limit(UUID, INTEGER, INTEGER)` (30 requests / 10 min per user).
+- **Edge Function `fetch-link-preview` (new, documented in `supabase/config.toml`):** SSRF-hardened Open Graph / HTML metadata fetcher (`https://` only, port 443 only, no credentials, DNS A/AAAA check rejecting private/loopback/link-local/CGNAT/metadata IPs on initial host and up to 3 manual redirects, 5s timeout, 256 KB head read cap, strict origin allowlist, `auth.getUser(token)`, per-user rate limit). Deployed with `--no-verify-jwt --use-api --yes` to dev (`aejywkbkcwyanhyzhrle`) and prod (`fsfsqghbejwvgxujoyne`).
+- **Types & Applied:** `npm run supabase:types` regenerated from dev; both migrations pushed to dev and prod, CLI re-linked to dev.
+
+## 2026-12-19 — v1.43.0 German (DE) translations for Public Roadmap features (1 migration + Edge Function redeploy + prod backfill)
 
 - **Migration `20261219180000_roadmap_feature_de_translations.sql`:** Strictly additive schema for bilingual EN/DE roadmap cards:
   - Added nullable `title_de TEXT` (`CHECK (title_de IS NULL OR char_length(trim(title_de)) BETWEEN 1 AND 120)`) and `description_de TEXT` (`CHECK (description_de IS NULL OR char_length(trim(description_de)) BETWEEN 1 AND 4000)`) on `public.roadmap_features`.

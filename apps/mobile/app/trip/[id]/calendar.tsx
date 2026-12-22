@@ -1,7 +1,8 @@
 import { useState, useMemo } from 'react';
-import { View, ActivityIndicator } from 'react-native';
+import { View, Text, Pressable, ActivityIndicator, Platform } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { generateDateRange } from '@vacationist/utils';
+import { useTranslation } from 'react-i18next';
+import { dayjs, generateDateRange, getDayMapStops } from '@vacationist/utils';
 import type { Activity, UpdateActivityInput, Currency } from '@vacationist/types';
 import { useTrip } from '../../../src/features/trips/hooks/useTrips';
 import { useTripMembers } from '../../../src/features/trips/hooks/useMembers';
@@ -14,7 +15,9 @@ import { DayStrip } from '../../../src/features/calendar/components/DayStrip';
 import { AgendaList } from '../../../src/features/calendar/components/AgendaList';
 import { CalendarActivitySheet } from '../../../src/features/calendar/components/CalendarActivitySheet';
 import { EditActivitySheet } from '../../../src/features/activities/components/EditActivitySheet';
-import { colors } from '@vacationist/ui';
+import { MapsProviderSheet } from '../../../src/components/MapsProviderSheet';
+import { useOpenStopsInMaps } from '../../../src/hooks/useOpenStopsInMaps';
+import { colors, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
 import { isMutationBusy } from '../../../src/utils/mutationStatus';
 import { getQueryDisplayState } from '../../../src/hooks/useOfflineAwareQuery';
 import { OfflineEmptyState } from '../../../src/components/OfflineEmptyState';
@@ -27,6 +30,15 @@ interface CalendarTabProps {
 export default function CalendarTab({ onTabChange }: Readonly<CalendarTabProps>) {
   const { id: tripId } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
+  const { t } = useTranslation('calendar');
+  const theme = useResolvedTheme();
+  const isColorful = theme === 'colorful';
+  const {
+    triggerOpenStops,
+    providerSheetVisible,
+    handleSelectProvider,
+    handleCloseSheet,
+  } = useOpenStopsInMaps();
   const tripQuery = useTrip(tripId!);
   const activitiesQuery = useCalendarActivities(tripId!);
   const { data: trip } = tripQuery;
@@ -137,6 +149,38 @@ export default function CalendarTab({ onTabChange }: Readonly<CalendarTabProps>)
     );
   }
 
+  const todayStr = dayjs().format('YYYY-MM-DD');
+  const dayStops = useMemo(
+    () => getDayMapStops(selectedActivities, selectedDate, blockedActivityIds, trip?.destination_name),
+    [selectedActivities, selectedDate, blockedActivityIds, trip?.destination_name],
+  );
+
+  if (!trip.start_date || !trip.end_date) {
+    return (
+      <View className="flex-1 items-center justify-center px-xl gap-md">
+        <ThemedIcon name="calendar-outline" size={44} color={colors.textMuted} />
+        <Text className="text-heading-m text-text-primary text-center">
+          {t('noTripDates.title')}
+        </Text>
+        <Text className="text-body-small text-text-secondary text-center">
+          {t('noTripDates.subtitle')}
+        </Text>
+        <Pressable
+          onPress={() => onTabChange?.('Overview')}
+          className="px-lg py-sm rounded-md bg-primary"
+          style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}
+        >
+          <Text
+            className="text-body font-semibold text-white"
+            style={isColorful ? { color: colors.surface } : undefined}
+          >
+            {t('noTripDates.setDates')}
+          </Text>
+        </Pressable>
+      </View>
+    );
+  }
+
   return (
     <View className="flex-1">
       <DayStrip
@@ -145,6 +189,23 @@ export default function CalendarTab({ onTabChange }: Readonly<CalendarTabProps>)
         activityCountByDate={activityCountByDate}
         onSelectDate={setSelectedDate}
       />
+      {dayStops.length > 0 && (
+        <View className="px-md pt-sm">
+          <Pressable
+            onPress={() => triggerOpenStops(dayStops, selectedDate === todayStr)}
+            className="bg-surface border border-border rounded-md px-md py-sm flex-row items-center justify-center gap-xs"
+            style={({ pressed }) => ({
+              opacity: pressed ? 0.8 : 1,
+              ...(isColorful && Platform.OS === 'web' ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : {}),
+            })}
+          >
+            <ThemedIcon name="navigate-outline" size={16} color={colors.primary} />
+            <Text className="text-body-small font-semibold text-primary">
+              {selectedDate === todayStr ? t('maps.openTodayStops') : t('maps.openDayStops')}
+            </Text>
+          </Pressable>
+        </View>
+      )}
       <AgendaList
         activities={selectedActivities}
         selectedDate={selectedDate}
@@ -178,6 +239,12 @@ export default function CalendarTab({ onTabChange }: Readonly<CalendarTabProps>)
           tripEndDate={trip.end_date}
         />
       )}
+
+      <MapsProviderSheet
+        visible={providerSheetVisible}
+        onClose={handleCloseSheet}
+        onSelect={handleSelectProvider}
+      />
     </View>
   );
 }

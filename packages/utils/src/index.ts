@@ -36,3 +36,17 @@ export {
   searchDestinations,
 } from './destinations';
 export type { DestinationType, DestinationItem } from './destinations';
+export { computeTripReadiness } from './tripReadiness';
+export type { ReadinessItemKey, TripReadinessInput, TripReadinessItem, TripReadinessResult } from './tripReadiness';
+export { DELETED_USER_ID, isWinningActivity, isWinningAccommodation, resolveCoAuthor } from './coAuthorCredit';
+export type { CoAuthorMember, CoAuthorInfo } from './coAuthorCredit';
+export {
+  MAX_GOOGLE_MAPS_STOPS,
+  MAX_APPLE_MAPS_STOPS,
+  extractStopQueryFromMapsUrl,
+  resolveActivityStopQuery,
+  getDayMapStops,
+  buildGoogleMapsRouteUrl,
+  buildAppleMapsRouteUrl,
+} from './mapsRoute';
+export type { DayMapStop, MapsRouteResult } from './mapsRoute';

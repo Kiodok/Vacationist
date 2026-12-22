@@ -1,5 +1,8 @@
-import { describe, it, expect } from 'vitest';
-import { formatCurrency, roundCurrency, isNegligible, normalizeBalance, BALANCE_THRESHOLD, sanitizeDecimalInput } from './format';
+import { describe, it, expect, beforeAll } from 'vitest';
+import { initDayjs } from './dayjs';
+import { formatCurrency, formatDateRange, roundCurrency, isNegligible, normalizeBalance, BALANCE_THRESHOLD, sanitizeDecimalInput } from './format';
+
+beforeAll(() => initDayjs());
 
 describe('formatCurrency', () => {
   it('formats EUR with euro symbol prefix', () => {
@@ -155,5 +158,19 @@ describe('sanitizeDecimalInput', () => {
 
   it('returns an empty string for empty input', () => {
     expect(sanitizeDecimalInput('')).toBe('');
+  });
+});
+
+describe('formatDateRange', () => {
+  it('returns the fallback when either date is missing', () => {
+    expect(formatDateRange(null, null, 'Dates flexible')).toBe('Dates flexible');
+    expect(formatDateRange('2026-07-01', null, 'Dates flexible')).toBe('Dates flexible');
+    expect(formatDateRange(null, '2026-07-10')).toBe('');
+  });
+
+  it('formats same-month, cross-month, and cross-year date ranges', () => {
+    expect(formatDateRange('2026-07-01', '2026-07-10')).toBe('1 – 10 Jul 2026');
+    expect(formatDateRange('2026-07-28', '2026-08-03')).toBe('28 Jul – 3 Aug 2026');
+    expect(formatDateRange('2026-12-30', '2027-01-03')).toBe('30 Dec 2026 – 3 Jan 2027');
   });
 });

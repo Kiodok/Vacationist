@@ -13,7 +13,7 @@ export interface TripCalendarData {
 }
 
 export interface GlobalCalendarTrip {
-  trip: { id: string; title: string; start_date: string; end_date: string };
+  trip: { id: string; title: string; start_date: string | null; end_date: string | null };
   activities: Activity[];
 }
 

@@ -49,8 +49,8 @@ export default function CreateTripScreen() {
       destination_name: null,
       destination_slug: null,
       destination_country_code: null,
-      start_date: '',
-      end_date: '',
+      start_date: null,
+      end_date: null,
       budget_per_person: null,
       base_currency: 'EUR',
       // Filled silently from the phone (times float; the zone is only used for server-side reminders).
@@ -130,41 +130,6 @@ export default function CreateTripScreen() {
           )}
         />
 
-        <View className="flex-row gap-md">
-          <View className="flex-1">
-            <Controller
-              control={control}
-              name="start_date"
-              render={({ field: { onChange, value } }) => (
-                <DateTimePickerField
-                  label={t('field.startDate')}
-                  required
-                  mode="date"
-                  value={value}
-                  onChange={(v) => onChange(v ?? '')}
-                  error={errors.start_date?.message}
-                />
-              )}
-            />
-          </View>
-          <View className="flex-1">
-            <Controller
-              control={control}
-              name="end_date"
-              render={({ field: { onChange, value } }) => (
-                <DateTimePickerField
-                  label={t('field.endDate')}
-                  required
-                  mode="date"
-                  value={value}
-                  onChange={(v) => onChange(v ?? '')}
-                  error={errors.end_date?.message}
-                />
-              )}
-            />
-          </View>
-        </View>
-
         <DestinationField
           value={{
             name: destinationName,
@@ -177,6 +142,46 @@ export default function CreateTripScreen() {
             setValue('destination_country_code', next.destination_country_code, { shouldDirty: true });
           }}
         />
+
+        <View className="gap-xs">
+          <View className="flex-row gap-md">
+            <View className="flex-1">
+              <Controller
+                control={control}
+                name="start_date"
+                render={({ field: { onChange, value } }) => (
+                  <DateTimePickerField
+                    label={t('field.startDate')}
+                    mode="date"
+                    value={value ?? null}
+                    onChange={(v) => onChange(v || null)}
+                    error={errors.start_date?.message}
+                    clearable
+                  />
+                )}
+              />
+            </View>
+            <View className="flex-1">
+              <Controller
+                control={control}
+                name="end_date"
+                render={({ field: { onChange, value } }) => (
+                  <DateTimePickerField
+                    label={t('field.endDate')}
+                    mode="date"
+                    value={value ?? null}
+                    onChange={(v) => onChange(v || null)}
+                    error={errors.end_date?.message}
+                    clearable
+                  />
+                )}
+              />
+            </View>
+          </View>
+          <Text className="text-body-small text-text-muted">
+            {t('create.datesOptionalHint')}
+          </Text>
+        </View>
 
         <View className="flex-row gap-md">
           <View className="flex-1">

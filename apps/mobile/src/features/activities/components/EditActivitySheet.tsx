@@ -16,6 +16,8 @@ import { SwipeToDismiss } from '../../../components/SwipeToDismiss';
 import { SheetScrollArea } from '../../../components/SheetScrollArea';
 import { DiscardConfirmBar } from '../../../components/DiscardConfirmBar';
 import { useDiscardGuard } from '../../../hooks/useDiscardGuard';
+import { LinkPreviewCard } from '../../../components/LinkPreviewCard';
+import { useLinkPreviewFetch } from '../../../hooks/useLinkPreviewFetch';
 
 interface EditActivitySheetProps {
   visible: boolean;
@@ -24,8 +26,8 @@ interface EditActivitySheetProps {
   isPending: boolean;
   activity: Activity;
   currency: Currency;
-  tripStartDate: string;
-  tripEndDate: string;
+  tripStartDate: string | null;
+  tripEndDate: string | null;
 }
 
 export function EditActivitySheet({ visible, onClose, onSubmit, isPending, activity, currency, tripStartDate, tripEndDate }: EditActivitySheetProps) {
@@ -39,9 +41,23 @@ export function EditActivitySheet({ visible, onClose, onSubmit, isPending, activ
     [tripStartDate, tripEndDate],
   );
 
-  const { control, handleSubmit, reset, watch, setValue, formState: { errors, isDirty } } = useForm<UpdateActivityInput>({
+  const hasTripDates = !!(tripStartDate && tripEndDate);
+  const { control, handleSubmit, reset, watch, setValue, formState: { errors, isDirty, dirtyFields } } = useForm<UpdateActivityInput>({
     resolver: zodResolver(schema),
   });
+  const externalUrl = watch('external_url');
+  const titleValue = watch('title');
+  const { preview, isLoading: previewLoading, clearPreview } = useLinkPreviewFetch({
+    url: externalUrl,
+    initialPreview: activity.link_preview ?? null,
+    enabled: visible,
+  });
+
+  useEffect(() => {
+    if (visible && preview?.title && !titleValue?.trim() && !dirtyFields.title) {
+      setValue('title', preview.title.slice(0, 100), { shouldDirty: true });
+    }
+  }, [visible, preview?.title, titleValue, dirtyFields.title, setValue]);
   const [categoryPickerVisible, setCategoryPickerVisible] = useState(false);
   const categoryOptions = ACTIVITY_CATEGORIES.map((cat) => ({ value: cat, label: t(`category.${cat}`, { defaultValue: cat }) }));
   // Mirrors CreateExpenseSheet's amountText pattern: the TextInput shows exactly what was typed
@@ -80,10 +96,12 @@ export function EditActivitySheet({ visible, onClose, onSubmit, isPending, activ
   }, [visible, activity]);
 
   const onValid = (data: UpdateActivityInput) => {
-    onSubmit(data);
+    const matchedPreview = preview && data.external_url && preview.url === data.external_url ? preview : null;
+    onSubmit({ ...data, link_preview: matchedPreview });
   };
 
-  const hasUnsavedInput = isDirty || costText !== initialCostText;
+  const previewChanged = (preview?.url ?? null) !== (activity.link_preview?.url ?? null);
+  const hasUnsavedInput = isDirty || costText !== initialCostText || previewChanged;
   const { requestClose, swipeProps, discardConfirmVisible, confirmDiscard, cancelDiscard } =
     useDiscardGuard({ visible, hasUnsavedInput, onClose });
 
@@ -192,64 +210,75 @@ export function EditActivitySheet({ visible, onClose, onSubmit, isPending, activ
                 />
               </View>
 
-              {/* Date */}
-              <Controller
-                control={control}
-                name="activity_date"
-                render={({ field: { onChange, value } }) => (
-                  <DateTimePickerField
-                    label={t('field.date')}
-                    mode="date"
-                    value={value}
-                    onChange={(v) => {
-                      onChange(v);
-                      // A date-less activity can't meaningfully carry a time of day.
-                      if (v === null) {
-                        setValue('start_time', null);
-                        setValue('end_time', null);
-                      }
-                    }}
-                    error={errors.activity_date?.message}
-                    minimumDate={tripStartDate ? new Date(tripStartDate + 'T00:00:00') : undefined}
-                    maximumDate={tripEndDate ? new Date(tripEndDate + 'T00:00:00') : undefined}
-                    clearable
+              {/* Date & time — disabled until parent trip has dates */}
+              {hasTripDates ? (
+                <>
+                  <Controller
+                    control={control}
+                    name="activity_date"
+                    render={({ field: { onChange, value } }) => (
+                      <DateTimePickerField
+                        label={t('field.date')}
+                        mode="date"
+                        value={value}
+                        onChange={(v) => {
+                          onChange(v);
+                          // A date-less activity can't meaningfully carry a time of day.
+                          if (v === null) {
+                            setValue('start_time', null);
+                            setValue('end_time', null);
+                          }
+                        }}
+                        error={errors.activity_date?.message}
+                        minimumDate={tripStartDate ? new Date(tripStartDate + 'T00:00:00') : undefined}
+                        maximumDate={tripEndDate ? new Date(tripEndDate + 'T00:00:00') : undefined}
+                        clearable
+                      />
+                    )}
                   />
-                )}
-              />
 
-              {/* Time row */}
-              <View className="flex-row gap-sm">
-                <View className="flex-1">
-                  <Controller
-                    control={control}
-                    name="start_time"
-                    render={({ field: { onChange, value } }) => (
-                      <DateTimePickerField
-                        label={t('field.startTime')}
-                        mode="time"
-                        value={value}
-                        onChange={onChange}
-                        clearable
+                  {/* Time row */}
+                  <View className="flex-row gap-sm">
+                    <View className="flex-1">
+                      <Controller
+                        control={control}
+                        name="start_time"
+                        render={({ field: { onChange, value } }) => (
+                          <DateTimePickerField
+                            label={t('field.startTime')}
+                            mode="time"
+                            value={value}
+                            onChange={onChange}
+                            clearable
+                          />
+                        )}
                       />
-                    )}
-                  />
-                </View>
-                <View className="flex-1">
-                  <Controller
-                    control={control}
-                    name="end_time"
-                    render={({ field: { onChange, value } }) => (
-                      <DateTimePickerField
-                        label={t('field.endTime')}
-                        mode="time"
-                        value={value}
-                        onChange={onChange}
-                        clearable
+                    </View>
+                    <View className="flex-1">
+                      <Controller
+                        control={control}
+                        name="end_time"
+                        render={({ field: { onChange, value } }) => (
+                          <DateTimePickerField
+                            label={t('field.endTime')}
+                            mode="time"
+                            value={value}
+                            onChange={onChange}
+                            clearable
+                          />
+                        )}
                       />
-                    )}
-                  />
+                    </View>
+                  </View>
+                </>
+              ) : (
+                <View className="bg-surface border border-border rounded-sm px-md py-sm flex-row items-center gap-sm">
+                  <ThemedIcon name="calendar-outline" size={16} color={colors.textMuted} />
+                  <Text className="text-body-small text-text-muted flex-1">
+                    {t('field.dateRequiresTripDates')}
+                  </Text>
                 </View>
-              </View>
+              )}
 
               {/* Cost Estimate */}
               <View className="gap-xs">
@@ -306,6 +335,11 @@ export function EditActivitySheet({ visible, onClose, onSubmit, isPending, activ
                 {errors.external_url && (
                   <Text className="text-danger text-body-small">{errors.external_url.message}</Text>
                 )}
+                {previewLoading ? (
+                  <Text className="text-label text-text-muted">{tCommon('linkPreview.loading')}</Text>
+                ) : preview ? (
+                  <LinkPreviewCard preview={preview} compact onRemove={clearPreview} />
+                ) : null}
               </View>
 
               {/* Maps URL */}

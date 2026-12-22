@@ -93,9 +93,15 @@ export function sanitizeDecimalInput(text: string, maxDecimals = 2): string {
  * timezone parameter: a value with no time-of-day has nothing to convert, and resolving a NAMED zone
  * (`dayjs.tz`) is unreliable on Hermes (see the hermes-intl-timezone-gap skill).
  */
-export function formatDateRange(start: string, end: string): string {
+export function formatDateRange(
+  start: string | null | undefined,
+  end: string | null | undefined,
+  fallback = '',
+): string {
+  if (!start || !end) return fallback;
   const s = dayjs.utc(start);
   const e = dayjs.utc(end);
+  if (!s.isValid() || !e.isValid()) return fallback;
   if (s.year() !== e.year()) return `${s.format('D MMM YYYY')} – ${e.format('D MMM YYYY')}`;
   if (s.month() !== e.month()) return `${s.format('D MMM')} – ${e.format('D MMM YYYY')}`;
   return `${s.format('D')} – ${e.format('D MMM YYYY')}`;

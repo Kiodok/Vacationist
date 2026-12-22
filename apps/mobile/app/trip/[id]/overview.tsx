@@ -5,16 +5,24 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { useTranslation } from 'react-i18next';
 import { i18n as i18nInstance } from '@vacationist/i18n';
-import { dayjs, formatCurrency, computeBudgetProgress, countryCodeToFlag } from '@vacationist/utils';
+import { dayjs, formatCurrency, computeBudgetProgress, countryCodeToFlag, computeTripReadiness, getDayMapStops } from '@vacationist/utils';
 import type { UpdateTripInput } from '@vacationist/types';
-import { useTrip, useUpdateTrip } from '../../../src/features/trips/hooks/useTrips';
+import { useTrip, useUpdateTrip, useTripTabContent } from '../../../src/features/trips/hooks/useTrips';
+import { useAccommodations } from '../../../src/features/accommodations/hooks/useAccommodations';
+import { useCalendarActivities } from '../../../src/features/calendar/hooks/useCalendarActivities';
+import { useTripActivityVotes } from '../../../src/features/activities/hooks/useVotes';
 import { useTripCostSummary } from '../../../src/features/trips/hooks/useTripCostSummary';
 import { useCurrencyConversion } from '../../../src/features/currencies/hooks/useCurrencies';
 import { useTripMembers, useCurrentMemberRole } from '../../../src/features/trips/hooks/useMembers';
 import { useAuthStore } from '../../../src/stores/authStore';
 import { MemberAvatarGroup } from '../../../src/features/trips/components/MemberAvatarGroup';
 import { EditTripSheet } from '../../../src/features/trips/components/EditTripSheet';
-import { colors, RichText, ThemedIcon } from '@vacationist/ui';
+import { TripReadinessCard } from '../../../src/features/trips/components/TripReadinessCard';
+import { getEffectiveStatus } from '../../../src/features/trips/components/TripCard';
+import { isTripReadinessDismissed, dismissTripReadiness } from '../../../src/utils/tripReadinessStorage';
+import { useOpenStopsInMaps } from '../../../src/hooks/useOpenStopsInMaps';
+import { MapsProviderSheet } from '../../../src/components/MapsProviderSheet';
+import { colors, RichText, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
 import { isMutationBusy } from '../../../src/utils/mutationStatus';
 import { useCalendarSync } from '../../../src/features/trips/hooks/useCalendarSync';
 import { CalendarPickerSheet } from '../../../src/features/trips/components/CalendarPickerSheet';
@@ -40,6 +48,19 @@ export default function OverviewTab({ onTabChange }: OverviewTabProps) {
   const { data: trip } = useTrip(id!);
   const { data: members } = useTripMembers(id!);
   const { data: role } = useCurrentMemberRole(id!);
+  const accommodationsQuery = useAccommodations(id!);
+  const tabContentQuery = useTripTabContent(id!);
+  const { data: activitiesByDate } = useCalendarActivities(id!);
+  const { data: allTripVotes } = useTripActivityVotes(id!);
+  const theme = useResolvedTheme();
+  const isColorful = theme === 'colorful';
+  const [readinessDismissed, setReadinessDismissed] = useState(() => isTripReadinessDismissed(id!));
+  const {
+    triggerOpenStops,
+    providerSheetVisible,
+    handleSelectProvider,
+    handleCloseSheet,
+  } = useOpenStopsInMaps();
   const user = useAuthStore((s) => s.user);
   const costDisplayCurrency = user?.preferred_currency ?? trip?.base_currency ?? 'EUR';
   const { data: costSummary, isLoading: costSummaryLoading } = useTripCostSummary(id!, costDisplayCurrency);
@@ -88,7 +109,31 @@ export default function OverviewTab({ onTabChange }: OverviewTabProps) {
   }
 
   const isOrganizer = role === 'organizer';
-  const duration = dayjs(trip.end_date).diff(dayjs(trip.start_date), 'day') + 1;
+  const hasDates = !!(trip.start_date && trip.end_date);
+  const duration = hasDates ? dayjs.utc(trip.end_date).diff(dayjs.utc(trip.start_date), 'day') + 1 : null;
+  const effectiveStatus = getEffectiveStatus(trip);
+  const isTerminalTrip = effectiveStatus === 'completed' || effectiveStatus === 'archived';
+  const readinessReady = !accommodationsQuery.isPending && !tabContentQuery.isPending;
+  const readiness = readinessReady
+    ? computeTripReadiness({
+        hasDates,
+        memberCount: members?.length ?? trip.member_count,
+        accommodations: accommodationsQuery.data ?? [],
+        hasActivities: !!tabContentQuery.data?.activities,
+        budgetPerPerson: trip.budget_per_person,
+      })
+    : null;
+  const todayStr = dayjs().format('YYYY-MM-DD');
+  const blockedActivityIds = new Set<string>();
+  for (const v of allTripVotes ?? []) {
+    if (v.vote === 'group_blocker') blockedActivityIds.add(v.activity_id);
+  }
+  const todayStops = getDayMapStops(
+    activitiesByDate?.[todayStr] ?? [],
+    todayStr,
+    blockedActivityIds,
+    trip.destination_name,
+  );
 
   function handleEditSubmit(input: UpdateTripInput) {
     setEditOpen(false);
@@ -136,20 +181,73 @@ export default function OverviewTab({ onTabChange }: OverviewTabProps) {
           </View>
         ) : null}
 
+        {/* Trip Readiness Checklist — hidden on terminal trips or once dismissed */}
+        {!isTerminalTrip && !readinessDismissed && readiness ? (
+          <TripReadinessCard
+            readiness={readiness}
+            isOrganizer={isOrganizer}
+            onNavigateTab={(tab) => onTabChange?.(tab)}
+            onOpenEditTrip={() => setEditOpen(true)}
+            onDismiss={() => {
+              dismissTripReadiness(id!);
+              setReadinessDismissed(true);
+            }}
+          />
+        ) : null}
+
+        {/* Today's stops in Maps quick action */}
+        {todayStops.length > 0 && (
+          <Pressable
+            onPress={() => triggerOpenStops(todayStops, true)}
+            className="bg-surface border border-border rounded-md px-md py-sm flex-row items-center justify-between gap-sm"
+            style={({ pressed }) => ({
+              opacity: pressed ? 0.8 : 1,
+              ...(isColorful && Platform.OS === 'web' ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : {}),
+            })}
+          >
+            <View className="flex-row items-center gap-sm flex-1">
+              <View style={styles.iconBadgePrimary}>
+                <ThemedIcon name="navigate-outline" size={18} color={colors.primary} />
+              </View>
+              <View className="flex-1">
+                <Text className="text-body font-semibold text-text-primary">
+                  {t('overview.todayStops', { count: todayStops.length })}
+                </Text>
+                <Text className="text-body-small text-primary font-medium">
+                  {t('overview.openInMaps')}
+                </Text>
+              </View>
+            </View>
+            <ThemedIcon name="open-outline" size={16} color={colors.primary} />
+          </Pressable>
+        )}
+
         {/* Quick stats — Days & Members row */}
         <View className="flex-row gap-sm">
           <Pressable
             className="flex-1"
-            onPress={() => onTabChange?.('Calendar')}
+            onPress={() => {
+              if (!hasDates && isOrganizer) {
+                setEditOpen(true);
+              } else {
+                onTabChange?.('Calendar');
+              }
+            }}
             style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
           >
             <View className="bg-surface border border-border rounded-md p-md items-center gap-xs">
               <View style={styles.iconBadgeInfo}>
                 <ThemedIcon name="calendar-outline" size={20} color={colors.info} />
               </View>
-              <Text className="text-heading-m text-text-primary">{duration}</Text>
+              <Text className="text-heading-m text-text-primary">
+                {duration != null ? duration : t('overview.datesTbd')}
+              </Text>
               <Text className="text-body-small text-text-secondary">
-                {t('overview.days')}
+                {duration != null
+                  ? t('overview.days')
+                  : isOrganizer
+                    ? t('overview.setDates')
+                    : t('overview.days')}
               </Text>
             </View>
           </Pressable>
@@ -289,8 +387,8 @@ export default function OverviewTab({ onTabChange }: OverviewTabProps) {
           </View>
         </View>
 
-        {/* Add to / Remove from Calendar — native only */}
-        {Platform.OS !== 'web' && (
+        {/* Add to / Remove from Calendar — native only, requires trip dates */}
+        {Platform.OS !== 'web' && hasDates && (
           <Pressable
             onPress={handleCalendarPress}
             disabled={calendarLoading || isLoadingCalendars}
@@ -361,6 +459,12 @@ export default function OverviewTab({ onTabChange }: OverviewTabProps) {
         calendars={calendars}
         isLoading={calendarLoading}
         onConfirm={confirmAddToCalendar}
+      />
+
+      <MapsProviderSheet
+        visible={providerSheetVisible}
+        onClose={handleCloseSheet}
+        onSelect={handleSelectProvider}
       />
     </>
   );
