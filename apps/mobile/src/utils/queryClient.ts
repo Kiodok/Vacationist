@@ -4,6 +4,7 @@ import { useToastStore } from '../stores/toastStore';
 import { i18n } from '@vacationist/i18n';
 import { isExpectedMutationError, isNetworkError } from './errorClassification';
 import { handleQueuedFailure } from './queuedFailure';
+import { normalizeMutationErrorForSentry } from './sentryFilters';
 
 /**
  * v1.39.6: a weak/flaky connection where NetInfo still reports the device "online" (so
@@ -241,9 +242,17 @@ queryClient.getMutationCache().subscribe((event) => {
           message: `expected mutation error: ${String(key ?? 'unknown')}`,
           data: { code: (mut.state.error as { code?: unknown }).code },
         });
+      } else if (isNetworkError(mut.state.error)) {
+        Sentry.addBreadcrumb({
+          category: 'mutation',
+          level: 'info',
+          message: `network mutation error: ${String(key ?? 'unknown')}`,
+        });
       } else {
-        Sentry.captureException(mut.state.error, {
+        const { exception, extra } = normalizeMutationErrorForSentry(mut.state.error);
+        Sentry.captureException(exception, {
           tags: { source: 'mutation', mutationKey: String(key ?? 'unknown') },
+          extra,
         });
       }
     }

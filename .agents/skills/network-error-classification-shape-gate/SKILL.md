@@ -26,3 +26,13 @@ reading the installed `@supabase/postgrest-js` source directly, not guessed — 
   Don't assume it's fixed too.
 - Any new classifier added to this file that needs the same "reached the server vs. not"
   distinction should check for a non-empty `code`, never just whether the keys exist.
+- **Expo SDK 58 `expo/fetch` regression (`REACT-NATIVE-12`, 2026-12-22):** `expo/fetch`'s
+  `FetchError` wraps native transport errors (Android `java.net.ConnectException`, iOS
+  `FetchRequestCanceledException`, and client-side `AbortController` timeouts) into
+  `Error("fetch failed: <reason>")` with `name: "Error"` (never `AbortError`).
+  `NETWORK_ERROR_MESSAGE_FRAGMENTS` must include `'fetch failed'`,
+  `'fetch request has been canceled'`, `'the operation was aborted'`, `'failed to connect'`,
+  `'connectexception'`, `'unknownhostexception'`, `'sockettimeoutexception'`,
+  `'unable to resolve host'`, and `'network connection was lost'`, while
+  `NON_NETWORK_FETCH_ERROR_FRAGMENTS` excludes deterministic `FetchError` failures (`'blobmodule'`,
+  `'redirect is not allowed'`) so coding/config bugs still fail fast.

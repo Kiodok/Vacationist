@@ -111,8 +111,53 @@ describe('isNetworkError', () => {
     })).toBe(true);
   });
 
+  // Expo SDK 58 (REACT-NATIVE-12): expo/fetch wraps native transport failures into FetchError
+  // ("fetch failed: <reason>") with name "Error" instead of AbortError / legacy RN messages.
+  it('recognises Expo SDK 58 expo/fetch network and cancellation failures', () => {
+    expect(isNetworkError({
+      message: 'Error: fetch failed: Fetch request has been canceled',
+      details: 'Error: Fetch request has been canceled',
+      hint: '',
+      code: '',
+    })).toBe(true);
+    expect(isNetworkError({
+      message: 'Error: fetch failed: java.net.ConnectException: Failed to connect to example.supabase.co/198.51.100.1:443',
+      details: 'Error: java.net.ConnectException: Failed to connect to example.supabase.co/198.51.100.1:443',
+      hint: '',
+      code: '',
+    })).toBe(true);
+    expect(isNetworkError({
+      message: 'Error: fetch failed: The operation was aborted.',
+      details: 'Error: The operation was aborted.',
+      hint: '',
+      code: '',
+    })).toBe(true);
+    expect(isNetworkError({
+      message: 'Error: fetch failed: The network connection was lost.',
+      details: 'Error: The network connection was lost.',
+      hint: '',
+      code: '',
+    })).toBe(true);
+  });
+
+  it('does NOT treat non-transport expo/fetch errors as network failures', () => {
+    expect(isNetworkError({
+      message: "Error: fetch failed: Unable to store the response body as a blob because React Native's BlobModule is not available.",
+      details: '',
+      hint: '',
+      code: '',
+    })).toBe(false);
+    expect(isNetworkError({
+      message: "Error: fetch failed: Redirect is not allowed when redirect mode is 'error'",
+      details: '',
+      hint: '',
+      code: '',
+    })).toBe(false);
+  });
+
   it('does NOT treat a real server-side rejection as a network error, regardless of message text', () => {
     expect(isNetworkError({ code: 'P0001', message: 'network error while processing refund', details: null, hint: null })).toBe(false);
+    expect(isNetworkError({ code: 'P0001', message: 'fetch failed on server webhook', details: null, hint: null })).toBe(false);
     expect(isNetworkError({ code: '42501', message: 'permission denied for table expenses' })).toBe(false);
   });
 

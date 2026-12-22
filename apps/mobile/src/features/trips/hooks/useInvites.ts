@@ -26,6 +26,7 @@ export function useCreateInvite(tripId: string) {
   const addToast = useToastStore((s) => s.addToast);
 
   return useMutation({
+    mutationKey: ['createInvite'],
     mutationFn: (input: CreateInviteInput) => createInviteToken(tripId, input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'invites'] });
@@ -42,6 +43,7 @@ export function useRevokeInvite(tripId: string) {
   const addToast = useToastStore((s) => s.addToast);
 
   return useMutation({
+    mutationKey: ['revokeInvite'],
     mutationFn: (tokenId: string) => revokeInvite(tokenId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'invites'] });
@@ -65,6 +67,7 @@ export function useInviteUsersToTrip() {
   const addToast = useToastStore((s) => s.addToast);
 
   return useMutation({
+    mutationKey: ['inviteUsersToTrip'],
     mutationFn: ({ tripId, userIds }: { tripId: string; userIds: string[] }) =>
       inviteUsersToTrip(tripId, userIds),
     onError: () => {
@@ -78,6 +81,7 @@ export function useRedeemInvite() {
   const addToast = useToastStore((s) => s.addToast);
 
   return useMutation({
+    mutationKey: ['redeemInvite'],
     mutationFn: (token: string) => redeemInviteToken(token),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['trips'] });

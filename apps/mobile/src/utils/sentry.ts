@@ -3,6 +3,10 @@ import * as Sentry from '@sentry/react-native';
 import * as Updates from 'expo-updates';
 import * as Application from 'expo-application';
 import type { MemberRole } from '@vacationist/types';
+import {
+  isChromeIosInjectedScriptError,
+  isWebFontNetworkRejection,
+} from './sentryFilters';
 
 export function initSentry() {
   Sentry.init({
@@ -54,6 +58,14 @@ export function initSentry() {
     // actionable. A real OOM would surface first as a JS render/allocation crash.
     enableWatchdogTerminationTracking: false,
 
+    // Sentry Cocoa's polling App Hang tracker (SentryANRTrackerV2) off (REACT-NATIVE-X).
+    // It emits false positives with idle `mach_msg2_trap` run-loop stacks (including an
+    // impossible 522s hang 42s after app start) and Apple UIKit AutoFill waits. MetricKit
+    // delivers OS-verified iOS 15+ hang/CPU/disk-write diagnostics without polling noise.
+    // Both options are forwarded to native via RNSentryStart.m.
+    enableAppHangTracking: false,
+    enableMetricKit: true,
+
     // Do NOT send default PII (IP, cookies). User is set explicitly via setSentryUser().
     sendDefaultPii: false,
 
@@ -84,6 +96,15 @@ export function initSentry() {
         if (frames?.length && frames.every((f) => f.abs_path === 'app:///' || f.filename === 'app:///')) {
           return null;
         }
+      }
+
+      if (Platform.OS === 'web') {
+        // REACT-NATIVE-11: stackless DOMException NetworkError from @expo/vector-icons'
+        // uncaught async componentDidMount -> document.fonts.load on offline/aborted loads.
+        if (isWebFontNetworkRejection(event)) return null;
+        // REACT-NATIVE-13 / REACT-NATIVE-W: Chrome Mobile iOS injected WKUserScript
+        // rejections (e.g. "Error: Ma" / "Error: Na" with frames in app:///join).
+        if (isChromeIosInjectedScriptError(event)) return null;
       }
 
       // SecureStore Keychain read while the device is locked

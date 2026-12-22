@@ -1,12 +1,15 @@
 ---
 name: sentry-watchdog-termination-noise
-description: Use before touching apps/mobile/src/utils/sentry.ts, the @sentry/react-native version, or any Sentry sampling/integration config — and whenever a Sentry "WatchdogTermination" / "Out of Memory" issue appears for Vacationist. Records why watchdog-termination tracking is deliberately OFF and how to actually diagnose a real OOM.
+description: Use before touching apps/mobile/src/utils/sentry.ts, the @sentry/react-native version, or any Sentry sampling/integration config — and whenever a Sentry "WatchdogTermination", "Out of Memory", or "App Hang Fully Blocked" issue appears for Vacationist. Records why watchdog-termination and polling App Hang tracking are deliberately OFF (with MetricKit ON) and how to actually diagnose a real OOM or hang.
 ---
 
-# Sentry WatchdogTermination tracking is deliberately OFF (v1.37.3)
+# Sentry WatchdogTermination & polling App Hang tracking are deliberately OFF
 
-`Sentry.init` in `apps/mobile/src/utils/sentry.ts` sets **`enableWatchdogTerminationTracking:
-false`**. Do not re-enable it "to be safe" — that undoes a deliberate call.
+`Sentry.init` in `apps/mobile/src/utils/sentry.ts` sets:
+- **`enableWatchdogTerminationTracking: false`** (v1.37.3)
+- **`enableAppHangTracking: false`** + **`enableMetricKit: true`** (`REACT-NATIVE-X`, 2026-12-22)
+
+Do not re-enable `enableWatchdogTerminationTracking` or `enableAppHangTracking` "to be safe" — both undo deliberate calls.
 
 ## Why
 
@@ -38,5 +41,21 @@ on the current release. If it's there:
 Also OFF as of v1.37.3 (memory/CPU, not correctness): `profilesSampleRate` (→0),
 `tracesSampleRate` (→0) + `enableAutoPerformanceTracing: false`, `replaysOnErrorSampleRate` (1→0.2).
 Kept: session replay 0.1, view masking, `attachScreenshot`, `enableLogs`.
+
+## Why `enableAppHangTracking: false` + `enableMetricKit: true` (`REACT-NATIVE-X`)
+
+Sentry Cocoa's polling `SentryANRTrackerV2` watchdog repeatedly emitted false-positive
+`App Hang Fully Blocked` issues (regressed twice after being resolved on Dec 1 and Dec 18, 2026):
+- Two of three events had Thread 0 completely idle in `__CFRunLoopServiceMachPort → mach_msg2_trap`,
+  including an impossible `522.0–522.8s` hang fired only `42s` after `app_start_time` on `v1.43.0`.
+- The third event was blocked purely inside Apple's UIKit AutoFill keyboard queue
+  (`_UIKeyboardStateManager generateAutofillCandidateByAddingTask:` → `__psynch_cvwait`) with zero
+  Vacationist frames.
+
+JS `beforeSend` cannot filter native cocoa AppHang events (`wrapper.js` strips `beforeSend` before
+calling `RNSentry.initNativeSdk`), whereas `enableAppHangTracking` and `enableMetricKit` are
+forwarded straight to native `SentryOptions` via `RNSentryStart.m`. Switching to MetricKit gives
+OS-verified iOS 15+ `MXHangDiagnostic` / `MXCPUExceptionDiagnostic` / `MXDiskWriteExceptionDiagnostic`
+reports without polling false positives.
 
 Related: [[v1-37-3-batch]], [[offline-session-durability]], [[keychain-accessibility]].

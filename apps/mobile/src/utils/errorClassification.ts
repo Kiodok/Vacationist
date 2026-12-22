@@ -91,15 +91,33 @@ export function isExpectedMutationError(error: unknown): boolean {
 }
 
 /** Substrings seen on a request that never reached the server at all — a dropped connection, DNS
- * failure, or a client-side timeout, as opposed to a server-side rejection. */
+ * failure, or a client-side timeout, as opposed to a server-side rejection. Includes Expo SDK 58's
+ * `expo/fetch` (`FetchError`), which wraps every native transport failure as `fetch failed: <reason>`
+ * with `name: "Error"` rather than `AbortError` or React Native's legacy XHR message. */
 const NETWORK_ERROR_MESSAGE_FRAGMENTS = [
   'network request failed', // React Native's fetch polyfill
   'failed to fetch', // browser fetch
+  'fetch failed', // Expo SDK 58 expo/fetch (FetchError)
+  'fetch request has been canceled', // expo/fetch native cancellation (background/abort)
+  'the operation was aborted', // expo/fetch AbortSignal already aborted
+  'failed to connect', // Android OkHttp/java.net.ConnectException
+  'connectexception', // Android ConnectException
+  'unknownhostexception', // Android DNS failure
+  'sockettimeoutexception', // Android socket timeout
+  'unable to resolve host', // Android DNS failure
+  'network connection was lost', // iOS NSURLErrorNetworkConnectionLost
   'network error',
   'load failed', // WebKit fetch
   'timeout',
   'timed out',
   'the internet connection appears to be offline',
+];
+
+/** Non-transport `expo/fetch` `FetchError` messages that indicate a client/config bug rather than
+ * a transient connectivity failure — must NOT be retried forever as network errors. */
+const NON_NETWORK_FETCH_ERROR_FRAGMENTS = [
+  'blobmodule',
+  'redirect is not allowed',
 ];
 
 /**
@@ -122,6 +140,12 @@ const NETWORK_ERROR_MESSAGE_FRAGMENTS = [
  * the v1.39.6 "airplane mode -> instant failure, expense never appears" report. The correct test is
  * whether `code` is actually a non-empty string, not merely present.
  *
+ * Expo SDK 58 note (REACT-NATIVE-12): native `fetch` uses `expo/fetch`'s `FetchError`, which wraps
+ * Android `ConnectException`, iOS `FetchRequestCanceledException`, and client-side `AbortController`
+ * timeouts into `Error("fetch failed: <reason>")` with `name: "Error"` (not `AbortError`). The
+ * message fragments above cover those while `NON_NETWORK_FETCH_ERROR_FRAGMENTS` keeps deterministic
+ * `FetchError` failures (`BlobModule` unavailable, `Redirect is not allowed`) failing fast.
+ *
  * Anything with no real code only counts as a network error when its message actually names a
  * transport failure, or its `name` is `AbortError` (a timeout/cancellation, never a coding
  * mistake). A bare `TypeError` is NOT enough on its own — React Native's "Network request failed"
@@ -141,6 +165,7 @@ export function isNetworkError(error: unknown): boolean {
 
   if (typeof e.message === 'string') {
     const lower = e.message.toLowerCase();
+    if (NON_NETWORK_FETCH_ERROR_FRAGMENTS.some((frag) => lower.includes(frag))) return false;
     if (NETWORK_ERROR_MESSAGE_FRAGMENTS.some((frag) => lower.includes(frag))) return true;
   }
 
