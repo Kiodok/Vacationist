@@ -9,6 +9,8 @@ import {
   softDeleteActivity,
   closeActivityVoting,
   reopenActivityVoting,
+  revealActivityVotes,
+  revealMysteryActivity,
 } from '@vacationist/api';
 import type {
   Activity,
@@ -18,6 +20,8 @@ import type {
   DeleteActivityVariables,
   CloseActivityVotingVariables,
   ReopenActivityVotingVariables,
+  RevealActivityVotesVariables,
+  RevealMysteryActivityVariables,
 } from '@vacationist/types';
 import { i18n } from '@vacationist/i18n';
 import { createOptimisticId, isQueryableId } from '../../../utils/optimisticId';
@@ -101,8 +105,15 @@ export function useCreateActivity() {
         maps_url: input.maps_url ?? null,
         link_preview: input.link_preview ?? null,
         status: 'planned',
-        voting_open: true,
-        auto_close: input.auto_close ?? false,
+        voting_open: !input.is_mystery,
+        auto_close: input.is_mystery ? false : (input.auto_close ?? false),
+        blind_voting: input.is_mystery ? false : (input.blind_voting ?? false),
+        votes_revealed_at: null,
+        is_mystery: input.is_mystery ?? false,
+        mystery_hint: input.is_mystery ? (input.mystery_hint ?? null) : null,
+        mystery_reveal_date: input.is_mystery ? (input.mystery_reveal_date ?? null) : null,
+        mystery_reveal_time: input.is_mystery ? (input.mystery_reveal_time ?? null) : null,
+        mystery_revealed_at: null,
         reservation_required: input.reservation_required ?? false,
         documents_enabled: input.documents_enabled ?? false,
         created_by: userId,
@@ -227,4 +238,51 @@ export function useCloseVoting() {
 
 export function useReopenVoting() {
   return useSetVotingOpen('reopenActivityVoting', true);
+}
+
+export function useRevealActivityVotes() {
+  const queryClient = useQueryClient();
+  const addToast = useToastStore((s) => s.addToast);
+
+  return useMutation<void, Error, RevealActivityVotesVariables>({
+    mutationFn: ({ activityId }) => revealActivityVotes(activityId),
+    onSuccess: (_data, { activityId, tripId }) => {
+      applyActivityCacheOp(queryClient, tripId, {
+        kind: 'patch',
+        id: activityId,
+        patch: { votes_revealed_at: new Date().toISOString() },
+      });
+      queryClient.invalidateQueries({ queryKey: ['activities', activityId, 'votes'] });
+      queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activities'] });
+      queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activity-votes'] });
+      queryClient.invalidateQueries({ queryKey: ['activity-votes', 'trips'] });
+      queryClient.invalidateQueries({ queryKey: ['activity-votes-batch'] });
+      queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
+      addToast('success', i18n.t('activities:toast.votesRevealed'));
+    },
+    onError: () => {
+      addToast('error', i18n.t('activities:toast.revealVotesFailed'));
+    },
+  });
+}
+
+export function useRevealMysteryActivity() {
+  const queryClient = useQueryClient();
+  const addToast = useToastStore((s) => s.addToast);
+
+  return useMutation<void, Error, RevealMysteryActivityVariables>({
+    mutationFn: ({ activityId }) => revealMysteryActivity(activityId),
+    onSuccess: (_data, { activityId, tripId }) => {
+      applyActivityCacheOp(queryClient, tripId, {
+        kind: 'patch',
+        id: activityId,
+        patch: { mystery_revealed_at: new Date().toISOString() },
+      });
+      queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activities'] });
+      addToast('success', i18n.t('activities:toast.mysteryRevealed'));
+    },
+    onError: () => {
+      addToast('error', i18n.t('activities:toast.revealMysteryFailed'));
+    },
+  });
 }

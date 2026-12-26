@@ -43,6 +43,7 @@ export async function createAccommodation(tripId: string, input: CreateAccommoda
       link_preview: (input.link_preview ?? null) as Json | null,
       notes: input.notes ?? null,
       auto_close: input.auto_close ?? false,
+      blind_voting: input.blind_voting ?? false,
       check_in_date: input.check_in_date ?? null,
       check_out_date: input.check_out_date ?? null,
       created_by: user.id,
@@ -81,6 +82,11 @@ export async function closeAccommodationVoting(accommodationId: string): Promise
 
 export async function reopenAccommodationVoting(accommodationId: string): Promise<void> {
   const { error } = await supabase.rpc('reopen_accommodation_voting', { p_accommodation_id: accommodationId });
+  if (error) throw error;
+}
+
+export async function revealAccommodationVotes(accommodationId: string): Promise<void> {
+  const { error } = await supabase.rpc('reveal_accommodation_votes', { p_accommodation_id: accommodationId });
   if (error) throw error;
 }
 

@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { View, Text, Pressable, TextInput } from 'react-native';
 import { ScrollView } from '@vacationist/ui';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { onlineManager } from '@tanstack/react-query';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,7 +10,10 @@ import { useTranslation } from 'react-i18next';
 import { Button, Input, ThemedIcon, useThemeColors, useResolvedTheme } from '@vacationist/ui';
 import { createTripSchema, TRIP_DESCRIPTION_MAX_LENGTH } from '@vacationist/types';
 import type { CreateTripInput } from '@vacationist/types';
-import { useCreateTrip } from '../../src/features/trips/hooks/useTrips';
+import { DELETED_USER_ID } from '@vacationist/utils';
+import { useCreateTrip, useTrip } from '../../src/features/trips/hooks/useTrips';
+import { useTripMembers } from '../../src/features/trips/hooks/useMembers';
+import { useAuthStore } from '../../src/stores/authStore';
 import { useCurrencies } from '../../src/features/currencies/hooks/useCurrencies';
 import { useInviteUsersToTrip } from '../../src/features/trips/hooks/useInvites';
 import { InvitePeopleSection } from '../../src/features/trips/components/InvitePeopleSection';
@@ -23,6 +26,11 @@ import { useToastStore } from '../../src/stores/toastStore';
 export default function CreateTripScreen() {
   const { t } = useTranslation('trips');
   const router = useRouter();
+  const { fromTripId } = useLocalSearchParams<{ fromTripId?: string }>();
+  const currentUserId = useAuthStore((s) => s.user?.id);
+  const { data: sourceTrip } = useTrip(fromTripId ?? '');
+  const { data: sourceMembers } = useTripMembers(fromTripId ?? '');
+  const prefilledRef = useRef(false);
   const createTrip = useCreateTrip();
   const inviteUsersToTrip = useInviteUsersToTrip();
   const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
@@ -62,6 +70,25 @@ export default function CreateTripScreen() {
   const destinationSlug = watch('destination_slug') ?? null;
   const destinationCountryCode = watch('destination_country_code') ?? null;
 
+  const sourceMemberNames = useMemo(() => {
+    const map: Record<string, string> = {};
+    for (const m of sourceMembers ?? []) {
+      map[m.user_id] = m.user.name;
+    }
+    return map;
+  }, [sourceMembers]);
+
+  useEffect(() => {
+    if (!fromTripId || prefilledRef.current || !sourceTrip || !sourceMembers) return;
+    prefilledRef.current = true;
+    const crewIds = sourceMembers
+      .map((m) => m.user_id)
+      .filter((uid) => uid !== currentUserId && uid !== DELETED_USER_ID)
+      .slice(0, 20);
+    setSelectedInviteeIds(crewIds);
+    setValue('base_currency', sourceTrip.base_currency);
+  }, [fromTripId, sourceTrip, sourceMembers, currentUserId, setValue]);
+
   async function onSubmit(data: CreateTripInput) {
     // Creating a trip is deliberately NOT queueable: it fans out into membership, RLS and the example-trip
     // trigger, and the screen needs the new trip's id to navigate. Attempting it offline used to leave this
@@ -95,6 +122,15 @@ export default function CreateTripScreen() {
       </View>
 
       <ScrollView contentContainerClassName="px-md pb-3xl gap-md">
+        {fromTripId && sourceTrip ? (
+          <View className="bg-primary/10 border border-primary/20 rounded-md px-md py-sm flex-row items-center gap-sm">
+            <ThemedIcon name="sparkles-outline" size={18} color={colors.primary} />
+            <Text className="text-body-small text-text-primary flex-1">
+              {t('create.sparkBanner', { trip: sourceTrip.title })}
+            </Text>
+          </View>
+        ) : null}
+
         <Controller
           control={control}
           name="title"
@@ -258,7 +294,11 @@ export default function CreateTripScreen() {
           </View>
         </View>
 
-        <InvitePeopleSection selectedUserIds={selectedInviteeIds} onChange={setSelectedInviteeIds} />
+        <InvitePeopleSection
+          selectedUserIds={selectedInviteeIds}
+          onChange={setSelectedInviteeIds}
+          initialNames={sourceMemberNames}
+        />
 
         <View className="mt-md">
           <Button

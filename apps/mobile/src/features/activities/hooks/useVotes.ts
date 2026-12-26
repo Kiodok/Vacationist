@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getActivityVotes, getTripActivityVotes, getActivityVotesForTrips, castActivityVote } from '@vacationist/api';
+import { getActivityVotes, getTripActivityVotes, getActivityVotesForTrips, castActivityVote, getTripBlindVoteCounts } from '@vacationist/api';
 import type { ActivityVote, CastActivityVoteVariables, RemoveActivityVoteVariables } from '@vacationist/types';
 import { i18n } from '@vacationist/i18n';
 import { createOptimisticId, isQueryableId } from '../../../utils/optimisticId';
@@ -42,6 +42,15 @@ export function useActivityVotesForTrips(tripIds: string[]) {
   });
 }
 
+export function useTripBlindVoteCounts(tripId: string) {
+  return useQuery({
+    queryKey: ['trips', tripId, 'blind-vote-counts'],
+    queryFn: () => getTripBlindVoteCounts(tripId),
+    retry: 2,
+    enabled: !!tripId,
+  });
+}
+
 export function useCastVote() {
   const currentUserId = useAuthStore((s) => s.user?.id);
   const queryClient = useQueryClient();
@@ -71,6 +80,8 @@ export function useCastVote() {
       queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activities'] });
       queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activity-votes'] });
       queryClient.invalidateQueries({ queryKey: ['activity-votes', 'trips'] });
+      queryClient.invalidateQueries({ queryKey: ['activity-votes-batch'] });
+      queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
       // Pre-existing gap found alongside the Guest Conversion batch (v1.40.0): this hook defines
       // its own onSuccess, which — same defaults-override mechanics as mutationDefaults.ts's
       // comments elsewhere — fully replaces, not merges with, the ['castActivityVote'] default's

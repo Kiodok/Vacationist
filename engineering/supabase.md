@@ -8,7 +8,20 @@
   - **Prod project ref:** `fsfsqghbejwvgxujoyne` (`eu-central-2`, Zurich)
 - **Chronological layout note:** This log is split-ordered: the top section (`2026-12-15` security hardening down through `2026-06-15`) runs reverse-chronologically, while the lower marketing/infra/recent section (starting around line 5874, `2026-08-06` through `2026-12-15`) runs forward-chronologically. Always check both the top and the tail when looking for the latest entries.
 
-## 2026-12-22 (latest) — v1.43.1 No-Date Dream Drafts & Smart Link Previews (2 migrations + 1 Edge Function)
+## 2026-12-26 (latest) — v1.43.2 Blind Voting with Group Reveal & Mystery Surprise Activity Slot (1 migration)
+
+- **Migration `20261226220000_blind_voting_and_mystery_activities.sql`:**
+  - Added `blind_voting BOOLEAN NOT NULL DEFAULT FALSE` and `votes_revealed_at TIMESTAMPTZ DEFAULT NULL` on `public.activities` and `public.accommodations`.
+  - Added `is_mystery BOOLEAN NOT NULL DEFAULT FALSE`, `mystery_hint TEXT DEFAULT NULL` (`<= 200` chars), `mystery_reveal_date DATE DEFAULT NULL`, `mystery_reveal_time TIME DEFAULT NULL` (floating wall-clock), and `mystery_revealed_at TIMESTAMPTZ DEFAULT NULL` on `public.activities`.
+  - Dropped and recreated `public.create_activity` cleanly (single overload, 20 params with 5 trailing defaults; enforces organizer-only creation for `p_is_mystery = TRUE` and forces `voting_open = FALSE`, `blind_voting = FALSE`, `auto_close = FALSE`).
+  - Updated `public.check_activity_update_permissions()` (preserving `pg_trigger_depth() > 1` bypass) and `public.check_accommodation_auto_close_permissions()` (adding `pg_trigger_depth() > 1` bypass) to guard new blind-voting and mystery columns as organizer-only.
+  - Updated `activity_votes_select_member` and `accommodation_votes_select_member` RLS policies so other members' votes are hidden over REST and Realtime while `blind_voting = TRUE AND voting_open = TRUE AND votes_revealed_at IS NULL`.
+  - Extended `auto_finalize_activity_voting()`, `auto_finalize_accommodation_voting()`, `close_activity_voting()`, `close_accommodation_voting()`, and `cleanup_votes_on_member_removal()` to stamp `votes_revealed_at` when all current members have voted (even without `auto_close` or with a `group_blocker`) or when voting closes.
+  - Added RPCs `public.reveal_activity_votes(UUID)`, `public.reveal_accommodation_votes(UUID)`, `public.reveal_mystery_activity(UUID)`, and `public.get_trip_blind_vote_counts(UUID)` (aggregate counts only, no voter IDs or choices).
+  - Updated `private.create_activity_reminders()` to mask `context_entity` as `'Mystery Surprise'` for unrevealed mystery activities on the recipient's clock.
+- **Safety:** Strictly additive / backwards-compatible with live clients; no new user FKs (no `delete_own_account()` change needed). Applied to dev and prod, types regenerated from dev, CLI re-linked to dev.
+
+## 2026-12-22 — v1.43.1 No-Date Dream Drafts & Smart Link Previews (2 migrations + 1 Edge Function)
 
 - **Migration `20261223100000_no_date_dream_drafts.sql`:**
   - Dropped `NOT NULL` on `public.trips.start_date` and `public.trips.end_date`; replaced `trips_dates_check` with a paired invariant (both NULL together, or both non-NULL with `end_date >= start_date`).

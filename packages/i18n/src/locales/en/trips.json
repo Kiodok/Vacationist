@@ -162,5 +162,20 @@
   "overview.readiness.addActivities": "Add activities",
   "overview.readiness.setBudget": "Set a budget",
   "overview.readiness.organizerOnly": "Organizer only",
-  "overview.readiness.dismiss": "Dismiss checklist"
+  "overview.readiness.dismiss": "Dismiss checklist",
+  "debrief.title": "Trip recap",
+  "debrief.subtitle": "Celebrate the trip, settle up, and spark the next one.",
+  "debrief.dismiss": "Dismiss trip recap",
+  "debrief.activitiesDone": "done",
+  "debrief.topHighlight": "Group favorite",
+  "debrief.stayedAt": "Stayed at",
+  "debrief.shareRecap": "Share recap card",
+  "debrief.allSettled": "All expenses settled!",
+  "debrief.settlementsLeft_one": "{{count}} settlement left",
+  "debrief.settlementsLeft_other": "{{count}} settlements left",
+  "debrief.youAreOwed": "You are owed {{amount}}",
+  "debrief.youOwe": "You owe {{amount}}",
+  "debrief.settleCta": "Settle up",
+  "debrief.sparkNextTrip": "Plan next trip with this crew",
+  "create.sparkBanner": "Starting fresh with your crew from \"{{trip}}\"."
 }

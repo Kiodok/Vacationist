@@ -146,6 +146,11 @@ export const createActivitySchema = z.object({
   link_preview: linkPreviewSchema.nullable().optional(),
   reservation_required: z.boolean().optional(),
   auto_close: z.boolean().optional(),
+  blind_voting: z.boolean().optional(),
+  is_mystery: z.boolean().optional(),
+  mystery_hint: z.string().max(200).nullable().optional(),
+  mystery_reveal_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  mystery_reveal_time: z.string().regex(/^\d{2}:\d{2}(:\d{2})?$/).nullable().optional(),
   documents_enabled: z.boolean().optional(),
 });
 
@@ -211,6 +216,7 @@ export const createAccommodationSchema = z.object({
   link_preview: linkPreviewSchema.nullable().optional(),
   notes: z.string().max(500).optional(),
   auto_close: z.boolean().optional(),
+  blind_voting: z.boolean().optional(),
   check_in_date: z.string().optional(),
   check_out_date: z.string().optional(),
 });
@@ -725,6 +731,8 @@ export type UpdateActivityVariables = { activityId: string; tripId: string; inpu
 export type DeleteActivityVariables = { activityId: string; tripId: string };
 export type CloseActivityVotingVariables = { activityId: string; tripId: string };
 export type ReopenActivityVotingVariables = { activityId: string; tripId: string };
+export type RevealActivityVotesVariables = { activityId: string; tripId: string };
+export type RevealMysteryActivityVariables = { activityId: string; tripId: string };
 export type CastActivityVoteVariables = { vote: (typeof VOTE_TYPE)[number]; activityId: string; tripId: string };
 export type RemoveActivityVoteVariables = { activityId: string; tripId: string };
 export type CastAccommodationVoteVariables = { vote: (typeof VOTE_TYPE)[number]; accommodationId: string; tripId: string };
@@ -736,6 +744,7 @@ export type BookAccommodationVariables = { accommodationId: string; tripId: stri
 export type UnbookAccommodationVariables = { accommodationId: string; tripId: string };
 export type CloseAccommodationVotingVariables = { accommodationId: string; tripId: string };
 export type ReopenAccommodationVotingVariables = { accommodationId: string; tripId: string };
+export type RevealAccommodationVotesVariables = { accommodationId: string; tripId: string };
 export type CastTransferFlightVoteVariables = { vote: (typeof VOTE_TYPE)[number]; flightId: string; tripId: string };
 export type RemoveTransferFlightVoteVariables = { flightId: string; tripId: string };
 

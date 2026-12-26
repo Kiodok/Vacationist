@@ -3,12 +3,13 @@ import { View, Text, Pressable, Modal, ScrollView, ActivityIndicator } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import type { Activity, VoteType } from '@vacationist/types';
-import { formatActivityTime, dayjs, isWinningActivity, resolveCoAuthor } from '@vacationist/utils';
+import { formatActivityTime, dayjs, isWinningActivity, resolveCoAuthor, isBlindVotingHidden, isMysteryMaskedForUser, isMysteryRevealed, getMysteryRevealDateTime } from '@vacationist/utils';
 import { StatusIndicator } from '../../activities/components/StatusIndicator';
 import { VoteSummary } from '../../activities/components/VoteChip';
 import { CoAuthorBadge } from '../../../components/CoAuthorBadge';
 import { LinkPreviewCard } from '../../../components/LinkPreviewCard';
 import { useActivityVotes } from '../../activities/hooks/useVotes';
+import { useRevealMysteryActivity } from '../../activities/hooks/useActivities';
 import { useTripMembers, useCurrentMemberRole } from '../../trips/hooks/useMembers';
 import { useAuthStore } from '../../../stores/authStore';
 import { colors, METADATA_ICON_COLORS, RichText, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
@@ -33,17 +34,28 @@ export function CalendarActivitySheet({
 }: CalendarActivitySheetProps) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('calendar');
+  const { t: tActivities } = useTranslation('activities');
   const theme = useResolvedTheme();
   const isColorful = theme === 'colorful';
   const { data: votes, isLoading: votesLoading } = useActivityVotes(activity?.id ?? '');
   const { data: members } = useTripMembers(activity?.trip_id ?? '');
   const { data: role } = useCurrentMemberRole(activity?.trip_id ?? '');
+  const revealMystery = useRevealMysteryActivity();
   const currentUserId = useAuthStore((s) => s.user?.id);
   const [showVotes, setShowVotes] = useState(false);
 
+  const isOrganizer = role === 'organizer';
+  const mysteryMasked = activity ? isMysteryMaskedForUser(activity, isOrganizer) : false;
+  const blindHidden = activity ? isBlindVotingHidden(activity) : false;
+  const canRevealMystery =
+    !!activity && isOrganizer && activity.is_mystery && !activity.mystery_revealed_at && !isMysteryRevealed(activity);
+  const revealDt = activity?.is_mystery ? getMysteryRevealDateTime(activity) : null;
+  const revealLabel = revealDt ? `${dayjs.utc(revealDt.date).format('ddd, D MMM')} · ${revealDt.time}` : null;
+
   const canEdit =
-    role === 'organizer' ||
-    (role === 'participant' && activity?.created_by === currentUserId);
+    !mysteryMasked &&
+    (role === 'organizer' ||
+      (role === 'participant' && activity?.created_by === currentUserId));
 
   const { attendees, voterDetails } = useMemo(() => {
     if (!members) return { attendees: [], voterDetails: [] };
@@ -98,11 +110,65 @@ export function CalendarActivitySheet({
               <ThemedIcon name="time-outline" size={16} color={METADATA_ICON_COLORS.time.color} />
               <Text className="text-body text-text-secondary">{timeLabel}</Text>
             </View>
-            <StatusIndicator status={displayStatus ?? activity.status} votingOpen={activity.voting_open} />
+            {mysteryMasked ? (
+              <View className="px-sm py-xs rounded-full bg-primary/10">
+                <Text className="text-primary text-label font-medium">{tActivities('mystery.badge')}</Text>
+              </View>
+            ) : (
+              <StatusIndicator status={displayStatus ?? activity.status} votingOpen={activity.voting_open} />
+            )}
           </View>
 
+          {mysteryMasked ? (
+            <View className="gap-sm pb-md">
+              <View className="flex-row items-center gap-sm">
+                <View className="w-[40px] h-[40px] rounded-full bg-primary/15 items-center justify-center">
+                  <ThemedIcon name="gift-outline" size={20} color={colors.primary} />
+                </View>
+                <View className="flex-1">
+                  <Text className="text-heading-m text-text-primary">{tActivities('mystery.title')}</Text>
+                  <Text className="text-body-small text-text-muted">
+                    {revealLabel ? tActivities('mystery.revealsAt', { when: revealLabel }) : tActivities('mystery.revealsSoon')}
+                  </Text>
+                </View>
+              </View>
+              {activity.activity_date ? (
+                <View className="flex-row items-center gap-xs">
+                  <ThemedIcon name="calendar-outline" size={14} color={METADATA_ICON_COLORS.calendar.color} />
+                  <Text className="text-body-small text-text-secondary">
+                    {dayjs.utc(activity.activity_date).format('dddd, D MMMM YYYY')}
+                  </Text>
+                </View>
+              ) : null}
+              {activity.mystery_hint ? (
+                <View className="bg-surface border border-border rounded-md p-md">
+                  <Text className="text-body-small text-text-secondary italic">
+                    &ldquo;{activity.mystery_hint}&rdquo;
+                  </Text>
+                </View>
+              ) : null}
+            </View>
+          ) : (
+          <>
           {/* Title */}
           <Text className="text-heading-m text-text-primary mb-xs">{activity.title}</Text>
+
+          {canRevealMystery && (
+            <View className="flex-row items-center justify-between bg-primary/10 rounded-md px-sm py-xs mb-sm gap-sm">
+              <Text className="text-body-small text-primary font-medium flex-1">
+                {revealLabel ? tActivities('mystery.organizerHiddenUntil', { when: revealLabel }) : tActivities('mystery.organizerHidden')}
+              </Text>
+              <Pressable
+                onPress={() => revealMystery.mutate({ activityId: activity.id, tripId: activity.trip_id })}
+                className="px-sm py-xs rounded-sm bg-primary"
+                style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
+              >
+                <Text className="text-label font-semibold" style={{ color: isColorful ? colors.surface : '#FFFFFF' }}>
+                  {tActivities('action.revealMystery')}
+                </Text>
+              </Pressable>
+            </View>
+          )}
 
           {/* Category */}
           {activity.category ? (
@@ -163,8 +229,14 @@ export function CalendarActivitySheet({
           )}
 
           {/* Vote summary (collapsible) */}
+          {!activity.is_mystery && (
           <View className="mb-md">
-            {votesLoading ? (
+            {blindHidden ? (
+              <View className="flex-row items-center gap-xs">
+                <ThemedIcon name="eye-off-outline" size={16} color={colors.textSecondary} />
+                <Text className="text-body-small text-text-secondary">{tActivities('blind.badge')}</Text>
+              </View>
+            ) : votesLoading ? (
               <ActivityIndicator size="small" color={colors.primary} />
             ) : votes && votes.length > 0 ? (
               <View>
@@ -184,9 +256,6 @@ export function CalendarActivitySheet({
                   />
                 </Pressable>
                 {showVotes && (
-                  // Plain nested ScrollView, not its own SheetScrollArea — the body is already the
-                  // single outermost scrollable wrapped below; RN's standard nested-scroll handling
-                  // (not RNGH) is enough for this inner, height-capped list.
                   <ScrollView className="mt-sm" style={{ maxHeight: 140 }} nestedScrollEnabled>
                     {voterDetails.map((v, i) => (
                       <View key={i} className="flex-row items-center gap-sm py-xs">
@@ -201,10 +270,14 @@ export function CalendarActivitySheet({
               <Text className="text-body-small text-text-muted">{t('noVotes')}</Text>
             )}
           </View>
+          )}
+          </>
+          )}
           </ScrollView>
           </SheetScrollArea>
 
           {/* Action buttons */}
+          {!mysteryMasked && (
           <View className="flex-row gap-sm">
             {onEdit && canEdit && (
               <Pressable
@@ -223,6 +296,7 @@ export function CalendarActivitySheet({
               <Text className="text-white text-body font-semibold" style={isColorful ? { color: colors.surface } : undefined}>{t('viewFullDetails')}</Text>
             </Pressable>
           </View>
+          )}
       </SwipeToDismiss>
     </Modal>
   );

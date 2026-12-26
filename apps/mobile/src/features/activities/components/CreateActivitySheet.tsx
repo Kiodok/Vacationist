@@ -27,9 +27,10 @@ interface CreateActivitySheetProps {
   currency: Currency;
   tripStartDate: string | null;
   tripEndDate: string | null;
+  isOrganizer?: boolean;
 }
 
-export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, currency, tripStartDate, tripEndDate }: CreateActivitySheetProps) {
+export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, currency, tripStartDate, tripEndDate, isOrganizer = false }: CreateActivitySheetProps) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('activities');
   const { t: tCommon } = useTranslation("common");
@@ -47,11 +48,17 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
       currency: initialActivityCurrency(currency),
       reservation_required: false,
       auto_close: false,
+      blind_voting: false,
+      is_mystery: false,
+      mystery_hint: null,
+      mystery_reveal_date: null,
+      mystery_reveal_time: null,
       documents_enabled: false,
     },
   });
   const externalUrl = watch('external_url');
   const titleValue = watch('title');
+  const isMystery = watch('is_mystery') ?? false;
   const { preview, isLoading: previewLoading, clearPreview } = useLinkPreviewFetch({
     url: externalUrl,
     enabled: visible,
@@ -80,6 +87,11 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
     currency: initialActivityCurrency(currency),
     reservation_required: false,
     auto_close: false,
+    blind_voting: false,
+    is_mystery: false,
+    mystery_hint: null,
+    mystery_reveal_date: null,
+    mystery_reveal_time: null,
     documents_enabled: false,
   });
 
@@ -381,23 +393,139 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
                 )}
               />
 
-              {/* Auto Close */}
-              <Controller
-                control={control}
-                name="auto_close"
-                render={({ field: { onChange, value } }) => (
-                  <View className="flex-row items-center justify-between py-xs">
-                    <Text className="text-body text-text-primary">{t('field.autoClose')}</Text>
-                    <Switch
-                      value={value ?? false}
-                      onValueChange={onChange}
-                      trackColor={{ false: '#3E3E3E', true: isColorful ? colors.surface : colors.primary }}
-                      thumbColor={isColorful ? colors.surfaceElevated : '#FFFFFF'}
-                      ios_backgroundColor="#3E3E3E"
+              {/* Auto Close & Blind Voting — hidden for mystery activities (organizer-scheduled, no voting) */}
+              {!isMystery && (
+                <>
+                  <Controller
+                    control={control}
+                    name="auto_close"
+                    render={({ field: { onChange, value } }) => (
+                      <View className="flex-row items-center justify-between py-xs">
+                        <Text className="text-body text-text-primary">{t('field.autoClose')}</Text>
+                        <Switch
+                          value={value ?? false}
+                          onValueChange={onChange}
+                          trackColor={{ false: '#3E3E3E', true: isColorful ? colors.surface : colors.primary }}
+                          thumbColor={isColorful ? colors.surfaceElevated : '#FFFFFF'}
+                          ios_backgroundColor="#3E3E3E"
+                        />
+                      </View>
+                    )}
+                  />
+
+                  <View className="gap-xs">
+                    <Controller
+                      control={control}
+                      name="blind_voting"
+                      render={({ field: { onChange, value } }) => (
+                        <View className="flex-row items-center justify-between py-xs">
+                          <View className="flex-1 pr-sm">
+                            <Text className="text-body text-text-primary">{t('field.blindVoting')}</Text>
+                            <Text className="text-body-small text-text-muted">{t('field.blindVotingHint')}</Text>
+                          </View>
+                          <Switch
+                            value={value ?? false}
+                            onValueChange={onChange}
+                            trackColor={{ false: '#3E3E3E', true: isColorful ? colors.surface : colors.primary }}
+                            thumbColor={isColorful ? colors.surfaceElevated : '#FFFFFF'}
+                            ios_backgroundColor="#3E3E3E"
+                          />
+                        </View>
+                      )}
                     />
                   </View>
-                )}
-              />
+                </>
+              )}
+
+              {/* Mystery Surprise Activity — organizers only */}
+              {isOrganizer && (
+                <View className="gap-sm">
+                  <Controller
+                    control={control}
+                    name="is_mystery"
+                    render={({ field: { onChange, value } }) => (
+                      <View className="flex-row items-center justify-between py-xs">
+                        <View className="flex-1 pr-sm">
+                          <Text className="text-body text-text-primary">{t('field.mystery')}</Text>
+                          <Text className="text-body-small text-text-muted">{t('field.mysteryHelper')}</Text>
+                        </View>
+                        <Switch
+                          value={value ?? false}
+                          onValueChange={(next) => {
+                            onChange(next);
+                            if (next) {
+                              setValue('auto_close', false);
+                              setValue('blind_voting', false);
+                            }
+                          }}
+                          trackColor={{ false: '#3E3E3E', true: isColorful ? colors.surface : colors.primary }}
+                          thumbColor={isColorful ? colors.surfaceElevated : '#FFFFFF'}
+                          ios_backgroundColor="#3E3E3E"
+                        />
+                      </View>
+                    )}
+                  />
+
+                  {isMystery && (
+                    <View className="bg-surface border border-border rounded-md p-md gap-sm">
+                      <View className="gap-xs">
+                        <Text className="text-label text-text-muted uppercase">{t('field.mysteryHintLabel')}</Text>
+                        <Controller
+                          control={control}
+                          name="mystery_hint"
+                          render={({ field: { onChange, onBlur, value } }) => (
+                            <TextInput
+                              className="bg-background border border-border rounded-sm px-md py-sm text-text-primary text-body"
+                              placeholderTextColor="#5C5C5C"
+                              placeholder={t('placeholder.mysteryHint')}
+                              value={value ?? ''}
+                              onChangeText={(txt) => onChange(txt || null)}
+                              onBlur={onBlur}
+                              maxLength={200}
+                            />
+                          )}
+                        />
+                      </View>
+
+                      <View className="flex-row gap-sm">
+                        <View className="flex-1">
+                          <Controller
+                            control={control}
+                            name="mystery_reveal_date"
+                            render={({ field: { onChange, value } }) => (
+                              <DateTimePickerField
+                                label={t('field.mysteryRevealDate')}
+                                mode="date"
+                                value={value ?? null}
+                                onChange={(v) => onChange(v || null)}
+                                minimumDate={tripStartDate ? new Date(tripStartDate + 'T00:00:00') : undefined}
+                                maximumDate={tripEndDate ? new Date(tripEndDate + 'T00:00:00') : undefined}
+                                clearable
+                              />
+                            )}
+                          />
+                        </View>
+                        <View className="flex-1">
+                          <Controller
+                            control={control}
+                            name="mystery_reveal_time"
+                            render={({ field: { onChange, value } }) => (
+                              <DateTimePickerField
+                                label={t('field.mysteryRevealTime')}
+                                mode="time"
+                                value={value ?? null}
+                                onChange={(v) => onChange(v || null)}
+                                clearable
+                              />
+                            )}
+                          />
+                        </View>
+                      </View>
+                      <Text className="text-body-small text-text-muted">{t('field.mysteryRevealDefaultHint')}</Text>
+                    </View>
+                  )}
+                </View>
+              )}
 
               {/* Documents Enabled */}
               <Controller

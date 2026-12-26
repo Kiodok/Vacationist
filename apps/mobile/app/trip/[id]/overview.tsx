@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import { View, Text, Pressable, StyleSheet, Platform, Alert } from 'react-native';
 import { ScrollView } from '@vacationist/ui';
-import { useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 
 import { useTranslation } from 'react-i18next';
 import { i18n as i18nInstance } from '@vacationist/i18n';
-import { dayjs, formatCurrency, computeBudgetProgress, countryCodeToFlag, computeTripReadiness, getDayMapStops } from '@vacationist/utils';
+import { dayjs, formatCurrency, computeBudgetProgress, countryCodeToFlag, computeTripReadiness, getDayMapStops, isBlindVotingHidden, isMysteryMaskedForUser, computePostTripDebrief } from '@vacationist/utils';
 import type { UpdateTripInput } from '@vacationist/types';
 import { useTrip, useUpdateTrip, useTripTabContent } from '../../../src/features/trips/hooks/useTrips';
 import { useAccommodations } from '../../../src/features/accommodations/hooks/useAccommodations';
+import { useAllActivities } from '../../../src/features/activities/hooks/useActivities';
 import { useCalendarActivities } from '../../../src/features/calendar/hooks/useCalendarActivities';
 import { useTripActivityVotes } from '../../../src/features/activities/hooks/useVotes';
+import { useTripBalances } from '../../../src/features/expenses/hooks/useExpenses';
 import { useTripCostSummary } from '../../../src/features/trips/hooks/useTripCostSummary';
 import { useCurrencyConversion } from '../../../src/features/currencies/hooks/useCurrencies';
 import { useTripMembers, useCurrentMemberRole } from '../../../src/features/trips/hooks/useMembers';
@@ -18,8 +20,10 @@ import { useAuthStore } from '../../../src/stores/authStore';
 import { MemberAvatarGroup } from '../../../src/features/trips/components/MemberAvatarGroup';
 import { EditTripSheet } from '../../../src/features/trips/components/EditTripSheet';
 import { TripReadinessCard } from '../../../src/features/trips/components/TripReadinessCard';
+import { PostTripDebriefCard } from '../../../src/features/trips/components/PostTripDebriefCard';
 import { getEffectiveStatus } from '../../../src/features/trips/components/TripCard';
 import { isTripReadinessDismissed, dismissTripReadiness } from '../../../src/utils/tripReadinessStorage';
+import { isPostTripDebriefDismissed, dismissPostTripDebrief } from '../../../src/utils/postTripDebriefStorage';
 import { useOpenStopsInMaps } from '../../../src/hooks/useOpenStopsInMaps';
 import { MapsProviderSheet } from '../../../src/components/MapsProviderSheet';
 import { colors, RichText, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
@@ -45,6 +49,7 @@ export default function OverviewTab({ onTabChange }: OverviewTabProps) {
   const { t } = useTranslation('trips');
   const { t: tCommon } = useTranslation("common");
   const { id } = useLocalSearchParams<{ id: string }>();
+  const router = useRouter();
   const { data: trip } = useTrip(id!);
   const { data: members } = useTripMembers(id!);
   const { data: role } = useCurrentMemberRole(id!);
@@ -52,9 +57,13 @@ export default function OverviewTab({ onTabChange }: OverviewTabProps) {
   const tabContentQuery = useTripTabContent(id!);
   const { data: activitiesByDate } = useCalendarActivities(id!);
   const { data: allTripVotes } = useTripActivityVotes(id!);
+  const { data: balances = [] } = useTripBalances(id!);
   const theme = useResolvedTheme();
   const isColorful = theme === 'colorful';
   const [readinessDismissed, setReadinessDismissed] = useState(() => isTripReadinessDismissed(id!));
+  const [debriefDismissed, setDebriefDismissed] = useState(() => isPostTripDebriefDismissed(id!));
+  const effectiveStatusForFetch = trip ? getEffectiveStatus(trip) : null;
+  const { data: completedAllActivities = [] } = useAllActivities(id!, effectiveStatusForFetch === 'completed');
   const {
     triggerOpenStops,
     providerSheetVisible,
@@ -124,16 +133,39 @@ export default function OverviewTab({ onTabChange }: OverviewTabProps) {
       })
     : null;
   const todayStr = dayjs().format('YYYY-MM-DD');
+  const todayActivities = activitiesByDate?.[todayStr] ?? [];
+  const blindHiddenActivityIds = new Set<string>();
+  const maskedActivityIds = new Set<string>();
+  for (const a of todayActivities) {
+    if (isBlindVotingHidden(a)) blindHiddenActivityIds.add(a.id);
+    if (isMysteryMaskedForUser(a, isOrganizer)) maskedActivityIds.add(a.id);
+  }
   const blockedActivityIds = new Set<string>();
   for (const v of allTripVotes ?? []) {
-    if (v.vote === 'group_blocker') blockedActivityIds.add(v.activity_id);
+    if (v.vote === 'group_blocker' && !blindHiddenActivityIds.has(v.activity_id)) {
+      blockedActivityIds.add(v.activity_id);
+    }
   }
   const todayStops = getDayMapStops(
-    activitiesByDate?.[todayStr] ?? [],
+    todayActivities,
     todayStr,
     blockedActivityIds,
     trip.destination_name,
+    maskedActivityIds,
   );
+  const showDebrief = effectiveStatus === 'completed' && !trip.is_example && !debriefDismissed;
+  const debrief = showDebrief
+    ? computePostTripDebrief({
+        trip,
+        members: members ?? [],
+        activities: completedAllActivities,
+        accommodations: accommodationsQuery.data ?? [],
+        activityVotes: allTripVotes ?? [],
+        balances,
+        currentUserId: user?.id,
+        isOrganizer,
+      })
+    : null;
 
   function handleEditSubmit(input: UpdateTripInput) {
     setEditOpen(false);
@@ -179,6 +211,22 @@ export default function OverviewTab({ onTabChange }: OverviewTabProps) {
               </Text>
             </View>
           </View>
+        ) : null}
+
+        {/* Post-Trip Debrief & Next-Trip Spark — shown on completed trips until dismissed */}
+        {debrief ? (
+          <PostTripDebriefCard
+            debrief={debrief}
+            onShareHighlights={() => setHighlightOpen(true)}
+            onOpenExpenses={() => onTabChange?.('Expenses')}
+            onSparkNextTrip={() =>
+              router.push({ pathname: '/trip/create', params: { fromTripId: id! } } as never)
+            }
+            onDismiss={() => {
+              dismissPostTripDebrief(id!);
+              setDebriefDismissed(true);
+            }}
+          />
         ) : null}
 
         {/* Trip Readiness Checklist — hidden on terminal trips or once dismissed */}
@@ -406,17 +454,15 @@ export default function OverviewTab({ onTabChange }: OverviewTabProps) {
           </Pressable>
         )}
 
-        {/* Share Trip Highlights — native only (view-shot has limited web support) */}
-        {Platform.OS !== 'web' && (
-          <Pressable
-            onPress={() => setHighlightOpen(true)}
-            className="flex-row items-center justify-center gap-sm bg-surface border border-border rounded-md p-md"
-            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
-          >
-            <ThemedIcon name="image-outline" size={18} color={colors.primary} />
-            <Text className="text-body font-medium text-primary">{t('overview.shareHighlights')}</Text>
-          </Pressable>
-        )}
+        {/* Share Trip Highlights & Vote Cards — available on both mobile and web */}
+        <Pressable
+          onPress={() => setHighlightOpen(true)}
+          className="flex-row items-center justify-center gap-sm bg-surface border border-border rounded-md p-md"
+          style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+        >
+          <ThemedIcon name="image-outline" size={18} color={colors.primary} />
+          <Text className="text-body font-medium text-primary">{t('overview.shareHighlights')}</Text>
+        </Pressable>
 
         {/* Export Trip */}
         <Pressable

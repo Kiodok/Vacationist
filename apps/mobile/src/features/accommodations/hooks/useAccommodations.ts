@@ -1,5 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getAccommodations, getAccommodation } from '@vacationist/api';
+import { getAccommodations, getAccommodation, revealAccommodationVotes } from '@vacationist/api';
 import type {
   Accommodation,
   AccommodationVote,
@@ -8,6 +8,7 @@ import type {
   DeleteAccommodationVariables,
   BookAccommodationVariables,
   CloseAccommodationVotingVariables,
+  RevealAccommodationVotesVariables,
 } from '@vacationist/types';
 import { i18n } from '@vacationist/i18n';
 import { createOptimisticId, isQueryableId } from '../../../utils/optimisticId';
@@ -67,6 +68,8 @@ export function useCreateAccommodation() {
         status: 'suggested',
         voting_open: true,
         auto_close: input.auto_close ?? false,
+        blind_voting: input.blind_voting ?? false,
+        votes_revealed_at: null,
         check_in_date: input.check_in_date ?? null,
         check_out_date: input.check_out_date ?? null,
         created_by: useAuthStore.getState().user?.id ?? '',
@@ -223,4 +226,26 @@ export function useCloseAccommodationVoting() {
 
 export function useReopenAccommodationVoting() {
   return useSetAccommodationVotingOpen('reopenAccommodationVoting', true);
+}
+
+export function useRevealAccommodationVotes() {
+  const queryClient = useQueryClient();
+  const addToast = useToastStore((s) => s.addToast);
+
+  return useMutation<void, Error, RevealAccommodationVotesVariables>({
+    mutationFn: ({ accommodationId }) => revealAccommodationVotes(accommodationId),
+    onSuccess: (_data, { accommodationId, tripId }) => {
+      queryClient.setQueryData<Accommodation[]>(
+        listKey(tripId),
+        (old) => old?.map((a) => (a.id === accommodationId ? { ...a, votes_revealed_at: new Date().toISOString() } : a)),
+      );
+      queryClient.invalidateQueries({ queryKey: ['accommodations', accommodationId, 'votes'] });
+      queryClient.invalidateQueries({ queryKey: listKey(tripId) });
+      queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
+      addToast('success', i18n.t('accommodations:toast.votesRevealed'));
+    },
+    onError: () => {
+      addToast('error', i18n.t('accommodations:toast.revealVotesFailed'));
+    },
+  });
 }

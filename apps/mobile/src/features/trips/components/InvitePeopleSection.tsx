@@ -15,9 +15,11 @@ const MAX_INVITEES = 20;
 interface InvitePeopleSectionProps {
   selectedUserIds: string[];
   onChange: (userIds: string[]) => void;
+  /** Optional userId -> display name map for pre-selected crew members (e.g. Next-Trip Spark). */
+  initialNames?: Record<string, string>;
 }
 
-export function InvitePeopleSection({ selectedUserIds, onChange }: InvitePeopleSectionProps) {
+export function InvitePeopleSection({ selectedUserIds, onChange, initialNames }: InvitePeopleSectionProps) {
   const { t } = useTranslation('trips');
   const tc = useThemeColors();
   const addToast = useToastStore((s) => s.addToast);
@@ -30,10 +32,13 @@ export function InvitePeopleSection({ selectedUserIds, onChange }: InvitePeopleS
 
   const nameById = useMemo(() => {
     const map = new Map<string, string>();
+    if (initialNames) {
+      for (const [id, name] of Object.entries(initialNames)) map.set(id, name);
+    }
     for (const [id, name] of extraNames) map.set(id, name);
     for (const c of collaborators) map.set(c.user_id, c.name);
     return map;
-  }, [collaborators, extraNames]);
+  }, [collaborators, extraNames, initialNames]);
 
   function applyCap(next: string[]): string[] {
     if (next.length <= MAX_INVITEES) return next;

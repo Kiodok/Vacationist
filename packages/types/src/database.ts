@@ -112,6 +112,13 @@ export interface Activity {
   status: ActivityStatus;
   voting_open: boolean;
   auto_close: boolean;
+  blind_voting: boolean;
+  votes_revealed_at: string | null;
+  is_mystery: boolean;
+  mystery_hint: string | null;
+  mystery_reveal_date: string | null;
+  mystery_reveal_time: string | null;
+  mystery_revealed_at: string | null;
   reservation_required: boolean;
   documents_enabled: boolean;
   created_by: string;
@@ -153,6 +160,8 @@ export interface Accommodation {
   status: AccommodationStatus;
   voting_open: boolean;
   auto_close: boolean;
+  blind_voting: boolean;
+  votes_revealed_at: string | null;
   check_in_date: string | null;
   check_out_date: string | null;
   created_by: string;
@@ -871,4 +880,10 @@ export interface RoadmapFeatureRequest {
 export interface ToggleRoadmapUpvoteResult {
   upvoted: boolean;
   upvote_count: number;
+}
+
+export interface BlindVoteCount {
+  entity_type: 'activity' | 'accommodation';
+  entity_id: string;
+  vote_count: number;
 }

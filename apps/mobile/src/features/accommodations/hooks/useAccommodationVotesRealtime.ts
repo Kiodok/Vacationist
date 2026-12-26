@@ -4,6 +4,8 @@ import { useAppForeground } from '../../../hooks/useAppForeground';
 import { subscribeToAccommodationVotingRealtime, unsubscribeFromAccommodationVoting } from '@vacationist/api';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { Accommodation, AccommodationVote } from '@vacationist/types';
+import { i18n } from '@vacationist/i18n';
+import { useToastStore } from '../../../stores/toastStore';
 
 const BACKOFF_DELAYS = [2000, 5000, 10000, 30000];
 
@@ -27,6 +29,7 @@ export function useAccommodationVotesRealtime(tripId: string) {
   const reconcile = useCallback(() => {
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'accommodations'] });
     queryClient.invalidateQueries({ queryKey: ['accommodations'] });
+    queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
   }, [queryClient, tripId]);
 
   const subscribe = useCallback(() => {
@@ -45,6 +48,7 @@ export function useAccommodationVotesRealtime(tripId: string) {
               return [...withoutUser, vote];
             },
           );
+          queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
         },
         onVoteUpdate: (vote) => {
           queryClient.setQueryData<AccommodationVote[]>(
@@ -55,6 +59,7 @@ export function useAccommodationVotesRealtime(tripId: string) {
               return [...withoutUser, vote];
             },
           );
+          queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
         },
         onVoteDelete: (oldVote) => {
           if (oldVote.accommodation_id) {
@@ -68,12 +73,26 @@ export function useAccommodationVotesRealtime(tripId: string) {
           } else {
             queryClient.invalidateQueries({ queryKey: ['accommodations'] });
           }
+          queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
         },
         onAccommodationUpdate: (accommodation) => {
+          const previousList = queryClient.getQueryData<Accommodation[]>(['trips', tripId, 'accommodations']);
+          const prev = previousList?.find((a) => a.id === accommodation.id);
+          const justRevealedBlind =
+            !!prev?.blind_voting &&
+            !prev.votes_revealed_at &&
+            (!!accommodation.votes_revealed_at || !accommodation.voting_open);
+
           queryClient.setQueryData<Accommodation[]>(
             ['trips', tripId, 'accommodations'],
             (old) => old?.map((a) => (a.id === accommodation.id ? accommodation : a)),
           );
+
+          if (justRevealedBlind) {
+            queryClient.invalidateQueries({ queryKey: ['accommodations', accommodation.id, 'votes'] });
+            queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
+            useToastStore.getState().addToast('success', i18n.t('accommodations:toast.blindVotesGroupReveal', { title: accommodation.title }));
+          }
         },
       },
       (status) => {

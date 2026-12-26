@@ -2,10 +2,10 @@ import { useState, useMemo } from 'react';
 import { View, Text, Pressable, ActivityIndicator, Platform } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { dayjs, generateDateRange, getDayMapStops } from '@vacationist/utils';
+import { dayjs, generateDateRange, getDayMapStops, isBlindVotingHidden, isMysteryMaskedForUser } from '@vacationist/utils';
 import type { Activity, UpdateActivityInput, Currency } from '@vacationist/types';
 import { useTrip } from '../../../src/features/trips/hooks/useTrips';
-import { useTripMembers } from '../../../src/features/trips/hooks/useMembers';
+import { useTripMembers, useCurrentMemberRole } from '../../../src/features/trips/hooks/useMembers';
 import { useUpdateActivity } from '../../../src/features/activities/hooks/useActivities';
 import { useTripActivityVotes } from '../../../src/features/activities/hooks/useVotes';
 import { useCalendarActivities } from '../../../src/features/calendar/hooks/useCalendarActivities';
@@ -47,15 +47,37 @@ export default function CalendarTab({ onTabChange }: Readonly<CalendarTabProps>)
   const activitiesUx = getQueryDisplayState(activitiesQuery);
   useCalendarRealtime(tripId!);
 
+  const { data: role } = useCurrentMemberRole(tripId!);
+  const isOrganizer = role === 'organizer';
   const { data: allTripVotes } = useTripActivityVotes(tripId!);
+  const blindHiddenActivityIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const acts of Object.values(activitiesByDate ?? {})) {
+      for (const a of acts) {
+        if (isBlindVotingHidden(a)) ids.add(a.id);
+      }
+    }
+    return ids;
+  }, [activitiesByDate]);
+  const maskedActivityIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const acts of Object.values(activitiesByDate ?? {})) {
+      for (const a of acts) {
+        if (isMysteryMaskedForUser(a, isOrganizer)) ids.add(a.id);
+      }
+    }
+    return ids;
+  }, [activitiesByDate, isOrganizer]);
   const blockedActivityIds = useMemo(() => {
     if (!allTripVotes) return new Set<string>();
     const blocked = new Set<string>();
     for (const v of allTripVotes) {
-      if (v.vote === 'group_blocker') blocked.add(v.activity_id);
+      if (v.vote === 'group_blocker' && !blindHiddenActivityIds.has(v.activity_id)) {
+        blocked.add(v.activity_id);
+      }
     }
     return blocked;
-  }, [allTripVotes]);
+  }, [allTripVotes, blindHiddenActivityIds]);
 
   const dateRange = useMemo(
     () => (trip ? generateDateRange(trip.start_date, trip.end_date) : []),
@@ -151,8 +173,8 @@ export default function CalendarTab({ onTabChange }: Readonly<CalendarTabProps>)
 
   const todayStr = dayjs().format('YYYY-MM-DD');
   const dayStops = useMemo(
-    () => getDayMapStops(selectedActivities, selectedDate, blockedActivityIds, trip?.destination_name),
-    [selectedActivities, selectedDate, blockedActivityIds, trip?.destination_name],
+    () => getDayMapStops(selectedActivities, selectedDate, blockedActivityIds, trip?.destination_name, maskedActivityIds),
+    [selectedActivities, selectedDate, blockedActivityIds, trip?.destination_name, maskedActivityIds],
   );
 
   if (!trip.start_date || !trip.end_date) {
@@ -211,6 +233,7 @@ export default function CalendarTab({ onTabChange }: Readonly<CalendarTabProps>)
         selectedDate={selectedDate}
         onActivityPress={setPreviewActivity}
         attendeesByActivity={attendeesByActivity}
+        isOrganizer={isOrganizer}
       />
       <CalendarActivitySheet
         visible={!!previewActivity}
@@ -237,6 +260,7 @@ export default function CalendarTab({ onTabChange }: Readonly<CalendarTabProps>)
           currency={(trip.base_currency ?? 'EUR') as Currency}
           tripStartDate={trip.start_date}
           tripEndDate={trip.end_date}
+          isOrganizer={isOrganizer}
         />
       )}
 

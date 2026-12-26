@@ -4,7 +4,7 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
   ...config,
   name: 'Vacationist',
   slug: 'vacationist',
-  version: '1.43.1',
+  version: '1.43.2',
   orientation: 'default',
   icon: './assets/images/icon.png',
   scheme: 'vacationist',

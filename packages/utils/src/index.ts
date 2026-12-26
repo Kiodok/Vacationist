@@ -50,3 +50,9 @@ export {
   buildAppleMapsRouteUrl,
 } from './mapsRoute';
 export type { DayMapStop, MapsRouteResult } from './mapsRoute';
+export { isBlindVotingHidden, getBlindVoteCount } from './blindVoting';
+export type { BlindVotableEntity } from './blindVoting';
+export { getMysteryRevealDateTime, isMysteryRevealed, isMysteryMaskedForUser } from './mysteryActivity';
+export type { MysteryActivityFields, MysteryRevealDateTime } from './mysteryActivity';
+export { computePostTripDebrief } from './postTripDebrief';
+export type { PostTripDebriefMember, PostTripDebriefInput, PostTripDebriefResult } from './postTripDebrief';

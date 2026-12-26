@@ -57,5 +57,18 @@
   "toast.closeVotingFailed": "Abstimmung konnte nicht geschlossen werden.",
   "toast.reopenVotingFailed": "Abstimmung konnte nicht wieder geöffnet werden.",
   "toast.voteFailed": "Stimme konnte nicht abgegeben werden.",
-  "toast.removeVoteFailed": "Stimme konnte nicht entfernt werden."
+  "toast.removeVoteFailed": "Stimme konnte nicht entfernt werden.",
+  "field.blindVoting": "Verdeckte Abstimmung",
+  "field.blindVotingHint": "Stimmen bleiben geheim, bis alle abgestimmt haben oder die Umfrage endet.",
+  "blind.badge": "Verdeckte Abstimmung",
+  "blind.badgeProgress": "Verdeckt · {{count}}/{{total}} Stimmen",
+  "blind.viewStatus": "Geheim abstimmen",
+  "blind.viewStatusVoted": "Deine Stimme bleibt bis zur Auflösung verborgen",
+  "blind.revealNow": "Stimmen jetzt auflösen",
+  "toast.votesRevealed": "Stimmen aufgelöst!",
+  "toast.revealVotesFailed": "Stimmen konnten nicht aufgelöst werden.",
+  "toast.blindVotesGroupReveal": "Alle Stimmen für \"{{title}}\" sind da - Ergebnisse sichtbar!",
+  "shareVotes.banner_one": "{{count}} offene Abstimmung zu Unterkünften",
+  "shareVotes.banner_other": "{{count}} offene Abstimmungen zu Unterkünften",
+  "shareVotes.cta": "Karte teilen"
 }

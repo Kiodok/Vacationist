@@ -148,6 +148,7 @@ export type Database = {
       accommodations: {
         Row: {
           auto_close: boolean
+          blind_voting: boolean
           check_in_date: string | null
           check_out_date: string | null
           created_at: string
@@ -166,11 +167,13 @@ export type Database = {
           title: string
           trip_id: string
           updated_at: string
+          votes_revealed_at: string | null
           voting_open: boolean
         }
         ComputedFields: never
         Insert: {
           auto_close?: boolean
+          blind_voting?: boolean
           check_in_date?: string | null
           check_out_date?: string | null
           created_at?: string
@@ -189,10 +192,12 @@ export type Database = {
           title: string
           trip_id: string
           updated_at?: string
+          votes_revealed_at?: string | null
           voting_open?: boolean
         }
         Update: {
           auto_close?: boolean
+          blind_voting?: boolean
           check_in_date?: string | null
           check_out_date?: string | null
           created_at?: string
@@ -211,6 +216,7 @@ export type Database = {
           title?: string
           trip_id?: string
           updated_at?: string
+          votes_revealed_at?: string | null
           voting_open?: boolean
         }
         Relationships: [
@@ -241,6 +247,7 @@ export type Database = {
         Row: {
           activity_date: string | null
           auto_close: boolean
+          blind_voting: boolean
           category: string | null
           cost_estimate: number | null
           created_at: string
@@ -252,20 +259,27 @@ export type Database = {
           end_time: string | null
           external_url: string | null
           id: string
+          is_mystery: boolean
           link_preview: Json | null
           maps_url: string | null
+          mystery_hint: string | null
+          mystery_reveal_date: string | null
+          mystery_reveal_time: string | null
+          mystery_revealed_at: string | null
           reservation_required: boolean
           start_time: string | null
           status: string
           title: string
           trip_id: string
           updated_at: string
+          votes_revealed_at: string | null
           voting_open: boolean
         }
         ComputedFields: never
         Insert: {
           activity_date?: string | null
           auto_close?: boolean
+          blind_voting?: boolean
           category?: string | null
           cost_estimate?: number | null
           created_at?: string
@@ -277,19 +291,26 @@ export type Database = {
           end_time?: string | null
           external_url?: string | null
           id?: string
+          is_mystery?: boolean
           link_preview?: Json | null
           maps_url?: string | null
+          mystery_hint?: string | null
+          mystery_reveal_date?: string | null
+          mystery_reveal_time?: string | null
+          mystery_revealed_at?: string | null
           reservation_required?: boolean
           start_time?: string | null
           status?: string
           title: string
           trip_id: string
           updated_at?: string
+          votes_revealed_at?: string | null
           voting_open?: boolean
         }
         Update: {
           activity_date?: string | null
           auto_close?: boolean
+          blind_voting?: boolean
           category?: string | null
           cost_estimate?: number | null
           created_at?: string
@@ -301,14 +322,20 @@ export type Database = {
           end_time?: string | null
           external_url?: string | null
           id?: string
+          is_mystery?: boolean
           link_preview?: Json | null
           maps_url?: string | null
+          mystery_hint?: string | null
+          mystery_reveal_date?: string | null
+          mystery_reveal_time?: string | null
+          mystery_revealed_at?: string | null
           reservation_required?: boolean
           start_time?: string | null
           status?: string
           title?: string
           trip_id?: string
           updated_at?: string
+          votes_revealed_at?: string | null
           voting_open?: boolean
         }
         Relationships: [
@@ -3131,6 +3158,7 @@ export type Database = {
         Args: {
           p_activity_date?: string
           p_auto_close?: boolean
+          p_blind_voting?: boolean
           p_category?: string
           p_cost_estimate?: number
           p_currency?: string
@@ -3138,8 +3166,12 @@ export type Database = {
           p_documents_enabled?: boolean
           p_end_time?: string
           p_external_url?: string
+          p_is_mystery?: boolean
           p_link_preview?: Json
           p_maps_url?: string
+          p_mystery_hint?: string
+          p_mystery_reveal_date?: string
+          p_mystery_reveal_time?: string
           p_reservation_required?: boolean
           p_start_time?: string
           p_title: string
@@ -3386,6 +3418,14 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_trip_blind_vote_counts: {
+        Args: { p_trip_id: string }
+        Returns: {
+          entity_id: string
+          entity_type: string
+          vote_count: number
+        }[]
+      }
       get_trip_cost_summary: {
         Args: { p_trip_id: string }
         Returns: {
@@ -3505,6 +3545,14 @@ export type Database = {
         Args: { p_granted: boolean; p_request_id: string }
         Returns: undefined
       }
+      reveal_accommodation_votes: {
+        Args: { p_accommodation_id: string }
+        Returns: undefined
+      }
+      reveal_activity_votes: {
+        Args: { p_activity_id: string }
+        Returns: undefined
+      }
       reveal_member_documents: {
         Args: { p_member_user_id: string; p_trip_id: string }
         Returns: {
@@ -3521,6 +3569,10 @@ export type Database = {
           user_id: string
           user_name: string
         }[]
+      }
+      reveal_mystery_activity: {
+        Args: { p_activity_id: string }
+        Returns: undefined
       }
       revoke_document_access: {
         Args: { p_request_id: string }

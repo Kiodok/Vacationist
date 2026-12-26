@@ -5,15 +5,16 @@ import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useCollapsibleSections } from '../../../src/hooks/useCollapsibleSections';
 import { CollapsibleSectionHeader } from '../../../src/components/CollapsibleSectionHeader';
-import { dayjs, isActivityAutoCompleted, isActivityOngoing, getDayMapStops, isWinningActivity, resolveCoAuthor } from '@vacationist/utils';
-import type { Activity, VoteType, CreateActivityInput, UpdateActivityInput, Currency } from '@vacationist/types';
-import { useActivities, useAllActivities, useCreateActivity, useUpdateActivity, useDeleteActivity, useCloseVoting, useReopenVoting } from '../../../src/features/activities/hooks/useActivities';
+import { dayjs, isActivityAutoCompleted, isActivityOngoing, getDayMapStops, isWinningActivity, resolveCoAuthor, isBlindVotingHidden, getBlindVoteCount, isMysteryMaskedForUser, isMysteryRevealed } from '@vacationist/utils';
+import type { Activity, BlindVoteCount, VoteType, CreateActivityInput, UpdateActivityInput, Currency } from '@vacationist/types';
+import { useActivities, useAllActivities, useCreateActivity, useUpdateActivity, useDeleteActivity, useCloseVoting, useReopenVoting, useRevealActivityVotes, useRevealMysteryActivity } from '../../../src/features/activities/hooks/useActivities';
 import { useCalendarActivities } from '../../../src/features/calendar/hooks/useCalendarActivities';
 import { LinkPreviewCard } from '../../../src/components/LinkPreviewCard';
 import { MapsProviderSheet } from '../../../src/components/MapsProviderSheet';
 import { useOpenStopsInMaps } from '../../../src/hooks/useOpenStopsInMaps';
-import { useActivityVotes, useCastVote, useRemoveVote, useTripActivityVotes } from '../../../src/features/activities/hooks/useVotes';
+import { useActivityVotes, useCastVote, useRemoveVote, useTripActivityVotes, useTripBlindVoteCounts } from '../../../src/features/activities/hooks/useVotes';
 import { useActivityVotesRealtime } from '../../../src/features/activities/hooks/useActivityVotesRealtime';
+import { TripHighlightSheet } from '../../../src/features/sharing/components/TripHighlightSheet';
 import { useTrip } from '../../../src/features/trips/hooks/useTrips';
 import { useCurrentMemberRole, useTripMembers } from '../../../src/features/trips/hooks/useMembers';
 import { useAuthStore } from '../../../src/stores/authStore';
@@ -84,32 +85,71 @@ export default function ActivitiesTab() {
   const activities = searchActive && allActivitiesQuery.data ? allActivitiesQuery.data : pagedActivities;
 
   const { data: role } = useCurrentMemberRole(tripId!);
+  const isOrganizer = role === 'organizer';
+  const { data: members } = useTripMembers(tripId!);
   const { data: allVotes } = useTripActivityVotes(tripId!);
+  const { data: blindVoteCounts } = useTripBlindVoteCounts(tripId!);
   const { data: activitiesByDate } = useCalendarActivities(tripId!);
+  const [revealTick, setRevealTick] = useState(0);
+  const [shareVotesOpen, setShareVotesOpen] = useState(false);
+
+  // Re-evaluate mystery auto-reveal every minute when unrevealed mystery items exist.
+  const hasUnrevealedMystery = useMemo(
+    () => activities.some((a) => a.is_mystery && !a.mystery_revealed_at && !isMysteryRevealed(a)),
+    [activities, revealTick],
+  );
+  useEffect(() => {
+    if (!hasUnrevealedMystery) return;
+    const id = setInterval(() => setRevealTick((n) => n + 1), 60_000);
+    return () => clearInterval(id);
+  }, [hasUnrevealedMystery]);
+
   const {
     triggerOpenStops,
     providerSheetVisible,
     handleSelectProvider,
     handleCloseSheet,
   } = useOpenStopsInMaps();
+  const blindHiddenActivityIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const a of activities) {
+      if (isBlindVotingHidden(a)) ids.add(a.id);
+    }
+    return ids;
+  }, [activities]);
   const blockedActivityIds = useMemo(() => {
     if (!allVotes) return new Set<string>();
     const blocked = new Set<string>();
     for (const v of allVotes) {
-      if (v.vote === 'group_blocker') blocked.add(v.activity_id);
+      if (v.vote === 'group_blocker' && !blindHiddenActivityIds.has(v.activity_id)) {
+        blocked.add(v.activity_id);
+      }
     }
     return blocked;
-  }, [allVotes]);
+  }, [allVotes, blindHiddenActivityIds]);
+  const maskedActivityIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const a of activities) {
+      if (isMysteryMaskedForUser(a, isOrganizer)) ids.add(a.id);
+    }
+    return ids;
+  }, [activities, isOrganizer, revealTick]);
+  const openVoteCount = useMemo(
+    () => activities.filter((a) => !a.deleted_at && a.voting_open && !isMysteryMaskedForUser(a, isOrganizer)).length,
+    [activities, isOrganizer, revealTick],
+  );
   const todayStr = dayjs().format('YYYY-MM-DD');
   const todayStops = useMemo(
-    () => getDayMapStops(activitiesByDate?.[todayStr] ?? [], todayStr, blockedActivityIds, trip?.destination_name),
-    [activitiesByDate, todayStr, blockedActivityIds, trip?.destination_name],
+    () => getDayMapStops(activitiesByDate?.[todayStr] ?? [], todayStr, blockedActivityIds, trip?.destination_name, maskedActivityIds),
+    [activitiesByDate, todayStr, blockedActivityIds, trip?.destination_name, maskedActivityIds],
   );
   const createActivity = useCreateActivity();
   const updateActivityMutation = useUpdateActivity();
   const deleteActivity = useDeleteActivity();
   const closeVoting = useCloseVoting();
   const reopenVoting = useReopenVoting();
+  const revealVotes = useRevealActivityVotes();
+  const revealMystery = useRevealMysteryActivity();
   const locked = isTripLocked(trip?.end_date);
   useActivityVotesRealtime(tripId!);
 
@@ -121,12 +161,14 @@ export default function ActivitiesTab() {
   const filteredActivities = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return activities;
-    return activities.filter(
-      (a) =>
+    return activities.filter((a) => {
+      if (isMysteryMaskedForUser(a, isOrganizer)) return false;
+      return (
         a.title.toLowerCase().includes(q) ||
-        a.description?.toLowerCase().includes(q),
-    );
-  }, [activities, searchQuery]);
+        a.description?.toLowerCase().includes(q)
+      );
+    });
+  }, [activities, searchQuery, isOrganizer, revealTick]);
 
   const { inPlanningList, plannedList, blockedList, ongoingList, completedList } = useMemo(() => {
     const inPlanning: Activity[] = [];
@@ -287,7 +329,7 @@ export default function ActivitiesTab() {
           // already-mounted row is not guaranteed to re-invoke renderItem
           // just because one of those closed-over values changed (a
           // documented RN FlatList/SectionList gotcha).
-          extraData={{ activityId, role, currency, locked }}
+          extraData={{ activityId, role, currency, locked, revealTick, blindVoteCounts }}
           removeClippedSubviews={false}
           stickySectionHeadersEnabled={false}
           windowSize={5}
@@ -315,6 +357,26 @@ export default function ActivitiesTab() {
                 onChangeText={setSearchQuery}
                 placeholder={t('search.placeholder')}
               />
+              {!searchActive && openVoteCount > 0 && (
+                <Pressable
+                  onPress={() => setShareVotesOpen(true)}
+                  className="bg-surface border border-border rounded-md px-md py-sm flex-row items-center justify-between gap-sm"
+                  style={({ pressed }) => ({
+                    opacity: pressed ? 0.8 : 1,
+                    ...(isColorful && Platform.OS === 'web' ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : {}),
+                  })}
+                >
+                  <View className="flex-row items-center gap-xs flex-1">
+                    <ThemedIcon name="share-social-outline" size={16} color={colors.primary} />
+                    <Text className="text-body-small font-medium text-text-primary">
+                      {t('shareVotes.banner', { count: openVoteCount })}
+                    </Text>
+                  </View>
+                  <Text className="text-body-small font-semibold text-primary">
+                    {t('shareVotes.cta')}
+                  </Text>
+                </Pressable>
+              )}
               {!searchActive && todayStops.length > 0 && (
                 <Pressable
                   onPress={() => triggerOpenStops(todayStops, true)}
@@ -371,10 +433,16 @@ export default function ActivitiesTab() {
                 initialExpanded={item.id === activityId}
                 isBlocked={blockedActivityIds.has(item.id)}
                 locked={locked}
+                blindVoteCounts={blindVoteCounts}
+                memberCount={members?.length ?? trip?.member_count}
                 onEdit={() => setEditingActivity(item)}
                 onDelete={() => deleteActivity.mutate({ activityId: item.id, tripId: tripId! })}
                 onCloseVoting={() => closeVoting.mutate({ activityId: item.id, tripId: tripId! })}
                 onReopenVoting={() => reopenVoting.mutate({ activityId: item.id, tripId: tripId! })}
+                onRevealVotes={() => revealVotes.mutate({ activityId: item.id, tripId: tripId! })}
+                isRevealingVotes={isMutationBusy(revealVotes)}
+                onRevealMystery={() => revealMystery.mutate({ activityId: item.id, tripId: tripId! })}
+                isRevealingMystery={isMutationBusy(revealMystery)}
                 onToggleAutoClose={(val) => updateActivityMutation.mutate({ activityId: item.id, tripId: tripId!, input: { auto_close: val } })}
               />
             </View>
@@ -428,6 +496,7 @@ export default function ActivitiesTab() {
         currency={currency}
         tripStartDate={trip?.start_date ?? null}
         tripEndDate={trip?.end_date ?? null}
+        isOrganizer={isOrganizer}
       />
 
       {editingActivity && (
@@ -440,6 +509,16 @@ export default function ActivitiesTab() {
           currency={currency}
           tripStartDate={trip?.start_date ?? null}
           tripEndDate={trip?.end_date ?? null}
+          isOrganizer={isOrganizer}
+        />
+      )}
+
+      {shareVotesOpen && (
+        <TripHighlightSheet
+          visible={shareVotesOpen}
+          onClose={() => setShareVotesOpen(false)}
+          tripId={tripId!}
+          initialMode="votes"
         />
       )}
 
@@ -459,10 +538,16 @@ function ActivityCardWithVotes({
   role,
   initialExpanded,
   isBlocked,
+  blindVoteCounts,
+  memberCount,
   onEdit,
   onDelete,
   onCloseVoting,
   onReopenVoting,
+  onRevealVotes,
+  isRevealingVotes,
+  onRevealMystery,
+  isRevealingMystery,
   onToggleAutoClose,
   locked,
 }: {
@@ -473,39 +558,44 @@ function ActivityCardWithVotes({
   initialExpanded?: boolean;
   isBlocked: boolean;
   locked: boolean;
+  blindVoteCounts?: BlindVoteCount[];
+  memberCount?: number;
   onEdit: () => void;
   onDelete: () => void;
   onCloseVoting: () => void;
   onReopenVoting: () => void;
+  onRevealVotes: () => void;
+  isRevealingVotes: boolean;
+  onRevealMystery: () => void;
+  isRevealingMystery: boolean;
   onToggleAutoClose: (autoClose: boolean) => void;
 }) {
   const { t } = useTranslation("activities");
   const { t: tCommon } = useTranslation("common");
   const theme = useResolvedTheme();
   const isColorful = theme === 'colorful';
+  const isOrganizer = role === 'organizer';
+  const blindHidden = isBlindVotingHidden(activity);
+  const mysteryMasked = isMysteryMaskedForUser(activity, isOrganizer);
+  const canRevealMystery = isOrganizer && activity.is_mystery && !activity.mystery_revealed_at && !isMysteryRevealed(activity);
   const { data: votes = [] } = useActivityVotes(activity.id);
   const { data: members } = useTripMembers(tripId);
   const castVote = useCastVote();
   const removeVote = useRemoveVote();
   const [showVoteSheet, setShowVoteSheet] = useState(false);
   const [showDetail, setShowDetail] = useState(initialExpanded ?? false);
-  // Frozen at mount, exactly like showDetail above — deliberately NOT read
-  // live from `initialExpanded` on every render. `initialExpanded` is
-  // recomputed each render from the route's `activityId` param, which can
-  // change (or momentarily stop matching) for reasons unrelated to this
-  // card — e.g. a parent re-render right after mount. showDetail is immune
-  // to that because useState's initializer only runs once; `highlight` used
-  // to read the live value directly, so a single post-mount flip to false
-  // fired useHighlightAnimation's cleanup and cancelled the pending blink
-  // timer before it ever ran — while the (frozen) expanded state stayed
-  // open, masking that anything had gone wrong.
   const [shouldHighlight] = useState(initialExpanded ?? false);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [confirmingCloseVoting, setConfirmingCloseVoting] = useState(false);
   const [confirmingCancel, setConfirmingCancel] = useState(false);
+  const [confirmingRevealMystery, setConfirmingRevealMystery] = useState(false);
 
-  const isDiscuss = isBlocked && activity.voting_open;
-  const canActOnDiscuss = isDiscuss && (role === 'organizer' || activity.created_by === currentUserId);
+  const blindVoteCount = blindHidden
+    ? getBlindVoteCount(blindVoteCounts, 'activity', activity.id, votes.length)
+    : undefined;
+
+  const isDiscuss = isBlocked && activity.voting_open && !blindHidden;
+  const canActOnDiscuss = isDiscuss && (isOrganizer || activity.created_by === currentUserId);
 
   const memberMap = useMemo(
     () => new Map((members ?? []).map((m) => [m.user_id, m.user.name])),
@@ -513,13 +603,14 @@ function ActivityCardWithVotes({
   );
 
   const canEdit =
-    role === 'organizer' ||
+    isOrganizer ||
     (role === 'participant' && activity.created_by === currentUserId);
   const canDelete =
-    role === 'organizer' ||
+    isOrganizer ||
     (role === 'participant' && activity.created_by === currentUserId);
-  const canCloseVoting = role === 'organizer' && activity.voting_open;
-  const canReopenVoting = role === 'organizer' && !activity.voting_open;
+  const canCloseVoting = isOrganizer && activity.voting_open && !activity.is_mystery;
+  const canReopenVoting = isOrganizer && !activity.voting_open && !activity.is_mystery;
+  const canRevealVotes = isOrganizer && blindHidden;
 
   const handleCastVote = (vote: VoteType) => {
     setShowVoteSheet(false);
@@ -531,7 +622,7 @@ function ActivityCardWithVotes({
     removeVote.mutate({ activityId: activity.id, tripId });
   };
 
-  const detailContent = showDetail ? (
+  const detailContent = showDetail && !mysteryMasked ? (
     <View className="border-t border-border px-md py-sm gap-sm rounded-b-md">
       {activity.description && (
         <View className="gap-xs">
@@ -654,8 +745,48 @@ function ActivityCardWithVotes({
               <Text className="text-text-secondary text-body-small">{tCommon('button.cancel')}</Text>
             </TouchableOpacity>
           </View>
+        ) : confirmingRevealMystery ? (
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+            <Text className="text-text-secondary text-body-small">{t('confirm.revealMystery')}</Text>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => { onRevealMystery(); setConfirmingRevealMystery(false); }}
+              style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6, backgroundColor: 'rgba(108, 99, 255, 0.2)' }}
+            >
+              <Text className="text-primary text-body-small font-semibold">{tCommon('button.yes')}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              activeOpacity={0.7}
+              onPress={() => setConfirmingRevealMystery(false)}
+              style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6 }}
+            >
+              <Text className="text-text-secondary text-body-small">{tCommon('button.cancel')}</Text>
+            </TouchableOpacity>
+          </View>
         ) : (
           <View style={{ flexDirection: 'row', gap: 8, flexWrap: 'wrap' }}>
+            {canRevealMystery && (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => setConfirmingRevealMystery(true)}
+                disabled={isRevealingMystery}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6, backgroundColor: 'rgba(108, 99, 255, 0.14)' }}
+              >
+                <ThemedIcon name="sparkles-outline" size={14} color={colors.primary} />
+                <Text className="text-primary text-body-small font-medium">{t('action.revealMystery')}</Text>
+              </TouchableOpacity>
+            )}
+            {canRevealVotes && (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={onRevealVotes}
+                disabled={isRevealingVotes}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 16, paddingVertical: 8, borderRadius: 6, backgroundColor: 'rgba(108, 99, 255, 0.14)' }}
+              >
+                <ThemedIcon name="eye-outline" size={14} color={colors.primary} />
+                <Text className="text-primary text-body-small font-medium">{t('blind.revealNow')}</Text>
+              </TouchableOpacity>
+            )}
             {canEdit && (
               <TouchableOpacity
                 activeOpacity={0.7}
@@ -732,14 +863,18 @@ function ActivityCardWithVotes({
         activity={activity}
         votes={votes}
         currentUserId={currentUserId}
-        onPress={() => setShowDetail(!showDetail)}
-        onVotePress={() => setShowVoteSheet(true)}
+        onPress={() => { if (!mysteryMasked) setShowDetail(!showDetail); }}
+        onVotePress={() => { if (!activity.is_mystery) setShowVoteSheet(true); }}
         detail={detailContent}
-        displayStatus={isBlocked ? 'blocked' : undefined}
+        displayStatus={isBlocked && !blindHidden ? 'blocked' : undefined}
         highlight={shouldHighlight}
         coAuthor={coAuthor}
+        blindVoteCount={blindVoteCount}
+        memberCount={memberCount}
+        isOrganizer={isOrganizer}
       />
 
+      {!activity.is_mystery && (
       <VoteSheet
         visible={showVoteSheet}
         onClose={() => setShowVoteSheet(false)}
@@ -750,7 +885,14 @@ function ActivityCardWithVotes({
         onRemoveVote={handleRemoveVote}
         isPending={isMutationBusy(castVote)}
         memberMap={memberMap}
+        blindHidden={blindHidden}
+        blindVoteCount={blindVoteCount}
+        memberCount={memberCount}
+        canReveal={canRevealVotes}
+        onRevealVotes={onRevealVotes}
+        isRevealing={isRevealingVotes}
       />
+      )}
     </>
   );
 }

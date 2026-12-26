@@ -3,12 +3,13 @@ import { View, Text, ScrollView, ActivityIndicator, Platform } from 'react-nativ
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { dayjs, generateDateRange } from '@vacationist/utils';
+import { dayjs, generateDateRange, isBlindVotingHidden } from '@vacationist/utils';
 import type { Activity, UpdateActivityInput, Currency } from '@vacationist/types';
 import { useUpdateActivity } from '../../src/features/activities/hooks/useActivities';
 import { useActivityVotesForTrips } from '../../src/features/activities/hooks/useVotes';
 import { EditActivitySheet } from '../../src/features/activities/components/EditActivitySheet';
 import { useTrips } from '../../src/features/trips/hooks/useTrips';
+import { useCurrentMemberRole } from '../../src/features/trips/hooks/useMembers';
 import { useGlobalCalendarActivities } from '../../src/features/calendar/hooks/useGlobalCalendarActivities';
 import { useMonthNavigation } from '../../src/features/calendar/hooks/useMonthNavigation';
 import { MonthGrid } from '../../src/features/calendar/components/MonthGrid';
@@ -35,14 +36,25 @@ export default function GlobalCalendarScreen() {
   const tripIds = useMemo(() => (trips?.map((t) => t.id) ?? []), [trips]);
 
   const { data: allGlobalVotes } = useActivityVotesForTrips(tripIds);
+  const blindHiddenActivityIds = useMemo(() => {
+    const ids = new Set<string>();
+    for (const gt of globalData ?? []) {
+      for (const a of gt.activities) {
+        if (isBlindVotingHidden(a)) ids.add(a.id);
+      }
+    }
+    return ids;
+  }, [globalData]);
   const blockedActivityIds = useMemo(() => {
     if (!allGlobalVotes) return new Set<string>();
     const blocked = new Set<string>();
     for (const v of allGlobalVotes) {
-      if (v.vote === 'group_blocker') blocked.add(v.activity_id);
+      if (v.vote === 'group_blocker' && !blindHiddenActivityIds.has(v.activity_id)) {
+        blocked.add(v.activity_id);
+      }
     }
     return blocked;
-  }, [allGlobalVotes]);
+  }, [allGlobalVotes, blindHiddenActivityIds]);
 
   const activityCountByDate = useMemo(() => {
     if (!globalData) return {};
@@ -141,6 +153,7 @@ export default function GlobalCalendarScreen() {
   const [previewActivity, setPreviewActivity] = useState<Activity | null>(null);
   const [editingActivity, setEditingActivity] = useState<Activity | null>(null);
   const [editingTripDates, setEditingTripDates] = useState<{ start_date: string | null; end_date: string | null; trip_id: string; base_currency: string } | null>(null);
+  const { data: editingTripRole } = useCurrentMemberRole(editingTripDates?.trip_id ?? '');
 
   const updateActivityMutation = useUpdateActivity();
 
@@ -285,6 +298,7 @@ export default function GlobalCalendarScreen() {
           currency={(editingTripDates.base_currency ?? 'EUR') as Currency}
           tripStartDate={editingTripDates.start_date}
           tripEndDate={editingTripDates.end_date}
+          isOrganizer={editingTripRole === 'organizer'}
         />
       )}
     </SafeAreaView>

@@ -1,6 +1,6 @@
 import { View, Text, Pressable, TouchableOpacity, Linking, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { dayjs, formatCurrency, type CoAuthorInfo } from '@vacationist/utils';
+import { dayjs, formatCurrency, isBlindVotingHidden, type CoAuthorInfo } from '@vacationist/utils';
 import type { Accommodation, AccommodationVote } from '@vacationist/types';
 import { VoteChip, VoteSummary } from '../../activities/components/VoteChip';
 import { CoAuthorBadge } from '../../../components/CoAuthorBadge';
@@ -16,9 +16,11 @@ interface AccommodationCardProps {
   onVotePress: () => void;
   detail?: React.ReactNode;
   coAuthor?: CoAuthorInfo | null;
+  blindVoteCount?: number;
+  memberCount?: number;
 }
 
-export function AccommodationCard({ accommodation, votes, currentUserId, onPress, onVotePress, detail, coAuthor }: AccommodationCardProps) {
+export function AccommodationCard({ accommodation, votes, currentUserId, onPress, onVotePress, detail, coAuthor, blindVoteCount, memberCount }: AccommodationCardProps) {
   const { t, i18n } = useTranslation('accommodations');
   const theme = useResolvedTheme();
   const isColorful = theme === 'colorful';
@@ -26,7 +28,8 @@ export function AccommodationCard({ accommodation, votes, currentUserId, onPress
   const formatDate = (d: string) => dayjs(d).format(dateFormat);
   const myVote = votes.find((v) => v.user_id === currentUserId);
   const votingClosed = !accommodation.voting_open;
-  const borderColor = getVoteBorderColor(votes, isColorful);
+  const blindHidden = isBlindVotingHidden(accommodation);
+  const borderColor = blindHidden ? colors.border : getVoteBorderColor(votes, isColorful);
 
   return (
     <View
@@ -123,8 +126,19 @@ export function AccommodationCard({ accommodation, votes, currentUserId, onPress
 
         {/* Vote section */}
         <View className="mt-xs gap-xs">
-          <View className="flex-row items-center gap-sm">
-            {votes.length > 0 && <VoteSummary votes={votes} myVote={myVote?.vote ?? null} />}
+          <View className="flex-row flex-wrap items-center gap-sm">
+            {blindHidden ? (
+              <View className="flex-row items-center gap-xs px-sm py-xs rounded-full bg-surface-elevated border border-border">
+                <ThemedIcon name="eye-off-outline" size={13} color={colors.textSecondary} />
+                <Text className="text-text-secondary text-label font-medium">
+                  {memberCount != null
+                    ? t('blind.badgeProgress', { count: blindVoteCount ?? votes.length, total: memberCount })
+                    : t('blind.badge')}
+                </Text>
+              </View>
+            ) : (
+              votes.length > 0 && <VoteSummary votes={votes} myVote={myVote?.vote ?? null} />
+            )}
             {votingClosed ? null : myVote ? (
               <VoteChip vote={myVote.vote} size="sm" onPress={onVotePress} />
             ) : (
@@ -138,7 +152,16 @@ export function AccommodationCard({ accommodation, votes, currentUserId, onPress
               </Pressable>
             )}
           </View>
-          {votes.length > 0 && (
+          {blindHidden ? (
+            <Pressable
+              onPress={onVotePress}
+              style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+            >
+              <Text className="text-primary text-body-small font-medium">
+                {myVote ? t('blind.viewStatusVoted') : t('blind.viewStatus')}
+              </Text>
+            </Pressable>
+          ) : votes.length > 0 ? (
             <Pressable
               onPress={onVotePress}
               style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
@@ -147,7 +170,7 @@ export function AccommodationCard({ accommodation, votes, currentUserId, onPress
                 {t('vote.showCount', { count: votes.length })}
               </Text>
             </Pressable>
-          )}
+          ) : null}
         </View>
       </Pressable>
       {detail}

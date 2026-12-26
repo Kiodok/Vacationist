@@ -4,7 +4,7 @@ import * as FileSystem from 'expo-file-system/legacy';
 import { generateTripMarkdown, computeSettlements } from '@vacationist/utils';
 import type { TripMarkdownMember } from '@vacationist/utils';
 import { useTrip } from '../../trips/hooks/useTrips';
-import { useTripMembers } from '../../trips/hooks/useMembers';
+import { useTripMembers, useCurrentMemberRole } from '../../trips/hooks/useMembers';
 import { useAllActivities } from '../../activities/hooks/useActivities';
 import { useAccommodations } from '../../accommodations/hooks/useAccommodations';
 import { useTransferFlights } from '../../transfer/hooks/useTransferFlights';
@@ -21,6 +21,8 @@ import { i18n } from '@vacationist/i18n';
 export function useTripExport(tripId: string) {
   const { data: trip } = useTrip(tripId);
   const { data: members = [] } = useTripMembers(tripId);
+  const { data: role } = useCurrentMemberRole(tripId);
+  const isOrganizer = role === 'organizer';
   const { data: activities = [] } = useAllActivities(tripId);
   const { data: accommodations = [] } = useAccommodations(tripId);
   const { data: flights = [] } = useTransferFlights(tripId);
@@ -71,7 +73,7 @@ export function useTripExport(tripId: string) {
             ? { balances, settlements, currency: trip.base_currency, memberNames }
             : undefined,
         },
-        { includeExpenses },
+        { includeExpenses, isOrganizer },
       );
 
       const slug = trip.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 40);

@@ -14,6 +14,7 @@ import type {
 import type { Settlement } from './settlements';
 import { formatCurrency, isNegligible } from './format';
 import { dayjs } from './dayjs';
+import { isMysteryMaskedForUser } from './mysteryActivity';
 
 export interface TripMarkdownMember {
   user_id: string;
@@ -44,11 +45,12 @@ export interface TripMarkdownInput {
 
 export interface TripMarkdownOptions {
   includeExpenses: boolean;
+  isOrganizer?: boolean;
 }
 
 export function generateTripMarkdown(input: TripMarkdownInput, options: TripMarkdownOptions): string {
   const { trip, members, activities, accommodations, flights, vehicles, rentals, shoppingLists, shoppingItems, notes, expenses } = input;
-  const { includeExpenses } = options;
+  const { includeExpenses, isOrganizer = true } = options;
   const lines: string[] = [];
 
   const hasDates = !!(trip.start_date && trip.end_date);
@@ -126,6 +128,12 @@ export function generateTripMarkdown(input: TripMarkdownInput, options: TripMark
       const time = a.start_time
         ? ` ${a.start_time.slice(0, 5)}${a.end_time ? '–' + a.end_time.slice(0, 5) : ''}`
         : '';
+      if (isMysteryMaskedForUser(a, isOrganizer)) {
+        lines.push(`**Mystery Surprise**${time}`);
+        if (a.mystery_hint) lines.push(`- Hint: ${a.mystery_hint}`);
+        lines.push('');
+        continue;
+      }
       lines.push(`**${a.title}**${time}`);
       if (a.status !== 'planned') lines.push(`- Status: ${capitalize(a.status)}`);
       if (a.category) lines.push(`- Category: ${a.category}`);
@@ -140,6 +148,12 @@ export function generateTripMarkdown(input: TripMarkdownInput, options: TripMark
       lines.push('### Unscheduled Activities');
       lines.push('');
       for (const a of noDate) {
+        if (isMysteryMaskedForUser(a, isOrganizer)) {
+          lines.push('**Mystery Surprise**');
+          if (a.mystery_hint) lines.push(`- Hint: ${a.mystery_hint}`);
+          lines.push('');
+          continue;
+        }
         lines.push(`**${a.title}**`);
         if (a.status !== 'planned') lines.push(`- Status: ${capitalize(a.status)}`);
         if (a.category) lines.push(`- Category: ${a.category}`);

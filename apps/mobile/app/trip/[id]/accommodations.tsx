@@ -4,11 +4,13 @@ import { FlashList } from '@shopify/flash-list';
 import { useLocalSearchParams } from 'expo-router';
 
 import { useTranslation } from 'react-i18next';
-import { isWinningAccommodation, resolveCoAuthor } from '@vacationist/utils';
-import type { Accommodation, VoteType, CreateAccommodationInput, UpdateAccommodationInput, CreateExpenseInput } from '@vacationist/types';
-import { useAccommodations, useCreateAccommodation, useUpdateAccommodation, useBookAccommodation, useUnbookAccommodation, useDeleteAccommodation, useCloseAccommodationVoting, useReopenAccommodationVoting } from '../../../src/features/accommodations/hooks/useAccommodations';
+import { isWinningAccommodation, resolveCoAuthor, isBlindVotingHidden, getBlindVoteCount } from '@vacationist/utils';
+import type { Accommodation, BlindVoteCount, VoteType, CreateAccommodationInput, UpdateAccommodationInput, CreateExpenseInput } from '@vacationist/types';
+import { useAccommodations, useCreateAccommodation, useUpdateAccommodation, useBookAccommodation, useUnbookAccommodation, useDeleteAccommodation, useCloseAccommodationVoting, useReopenAccommodationVoting, useRevealAccommodationVotes } from '../../../src/features/accommodations/hooks/useAccommodations';
 import { useAccommodationVotes, useCastAccommodationVote, useRemoveAccommodationVote } from '../../../src/features/accommodations/hooks/useAccommodationVotes';
+import { useTripBlindVoteCounts } from '../../../src/features/activities/hooks/useVotes';
 import { useAccommodationVotesRealtime } from '../../../src/features/accommodations/hooks/useAccommodationVotesRealtime';
+import { TripHighlightSheet } from '../../../src/features/sharing/components/TripHighlightSheet';
 import { useTrip } from '../../../src/features/trips/hooks/useTrips';
 import { useCurrentMemberRole, useTripMembers } from '../../../src/features/trips/hooks/useMembers';
 import { useAuthStore } from '../../../src/stores/authStore';
@@ -33,6 +35,7 @@ import { useToastStore } from '../../../src/stores/toastStore';
 
 export default function AccommodationsTab() {
   const { id: tripId } = useLocalSearchParams<{ id: string }>();
+  const { t: tAccommodations } = useTranslation('accommodations');
   const { t: tExpenses } = useTranslation('expenses');
   const user = useAuthStore((s) => s.user);
   const theme = useResolvedTheme();
@@ -41,6 +44,7 @@ export default function AccommodationsTab() {
   const { data: members } = useTripMembers(tripId!);
   const accommodationsQuery = useAccommodations(tripId!);
   const { data: accommodations, refetch } = accommodationsQuery;
+  const { data: blindVoteCounts } = useTripBlindVoteCounts(tripId!);
   const ux = getQueryDisplayState(accommodationsQuery);
   const { data: role } = useCurrentMemberRole(tripId!);
   const createAccommodation = useCreateAccommodation();
@@ -48,11 +52,17 @@ export default function AccommodationsTab() {
   const deleteAccommodation = useDeleteAccommodation();
   const closeVoting = useCloseAccommodationVoting();
   const reopenVoting = useReopenAccommodationVoting();
+  const revealVotes = useRevealAccommodationVotes();
   const createExpense = useCreateExpense();
   const queryClient = useQueryClient();
   useAccommodationVotesRealtime(tripId!);
 
   const [showCreate, setShowCreate] = useState(false);
+  const [shareVotesOpen, setShareVotesOpen] = useState(false);
+  const openVoteCount = useMemo(
+    () => (accommodations ?? []).filter((a) => !a.deleted_at && a.voting_open).length,
+    [accommodations],
+  );
   const [editingAccommodation, setEditingAccommodation] = useState<Accommodation | null>(null);
   // v1.39.2 task 4: offered right after a successful "Book" — accept creates a split expense
   // linked via related_id (so the cost analysis excludes this accommodation's own price and
@@ -125,6 +135,28 @@ export default function AccommodationsTab() {
             : { paddingHorizontal: 16, paddingVertical: 16, paddingBottom: 88 }
         }
         ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
+        ListHeaderComponent={
+          openVoteCount > 0 ? (
+            <Pressable
+              onPress={() => setShareVotesOpen(true)}
+              className="bg-surface border border-border rounded-md px-md py-sm mb-sm flex-row items-center justify-between gap-sm"
+              style={({ pressed }) => ({
+                opacity: pressed ? 0.8 : 1,
+                ...(isColorful && Platform.OS === 'web' ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : {}),
+              })}
+            >
+              <View className="flex-row items-center gap-xs flex-1">
+                <ThemedIcon name="share-social-outline" size={16} color={colors.primary} />
+                <Text className="text-body-small font-medium text-text-primary">
+                  {tAccommodations('shareVotes.banner', { count: openVoteCount })}
+                </Text>
+              </View>
+              <Text className="text-body-small font-semibold text-primary">
+                {tAccommodations('shareVotes.cta')}
+              </Text>
+            </Pressable>
+          ) : undefined
+        }
         ListEmptyComponent={<EmptyAccommodations />}
         renderItem={({ item }) => (
           <AccommodationCardWithVotes
@@ -134,10 +166,14 @@ export default function AccommodationsTab() {
             role={role}
             tripStartDate={trip?.start_date ?? null}
             tripEndDate={trip?.end_date ?? null}
+            blindVoteCounts={blindVoteCounts}
+            memberCount={members?.length ?? trip?.member_count}
             onEdit={() => setEditingAccommodation(item)}
             onDelete={() => deleteAccommodation.mutate({ accommodationId: item.id, tripId: tripId! })}
             onCloseVoting={() => closeVoting.mutate({ accommodationId: item.id, tripId: tripId! })}
             onReopenVoting={() => reopenVoting.mutate({ accommodationId: item.id, tripId: tripId! })}
+            onRevealVotes={() => revealVotes.mutate({ accommodationId: item.id, tripId: tripId! })}
+            isRevealingVotes={isMutationBusy(revealVotes)}
             onToggleAutoClose={(val) => updateAccommodationMutation.mutate({ accommodationId: item.id, tripId: tripId!, input: { auto_close: val } })}
             onBooked={onAccommodationBooked}
           />
@@ -184,6 +220,15 @@ export default function AccommodationsTab() {
         />
       )}
 
+      {shareVotesOpen && (
+        <TripHighlightSheet
+          visible={shareVotesOpen}
+          onClose={() => setShareVotesOpen(false)}
+          tripId={tripId!}
+          initialMode="votes"
+        />
+      )}
+
       {expensePromptAccommodation && user?.id && members && (
         <CreateExpenseSheet
           visible={!!expensePromptAccommodation}
@@ -221,10 +266,14 @@ function AccommodationCardWithVotes({
   role,
   tripStartDate,
   tripEndDate,
+  blindVoteCounts,
+  memberCount,
   onEdit,
   onDelete,
   onCloseVoting,
   onReopenVoting,
+  onRevealVotes,
+  isRevealingVotes,
   onToggleAutoClose,
   onBooked,
 }: {
@@ -234,10 +283,14 @@ function AccommodationCardWithVotes({
   role: string | null | undefined;
   tripStartDate: string | null;
   tripEndDate: string | null;
+  blindVoteCounts?: BlindVoteCount[];
+  memberCount?: number;
   onEdit: () => void;
   onDelete: () => void;
   onCloseVoting: () => void;
   onReopenVoting: () => void;
+  onRevealVotes: () => void;
+  isRevealingVotes: boolean;
   onToggleAutoClose: (autoClose: boolean) => void;
   /** v1.39.2 task 4: fires after a successful book, so the parent can offer to record a
    * matching expense (expenses.related_id links it so the cost analysis doesn't double-count
@@ -264,17 +317,23 @@ function AccommodationCardWithVotes({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [confirmingCloseVoting, setConfirmingCloseVoting] = useState(false);
 
+  const isOrganizer = role === 'organizer';
+  const blindHidden = isBlindVotingHidden(accommodation);
+  const blindVoteCount = blindHidden
+    ? getBlindVoteCount(blindVoteCounts, 'accommodation', accommodation.id, votes.length)
+    : undefined;
   const canEdit =
-    role === 'organizer' ||
+    isOrganizer ||
     (role === 'participant' && accommodation.created_by === currentUserId);
   const canDelete =
-    role === 'organizer' ||
+    isOrganizer ||
     (role === 'participant' && accommodation.created_by === currentUserId);
-  const canCloseVoting = role === 'organizer' && accommodation.voting_open;
-  const canReopenVoting = role === 'organizer' && !accommodation.voting_open;
+  const canCloseVoting = isOrganizer && accommodation.voting_open;
+  const canReopenVoting = isOrganizer && !accommodation.voting_open;
+  const canRevealVotes = isOrganizer && blindHidden;
 
-  const isDiscuss = votes.some((v) => v.vote === 'group_blocker') && accommodation.voting_open;
-  const canActOnDiscuss = isDiscuss && (role === 'organizer' || accommodation.created_by === currentUserId);
+  const isDiscuss = !blindHidden && votes.some((v) => v.vote === 'group_blocker') && accommodation.voting_open;
+  const canActOnDiscuss = isDiscuss && (isOrganizer || accommodation.created_by === currentUserId);
   const canBook = role === 'organizer' && !accommodation.voting_open && accommodation.status !== 'booked';
   const canUnbook = role === 'organizer' && !accommodation.voting_open && accommodation.status === 'booked';
 
@@ -374,6 +433,17 @@ function AccommodationCardWithVotes({
           </View>
         ) : (
           <View className="flex-row gap-sm flex-wrap">
+            {canRevealVotes && (
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={onRevealVotes}
+                disabled={isRevealingVotes}
+                className="flex-row items-center gap-xs px-md py-sm rounded-sm bg-primary/10"
+              >
+                <ThemedIcon name="eye-outline" size={14} color={colors.primary} />
+                <Text className="text-primary text-body-small font-medium">{t('blind.revealNow')}</Text>
+              </TouchableOpacity>
+            )}
             {canEdit && (
               <TouchableOpacity
                 activeOpacity={0.7}
@@ -479,6 +549,8 @@ function AccommodationCardWithVotes({
         onVotePress={() => setShowVoteSheet(true)}
         detail={detailContent}
         coAuthor={coAuthor}
+        blindVoteCount={blindVoteCount}
+        memberCount={memberCount}
       />
 
       <VoteSheet
@@ -491,6 +563,12 @@ function AccommodationCardWithVotes({
         onRemoveVote={handleRemoveVote}
         isPending={isMutationBusy(castVote)}
         memberMap={memberMap}
+        blindHidden={blindHidden}
+        blindVoteCount={blindVoteCount}
+        memberCount={memberCount}
+        canReveal={canRevealVotes}
+        onRevealVotes={onRevealVotes}
+        isRevealing={isRevealingVotes}
       />
 
     </>

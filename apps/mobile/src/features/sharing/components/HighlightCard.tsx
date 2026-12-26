@@ -12,9 +12,10 @@ interface HighlightCardProps {
   data: HighlightRenderData;
   format: HighlightFormat;
   width: number;
+  joinBadgeText?: string | null;
 }
 
-export function HighlightCard({ data, format, width }: HighlightCardProps) {
+export function HighlightCard({ data, format, width, joinBadgeText }: HighlightCardProps) {
   const { t } = useTranslation('sharing');
   const { t: tTrips } = useTranslation('trips');
   const colors = useThemeColors();
@@ -141,11 +142,30 @@ export function HighlightCard({ data, format, width }: HighlightCardProps) {
       fontSize: 12,
       color: colors.textSecondary,
     },
+    brandingRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      gap: 8,
+    },
+    joinPill: {
+      backgroundColor: colors.primaryMuted,
+      borderRadius: 12,
+      paddingHorizontal: 9,
+      paddingVertical: 4,
+      flexShrink: 1,
+    },
+    joinText: {
+      fontSize: 10,
+      fontWeight: '700',
+      color: colors.primary,
+    },
     branding: {
       flexDirection: 'row',
       alignItems: 'center',
       justifyContent: 'flex-end',
       gap: 4,
+      marginLeft: 'auto',
     },
     brandingDot: {
       width: 6,
@@ -235,9 +255,16 @@ export function HighlightCard({ data, format, width }: HighlightCardProps) {
           </View>
         )}
 
-        <View style={s.branding}>
-          <View style={s.brandingDot} />
-          <Text style={s.brandingText}>{t('highlights.poweredBy')}</Text>
+        <View style={s.brandingRow}>
+          {joinBadgeText ? (
+            <View style={s.joinPill}>
+              <Text style={s.joinText} numberOfLines={1}>{joinBadgeText}</Text>
+            </View>
+          ) : null}
+          <View style={s.branding}>
+            <View style={s.brandingDot} />
+            <Text style={s.brandingText}>{t('highlights.poweredBy')}</Text>
+          </View>
         </View>
       </View>
     </View>

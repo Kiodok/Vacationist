@@ -123,13 +123,15 @@ export function getDayMapStops(
   dateStr: string,
   blockedActivityIds: Set<string>,
   destinationName?: string | null,
+  maskedActivityIds?: Set<string>,
 ): DayMapStop[] {
   const eligible = activities.filter(
     (a) =>
       !a.deleted_at &&
       a.activity_date === dateStr &&
       a.status !== 'skipped' &&
-      !blockedActivityIds.has(a.id),
+      !blockedActivityIds.has(a.id) &&
+      !(maskedActivityIds?.has(a.id) ?? false),
   );
 
   eligible.sort((a, b) => {

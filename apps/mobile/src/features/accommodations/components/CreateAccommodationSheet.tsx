@@ -40,6 +40,7 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
       title: '',
       currency: initialAccommodationCurrency(currency),
       auto_close: false,
+      blind_voting: false,
       is_business: false,
       check_in_date: tripStartDate ?? undefined,
       check_out_date: tripEndDate ?? undefined,
@@ -74,6 +75,7 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
     title: '',
     currency: initialAccommodationCurrency(currency),
     auto_close: false,
+    blind_voting: false,
     is_business: false,
     check_in_date: tripStartDate ?? undefined,
     check_out_date: tripEndDate ?? undefined,
@@ -333,6 +335,27 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
                 render={({ field: { onChange, value } }) => (
                   <View className="flex-row items-center justify-between py-xs">
                     <Text className="text-body text-text-primary">{t('field.autoClose')}</Text>
+                    <Switch
+                      value={value ?? false}
+                      onValueChange={onChange}
+                      trackColor={{ false: '#3E3E3E', true: isColorful ? colors.surface : colors.primary }}
+                      thumbColor={isColorful ? colors.surfaceElevated : '#FFFFFF'}
+                      ios_backgroundColor="#3E3E3E"
+                    />
+                  </View>
+                )}
+              />
+
+              {/* Blind Voting */}
+              <Controller
+                control={control}
+                name="blind_voting"
+                render={({ field: { onChange, value } }) => (
+                  <View className="flex-row items-center justify-between py-xs">
+                    <View className="flex-1 pr-sm">
+                      <Text className="text-body text-text-primary">{t('field.blindVoting')}</Text>
+                      <Text className="text-body-small text-text-muted">{t('field.blindVotingHint')}</Text>
+                    </View>
                     <Switch
                       value={value ?? false}
                       onValueChange={onChange}

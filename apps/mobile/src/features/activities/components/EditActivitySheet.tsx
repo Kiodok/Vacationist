@@ -28,9 +28,10 @@ interface EditActivitySheetProps {
   currency: Currency;
   tripStartDate: string | null;
   tripEndDate: string | null;
+  isOrganizer?: boolean;
 }
 
-export function EditActivitySheet({ visible, onClose, onSubmit, isPending, activity, currency, tripStartDate, tripEndDate }: EditActivitySheetProps) {
+export function EditActivitySheet({ visible, onClose, onSubmit, isPending, activity, currency, tripStartDate, tripEndDate, isOrganizer = false }: EditActivitySheetProps) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('activities');
   const { t: tCommon } = useTranslation("common");
@@ -47,6 +48,7 @@ export function EditActivitySheet({ visible, onClose, onSubmit, isPending, activ
   });
   const externalUrl = watch('external_url');
   const titleValue = watch('title');
+  const isMystery = watch('is_mystery') ?? activity.is_mystery ?? false;
   const { preview, isLoading: previewLoading, clearPreview } = useLinkPreviewFetch({
     url: externalUrl,
     initialPreview: activity.link_preview ?? null,
@@ -88,6 +90,10 @@ export function EditActivitySheet({ visible, onClose, onSubmit, isPending, activ
         maps_url: activity.maps_url ?? undefined,
         reservation_required: activity.reservation_required,
         documents_enabled: activity.documents_enabled,
+        is_mystery: activity.is_mystery,
+        mystery_hint: activity.mystery_hint ?? null,
+        mystery_reveal_date: activity.mystery_reveal_date ?? null,
+        mystery_reveal_time: activity.mystery_reveal_time ? activity.mystery_reveal_time.slice(0, 5) : null,
       });
       const nextCostText = activity.cost_estimate != null ? String(activity.cost_estimate) : '';
       setCostText(nextCostText);
@@ -401,6 +407,90 @@ export function EditActivitySheet({ visible, onClose, onSubmit, isPending, activ
                   </View>
                 )}
               />
+
+              {/* Mystery Surprise Activity — organizers only */}
+              {isOrganizer && (
+                <View className="gap-sm">
+                  <Controller
+                    control={control}
+                    name="is_mystery"
+                    render={({ field: { onChange, value } }) => (
+                      <View className="flex-row items-center justify-between py-xs">
+                        <View className="flex-1 pr-sm">
+                          <Text className="text-body text-text-primary">{t('field.mystery')}</Text>
+                          <Text className="text-body-small text-text-muted">{t('field.mysteryHelper')}</Text>
+                        </View>
+                        <Switch
+                          value={value ?? false}
+                          onValueChange={onChange}
+                          trackColor={{ false: '#3E3E3E', true: isColorful ? colors.surface : colors.primary }}
+                          thumbColor={isColorful ? colors.surfaceElevated : '#FFFFFF'}
+                          ios_backgroundColor="#3E3E3E"
+                        />
+                      </View>
+                    )}
+                  />
+
+                  {isMystery && (
+                    <View className="bg-surface border border-border rounded-md p-md gap-sm">
+                      <View className="gap-xs">
+                        <Text className="text-label text-text-muted uppercase">{t('field.mysteryHintLabel')}</Text>
+                        <Controller
+                          control={control}
+                          name="mystery_hint"
+                          render={({ field: { onChange, onBlur, value } }) => (
+                            <TextInput
+                              className="bg-background border border-border rounded-sm px-md py-sm text-text-primary text-body"
+                              placeholderTextColor="#5C5C5C"
+                              placeholder={t('placeholder.mysteryHint')}
+                              value={value ?? ''}
+                              onChangeText={(txt) => onChange(txt || null)}
+                              onBlur={onBlur}
+                              maxLength={200}
+                            />
+                          )}
+                        />
+                      </View>
+
+                      <View className="flex-row gap-sm">
+                        <View className="flex-1">
+                          <Controller
+                            control={control}
+                            name="mystery_reveal_date"
+                            render={({ field: { onChange, value } }) => (
+                              <DateTimePickerField
+                                label={t('field.mysteryRevealDate')}
+                                mode="date"
+                                value={value ?? null}
+                                onChange={(v) => onChange(v || null)}
+                                minimumDate={tripStartDate ? new Date(tripStartDate + 'T00:00:00') : undefined}
+                                maximumDate={tripEndDate ? new Date(tripEndDate + 'T00:00:00') : undefined}
+                                clearable
+                              />
+                            )}
+                          />
+                        </View>
+                        <View className="flex-1">
+                          <Controller
+                            control={control}
+                            name="mystery_reveal_time"
+                            render={({ field: { onChange, value } }) => (
+                              <DateTimePickerField
+                                label={t('field.mysteryRevealTime')}
+                                mode="time"
+                                value={value ?? null}
+                                onChange={(v) => onChange(v || null)}
+                                clearable
+                              />
+                            )}
+                          />
+                        </View>
+                      </View>
+                      <Text className="text-body-small text-text-muted">{t('field.mysteryRevealDefaultHint')}</Text>
+                    </View>
+                  )}
+                </View>
+              )}
 
               {/* Submit */}
               <Pressable

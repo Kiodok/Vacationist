@@ -241,6 +241,8 @@ queryClient.setMutationDefaults(['closeActivityVoting'], {
     queryClient.invalidateQueries({ queryKey: ['activities', activityId, 'votes'] });
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activity-votes'] });
     queryClient.invalidateQueries({ queryKey: ['activity-votes', 'trips'] });
+    queryClient.invalidateQueries({ queryKey: ['activity-votes-batch'] });
+    queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
     useToastStore.getState().addToast('success', i18n.t('activities:toast.votingClosed'));
   },
 });
@@ -261,6 +263,8 @@ queryClient.setMutationDefaults(['castActivityVote'], {
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activities'] });
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activity-votes'] });
     queryClient.invalidateQueries({ queryKey: ['activity-votes', 'trips'] });
+    queryClient.invalidateQueries({ queryKey: ['activity-votes-batch'] });
+    queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
     addSentryBreadcrumb('vote', 'Activity vote cast', { tripId });
   },
 });
@@ -271,6 +275,7 @@ queryClient.setMutationDefaults(['castAccommodationVote'], {
   onSuccess: (_data: AccommodationVote, { accommodationId, tripId }: CastAccommodationVoteVariables) => {
     queryClient.invalidateQueries({ queryKey: ['accommodations', accommodationId, 'votes'] });
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'accommodations'] });
+    queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
     addSentryBreadcrumb('vote', 'Accommodation vote cast', { tripId });
   },
 });
@@ -291,6 +296,8 @@ queryClient.setMutationDefaults(['removeActivityVote'], {
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activities'] });
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activity-votes'] });
     queryClient.invalidateQueries({ queryKey: ['activity-votes', 'trips'] });
+    queryClient.invalidateQueries({ queryKey: ['activity-votes-batch'] });
+    queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
   },
 });
 
@@ -300,6 +307,7 @@ queryClient.setMutationDefaults(['removeAccommodationVote'], {
   onSuccess: (_data: void, { accommodationId, tripId }: RemoveAccommodationVoteVariables) => {
     queryClient.invalidateQueries({ queryKey: ['accommodations', accommodationId, 'votes'] });
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'accommodations'] });
+    queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
   },
 });
 
@@ -603,6 +611,7 @@ queryClient.setMutationDefaults(['closeAccommodationVoting'], {
   onSuccess: (_data: void, { accommodationId, tripId }: CloseAccommodationVotingVariables) => {
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'accommodations'] });
     queryClient.invalidateQueries({ queryKey: ['accommodations', accommodationId, 'votes'] });
+    queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
     useToastStore.getState().addToast('success', i18n.t('accommodations:toast.votingClosed'));
   },
 });

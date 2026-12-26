@@ -1,7 +1,7 @@
 import { supabase, freshChannel } from './client';
 import { getUserIdOfflineSafe, trustEmptyList } from './session';
 import type { RealtimeChannel } from '@supabase/supabase-js';
-import type { Activity, ActivityVote, VoteType, CreateActivityInput, UpdateActivityInput } from '@vacationist/types';
+import type { Activity, ActivityVote, BlindVoteCount, VoteType, CreateActivityInput, UpdateActivityInput } from '@vacationist/types';
 import type { Json } from './database.types';
 
 export const ACTIVITY_PAGE_SIZE = 50;
@@ -106,6 +106,11 @@ export async function createActivity(tripId: string, input: CreateActivityInput)
     p_documents_enabled: input.documents_enabled ?? false,
     p_currency: input.currency,
     p_link_preview: (input.link_preview ?? undefined) as Json | undefined,
+    p_blind_voting: input.is_mystery ? false : (input.blind_voting ?? false),
+    p_is_mystery: input.is_mystery ?? false,
+    p_mystery_hint: input.is_mystery ? (input.mystery_hint ?? undefined) : undefined,
+    p_mystery_reveal_date: input.is_mystery ? (input.mystery_reveal_date ?? undefined) : undefined,
+    p_mystery_reveal_time: input.is_mystery ? (input.mystery_reveal_time ?? undefined) : undefined,
   });
 
   if (error) throw error;
@@ -141,6 +146,22 @@ export async function closeActivityVoting(activityId: string): Promise<void> {
 export async function reopenActivityVoting(activityId: string): Promise<void> {
   const { error } = await supabase.rpc('reopen_activity_voting', { p_activity_id: activityId });
   if (error) throw error;
+}
+
+export async function revealActivityVotes(activityId: string): Promise<void> {
+  const { error } = await supabase.rpc('reveal_activity_votes', { p_activity_id: activityId });
+  if (error) throw error;
+}
+
+export async function revealMysteryActivity(activityId: string): Promise<void> {
+  const { error } = await supabase.rpc('reveal_mystery_activity', { p_activity_id: activityId });
+  if (error) throw error;
+}
+
+export async function getTripBlindVoteCounts(tripId: string): Promise<BlindVoteCount[]> {
+  const { data, error } = await supabase.rpc('get_trip_blind_vote_counts', { p_trip_id: tripId });
+  if (error) throw error;
+  return trustEmptyList((data as unknown as BlindVoteCount[]) ?? []);
 }
 
 export async function getActivityVotes(activityId: string): Promise<ActivityVote[]> {

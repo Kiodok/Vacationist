@@ -3,7 +3,9 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useAppForeground } from '../../../hooks/useAppForeground';
 import { subscribeToActivityVotingRealtime, unsubscribeFromActivityVoting } from '@vacationist/api';
 import type { RealtimeChannel } from '@supabase/supabase-js';
-import type { ActivityVote } from '@vacationist/types';
+import type { Activity, ActivityVote } from '@vacationist/types';
+import { i18n } from '@vacationist/i18n';
+import { useToastStore } from '../../../stores/toastStore';
 import { applyActivityCacheOp } from '../utils/activityCache';
 
 const BACKOFF_DELAYS = [2000, 5000, 10000, 30000];
@@ -35,6 +37,8 @@ export function useActivityVotesRealtime(tripId: string) {
     queryClient.invalidateQueries({ queryKey: ['activities'] });
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activity-votes'] });
     queryClient.invalidateQueries({ queryKey: ['activity-votes', 'trips'] });
+    queryClient.invalidateQueries({ queryKey: ['activity-votes-batch'] });
+    queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
   }, [queryClient, tripId]);
 
   const subscribe = useCallback(() => {
@@ -55,6 +59,8 @@ export function useActivityVotesRealtime(tripId: string) {
           );
           queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activity-votes'] });
           queryClient.invalidateQueries({ queryKey: ['activity-votes', 'trips'] });
+          queryClient.invalidateQueries({ queryKey: ['activity-votes-batch'] });
+          queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
         },
         onVoteUpdate: (vote) => {
           queryClient.setQueryData<ActivityVote[]>(
@@ -67,6 +73,8 @@ export function useActivityVotesRealtime(tripId: string) {
           );
           queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activity-votes'] });
           queryClient.invalidateQueries({ queryKey: ['activity-votes', 'trips'] });
+          queryClient.invalidateQueries({ queryKey: ['activity-votes-batch'] });
+          queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
         },
         onVoteDelete: (oldVote) => {
           if (oldVote.activity_id) {
@@ -82,15 +90,28 @@ export function useActivityVotesRealtime(tripId: string) {
           }
           queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activity-votes'] });
           queryClient.invalidateQueries({ queryKey: ['activity-votes', 'trips'] });
+          queryClient.invalidateQueries({ queryKey: ['activity-votes-batch'] });
+          queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
         },
         onActivityUpdate: (activity) => {
-          // Patches the paged feed, the whole-trip 'all' cache, and the
-          // single-row ['activities', id] cache in one call. The old
-          // `setQueryData<Activity[]>` here assumed a flat array — against
-          // the paginated InfiniteData shape, `old?.map` would be
-          // `old.pages.map` territory and throw, since InfiniteData has no
-          // top-level `.map`.
+          const previousActivity = queryClient.getQueryData<Activity>(['activities', activity.id]);
+          const listActivities = queryClient.getQueryData<Activity[]>(['trips', tripId, 'activities', 'all']);
+          const prev = previousActivity ?? listActivities?.find((a) => a.id === activity.id);
+          const justRevealedBlind =
+            !!prev?.blind_voting &&
+            !prev.votes_revealed_at &&
+            (!!activity.votes_revealed_at || !activity.voting_open);
+
           applyActivityCacheOp(queryClient, tripId, { kind: 'replace', activity });
+
+          if (justRevealedBlind) {
+            queryClient.invalidateQueries({ queryKey: ['activities', activity.id, 'votes'] });
+            queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activity-votes'] });
+            queryClient.invalidateQueries({ queryKey: ['activity-votes', 'trips'] });
+            queryClient.invalidateQueries({ queryKey: ['activity-votes-batch'] });
+            queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
+            useToastStore.getState().addToast('success', i18n.t('activities:toast.blindVotesGroupReveal', { title: activity.title }));
+          }
         },
       },
       (status) => {

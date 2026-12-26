@@ -162,5 +162,20 @@
   "overview.readiness.addActivities": "Aktivitäten planen",
   "overview.readiness.setBudget": "Budget festlegen",
   "overview.readiness.organizerOnly": "Nur für Organisatoren",
-  "overview.readiness.dismiss": "Checkliste ausblenden"
+  "overview.readiness.dismiss": "Checkliste ausblenden",
+  "debrief.title": "Reise-Rückblick",
+  "debrief.subtitle": "Schönste Momente festhalten, abrechnen und den nächsten Trip starten.",
+  "debrief.dismiss": "Reise-Rückblick ausblenden",
+  "debrief.activitiesDone": "erledigt",
+  "debrief.topHighlight": "Gruppenfavorit",
+  "debrief.stayedAt": "Unterkunft",
+  "debrief.shareRecap": "Rückblick-Karte teilen",
+  "debrief.allSettled": "Alle Ausgaben sind ausgeglichen!",
+  "debrief.settlementsLeft_one": "{{count}} Zahlung offen",
+  "debrief.settlementsLeft_other": "{{count}} Zahlungen offen",
+  "debrief.youAreOwed": "Dir stehen {{amount}} zu",
+  "debrief.youOwe": "Du schuldest {{amount}}",
+  "debrief.settleCta": "Abrechnen",
+  "debrief.sparkNextTrip": "Nächsten Trip mit dieser Crew planen",
+  "create.sparkBanner": "Neuer Start mit eurer Crew aus \"{{trip}}\"."
 }

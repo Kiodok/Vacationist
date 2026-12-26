@@ -5,7 +5,7 @@ description: Use when checking current Vacationist release status, open operatio
 
 # Vacationist Project Status & Open Items
 
-Current snapshot updated on 2026-12-22 (`v1.43.1` ready for commit/rollout).
+Current snapshot updated on 2026-12-26 (`v1.43.2` implemented, uncommitted, awaiting Tech Lead QA).
 
 ## Active Open Blockers & Tech Lead Actions
 
@@ -27,9 +27,16 @@ Current snapshot updated on 2026-12-22 (`v1.43.1` ready for commit/rollout).
    - v1.35.0 Zero-Tap Sign-In: Google backup / D2D transfer restore test on preview/prod build (`release-history/references/v1-35-0-batch.md`).
    - v1.39.0 / v1.39.5 / v1.39.10–v1.41.0: physical device offline & multi-organizer QA.
 
-## Recent Shipped / Active Work (`v1.42.0` → `v1.43.1`)
+## Recent Shipped / Active Work (`v1.42.0` → `v1.43.2`)
 
-- **`v1.43.1` — Dream Drafts, Trip Readiness, Co-Author Credits, Link Previews & Maps Routes (shipped on roadmap, uncommitted pending Tech Lead commit/rollout):**
+- **`v1.43.2` — Blind Voting, Mystery Activities, Shareable Highlight & Vote Cards, Post-Trip Debrief & Next-Trip Spark (implemented, uncommitted, roadmap cards `in_progress`):**
+  - Migration `20261226220000_blind_voting_and_mystery_activities.sql` live on dev + prod (types regenerated, CLI re-linked to dev): blind voting RLS + auto-reveal triggers + aggregate count RPC (`get_trip_blind_vote_counts`) + organizer reveal RPCs + mystery surprise activity columns + push reminder masking.
+  - Pure utils (`blindVoting.ts`, `mysteryActivity.ts`, `postTripDebrief.ts`) with Vitest coverage; `mapsRoute.ts` and `tripMarkdown.ts` mask unrevealed surprises for non-organizers.
+  - Upgraded `TripHighlightSheet` with Highlights / Active Votes mode toggle, include-join-link toggle, native `view-shot` + web HTML5 `<canvas>` 2x HiDPI PNG renderer (`renderCardToPngWeb.ts`), `wa.me` WhatsApp launcher, and copy caption/link; removed `Platform.OS !== 'web'` gate on Overview; added open-vote share banners on Activities & Accommodations.
+  - Added `PostTripDebriefCard` on completed trips (reusing `computeSettlements` creditor-AND-debtor rule) linking to Share Recap Card, Expenses, and `/trip/create?fromTripId=<id>` crew/currency prefill.
+  - Bumped `apps/mobile/app.config.ts` and `marketing/site/build.mjs` `APP_VERSION` to `1.43.2`.
+
+- **`v1.43.1` — Dream Drafts, Trip Readiness, Co-Author Credits, Link Previews & Maps Routes (shipped):**
   - No-Date Dream Drafts (`20261223100000_no_date_dream_drafts.sql` live on dev + prod): nullable `trips.start_date`/`end_date` with paired invariant, activities stay unscheduled until dates are set, active drafts suppress planning nudges, null-safe calendar/costs/export/highlight flows.
   - Trip Readiness Progress Bar on Overview (`Invite friends` → conditional `Lock in trip dates` → `Choose accommodation` → `Add activities` → `Set a budget`, per-trip MMKV/localStorage dismissal).
   - Co-Author Credits on winning activities & accommodations (multi-member trips only, resolved from `useTripMembers` cache, hides deleted/former members).

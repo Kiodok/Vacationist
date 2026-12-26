@@ -27,6 +27,13 @@ function makeActivity(overrides: Partial<Activity>): Activity {
     status: 'planned',
     voting_open: true,
     auto_close: false,
+    blind_voting: false,
+    votes_revealed_at: null,
+    is_mystery: false,
+    mystery_hint: null,
+    mystery_reveal_date: null,
+    mystery_reveal_time: null,
+    mystery_revealed_at: null,
     reservation_required: false,
     documents_enabled: false,
     created_by: 'u1',
@@ -81,6 +88,14 @@ describe('getDayMapStops', () => {
     const stops = getDayMapStops(acts, '2026-07-01', new Set(['blocked']), 'Rome');
     expect(stops.map((s) => s.activityId)).toEqual(['early', 'late', 'allday']);
     expect(stops[0].query).toBe('Coffee, Rome');
+  });
+
+  it('excludes masked mystery activity IDs', () => {
+    const a1 = makeActivity({ id: 'a1', title: 'Visible Cafe', start_time: '09:00:00' });
+    const a2 = makeActivity({ id: 'm1', title: 'Secret Rooftop', start_time: '18:00:00', is_mystery: true });
+    const stops = getDayMapStops([a1, a2], '2026-07-01', new Set(), 'Lisbon', new Set(['m1']));
+    expect(stops).toHaveLength(1);
+    expect(stops[0].activityId).toBe('a1');
   });
 });
 

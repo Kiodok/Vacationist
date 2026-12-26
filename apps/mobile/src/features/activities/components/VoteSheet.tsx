@@ -1,7 +1,8 @@
-import { View, Text, Pressable, Modal } from 'react-native';
+import { View, Text, Pressable, Modal, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { VOTE_TYPE, type VoteType } from '@vacationist/types';
+import { colors, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
 import { VoteChip } from './VoteChip';
 import { BoundedVirtualList } from '../../../components/BoundedVirtualList';
 import { SwipeToDismiss } from '../../../components/SwipeToDismiss';
@@ -22,6 +23,12 @@ interface VoteSheetProps {
   isPending: boolean;
   /** userId → display name; when provided the breakdown shows who voted what */
   memberMap?: Map<string, string>;
+  blindHidden?: boolean;
+  blindVoteCount?: number;
+  memberCount?: number;
+  canReveal?: boolean;
+  onRevealVotes?: () => void;
+  isRevealing?: boolean;
 }
 
 export function VoteSheet({
@@ -34,10 +41,20 @@ export function VoteSheet({
   onRemoveVote,
   isPending,
   memberMap,
+  blindHidden = false,
+  blindVoteCount,
+  memberCount,
+  canReveal = false,
+  onRevealVotes,
+  isRevealing = false,
 }: VoteSheetProps) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('activities');
+  const theme = useResolvedTheme();
+  const isColorful = theme === 'colorful';
   const myVote = votes.find((v) => v.user_id === currentUserId);
+  const effectiveBlindCount = blindVoteCount ?? votes.length;
+  const buttonTextColor = isColorful ? colors.surface : '#FFFFFF';
 
   return (
     <Modal
@@ -90,14 +107,55 @@ export function VoteSheet({
               </View>
 
               {/* Divider before breakdown */}
-              {votes.length > 0 && (
+              {(blindHidden || votes.length > 0) && (
                 <View className="border-t border-border mb-md" />
               )}
             </>
           )}
 
-          {/* Vote breakdown — always shown when there are votes */}
-          {votes.length > 0 ? (
+          {/* Blind voting lock panel OR normal vote breakdown */}
+          {blindHidden ? (
+            <View className="bg-surface border border-border rounded-md p-md gap-sm items-center">
+              <View className="w-[40px] h-[40px] rounded-full bg-primary/10 items-center justify-center">
+                <ThemedIcon name="eye-off-outline" size={20} color={colors.primary} />
+              </View>
+              <Text className="text-body font-semibold text-text-primary text-center">
+                {memberCount != null
+                  ? t('blind.sheetProgress', { count: effectiveBlindCount, total: memberCount })
+                  : t('blind.sheetTitle')}
+              </Text>
+              <Text className="text-body-small text-text-secondary text-center">
+                {t('blind.sheetExplanation')}
+              </Text>
+              {memberCount != null && memberCount > 0 && (
+                <View className="w-full h-[6px] rounded-full bg-border overflow-hidden mt-xs">
+                  <View
+                    style={{
+                      width: `${Math.min(100, Math.round((effectiveBlindCount / memberCount) * 100))}%`,
+                      height: '100%',
+                      backgroundColor: colors.primary,
+                    }}
+                  />
+                </View>
+              )}
+              {canReveal && onRevealVotes && (
+                <Pressable
+                  onPress={onRevealVotes}
+                  disabled={isRevealing}
+                  className="w-full py-sm rounded-md bg-primary items-center mt-xs"
+                  style={({ pressed }) => ({ opacity: pressed || isRevealing ? 0.7 : 1 })}
+                >
+                  {isRevealing ? (
+                    <ActivityIndicator size="small" color={buttonTextColor} />
+                  ) : (
+                    <Text className="text-body-small font-semibold" style={{ color: buttonTextColor }}>
+                      {t('blind.revealNow')}
+                    </Text>
+                  )}
+                </Pressable>
+              )}
+            </View>
+          ) : votes.length > 0 ? (
             <>
               <Text className="text-heading-m text-text-primary mb-md">
                 {votingOpen ? t('vote.whoVoted') : t('vote.breakdown')}

@@ -57,5 +57,18 @@
   "toast.closeVotingFailed": "Failed to close voting.",
   "toast.reopenVotingFailed": "Failed to re-open voting.",
   "toast.voteFailed": "Failed to cast vote.",
-  "toast.removeVoteFailed": "Failed to remove vote."
+  "toast.removeVoteFailed": "Failed to remove vote.",
+  "field.blindVoting": "Blind voting",
+  "field.blindVotingHint": "Hide votes until everyone responds or voting closes.",
+  "blind.badge": "Blind vote",
+  "blind.badgeProgress": "Blind vote · {{count}}/{{total}} voted",
+  "blind.viewStatus": "Cast a secret vote",
+  "blind.viewStatusVoted": "Your vote is hidden until reveal",
+  "blind.revealNow": "Reveal votes now",
+  "toast.votesRevealed": "Votes revealed!",
+  "toast.revealVotesFailed": "Failed to reveal votes.",
+  "toast.blindVotesGroupReveal": "All votes are in for \"{{title}}\" - results revealed!",
+  "shareVotes.banner_one": "{{count}} open stay vote waiting for your group",
+  "shareVotes.banner_other": "{{count}} open stay votes waiting for your group",
+  "shareVotes.cta": "Share card"
 }

@@ -1,6 +1,6 @@
 import { View, Text, Pressable, TouchableOpacity, Linking, Animated, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { dayjs, formatCurrency, type CoAuthorInfo } from '@vacationist/utils';
+import { dayjs, formatCurrency, isBlindVotingHidden, isMysteryMaskedForUser, isMysteryRevealed, getMysteryRevealDateTime, type CoAuthorInfo } from '@vacationist/utils';
 import type { Activity, ActivityVote } from '@vacationist/types';
 import { VoteChip, VoteSummary } from './VoteChip';
 import { StatusIndicator } from './StatusIndicator';
@@ -20,18 +20,108 @@ interface ActivityCardProps {
   displayStatus?: string;
   highlight?: boolean;
   coAuthor?: CoAuthorInfo | null;
+  blindVoteCount?: number;
+  memberCount?: number;
+  isOrganizer?: boolean;
 }
 
-export function ActivityCard({ activity, votes, currentUserId, onPress, onVotePress, detail, displayStatus, highlight, coAuthor }: ActivityCardProps) {
+export function ActivityCard({
+  activity,
+  votes,
+  currentUserId,
+  onPress,
+  onVotePress,
+  detail,
+  displayStatus,
+  highlight,
+  coAuthor,
+  blindVoteCount,
+  memberCount,
+  isOrganizer = false,
+}: ActivityCardProps) {
   const { t } = useTranslation('activities');
   const theme = useResolvedTheme();
   const isColorful = theme === 'colorful';
   const myVote = votes.find((v) => v.user_id === currentUserId);
   const votingClosed = !activity.voting_open;
-  const borderColor = getVoteBorderColor(votes, isColorful);
+  const blindHidden = isBlindVotingHidden(activity);
+  const mysteryMasked = isMysteryMaskedForUser(activity, isOrganizer);
+  const mysteryRevealed = activity.is_mystery && isMysteryRevealed(activity);
+  const revealDt = activity.is_mystery ? getMysteryRevealDateTime(activity) : null;
+  const revealLabel = revealDt
+    ? `${dayjs.utc(revealDt.date).format('ddd, D MMM')} · ${revealDt.time}`
+    : null;
+  const borderColor = mysteryMasked
+    ? colors.primary
+    : blindHidden
+      ? colors.border
+      : getVoteBorderColor(votes, isColorful);
 
   const { animatedBorderColor } = useHighlightAnimation(highlight, borderColor);
   const categoryIcon = activity.category ? CATEGORY_ICON_COLORS[activity.category] : null;
+
+  if (mysteryMasked) {
+    return (
+      <Animated.View
+        className="bg-surface rounded-md"
+        style={{
+          borderWidth: isColorful ? 2 : 1,
+          borderColor: animatedBorderColor,
+          ...(Platform.OS === 'web' ? { borderStyle: 'solid' as const, backgroundColor: colors.surface, borderRadius: 12 } : {}),
+          ...(isColorful && Platform.OS === 'web' ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : {}),
+        }}
+      >
+        <View className="p-md gap-sm">
+          <View className="flex-row items-start justify-between gap-sm">
+            <View className="flex-row items-center gap-sm flex-1">
+              <View className="w-[36px] h-[36px] rounded-full bg-primary/15 items-center justify-center">
+                <ThemedIcon name="gift-outline" size={18} color={colors.primary} />
+              </View>
+              <View className="flex-1">
+                <Text className="text-body text-text-primary font-semibold">
+                  {t('mystery.title')}
+                </Text>
+                <Text className="text-body-small text-text-muted">
+                  {revealLabel ? t('mystery.revealsAt', { when: revealLabel }) : t('mystery.revealsSoon')}
+                </Text>
+              </View>
+            </View>
+            <View className="px-sm py-xs rounded-full bg-primary/10">
+              <Text className="text-primary text-label font-medium">{t('mystery.badge')}</Text>
+            </View>
+          </View>
+
+          {activity.mystery_hint ? (
+            <View className="bg-background/60 border border-border rounded-sm px-sm py-xs">
+              <Text className="text-body-small text-text-secondary italic">
+                &ldquo;{activity.mystery_hint}&rdquo;
+              </Text>
+            </View>
+          ) : null}
+
+          <View className="flex-row flex-wrap items-center gap-sm">
+            {activity.activity_date ? (
+              <View className="flex-row items-center gap-xs">
+                <ThemedIcon name="calendar-outline" size={14} color={METADATA_ICON_COLORS.calendar.color} />
+                <Text className="text-body-small text-text-secondary">
+                  {dayjs.utc(activity.activity_date).format('ddd, D MMM')}
+                </Text>
+              </View>
+            ) : null}
+            {activity.start_time ? (
+              <View className="flex-row items-center gap-xs">
+                <ThemedIcon name="time-outline" size={14} color={METADATA_ICON_COLORS.time.color} />
+                <Text className="text-body-small text-text-secondary">
+                  {activity.start_time.slice(0, 5)}
+                  {activity.end_time ? ` – ${activity.end_time.slice(0, 5)}` : ''}
+                </Text>
+              </View>
+            ) : null}
+          </View>
+        </View>
+      </Animated.View>
+    );
+  }
 
   return (
     <Animated.View
@@ -64,6 +154,19 @@ export function ActivityCard({ activity, votes, currentUserId, onPress, onVotePr
         </View>
         <StatusIndicator status={displayStatus ?? activity.status} votingOpen={activity.voting_open} />
       </View>
+
+      {activity.is_mystery && (
+        <View className="flex-row items-center gap-xs self-start px-sm py-xs rounded-full bg-primary/10">
+          <ThemedIcon name={mysteryRevealed ? 'sparkles' : 'eye-off-outline'} size={12} color={colors.primary} />
+          <Text className="text-primary text-label font-medium">
+            {mysteryRevealed
+              ? t('mystery.revealedBadge')
+              : revealLabel
+                ? t('mystery.organizerHiddenUntil', { when: revealLabel })
+                : t('mystery.organizerHidden')}
+          </Text>
+        </View>
+      )}
 
       {activity.description ? (
         <RichText className="text-body-small text-text-secondary" numberOfLines={2} linksInteractive={false}>
@@ -130,9 +233,21 @@ export function ActivityCard({ activity, votes, currentUserId, onPress, onVotePr
       </View>
 
       {/* Vote section */}
+      {!activity.is_mystery && (
       <View className="mt-xs gap-xs">
-        <View className="flex-row items-center gap-sm">
-          {votes.length > 0 && <VoteSummary votes={votes} myVote={myVote?.vote ?? null} />}
+        <View className="flex-row flex-wrap items-center gap-sm">
+          {blindHidden ? (
+            <View className="flex-row items-center gap-xs px-sm py-xs rounded-full bg-surface-elevated border border-border">
+              <ThemedIcon name="eye-off-outline" size={13} color={colors.textSecondary} />
+              <Text className="text-text-secondary text-label font-medium">
+                {memberCount != null
+                  ? t('blind.badgeProgress', { count: blindVoteCount ?? votes.length, total: memberCount })
+                  : t('blind.badge')}
+              </Text>
+            </View>
+          ) : (
+            votes.length > 0 && <VoteSummary votes={votes} myVote={myVote?.vote ?? null} />
+          )}
           {votingClosed ? null : myVote ? (
             <VoteChip vote={myVote.vote} size="sm" onPress={onVotePress} />
           ) : (
@@ -146,7 +261,16 @@ export function ActivityCard({ activity, votes, currentUserId, onPress, onVotePr
             </Pressable>
           )}
         </View>
-        {votes.length > 0 && (
+        {blindHidden ? (
+          <Pressable
+            onPress={onVotePress}
+            style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+          >
+            <Text className="text-primary text-body-small font-medium">
+              {myVote ? t('blind.viewStatusVoted') : t('blind.viewStatus')}
+            </Text>
+          </Pressable>
+        ) : votes.length > 0 ? (
           <Pressable
             onPress={onVotePress}
             style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
@@ -155,8 +279,9 @@ export function ActivityCard({ activity, votes, currentUserId, onPress, onVotePr
               {t('vote.showCount', { count: votes.length })}
             </Text>
           </Pressable>
-        )}
+        ) : null}
       </View>
+      )}
       </Pressable>
       {detail}
     </Animated.View>
