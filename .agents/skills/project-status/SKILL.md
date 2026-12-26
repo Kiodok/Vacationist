@@ -5,7 +5,7 @@ description: Use when checking current Vacationist release status, open operatio
 
 # Vacationist Project Status & Open Items
 
-Current snapshot updated on 2026-12-26 (`v1.43.2` implemented, uncommitted, awaiting Tech Lead QA).
+Current snapshot updated on 2026-12-26 (`v1.43.2` roadmap cards shipped; ready for commit/rollout).
 
 ## Active Open Blockers & Tech Lead Actions
 
@@ -29,7 +29,7 @@ Current snapshot updated on 2026-12-26 (`v1.43.2` implemented, uncommitted, awai
 
 ## Recent Shipped / Active Work (`v1.42.0` → `v1.43.2`)
 
-- **`v1.43.2` — Blind Voting, Mystery Activities, Shareable Highlight & Vote Cards, Post-Trip Debrief & Next-Trip Spark (implemented, uncommitted, roadmap cards `in_progress`):**
+- **`v1.43.2` — Blind Voting, Mystery Activities, Shareable Highlight & Vote Cards, Post-Trip Debrief & Next-Trip Spark (roadmap cards `shipped`, uncommitted pending Tech Lead commit/rollout):**
   - Migration `20261226220000_blind_voting_and_mystery_activities.sql` live on dev + prod (types regenerated, CLI re-linked to dev): blind voting RLS + auto-reveal triggers + aggregate count RPC (`get_trip_blind_vote_counts`) + organizer reveal RPCs + mystery surprise activity columns + push reminder masking.
   - Pure utils (`blindVoting.ts`, `mysteryActivity.ts`, `postTripDebrief.ts`) with Vitest coverage; `mapsRoute.ts` and `tripMarkdown.ts` mask unrevealed surprises for non-organizers.
   - Upgraded `TripHighlightSheet` with Highlights / Active Votes mode toggle, include-join-link toggle, native `view-shot` + web HTML5 `<canvas>` 2x HiDPI PNG renderer (`renderCardToPngWeb.ts`), `wa.me` WhatsApp launcher, and copy caption/link; removed `Platform.OS !== 'web'` gate on Overview; added open-vote share banners on Activities & Accommodations.

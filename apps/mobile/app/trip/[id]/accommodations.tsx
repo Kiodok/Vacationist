@@ -60,7 +60,10 @@ export default function AccommodationsTab() {
   const [showCreate, setShowCreate] = useState(false);
   const [shareVotesOpen, setShareVotesOpen] = useState(false);
   const openVoteCount = useMemo(
-    () => (accommodations ?? []).filter((a) => !a.deleted_at && a.voting_open).length,
+    () =>
+      (accommodations ?? []).filter(
+        (a) => !a.deleted_at && a.voting_open && a.status !== 'completed' && a.status !== 'booked',
+      ).length,
     [accommodations],
   );
   const [editingAccommodation, setEditingAccommodation] = useState<Accommodation | null>(null);

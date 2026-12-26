@@ -12,7 +12,7 @@ function makeActivity(overrides: Partial<Activity> & Pick<Activity, 'id' | 'titl
     category: null,
     cost_estimate: null,
     currency: 'EUR',
-    activity_date: '2026-08-12',
+    activity_date: '2099-08-12',
     start_time: '10:00:00',
     end_time: null,
     external_url: null,
@@ -120,6 +120,36 @@ describe('buildVoteCardData', () => {
     });
     expect(data.items).toHaveLength(4);
     expect(data.overflowCount).toBe(2);
+  });
+
+  it('excludes completed, skipped, auto-completed, closed, and non-blind blocked activities and completed/booked stays', () => {
+    const data = buildVoteCardData({
+      tripTitle: 'Lisbon',
+      startDate: '2026-08-10',
+      endDate: '2026-08-14',
+      memberCount: 4,
+      activities: [
+        makeActivity({ id: 'keep', title: 'In Planning', activity_date: '2099-08-12' }),
+        makeActivity({ id: 'done', title: 'Done', status: 'completed', activity_date: '2099-08-12' }),
+        makeActivity({ id: 'skip', title: 'Skipped', status: 'skipped', activity_date: '2099-08-12' }),
+        makeActivity({ id: 'past', title: 'Auto Completed', activity_date: '2020-01-01', start_time: '09:00:00', end_time: '10:00:00' }),
+        makeActivity({ id: 'closed', title: 'Planned Closed', voting_open: false, activity_date: '2099-08-12' }),
+        makeActivity({ id: 'blocked', title: 'Discuss Item', activity_date: '2099-08-12' }),
+      ],
+      accommodations: [
+        makeAccommodation({ id: 'stay-keep', title: 'Open Stay' }),
+        makeAccommodation({ id: 'stay-done', title: 'Done Stay', status: 'completed' }),
+        makeAccommodation({ id: 'stay-booked', title: 'Booked Stay', status: 'booked' }),
+      ],
+      activityVotes: [
+        { id: 'v1', trip_id: 't1', activity_id: 'blocked', user_id: 'u1', vote: 'group_blocker', created_at: '' },
+      ],
+      format: 'square',
+      isOrganizer: true,
+    });
+
+    expect(data.items.map((i) => i.id)).toEqual(['stay-keep', 'keep']);
+    expect(data.totalOpenVotes).toBe(2);
   });
 });
 

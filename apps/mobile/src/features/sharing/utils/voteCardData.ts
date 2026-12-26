@@ -10,6 +10,8 @@ import type {
 import {
   dayjs,
   formatCurrency,
+  isActivityAutoCompleted,
+  isActivityOngoing,
   isBlindVotingHidden,
   getBlindVoteCount,
   isMysteryMaskedForUser,
@@ -119,7 +121,7 @@ export function buildVoteCardData(input: BuildVoteCardInput): VoteCardRenderData
   const allItems: VoteCardItem[] = [];
 
   for (const acc of accommodations) {
-    if (acc.deleted_at || !acc.voting_open) continue;
+    if (acc.deleted_at || !acc.voting_open || acc.status === 'completed' || acc.status === 'booked') continue;
     const accVotes = accommodationVotesById[acc.id] ?? [];
     const blindHidden = isBlindVotingHidden(acc);
     const votedCount = blindHidden
@@ -140,9 +142,12 @@ export function buildVoteCardData(input: BuildVoteCardInput): VoteCardRenderData
 
   for (const act of activities) {
     if (act.deleted_at || !act.voting_open) continue;
+    if (act.status === 'completed' || act.status === 'skipped') continue;
+    if (isActivityAutoCompleted(act) || isActivityOngoing(act)) continue;
     if (isMysteryMaskedForUser(act, isOrganizer, now)) continue;
     const actVotes = votesByActivity.get(act.id) ?? [];
     const blindHidden = isBlindVotingHidden(act);
+    if (!blindHidden && actVotes.some((v) => v.vote === 'group_blocker')) continue;
     const votedCount = blindHidden
       ? getBlindVoteCount(blindVoteCounts, 'activity', act.id, actVotes.length)
       : actVotes.length;

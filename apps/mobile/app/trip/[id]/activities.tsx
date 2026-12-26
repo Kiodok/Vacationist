@@ -135,8 +135,19 @@ export default function ActivitiesTab() {
     return ids;
   }, [activities, isOrganizer, revealTick]);
   const openVoteCount = useMemo(
-    () => activities.filter((a) => !a.deleted_at && a.voting_open && !isMysteryMaskedForUser(a, isOrganizer)).length,
-    [activities, isOrganizer, revealTick],
+    () =>
+      activities.filter(
+        (a) =>
+          !a.deleted_at &&
+          a.voting_open &&
+          a.status !== 'completed' &&
+          a.status !== 'skipped' &&
+          !isActivityAutoCompleted(a) &&
+          !isActivityOngoing(a) &&
+          !blockedActivityIds.has(a.id) &&
+          !isMysteryMaskedForUser(a, isOrganizer),
+      ).length,
+    [activities, blockedActivityIds, isOrganizer, revealTick],
   );
   const todayStr = dayjs().format('YYYY-MM-DD');
   const todayStops = useMemo(
