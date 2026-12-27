@@ -1,27 +1,24 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import * as StoreReview from 'expo-store-review';
 import { getEffectiveStatus } from '../features/trips/components/TripCard';
 import { useAuthStore } from '../stores/authStore';
+import { useStoreRatingSheetStore } from '../stores/storeRatingSheetStore';
 import { isGuest } from '@vacationist/types';
 import type { Trip } from '@vacationist/types';
 import {
   decideReviewPromptAction,
   readReviewState,
   recordNativeAutoPrompt,
-  recordRatedForever,
-  recordSheetSnoozed,
 } from '../utils/storeReviewState';
-import { openStoreReviewOrFallback } from '../utils/openStoreReview';
 
 type TripWithCount = Trip & { member_count: number };
 
 export function useStoreReviewNudge(
   trips: TripWithCount[] | undefined,
   blockedByBanner = false,
-) {
+): void {
   const user = useAuthStore((s) => s.user);
-  const [ratingSheetVisible, setRatingSheetVisible] = useState(false);
   const checkedThisMountRef = useRef(false);
 
   useEffect(() => {
@@ -69,7 +66,7 @@ export function useStoreReviewNudge(
             // Silent — OS may decline or throw on unsupported environments.
           }
         } else if (action === 'sheet') {
-          setRatingSheetVisible(true);
+          useStoreRatingSheetStore.getState().open();
         }
       })();
     }, 2500);
@@ -79,27 +76,4 @@ export function useStoreReviewNudge(
       clearTimeout(timer);
     };
   }, [trips, user, blockedByBanner]);
-
-  function handleRateInStore() {
-    recordRatedForever();
-    setRatingSheetVisible(false);
-    void openStoreReviewOrFallback();
-  }
-
-  function handleAlreadyRated() {
-    recordRatedForever();
-    setRatingSheetVisible(false);
-  }
-
-  function handleRemindLater() {
-    recordSheetSnoozed();
-    setRatingSheetVisible(false);
-  }
-
-  return {
-    ratingSheetVisible,
-    handleRateInStore,
-    handleAlreadyRated,
-    handleRemindLater,
-  };
 }

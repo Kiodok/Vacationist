@@ -2,7 +2,7 @@ import { View, Text, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { i18n } from '@vacationist/i18n';
 import type { Notification } from '@vacationist/types';
-import { colors, NOTIFICATION_ICON_COLORS , ThemedIcon } from '@vacationist/ui';
+import { colors, NOTIFICATION_ICON_COLORS, ThemedIcon, useThemeColors } from '@vacationist/ui';
 import { safeFromNow } from '@vacationist/utils';
 
 // Keep in sync with NOTIFICATION_TRANSLATIONS in supabase/functions/push-notification/index.ts —
@@ -59,8 +59,8 @@ const BODY_TEMPLATES: Record<string, Record<string, string>> = {
     de: '"{{entity}}" wurde in "{{trip}}" als gelöst markiert.',
   },
   review_nudge: {
-    en: "Your trip is over — we'd love a quick rating!",
-    de: 'Deine Reise ist vorbei — wir freuen uns über eine Bewertung!',
+    en: 'Your trip "{{trip}}" is over — we\'d love a quick rating!',
+    de: 'Deine Reise „{{trip}}“ ist vorbei – wir freuen uns über eine kurze Bewertung!',
   },
   lost_found_reopened: {
     en: '"{{entity}}" has been reopened in "{{trip}}".',
@@ -219,9 +219,11 @@ interface NotificationItemProps {
 
 export function NotificationItem({ notification, onPress, onDelete }: Readonly<NotificationItemProps>) {
   const { t } = useTranslation('notifications');
-  const typeKey = `type.${resolveEffectiveType(notification)}` as const;
+  const tc = useThemeColors();
+  const effectiveType = resolveEffectiveType(notification);
+  const typeKey = `type.${effectiveType}` as const;
   const translatedBody = translateBody(notification);
-  const iconConfig = NOTIFICATION_ICON_COLORS[notification.type] ?? { icon: 'notifications-outline', color: colors.primary };
+  const iconConfig = NOTIFICATION_ICON_COLORS[effectiveType] ?? NOTIFICATION_ICON_COLORS[notification.type] ?? { icon: 'notifications-outline', color: tc.primary };
   const iconColor = notification.is_read ? colors.textMuted : iconConfig.color;
 
   return (
@@ -252,6 +254,14 @@ export function NotificationItem({ notification, onPress, onDelete }: Readonly<N
             {translatedBody}
           </Text>
         ) : null}
+        {effectiveType === 'review_nudge' && (
+          <View className="flex-row items-center gap-xs mt-xs">
+            <Text className="text-body-small font-semibold text-primary">
+              {t('reviewNudge.cta')}
+            </Text>
+            <ThemedIcon name="arrow-forward" size={14} color={tc.primary} />
+          </View>
+        )}
         <Text className="text-body-small text-text-muted">
           {safeFromNow(notification.created_at)}
         </Text>

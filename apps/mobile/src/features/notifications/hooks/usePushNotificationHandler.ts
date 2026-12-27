@@ -3,7 +3,7 @@ import { Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { resolveNotificationPath } from '../utils/resolveNotificationPath';
-import { openStoreReviewOrFallback } from '../../../utils/openStoreReview';
+import { useStoreRatingSheetStore } from '../../../stores/storeRatingSheetStore';
 
 export function usePushNotificationHandler() {
   const router = useRouter();
@@ -25,7 +25,7 @@ export function usePushNotificationHandler() {
     if (!type) return;
 
     if (relatedType === 'review_nudge') {
-      openStoreReviewOrFallback();
+      useStoreRatingSheetStore.getState().open();
       return;
     }
 

@@ -5,6 +5,7 @@ import { Platform } from 'react-native';
 // so every "get the app" surface across the repo points at the same place.
 export const PLAY_STORE_URL =
   'https://play.google.com/store/apps/details?id=com.vacationist.mobile';
+export const PLAY_STORE_MARKET_URL = 'market://details?id=com.vacationist.mobile';
 export const APP_STORE_URL = 'https://apps.apple.com/us/app/vacationist/id6800049398';
 export const APP_STORE_REVIEW_URL = `${APP_STORE_URL}?action=write-review`;
 

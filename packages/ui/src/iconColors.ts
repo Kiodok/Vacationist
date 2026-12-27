@@ -64,6 +64,7 @@ export const NOTIFICATION_ICON_COLORS: Record<string, IconColorConfig> = {
   new_member:               { icon: 'person-add-outline',       color: accentColors.sky },
   schedule_change:          { icon: 'calendar-outline',         color: accentColors.teal },
   reminder:                 { icon: 'megaphone-outline',        color: accentColors.amber },
+  review_nudge:             { icon: 'star-outline',             color: accentColors.amber },
   document_access_request:  { icon: 'document-text-outline',   color: accentColors.indigo },
   document_access_granted:  { icon: 'shield-checkmark-outline', color: accentColors.indigo },
   activity_note:            { icon: 'chatbubble-outline',        color: accentColors.teal },

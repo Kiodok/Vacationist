@@ -1,8 +1,12 @@
-import { View, Text, Modal, Pressable, TouchableOpacity } from 'react-native';
+import { View, Text, Modal, Pressable, TouchableOpacity, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { ThemedIcon, useResolvedTheme, useThemeColors } from '@vacationist/ui';
 import { SwipeToDismiss } from '../../../components/SwipeToDismiss';
+import { useStoreRatingSheetStore } from '../../../stores/storeRatingSheetStore';
+import { useAuthStore } from '../../../stores/authStore';
+import { recordRatedForever, recordSheetSnoozed } from '../../../utils/storeReviewState';
+import { openStoreReviewOrFallback } from '../../../utils/openStoreReview';
 
 interface StoreRatingSheetProps {
   visible: boolean;
@@ -70,6 +74,12 @@ export function StoreRatingSheet({
             </Text>
           </Pressable>
 
+          {Platform.OS === 'android' && (
+            <Text className="text-body-small text-text-muted text-center px-sm">
+              {t('storeRating.androidHint')}
+            </Text>
+          )}
+
           <View className="flex-row gap-sm">
             <TouchableOpacity
               activeOpacity={0.7}
@@ -96,5 +106,44 @@ export function StoreRatingSheet({
         </View>
       </SwipeToDismiss>
     </Modal>
+  );
+}
+
+/**
+ * Globally mounted StoreRatingSheet wired to useStoreRatingSheetStore and storeReviewState.
+ * Guarded on an active loaded session so a cold-start push tap never flashes the sheet over
+ * the splash screen or /login.
+ */
+export function GlobalStoreRatingSheet() {
+  const visible = useStoreRatingSheetStore((s) => s.visible);
+  const close = useStoreRatingSheetStore((s) => s.close);
+  const hasSession = useAuthStore((s) => s.hasSession);
+  const isLoading = useAuthStore((s) => s.isLoading);
+
+  const isShown = visible && hasSession && !isLoading;
+
+  function handleRateNow() {
+    recordRatedForever();
+    close();
+    void openStoreReviewOrFallback();
+  }
+
+  function handleAlreadyRated() {
+    recordRatedForever();
+    close();
+  }
+
+  function handleLater() {
+    recordSheetSnoozed();
+    close();
+  }
+
+  return (
+    <StoreRatingSheet
+      visible={isShown}
+      onRateNow={handleRateNow}
+      onAlreadyRated={handleAlreadyRated}
+      onLater={handleLater}
+    />
   );
 }

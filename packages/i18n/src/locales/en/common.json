@@ -67,6 +67,7 @@
   "storeRating.rateNow": "Rate in Store",
   "storeRating.alreadyRated": "Already rated",
   "storeRating.later": "Remind me later",
+  "storeRating.androidHint": "In Google Play, scroll down to \"Rate this app\".",
   "coAuthor.suggestedBy": "Suggested by {{name}}",
   "coAuthor.suggestedByYou": "Suggested by you",
   "linkPreview.loading": "Fetching link preview…",

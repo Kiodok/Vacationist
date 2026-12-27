@@ -27,7 +27,6 @@ import { usePostUpgradeCtaStore } from '../../src/stores/postUpgradeCtaStore';
 import { PostUpgradeBanner } from '../../src/features/profile/components/PostUpgradeBanner';
 import { GuestStartupBanner } from '../../src/features/profile/components/GuestStartupBanner';
 import { GuestUpgradeSheet } from '../../src/features/profile/components/GuestUpgradeSheet';
-import { StoreRatingSheet } from '../../src/features/profile/components/StoreRatingSheet';
 import { getAppOpenCount, isGuestStartupBannerSnoozed, snoozeGuestStartupBanner } from '../../src/utils/appOpenCounter';
 import { trackFeatureEvent } from '../../src/utils/trackFeatureEvent';
 
@@ -98,12 +97,7 @@ export default function TripsScreen() {
     !!user && isGuest(user) && !startupBannerDismissed &&
     getAppOpenCount() >= 3 && !isGuestStartupBannerSnoozed();
 
-  const {
-    ratingSheetVisible,
-    handleRateInStore,
-    handleAlreadyRated,
-    handleRemindLater,
-  } = useStoreReviewNudge(
+  useStoreReviewNudge(
     trips as TripWithCount[] | undefined,
     showPostUpgradeCta || showGuestStartupBanner,
   );
@@ -397,13 +391,6 @@ export default function TripsScreen() {
       <GuestUpgradeSheet
         visible={guestUpgradeSheetVisible}
         onClose={() => setGuestUpgradeSheetVisible(false)}
-      />
-
-      <StoreRatingSheet
-        visible={ratingSheetVisible}
-        onRateNow={handleRateInStore}
-        onAlreadyRated={handleAlreadyRated}
-        onLater={handleRemindLater}
       />
     </SafeAreaView>
   );

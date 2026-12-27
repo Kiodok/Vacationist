@@ -67,6 +67,7 @@
   "storeRating.rateNow": "Im Store bewerten",
   "storeRating.alreadyRated": "Schon bewertet",
   "storeRating.later": "Später erinnern",
+  "storeRating.androidHint": "Scrolle im Play Store nach unten zu „Diese App bewerten“.",
   "coAuthor.suggestedBy": "Idee von {{name}}",
   "coAuthor.suggestedByYou": "Deine Idee",
   "linkPreview.loading": "Link-Vorschau wird geladen…",

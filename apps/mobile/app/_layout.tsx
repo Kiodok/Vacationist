@@ -24,6 +24,7 @@ import { initDayjs } from '@vacationist/utils';
 import { GlobalErrorBoundary } from '../src/components/GlobalErrorBoundary';
 import { QueryProvider } from '../src/providers/QueryProvider';
 import { ToastContainer } from '../src/components/Toast';
+import { GlobalStoreRatingSheet } from '../src/features/profile/components/StoreRatingSheet';
 import { useAuthInit } from '../src/features/auth/hooks/useAuthInit';
 import { useSupabaseAutoRefresh } from '../src/features/auth/hooks/useSupabaseAutoRefresh';
 import { installMemoryPressureHandler } from '../src/utils/memoryPressure';
@@ -459,6 +460,7 @@ function RootLayoutInner() {
       <OfflineReauthGate />
       <AuthGate />
       <ToastContainer />
+      <GlobalStoreRatingSheet />
       <VercelWebTools />
       <ConsentBanner />
     </ThemeProvider>
