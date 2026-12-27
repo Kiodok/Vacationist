@@ -39,7 +39,10 @@ export function StoreRatingSheet({
       <SwipeToDismiss
         onDismiss={onLater}
         className="bg-surface-elevated rounded-t-lg px-md pt-md max-h-[85%]"
-        style={{ paddingBottom: Math.max(insets.bottom, 24) + 8 }}
+        style={{
+          paddingBottom: Math.max(insets.bottom, 24) + 8,
+          ...(Platform.OS === 'web' ? { maxWidth: 520, width: '100%', alignSelf: 'center' } : {}),
+        }}
       >
         <View className="items-center mb-md">
           <View className="w-[36px] h-[4px] rounded-full bg-border" />

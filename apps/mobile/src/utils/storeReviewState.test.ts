@@ -24,6 +24,7 @@ vi.mock('./mmkvStorage', () => ({
 
 import {
   THIRTY_DAYS_MS,
+  IOS_MAX_NATIVE_AUTO_PROMPTS,
   REVIEW_AUTO_PROMPT_COUNT_KEY,
   REVIEW_LAST_PROMPTED_KEY,
   REVIEW_RATED_FOREVER_KEY,
@@ -78,17 +79,51 @@ describe('storeReviewState', () => {
     ).toBe('native_auto');
   });
 
-  it('shows the neutral StoreRatingSheet on Cycle 2+ after 30 days', () => {
+  it('returns native_auto on Cycle 2+ after 30 days on Android when native API is available', () => {
     expect(
       decideReviewPromptAction(
-        baseInput({ autoPromptCount: 1, lastPromptedAt: NOW - THIRTY_DAYS_MS }),
+        baseInput({
+          platform: 'android',
+          autoPromptCount: 5,
+          lastPromptedAt: NOW - THIRTY_DAYS_MS,
+        }),
+      ),
+    ).toBe('native_auto');
+  });
+
+  it('returns native_auto up to 3 times on iOS, then StoreRatingSheet after 30 days', () => {
+    for (let count = 0; count < IOS_MAX_NATIVE_AUTO_PROMPTS; count += 1) {
+      expect(
+        decideReviewPromptAction(
+          baseInput({
+            platform: 'ios',
+            autoPromptCount: count,
+            lastPromptedAt: NOW - THIRTY_DAYS_MS,
+          }),
+        ),
+      ).toBe('native_auto');
+    }
+    expect(
+      decideReviewPromptAction(
+        baseInput({
+          platform: 'ios',
+          autoPromptCount: IOS_MAX_NATIVE_AUTO_PROMPTS,
+          lastPromptedAt: NOW - THIRTY_DAYS_MS,
+        }),
       ),
     ).toBe('sheet');
   });
 
-  it('falls back to sheet when native in-app review is unavailable', () => {
+  it('falls back to sheet when native in-app review is unavailable on either platform', () => {
     expect(
-      decideReviewPromptAction(baseInput({ nativeAvailable: false, autoPromptCount: 0 })),
+      decideReviewPromptAction(
+        baseInput({ platform: 'android', nativeAvailable: false, autoPromptCount: 0 }),
+      ),
+    ).toBe('sheet');
+    expect(
+      decideReviewPromptAction(
+        baseInput({ platform: 'ios', nativeAvailable: false, autoPromptCount: 0 }),
+      ),
     ).toBe('sheet');
   });
 

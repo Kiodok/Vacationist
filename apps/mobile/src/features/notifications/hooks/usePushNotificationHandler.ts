@@ -3,7 +3,8 @@ import { Linking } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Notifications from 'expo-notifications';
 import { resolveNotificationPath } from '../utils/resolveNotificationPath';
-import { useStoreRatingSheetStore } from '../../../stores/storeRatingSheetStore';
+import { useAuthStore } from '../../../stores/authStore';
+import { triggerReviewNudgeAction } from '../../../utils/openStoreReview';
 
 export function usePushNotificationHandler() {
   const router = useRouter();
@@ -25,7 +26,18 @@ export function usePushNotificationHandler() {
     if (!type) return;
 
     if (relatedType === 'review_nudge') {
-      useStoreRatingSheetStore.getState().open();
+      const auth = useAuthStore.getState();
+      if (auth.isLoading) {
+        const unsubscribe = useAuthStore.subscribe((state) => {
+          if (state.isLoading) return;
+          unsubscribe();
+          if (state.hasSession) {
+            void triggerReviewNudgeAction();
+          }
+        });
+      } else if (auth.hasSession) {
+        void triggerReviewNudgeAction();
+      }
       return;
     }
 

@@ -9,7 +9,7 @@ import { NotificationItem } from '../../src/features/notifications/components/No
 import { EmptyNotifications } from '../../src/features/notifications/components/EmptyNotifications';
 import { NotificationListSkeleton } from '../../src/features/notifications/components/NotificationListSkeleton';
 import { resolveNotificationPath } from '../../src/features/notifications/utils/resolveNotificationPath';
-import { useStoreRatingSheetStore } from '../../src/stores/storeRatingSheetStore';
+import { triggerReviewNudgeAction } from '../../src/utils/openStoreReview';
 import { colors } from '@vacationist/ui';
 import { getQueryDisplayState } from '../../src/hooks/useOfflineAwareQuery';
 import { OfflineEmptyState } from '../../src/components/OfflineEmptyState';
@@ -31,7 +31,7 @@ export default function NotificationsScreen() {
       markRead({ notificationId: notification.id });
     }
     if (notification.related_type === 'review_nudge') {
-      useStoreRatingSheetStore.getState().open();
+      void triggerReviewNudgeAction();
       return;
     }
     const path = resolveNotificationPath(notification);

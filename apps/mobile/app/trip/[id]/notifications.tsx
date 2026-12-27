@@ -9,7 +9,7 @@ import { useTripNotifications, useMarkNotificationRead, useMarkAllNotificationsR
 import { NotificationItem } from '../../../src/features/notifications/components/NotificationItem';
 import { EmptyNotifications } from '../../../src/features/notifications/components/EmptyNotifications';
 import { resolveNotificationPath } from '../../../src/features/notifications/utils/resolveNotificationPath';
-import { useStoreRatingSheetStore } from '../../../src/stores/storeRatingSheetStore';
+import { triggerReviewNudgeAction } from '../../../src/utils/openStoreReview';
 import { ThemedIcon, useThemeColors } from '@vacationist/ui';
 import { getQueryDisplayState } from '../../../src/hooks/useOfflineAwareQuery';
 import { OfflineEmptyState } from '../../../src/components/OfflineEmptyState';
@@ -34,7 +34,7 @@ export default function TripNotificationsScreen() {
       markRead({ notificationId: notification.id });
     }
     if (notification.related_type === 'review_nudge') {
-      useStoreRatingSheetStore.getState().open();
+      void triggerReviewNudgeAction();
       return;
     }
     const path = resolveNotificationPath(notification);

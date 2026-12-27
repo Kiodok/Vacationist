@@ -6,8 +6,10 @@ export const REVIEW_AUTO_PROMPT_COUNT_KEY = 'review_auto_prompt_count_v1';
 const LEGACY_REVIEW_PROMPTED_TRIPS_KEY = 'review_prompted_trips';
 
 export const THIRTY_DAYS_MS = 30 * 24 * 60 * 60 * 1000;
+export const IOS_MAX_NATIVE_AUTO_PROMPTS = 3;
 
 export type ReviewPromptAction = 'none' | 'native_auto' | 'sheet';
+export type ReviewPromptPlatform = 'android' | 'ios' | 'web';
 
 export interface ReviewDecisionInput {
   isWeb: boolean;
@@ -18,6 +20,7 @@ export interface ReviewDecisionInput {
   lastPromptedAt: number | undefined;
   autoPromptCount: number;
   nativeAvailable: boolean;
+  platform?: ReviewPromptPlatform;
   now: number;
 }
 
@@ -27,9 +30,11 @@ export interface ReviewDecisionInput {
  * - Never prompts on web, for guests, for demo-only trips, or while another startup banner is active.
  * - Permanently stops after the user taps "Rate in Store" or "Already rated".
  * - Enforces a strict 30-day rolling cooldown (replacing the old permanent 1-shot-per-trip lockout).
- * - Cycle 1 uses the OS native in-app sheet (`StoreReview.requestReview()`) so the user never leaves the app.
- * - Cycle 2+ (and fallback when native is unavailable) shows the neutral StoreRatingSheet (no custom stars,
- *   no review gating) with a direct store review URL so OS quotas can never leave a user silently stuck.
+ * - On Android, every 30-day cycle tries the native Play In-App Review overlay first (the caller
+ *   detects silent suppression via `AppState` `'blur'` and falls back to StoreRatingSheet).
+ * - On iOS, uses StoreKit's native sheet up to `IOS_MAX_NATIVE_AUTO_PROMPTS` (3, matching Apple's
+ *   annual limit), then shows the neutral StoreRatingSheet (`?action=write-review`).
+ * - Falls back to StoreRatingSheet whenever the native API is unavailable.
  */
 export function decideReviewPromptAction(input: ReviewDecisionInput): ReviewPromptAction {
   if (input.isWeb) return 'none';
@@ -40,8 +45,13 @@ export function decideReviewPromptAction(input: ReviewDecisionInput): ReviewProm
   if (input.lastPromptedAt != null && input.now - input.lastPromptedAt < THIRTY_DAYS_MS) {
     return 'none';
   }
-  if (input.nativeAvailable && input.autoPromptCount === 0) {
-    return 'native_auto';
+  if (input.nativeAvailable) {
+    if (input.platform === 'android') {
+      return 'native_auto';
+    }
+    if (input.autoPromptCount < IOS_MAX_NATIVE_AUTO_PROMPTS) {
+      return 'native_auto';
+    }
   }
   return 'sheet';
 }

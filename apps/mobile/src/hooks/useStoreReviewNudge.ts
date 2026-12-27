@@ -6,6 +6,7 @@ import { useAuthStore } from '../stores/authStore';
 import { useStoreRatingSheetStore } from '../stores/storeRatingSheetStore';
 import { isGuest } from '@vacationist/types';
 import type { Trip } from '@vacationist/types';
+import { tryNativeInAppReviewAndroid } from '../utils/openStoreReview';
 import {
   decideReviewPromptAction,
   readReviewState,
@@ -46,6 +47,8 @@ export function useStoreReviewNudge(
         }
         if (cancelled) return;
 
+        const platform =
+          Platform.OS === 'android' ? 'android' : Platform.OS === 'ios' ? 'ios' : 'web';
         const action = decideReviewPromptAction({
           isWeb: false,
           isGuest: isGuest(user),
@@ -55,15 +58,29 @@ export function useStoreReviewNudge(
           lastPromptedAt: state.lastPromptedAt,
           autoPromptCount: state.autoPromptCount,
           nativeAvailable,
+          platform,
           now: Date.now(),
         });
 
         if (action === 'native_auto') {
-          recordNativeAutoPrompt();
-          try {
-            await StoreReview.requestReview();
-          } catch {
-            // Silent — OS may decline or throw on unsupported environments.
+          if (Platform.OS === 'android') {
+            const shown = await tryNativeInAppReviewAndroid();
+            if (cancelled) return;
+            if (shown) {
+              recordNativeAutoPrompt();
+            } else {
+              // Silent Play suppression (quota, existing review, or sideloaded APK):
+              // open StoreRatingSheet without recording lastPromptedAt yet — the sheet's
+              // own handlers persist snooze or ratedForever.
+              useStoreRatingSheetStore.getState().open();
+            }
+          } else {
+            recordNativeAutoPrompt();
+            try {
+              await StoreReview.requestReview();
+            } catch {
+              // Silent — OS may decline or throw on unsupported environments.
+            }
           }
         } else if (action === 'sheet') {
           useStoreRatingSheetStore.getState().open();

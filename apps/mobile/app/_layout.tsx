@@ -37,6 +37,7 @@ import { useGlobalOfflinePrefetch } from '../src/features/trips/hooks/useGlobalO
 import { useDeviceTimezoneSync } from '../src/features/auth/hooks/useDeviceTimezoneSync';
 import { NetworkProvider } from '../src/providers/NetworkProvider';
 import { OfflineNotices } from '../src/components/OfflineNotices';
+import { ThemeVarsProvider } from '../src/components/ThemeVarsProvider';
 import { GestureRoot } from '../src/components/GestureRoot';
 import { useThemeStore } from '../src/stores/themeStore';
 import { colorScheme as cssColorScheme } from 'react-native-css-interop';
@@ -455,14 +456,16 @@ function RootLayoutInner() {
         <title>{WEB_TITLE}</title>
       </Head>
       <ThemeController />
-      <OfflineNotices />
-      <ForceUpdateGate />
-      <OfflineReauthGate />
-      <AuthGate />
-      <ToastContainer />
-      <GlobalStoreRatingSheet />
-      <VercelWebTools />
-      <ConsentBanner />
+      <ThemeVarsProvider>
+        <OfflineNotices />
+        <ForceUpdateGate />
+        <OfflineReauthGate />
+        <AuthGate />
+        <ToastContainer />
+        <GlobalStoreRatingSheet />
+        <VercelWebTools />
+        <ConsentBanner />
+      </ThemeVarsProvider>
     </ThemeProvider>
   );
 }

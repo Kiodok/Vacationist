@@ -1,11 +1,38 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
 const mockOpenURL = vi.fn<(url: string) => Promise<void>>();
+const mockIsAvailableAsync = vi.fn<() => Promise<boolean>>();
+const mockRequestReview = vi.fn<() => Promise<void>>();
+const mockOpenSheet = vi.fn<() => void>();
+const mockRecordNativeAutoPrompt = vi.fn<() => void>();
+const mockRemoveBlurListener = vi.fn<() => void>();
 const mockPlatform = { OS: 'android' as 'android' | 'ios' | 'web' };
+
+let blurHandler: (() => void) | null = null;
+const mockAddEventListener = vi.fn((event: string, handler: () => void) => {
+  if (event === 'blur') blurHandler = handler;
+  return { remove: mockRemoveBlurListener };
+});
 
 vi.mock('react-native', () => ({
   Linking: { openURL: mockOpenURL },
   Platform: mockPlatform,
+  AppState: { addEventListener: mockAddEventListener },
+}));
+
+vi.mock('expo-store-review', () => ({
+  isAvailableAsync: mockIsAvailableAsync,
+  requestReview: mockRequestReview,
+}));
+
+vi.mock('../stores/storeRatingSheetStore', () => ({
+  useStoreRatingSheetStore: {
+    getState: () => ({ open: mockOpenSheet }),
+  },
+}));
+
+vi.mock('./storeReviewState', () => ({
+  recordNativeAutoPrompt: mockRecordNativeAutoPrompt,
 }));
 
 async function loadModules(os: 'android' | 'ios' | 'web') {
@@ -54,5 +81,93 @@ describe('openStoreReviewOrFallback', () => {
     expect(mockOpenURL).toHaveBeenCalledTimes(1);
     expect(mockOpenURL).toHaveBeenCalledWith(APP_STORE_REVIEW_URL);
     expect(APP_STORE_REVIEW_URL).toContain('?action=write-review');
+  });
+});
+
+describe('tryNativeInAppReviewAndroid & triggerReviewNudgeAction', () => {
+  beforeEach(() => {
+    blurHandler = null;
+    mockIsAvailableAsync.mockReset();
+    mockRequestReview.mockReset();
+    mockOpenSheet.mockReset();
+    mockRecordNativeAutoPrompt.mockReset();
+    mockRemoveBlurListener.mockReset();
+    mockAddEventListener.mockClear();
+  });
+
+  it('records cooldown and skips sheet when Android native review triggers blur', async () => {
+    mockIsAvailableAsync.mockResolvedValue(true);
+    mockRequestReview.mockImplementation(async () => {
+      blurHandler?.();
+    });
+    const { triggerReviewNudgeAction } = await loadModules('android');
+
+    await triggerReviewNudgeAction();
+
+    expect(mockAddEventListener).toHaveBeenCalledWith('blur', expect.any(Function));
+    expect(mockRequestReview).toHaveBeenCalledTimes(1);
+    expect(mockRemoveBlurListener).toHaveBeenCalledTimes(1);
+    expect(mockRecordNativeAutoPrompt).toHaveBeenCalledTimes(1);
+    expect(mockOpenSheet).not.toHaveBeenCalled();
+  });
+
+  it('falls back to StoreRatingSheet on Android when requestReview resolves without blur', async () => {
+    mockIsAvailableAsync.mockResolvedValue(true);
+    mockRequestReview.mockResolvedValue(undefined);
+    const { triggerReviewNudgeAction } = await loadModules('android');
+
+    await triggerReviewNudgeAction();
+
+    expect(mockRequestReview).toHaveBeenCalledTimes(1);
+    expect(mockRemoveBlurListener).toHaveBeenCalledTimes(1);
+    expect(mockRecordNativeAutoPrompt).not.toHaveBeenCalled();
+    expect(mockOpenSheet).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to StoreRatingSheet on Android when native review is unavailable', async () => {
+    mockIsAvailableAsync.mockResolvedValue(false);
+    const { tryNativeInAppReviewAndroid, triggerReviewNudgeAction } =
+      await loadModules('android');
+
+    expect(await tryNativeInAppReviewAndroid()).toBe(false);
+    await triggerReviewNudgeAction();
+
+    expect(mockRequestReview).not.toHaveBeenCalled();
+    expect(mockRecordNativeAutoPrompt).not.toHaveBeenCalled();
+    expect(mockOpenSheet).toHaveBeenCalledTimes(1);
+  });
+
+  it('falls back to StoreRatingSheet on Android when requestReview throws', async () => {
+    mockIsAvailableAsync.mockResolvedValue(true);
+    mockRequestReview.mockRejectedValue(new Error('Play Core error'));
+    const { triggerReviewNudgeAction } = await loadModules('android');
+
+    await triggerReviewNudgeAction();
+
+    expect(mockRemoveBlurListener).toHaveBeenCalledTimes(1);
+    expect(mockRecordNativeAutoPrompt).not.toHaveBeenCalled();
+    expect(mockOpenSheet).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens StoreRatingSheet directly on iOS without calling requestReview', async () => {
+    const { triggerReviewNudgeAction } = await loadModules('ios');
+
+    await triggerReviewNudgeAction();
+
+    expect(mockIsAvailableAsync).not.toHaveBeenCalled();
+    expect(mockRequestReview).not.toHaveBeenCalled();
+    expect(mockRecordNativeAutoPrompt).not.toHaveBeenCalled();
+    expect(mockOpenSheet).toHaveBeenCalledTimes(1);
+  });
+
+  it('opens StoreRatingSheet directly on web without calling requestReview', async () => {
+    const { triggerReviewNudgeAction } = await loadModules('web');
+
+    await triggerReviewNudgeAction();
+
+    expect(mockIsAvailableAsync).not.toHaveBeenCalled();
+    expect(mockRequestReview).not.toHaveBeenCalled();
+    expect(mockRecordNativeAutoPrompt).not.toHaveBeenCalled();
+    expect(mockOpenSheet).toHaveBeenCalledTimes(1);
   });
 });
