@@ -127,6 +127,12 @@ describe('isNetworkError', () => {
       code: '',
     })).toBe(true);
     expect(isNetworkError({
+      message: 'Error: fetch failed: java.net.UnknownHostException: Unable to resolve host "example.supabase.co": No address associated with hostname',
+      details: 'Error: java.net.UnknownHostException: Unable to resolve host "example.supabase.co": No address associated with hostname',
+      hint: '',
+      code: '',
+    })).toBe(true);
+    expect(isNetworkError({
       message: 'Error: fetch failed: The operation was aborted.',
       details: 'Error: The operation was aborted.',
       hint: '',

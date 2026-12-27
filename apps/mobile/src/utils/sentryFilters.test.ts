@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   isWebFontNetworkRejection,
   isChromeIosInjectedScriptError,
+  isWebChunkLoadErrorEvent,
   normalizeMutationErrorForSentry,
 } from './sentryFilters';
 
@@ -273,5 +274,67 @@ describe('normalizeMutationErrorForSentry', () => {
     expect(exception).toBeInstanceOf(Error);
     expect(exception.message).toBe('plain string failure');
     expect(extra).toBeUndefined();
+  });
+});
+
+describe('isWebChunkLoadErrorEvent', () => {
+  it('matches AsyncRequireError events for Expo web chunks', () => {
+    expect(
+      isWebChunkLoadErrorEvent({
+        exception: {
+          values: [
+            {
+              type: 'AsyncRequireError',
+              value:
+                'Loading module https://web.vacationist.app/_expo/static/js/web/index-abc123.js failed.',
+            },
+          ],
+        },
+      }),
+    ).toBe(true);
+  });
+
+  it('matches generic Error events when message matches Expo web static chunk load failure', () => {
+    expect(
+      isWebChunkLoadErrorEvent({
+        exception: {
+          values: [
+            {
+              type: 'Error',
+              value:
+                'Loading module https://web.vacationist.app/_expo/static/js/web/trip-def456.js failed.\n(error: https://web.vacationist.app/_expo/static/js/web/trip-def456.js)',
+            },
+          ],
+        },
+      }),
+    ).toBe(true);
+  });
+
+  it('does NOT match unrelated TypeError or Error events', () => {
+    expect(
+      isWebChunkLoadErrorEvent({
+        exception: {
+          values: [
+            {
+              type: 'TypeError',
+              value: "Cannot read properties of undefined (reading 'id')",
+            },
+          ],
+        },
+      }),
+    ).toBe(false);
+    expect(
+      isWebChunkLoadErrorEvent({
+        exception: {
+          values: [
+            {
+              type: 'Error',
+              value: 'Something went wrong loading trip data',
+            },
+          ],
+        },
+      }),
+    ).toBe(false);
+    expect(isWebChunkLoadErrorEvent({})).toBe(false);
   });
 });

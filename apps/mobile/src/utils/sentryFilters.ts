@@ -27,6 +27,21 @@ export interface SentryEventLike {
 }
 
 const JS_BUNDLE_EXT_RE = /\.(m?js|cjs)(\?.*)?$/i;
+const EXPO_WEB_CHUNK_LOAD_FAILED_RE =
+  /Loading module https?:\/\/[^/\s]+\/_expo\/static\/js\/web\/[^\s]+ failed/i;
+
+/**
+ * REACT-NATIVE-14: transient offline/flaky-network or post-deploy chunk hash skew
+ * when Expo Router lazy-loads a web route bundle (recovered by GlobalErrorBoundary).
+ */
+export function isWebChunkLoadErrorEvent(event: SentryEventLike): boolean {
+  const firstEx = event.exception?.values?.[0];
+  if (firstEx?.type === 'AsyncRequireError') {
+    return true;
+  }
+  const msg = firstEx?.value ?? event.message ?? '';
+  return EXPO_WEB_CHUNK_LOAD_FAILED_RE.test(msg);
+}
 
 /**
  * REACT-NATIVE-11: stackless DOMException `NetworkError` unhandled rejection on web.

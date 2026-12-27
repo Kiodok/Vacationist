@@ -5,6 +5,7 @@ import * as Application from 'expo-application';
 import type { MemberRole } from '@vacationist/types';
 import {
   isChromeIosInjectedScriptError,
+  isWebChunkLoadErrorEvent,
   isWebFontNetworkRejection,
 } from './sentryFilters';
 
@@ -105,6 +106,9 @@ export function initSentry() {
         // REACT-NATIVE-13 / REACT-NATIVE-W: Chrome Mobile iOS injected WKUserScript
         // rejections (e.g. "Error: Ma" / "Error: Na" with frames in app:///join).
         if (isChromeIosInjectedScriptError(event)) return null;
+        // REACT-NATIVE-14: transient offline/flaky-network or post-deploy chunk hash skew
+        // when Expo Router lazy-loads a web route bundle (recovered by GlobalErrorBoundary).
+        if (isWebChunkLoadErrorEvent(event)) return null;
       }
 
       // SecureStore Keychain read while the device is locked
