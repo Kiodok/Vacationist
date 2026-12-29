@@ -12,6 +12,12 @@ export function resolveNotificationPath(
   // trip_deleted routes to home regardless of trip_id — the trip no longer exists
   if (type === 'trip_deleted') return '/(tabs)';
 
+  // Document expiry reminders can be trip-independent (trip_id = NULL) and always
+  // route to Profile where Travel Documents live.
+  if (type === 'reminder' && related_type?.startsWith('doc_expiry_')) {
+    return '/(tabs)/profile';
+  }
+
   if (!trip_id) return null;
 
   const highlight = related_id ? `&highlightId=${related_id}` : '';

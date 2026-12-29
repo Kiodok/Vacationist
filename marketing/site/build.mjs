@@ -44,6 +44,7 @@ const ASSET_VERSION = (() => {
     consentJs: shortHash(read('consent.js')),
     trackJs: shortHash(read('track.js')),
     splitCalcJs: shortHash(read('split-calculator.js')),
+    budgetCalcJs: shortHash(read('budget-calculator.js')),
     // Versioned off both the CSS text and the font binary, so a font-only
     // swap still busts the cache even if inter-face.css's text is unchanged
     // (exactly the kind of drift its own doc comment warns happened once).
@@ -63,6 +64,7 @@ function applyAssetVersions(html) {
     .replace(/((?:src|href)="\/assets\/consent\.js)(?:\?v=[^"]*)?"/g, `$1?v=${ASSET_VERSION.consentJs}"`)
     .replace(/((?:src|href)="\/assets\/track\.js)(?:\?v=[^"]*)?"/g, `$1?v=${ASSET_VERSION.trackJs}"`)
     .replace(/((?:src|href)="\/assets\/split-calculator\.js)(?:\?v=[^"]*)?"/g, `$1?v=${ASSET_VERSION.splitCalcJs}"`)
+    .replace(/((?:src|href)="\/assets\/budget-calculator\.js)(?:\?v=[^"]*)?"/g, `$1?v=${ASSET_VERSION.budgetCalcJs}"`)
     .replace(/((?:src|href)="\/assets\/fonts\/inter-face\.css)(?:\?v=[^"]*)?"/g, `$1?v=${ASSET_VERSION.interFaceCss}"`)
     .replace(/((?:src|href)="\/assets\/fonts\/InterVariable-latin\.woff2)(?:\?v=[^"]*)?"/g, `$1?v=${ASSET_VERSION.interFaceCss}"`);
 }
@@ -76,7 +78,7 @@ const pageOgImage = (page) => `${SITE}/assets/og/${ogImagePath(page)}`;
    feeds SoftwareApplication.softwareVersion (see softwareApplicationLd). site.test.js's
    "softwareVersion drift check" asserts exact equality regardless of SEMVER bump size
    (the "MINOR/MAJOR" wording in this comment was itself stale drift — fixed 2026-10-03). */
-const APP_VERSION = '1.43.2';
+const APP_VERSION = '1.43.3';
 
 /* Growth Plan Q4 2026, Phase 2 — "harvest social proof". 25+ reviews is a documented
    threshold (marketing/growth-plan-2026-q4.md), not a gradient: below it, no rating is shown
@@ -1743,6 +1745,10 @@ async function main() {
   // referenced only by /split-calculator/ and /de/split-calculator/.
   const splitCalcJs = readFileSync(join(ROOT, 'marketing', 'site', 'split-calculator.js'), 'utf8');
   writeOut(join(DOCS_DIR, 'assets', 'split-calculator.js'), splitCalcJs);
+
+  // Budget-estimator widget script, referenced only by /budget-calculator/ and /de/budget-calculator/.
+  const budgetCalcJs = readFileSync(join(ROOT, 'marketing', 'site', 'budget-calculator.js'), 'utf8');
+  writeOut(join(DOCS_DIR, 'assets', 'budget-calculator.js'), budgetCalcJs);
 
   // Self-hosted font — BINARY. Must NOT go through writeOut(): its \r\n -> \n
   // normalization would corrupt the woff2. Byte-for-byte copy keeps the build idempotent.

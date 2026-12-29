@@ -162,5 +162,12 @@
   "notificationPermission.body": "Turn them on to get nudges and updates from your trips.",
   "notificationPermission.enable": "Enable",
   "notificationPermission.openSettings": "Open Settings",
-  "notificationPermission.webHint": "Allow notifications for this site in your browser settings, then reload the page."
+  "notificationPermission.webHint": "Allow notifications for this site in your browser settings, then reload the page.",
+  "docExpiry.bannerTitle": "Check your travel document (only visible to you)",
+  "docExpiry.tripExpired": "Your {{doc}} expired before this trip ({{date}}).",
+  "docExpiry.tripDuring": "Your {{doc}} expires during this trip ({{date}}).",
+  "docExpiry.tripWindow": "Your {{doc}} ({{date}}) has less than {{months}} months remaining after this trip.",
+  "docExpiry.bannerAction": "Open Travel Documents",
+  "docExpiry.badgeExpired": "Expired",
+  "docExpiry.badgeSoon": "< {{months}} mo left"
 }

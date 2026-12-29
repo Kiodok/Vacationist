@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { getTrips, getTrip, getTripTabContent, createTrip, softDeleteTrip, TripNotFoundError, looksSessionValid } from '@vacationist/api';
+import { getTrips, getTrip, getTripTabContent, createTrip, createTripFromCalculator, type TripCalculatorImport, softDeleteTrip, TripNotFoundError, looksSessionValid } from '@vacationist/api';
 import type { CreateTripInput, Trip, UpdateTripVariables } from '@vacationist/types';
 import { i18n } from '@vacationist/i18n';
 import { useToastStore } from '../../../stores/toastStore';
@@ -81,7 +81,13 @@ export function useCreateTrip() {
   const addToast = useToastStore((s) => s.addToast);
 
   return useMutation({
-    mutationFn: (input: CreateTripInput) => createTrip(input),
+    // A paused non-persisted mutation is removed without resolving mutateAsync.
+    // Fail fast so the form can unlock and retry with the same import ID.
+    retry: false,
+    mutationFn: (input: CreateTripInput & { calculator?: TripCalculatorImport }) => {
+      const { calculator, ...trip } = input;
+      return calculator ? createTripFromCalculator(trip, calculator) : createTrip(trip);
+    },
     onSuccess: (data) => {
       queryClient.setQueryData(['trips', data.id], { ...data, member_count: 1 });
       queryClient.invalidateQueries({ queryKey: ['trips'], exact: true });
@@ -89,8 +95,8 @@ export function useCreateTrip() {
       // A user-created trip is never the demo trip (that's server-side), so no is_example check.
       trackFeatureEvent('trip_created');
     },
-    onError: () => {
-      addToast('error', i18n.t('trips:toast.createFailed'));
+    onError: (_error, input) => {
+      addToast('error', i18n.t(input.calculator ? 'trips:toast.importFailed' : 'trips:toast.createFailed'));
     },
   });
 }

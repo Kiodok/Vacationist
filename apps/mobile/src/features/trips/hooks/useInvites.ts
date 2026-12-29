@@ -68,6 +68,7 @@ export function useInviteUsersToTrip() {
 
   return useMutation({
     mutationKey: ['inviteUsersToTrip'],
+    retry: false, // The trip is committed. Always let the caller finish navigation.
     mutationFn: ({ tripId, userIds }: { tripId: string; userIds: string[] }) =>
       inviteUsersToTrip(tripId, userIds),
     onError: () => {

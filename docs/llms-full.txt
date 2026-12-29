@@ -3,14 +3,14 @@
 > The free group trip planner. Vacationist helps groups plan trips together - voting on activities, splitting travel expenses with receipts attached, managing flights and transfers, sharing packing lists, and keeping everyone in sync in real time.
 
 Source: https://vacationist.app/ · Generated from marketing/site/content/**
-Last updated: 2026-12-15 · App version: 1.43.2
+Last updated: 2026-12-29 · App version: 1.43.3
 Canonical link index (this file has body text; that one has none): https://vacationist.app/llms.txt
 
 ## How to cite this
 
 - Product: Vacationist
 - Canonical URL: https://vacationist.app/
-- Software version: 1.43.2
+- Software version: 1.43.3
 - Vacationist is a free group trip planning app for iOS, Android, and web that lets a group vote on activities, split travel expenses, and share packing and shopping lists together - no account required to join.
 
 ---
@@ -1474,6 +1474,142 @@ Document encryption at rest with user-controlled, revocable access is exactly th
 ---
 
 ---
+url: https://vacationist.app/budget-calculator/
+title: Free Group Trip Budget Estimator | Vacationist
+---
+
+# Group trip budget estimator
+
+Estimate what your trip will cost per person before anyone books a flight. Adjust travelers, nights, accommodation, transport, food, activities, and a buffer - then carry the result straight into a new Vacationist trip in one click.
+
+<a class="tool-link" href="/split-calculator/">Already paid for things? Open the free <strong>split calculator</strong></a>
+
+<div class="split-calc budget-calc" id="budget-calc">
+  <div class="split-calc-section">
+    <h3>Trip basics</h3>
+    <div class="budget-calc-grid">
+      <label class="budget-calc-field">
+        <span>Trip name (optional)</span>
+        <input type="text" id="bc-trip-title" maxlength="100" placeholder="e.g. Summer in Lisbon">
+      </label>
+      <label class="budget-calc-field">
+        <span>Currency</span>
+        <select id="bc-currency" aria-label="Currency">
+          <option value="EUR" selected>EUR (€)</option>
+          <option value="CHF">CHF</option>
+          <option value="USD">USD ($)</option>
+          <option value="GBP">GBP (£)</option>
+          <option value="CAD">CAD (CA$)</option>
+          <option value="AUD">AUD (A$)</option>
+          <option value="JPY">JPY (¥)</option>
+          <option value="SEK">SEK (kr)</option>
+          <option value="NOK">NOK (kr)</option>
+          <option value="DKK">DKK (kr)</option>
+          <option value="PLN">PLN (zł)</option>
+          <option value="CZK">CZK (Kč)</option>
+        </select>
+      </label>
+      <label class="budget-calc-field">
+        <span>Travelers</span>
+        <input type="number" id="bc-travelers" min="1" max="100" step="1" value="4">
+      </label>
+      <label class="budget-calc-field">
+        <span>Nights</span>
+        <input type="number" id="bc-nights" min="1" max="365" step="1" value="4">
+      </label>
+    </div>
+  </div>
+
+  <div class="split-calc-section">
+    <h3>Cost estimates</h3>
+    <div class="budget-calc-grid">
+      <label class="budget-calc-field">
+        <span>Accommodation (total per night)</span>
+        <input type="number" id="bc-stay-night" min="0" step="1" value="280">
+      </label>
+      <label class="budget-calc-field">
+        <span>Transport / flights (per person)</span>
+        <input type="number" id="bc-transport" min="0" step="1" value="180">
+      </label>
+      <label class="budget-calc-field">
+        <span>Food &amp; drinks (per person / day)</span>
+        <input type="number" id="bc-food-day" min="0" step="1" value="55">
+      </label>
+      <label class="budget-calc-field">
+        <span>Activities &amp; extras (per person)</span>
+        <input type="number" id="bc-activities" min="0" step="1" value="120">
+      </label>
+      <label class="budget-calc-field">
+        <span>Contingency buffer (%)</span>
+        <input type="number" id="bc-buffer" min="0" max="100" step="1" value="10">
+      </label>
+    </div>
+  </div>
+
+  <div class="split-calc-section">
+    <div class="budget-calc-summary">
+      <div class="budget-calc-stat">
+        <span>Budget per person</span>
+        <strong id="bc-per-person">€0.00</strong>
+      </div>
+      <div class="budget-calc-stat">
+        <span>Total group budget</span>
+        <strong id="bc-total">€0.00</strong>
+      </div>
+      <div class="budget-calc-stat">
+        <span>Per person / day</span>
+        <strong id="bc-per-day">€0.00</strong>
+      </div>
+    </div>
+    <div class="budget-calc-breakdown" id="bc-breakdown"></div>
+    <div class="calc-import-box">
+      <a class="calc-import-cta" id="bc-import-cta" href="https://web.vacationist.app/trip/create" target="_blank" rel="noopener">Create this trip in Vacationist →</a>
+      <p class="calc-import-hint">Opens a new trip pre-filled with your currency, per-person budget, and full breakdown note.</p>
+    </div>
+  </div>
+  <p class="split-calc-note">Runs entirely in your browser - no account needed, nothing is sent to a server unless you click the button above to open your estimate in Vacationist.</p>
+</div>
+
+<script>
+window.BUDGET_CALC_I18N = {
+  categories: {
+    accommodation: 'Accommodation',
+    transport: 'Transport & flights',
+    food: 'Food & drinks',
+    activities: 'Activities & extras',
+    buffer: 'Contingency buffer'
+  }
+};
+</script>
+<script defer src="/assets/budget-calculator.js"></script>
+
+## Turn a rough estimate into a real plan
+
+Most group trips stall because nobody knows if the weekend is going to cost €300 or €900 per person. Putting the big buckets side by side - stay, transport, food, activities, and a realistic buffer - lets everyone agree on a number before you spend hours comparing hotels.
+
+Once the group nods at the estimate, click **Create this trip in Vacationist** to start a shared trip with that exact per-person budget and breakdown note already saved. From there, everyone can vote on options and log real costs against the target - see [expense splitting](/features/expenses/) and [trip cost analytics](/features/analytics/).
+
+## Frequently asked questions
+
+### Is this budget estimator free?
+
+Yes. It is completely free, requires no account, and runs right in your browser.
+
+### How are days calculated from nights?
+
+A 4-night trip counts 5 days for daily food and drinks (arrival day through departure day). Accommodation is multiplied by nights.
+
+### Does the contingency buffer protect against surprises?
+
+Yes. A 10% buffer helps cover tourist taxes, local transit, tips, and exchange-rate swings without busting the group's agreed budget. You can set it to 0% if you prefer raw totals.
+
+### What gets carried into Vacationist when I click the button?
+
+Your optional trip name, selected currency, calculated per-person budget, and a Trip Note summarizing each cost category. Nothing is shared with anyone else until you invite your group.
+
+---
+
+---
 url: https://vacationist.app/changelog/
 title: Vacationist Changelog - What's New
 ---
@@ -2380,9 +2516,31 @@ title: Free Trip Cost Split Calculator - No Signup | Vacationist
 
 # Trip cost split calculator
 
-Add the people on your trip and what was paid for, and this works out the fewest transfers needed to settle up - the same debt-simplification Vacationist uses for real trips. Nothing here is sent anywhere: it all runs in your browser, and nothing is saved when you leave the page.
+Add the people on your trip and what was paid for, and this works out the fewest transfers needed to settle up - the same debt-simplification Vacationist uses for real trips. Everything runs locally in your browser, and you can carry your numbers straight into a new Vacationist trip in one click.
+
+<a class="tool-link" href="/budget-calculator/">Planning ahead before you book? Try the free <strong>trip budget estimator</strong></a>
 
 <div class="split-calc" id="split-calc">
+  <div class="split-calc-section">
+    <h3>Trip (optional)</h3>
+    <div class="split-calc-row">
+      <input type="text" id="sc-trip-title" maxlength="100" placeholder="e.g. Lisbon Weekend">
+      <select id="sc-currency" aria-label="Currency">
+        <option value="EUR" selected>EUR (€)</option>
+        <option value="CHF">CHF</option>
+        <option value="USD">USD ($)</option>
+        <option value="GBP">GBP (£)</option>
+        <option value="CAD">CAD (CA$)</option>
+        <option value="AUD">AUD (A$)</option>
+        <option value="JPY">JPY (¥)</option>
+        <option value="SEK">SEK (kr)</option>
+        <option value="NOK">NOK (kr)</option>
+        <option value="DKK">DKK (kr)</option>
+        <option value="PLN">PLN (zł)</option>
+        <option value="CZK">CZK (Kč)</option>
+      </select>
+    </div>
+  </div>
   <div class="split-calc-section">
     <h3>People</h3>
     <div class="split-calc-list" id="sc-people"></div>
@@ -2394,12 +2552,10 @@ Add the people on your trip and what was paid for, and this works out the fewest
     <button type="button" class="split-calc-add" id="sc-add-expense">+ Add expense</button>
   </div>
   <div class="split-calc-section">
-    <label for="sc-currency" style="font-size:0.85rem;color:var(--text2);margin-right:0.5rem">Currency symbol</label>
-    <input type="text" id="sc-currency" value="€" maxlength="3" style="width:3.5rem;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:0.4rem 0.6rem;font-family:inherit">
     <button type="button" class="split-calc-go" id="sc-calculate">Calculate who owes who</button>
     <div class="split-calc-results" id="sc-results" hidden></div>
   </div>
-  <p class="split-calc-note">Runs entirely in your browser - no account, no data sent to a server, nothing saved when you close the page.</p>
+  <p class="split-calc-note">Runs entirely in your browser - no account needed, nothing is sent to a server unless you click "Continue in Vacationist" to carry your numbers into a new trip.</p>
 </div>
 
 <script>
@@ -2407,12 +2563,15 @@ window.SPLIT_CALC_I18N = {
   defaultPeople: ['You', 'Friend'],
   personPlaceholder: 'Name',
   expenseDesc: 'What was it for?',
+  defaultExpensePrefix: 'Expense',
   removePerson: 'Remove person',
   removeExpense: 'Remove expense',
   needTwo: 'Add at least 2 people to calculate.',
   allSettled: 'Everyone is already settled up.',
   settleLine: '{from} owes {to}: {amount}',
-  exampleDesc: 'Hotel'
+  exampleDesc: 'Hotel',
+  importCta: 'Continue in Vacationist →',
+  importHint: 'Opens a new trip pre-filled with your currency, expenses, and settle-up breakdown.'
 };
 </script>
 <script defer src="/assets/split-calculator.js"></script>
@@ -2421,7 +2580,7 @@ window.SPLIT_CALC_I18N = {
 
 A group trip almost always ends with someone fronting the hotel, someone else covering dinner, and a pile of half-remembered IOUs. The fair way to settle isn't "everyone pays everyone back for everything they covered" - it's the smallest number of transfers that clears every balance at once. That's what this calculator works out: add who paid what, and who it was split among, and it tells you exactly who should pay whom, and how much.
 
-This is the same approach the [Vacationist app](/features/expenses/) uses on real trips, just without a trip, an account, or a group behind it - a quick one-off for a single bill, a weekend, or anything you don't want to turn into a full trip just to settle.
+This is the same approach the [Vacationist app](/features/expenses/) uses on real trips, just without a trip, an account, or a group behind it - a quick one-off for a single bill, a weekend, or anything you want to turn into a full trip once the group is ready.
 
 ## Frequently asked questions
 
@@ -2431,7 +2590,7 @@ Yes, completely free, with no signup and no limit on how many people or expenses
 
 ### Does my data get saved or sent anywhere?
 
-No. Everything runs in your browser with plain JavaScript - nothing is sent to a server, and nothing is saved once you leave or refresh the page. If you want the numbers to stick around trip after trip, that's what [tracking the trip in Vacationist](/features/expenses/) itself is for.
+No. Everything runs in your browser with plain JavaScript - nothing is sent to a server unless you explicitly click "Continue in Vacationist", which passes your numbers into the web app via the link so your new trip starts pre-filled.
 
 ### Can people split a cost unevenly?
 
@@ -2439,7 +2598,7 @@ Yes. Uncheck anyone who shouldn't be included in a particular expense - the amou
 
 ### Does it support multiple currencies in the same calculation?
 
-No - this standalone calculator assumes one currency for the whole calculation (set the symbol above, it's cosmetic only). The Vacationist app itself gives every expense, accommodation, flight, and transfer its own currency, converted with stored daily rates - see [expense splitting](/features/expenses/).
+No - this standalone calculator uses one currency per calculation (pick an ISO currency above, which also carries into Vacationist if you import). The Vacationist app itself gives every expense, accommodation, flight, and transfer its own currency, converted with stored daily rates - see [expense splitting](/features/expenses/).
 
 ### How is "who owes who" actually calculated?
 

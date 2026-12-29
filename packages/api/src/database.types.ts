@@ -362,6 +362,40 @@ export type Database = {
           },
         ]
       }
+      activity_changes: {
+        Row: {
+          activity_id: string
+          changed_at: string
+          trip_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_id: string
+          changed_at?: string
+          trip_id: string
+        }
+        Update: {
+          activity_id?: string
+          changed_at?: string
+          trip_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activity_changes_activity_id_fkey"
+            columns: ["activity_id"]
+            isOneToOne: true
+            referencedRelation: "activities"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "activity_changes_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       activity_documents: {
         Row: {
           activity_id: string
@@ -1260,7 +1294,7 @@ export type Database = {
           related_id: string | null
           related_type: string | null
           title: string
-          trip_id: string
+          trip_id: string | null
           type: string
           user_id: string
         }
@@ -1278,7 +1312,7 @@ export type Database = {
           related_id?: string | null
           related_type?: string | null
           title: string
-          trip_id: string
+          trip_id?: string | null
           type: string
           user_id: string
         }
@@ -1295,7 +1329,7 @@ export type Database = {
           related_id?: string | null
           related_type?: string | null
           title?: string
-          trip_id?: string
+          trip_id?: string | null
           type?: string
           user_id?: string
         }
@@ -3219,6 +3253,41 @@ export type Database = {
           should_send_email: boolean
         }[]
       }
+      create_trip_from_calculator: {
+        Args: {
+          p_import_id: string
+          p_notes: Json
+          p_payload: Json
+          p_trip: Json
+        }
+        Returns: {
+          base_currency: string
+          budget_per_person: number | null
+          created_at: string
+          created_by: string
+          deleted_at: string | null
+          description: string | null
+          destination_country_code: string | null
+          destination_name: string | null
+          destination_slug: string | null
+          end_date: string | null
+          id: string
+          is_example: boolean
+          member_count: number
+          review_nudge_sent_at: string | null
+          start_date: string | null
+          status: string
+          timezone: string
+          title: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "trips"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
       create_trip_message: {
         Args: { p_text: string; p_trip_id: string }
         Returns: {
@@ -3310,6 +3379,14 @@ export type Database = {
           requester_name: string
           trip_id: string
           trip_title: string
+        }[]
+      }
+      get_my_travel_document_expiry_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          document_type: string
+          expiry_date: string
+          id: string
         }[]
       }
       get_my_travel_documents: {
@@ -3485,6 +3562,17 @@ export type Database = {
       get_unread_notification_count: {
         Args: { p_trip_id?: string }
         Returns: number
+      }
+      get_visible_activities: {
+        Args: {
+          p_activity_id?: string
+          p_calendar?: boolean
+          p_feed?: boolean
+          p_limit?: number
+          p_offset?: number
+          p_trip_ids?: string[]
+        }
+        Returns: Json[]
       }
       invite_users_to_trip: {
         Args: { p_trip_id: string; p_user_ids: string[] }

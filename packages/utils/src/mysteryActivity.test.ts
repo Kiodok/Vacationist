@@ -1,7 +1,13 @@
 import { describe, it, expect } from 'vitest';
-import { getMysteryRevealDateTime, isMysteryRevealed, isMysteryMaskedForUser } from './mysteryActivity';
+import {
+  getMysteryRevealDateTime,
+  isMysteryRevealed,
+  isMysteryMaskedForUser,
+  canRevealMysteryActivity,
+} from './mysteryActivity';
 
 const baseMystery = {
+  created_by: 'creator-1',
   is_mystery: true,
   mystery_hint: 'Bring sunglasses',
   mystery_reveal_date: null as string | null,
@@ -10,6 +16,20 @@ const baseMystery = {
   activity_date: '2026-08-10',
   start_time: '18:30:00',
 };
+
+describe('server-projected mystery details', () => {
+  it('keeps a placeholder masked offline after the reveal minute', () => {
+    const slot = { ...baseMystery, is_masked: true };
+    const later = new Date('2027-01-01T00:00:00');
+    expect(isMysteryMaskedForUser(slot, 'other', later)).toBe(true);
+    expect(isMysteryRevealed(slot, later)).toBe(false);
+  });
+
+  it('respects the server decision even if the device clock is behind', () => {
+    expect(isMysteryMaskedForUser({ ...baseMystery, is_masked: false }, 'other',
+      new Date('2026-01-01T00:00:00'))).toBe(false);
+  });
+});
 
 describe('getMysteryRevealDateTime', () => {
   it('falls back to activity_date and start_time when reveal fields are null', () => {
@@ -61,12 +81,27 @@ describe('isMysteryRevealed', () => {
 });
 
 describe('isMysteryMaskedForUser', () => {
-  it('never masks for organizers', () => {
-    expect(isMysteryMaskedForUser(baseMystery, true, new Date(2026, 7, 1, 9, 0))).toBe(false);
+  it('never masks for the creator (including a guest creator)', () => {
+    expect(isMysteryMaskedForUser(baseMystery, 'creator-1', new Date(2026, 7, 1, 9, 0))).toBe(false);
   });
 
-  it('masks for non-organizers before reveal and unmasks after reveal', () => {
-    expect(isMysteryMaskedForUser(baseMystery, false, new Date(2026, 7, 10, 18, 29))).toBe(true);
-    expect(isMysteryMaskedForUser(baseMystery, false, new Date(2026, 7, 10, 18, 30))).toBe(false);
+  it('masks for every other user (including organizers) before reveal and unmasks after reveal', () => {
+    expect(isMysteryMaskedForUser(baseMystery, 'organizer-2', new Date(2026, 7, 10, 18, 29))).toBe(true);
+    expect(isMysteryMaskedForUser(baseMystery, undefined, new Date(2026, 7, 10, 18, 29))).toBe(true);
+    expect(isMysteryMaskedForUser(baseMystery, 'organizer-2', new Date(2026, 7, 10, 18, 30))).toBe(false);
+  });
+});
+
+describe('canRevealMysteryActivity', () => {
+  it('allows only the creator to reveal an unrevealed mystery activity', () => {
+    expect(canRevealMysteryActivity(baseMystery, 'creator-1', new Date(2026, 7, 1, 9, 0))).toBe(true);
+    expect(canRevealMysteryActivity(baseMystery, 'organizer-2', new Date(2026, 7, 1, 9, 0))).toBe(false);
+    expect(canRevealMysteryActivity(baseMystery, undefined, new Date(2026, 7, 1, 9, 0))).toBe(false);
+  });
+
+  it('returns false once revealed manually or automatically', () => {
+    expect(canRevealMysteryActivity({ ...baseMystery, mystery_revealed_at: '2026-08-01T10:00:00Z' }, 'creator-1', new Date(2026, 7, 1, 9, 0))).toBe(false);
+    expect(canRevealMysteryActivity(baseMystery, 'creator-1', new Date(2026, 7, 10, 18, 30))).toBe(false);
+    expect(canRevealMysteryActivity({ ...baseMystery, is_mystery: false }, 'creator-1', new Date(2026, 7, 1, 9, 0))).toBe(false);
   });
 });

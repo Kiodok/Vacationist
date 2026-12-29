@@ -57,7 +57,8 @@ export interface BuildVoteCardInput {
   accommodationVotesById?: Record<string, AccommodationVote[]>;
   blindVoteCounts?: BlindVoteCount[];
   format: HighlightFormat;
-  isOrganizer: boolean;
+  currentUserId?: string;
+  isOrganizer?: boolean;
   joinBadgeText?: string | null;
   now?: Date;
 }
@@ -106,7 +107,7 @@ export function buildVoteCardData(input: BuildVoteCardInput): VoteCardRenderData
     accommodationVotesById = {},
     blindVoteCounts,
     format,
-    isOrganizer,
+    currentUserId,
     joinBadgeText = null,
     now,
   } = input;
@@ -144,7 +145,7 @@ export function buildVoteCardData(input: BuildVoteCardInput): VoteCardRenderData
     if (act.deleted_at || !act.voting_open) continue;
     if (act.status === 'completed' || act.status === 'skipped') continue;
     if (isActivityAutoCompleted(act) || isActivityOngoing(act)) continue;
-    if (isMysteryMaskedForUser(act, isOrganizer, now)) continue;
+    if (isMysteryMaskedForUser(act, currentUserId, now)) continue;
     const actVotes = votesByActivity.get(act.id) ?? [];
     const blindHidden = isBlindVotingHidden(act);
     if (!blindHidden && actVotes.some((v) => v.vote === 'group_blocker')) continue;

@@ -7,6 +7,7 @@ import { colors , ThemedIcon } from '@vacationist/ui';
 import { AgendaItem } from './AgendaItem';
 import { useTripMembers, useCurrentMemberRole } from '../../trips/hooks/useMembers';
 import { useTripActivityVotes } from '../../activities/hooks/useVotes';
+import { useAuthStore } from '../../../stores/authStore';
 
 interface GlobalCalendarTripSectionProps {
   trip: { id: string; title: string; start_date: string | null; end_date: string | null };
@@ -26,6 +27,7 @@ export function GlobalCalendarTripSection({
   const { data: members } = useTripMembers(trip.id);
   const { data: role } = useCurrentMemberRole(trip.id);
   const isOrganizer = role === 'organizer';
+  const currentUserId = useAuthStore((s) => s.user?.id);
 
   const attendeesByActivity = useMemo(() => {
     if (!members) return {};
@@ -74,6 +76,7 @@ export function GlobalCalendarTripSection({
             onPress={onActivityPress}
             attendees={attendeesByActivity[activity.id]}
             isOrganizer={isOrganizer}
+            currentUserId={currentUserId}
           />
         ))}
       </View>

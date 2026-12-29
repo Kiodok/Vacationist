@@ -29,9 +29,11 @@ interface EditActivitySheetProps {
   tripStartDate: string | null;
   tripEndDate: string | null;
   isOrganizer?: boolean;
+  currentUserId?: string;
 }
 
-export function EditActivitySheet({ visible, onClose, onSubmit, isPending, activity, currency, tripStartDate, tripEndDate, isOrganizer = false }: EditActivitySheetProps) {
+export function EditActivitySheet({ visible, onClose, onSubmit, isPending, activity, currency, tripStartDate, tripEndDate, isOrganizer = false, currentUserId }: EditActivitySheetProps) {
+  const isCreator = Boolean(currentUserId && activity.created_by === currentUserId);
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('activities');
   const { t: tCommon } = useTranslation("common");
@@ -408,8 +410,8 @@ export function EditActivitySheet({ visible, onClose, onSubmit, isPending, activ
                 )}
               />
 
-              {/* Mystery Surprise Activity — organizers only */}
-              {isOrganizer && (
+              {/* Mystery Surprise Activity — creator only */}
+              {isCreator && (
                 <View className="gap-sm">
                   <Controller
                     control={control}

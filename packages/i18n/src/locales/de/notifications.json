@@ -66,6 +66,11 @@
   "type.new_chat_message": "Neue Chat-Nachricht in {{trip}}",
   "type.trip_invite": "Zu einer Reise hinzugefügt",
   "type.sleeper_nudge": "Bereit für deine eigene Reise?",
+  "type.doc_expiry_trip_expired": "Dokument vor Reise abgelaufen",
+  "type.doc_expiry_trip_during": "Dokument läuft während Reise ab",
+  "type.doc_expiry_trip_window": "Dokumentengültigkeit prüfen",
+  "type.doc_expiry_standalone_expired": "Reisedokument abgelaufen",
+  "type.doc_expiry_standalone_soon": "Reisedokument läuft bald ab",
   "nudge.confirmTitle": "Anstoß senden?",
   "nudge.confirmBody": "Alle Reiseteilnehmer erhalten eine Push-Benachrichtigung.",
   "nudge.confirmSend": "Senden"

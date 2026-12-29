@@ -10,6 +10,7 @@ import { useActivityVotesForTrips } from '../../src/features/activities/hooks/us
 import { EditActivitySheet } from '../../src/features/activities/components/EditActivitySheet';
 import { useTrips } from '../../src/features/trips/hooks/useTrips';
 import { useCurrentMemberRole } from '../../src/features/trips/hooks/useMembers';
+import { useAuthStore } from '../../src/stores/authStore';
 import { useGlobalCalendarActivities } from '../../src/features/calendar/hooks/useGlobalCalendarActivities';
 import { useMonthNavigation } from '../../src/features/calendar/hooks/useMonthNavigation';
 import { MonthGrid } from '../../src/features/calendar/components/MonthGrid';
@@ -25,6 +26,7 @@ import { QueryErrorState } from '../../src/components/QueryErrorState';
 export default function GlobalCalendarScreen() {
   const { t } = useTranslation('calendar');
   const router = useRouter();
+  const currentUserId = useAuthStore((s) => s.user?.id);
   const { date: incomingDate } = useLocalSearchParams<{ date?: string }>();
   const tripsQuery = useTrips();
   const activitiesQuery = useGlobalCalendarActivities();
@@ -150,8 +152,12 @@ export default function GlobalCalendarScreen() {
       .filter((gt) => gt.activitiesForDate.length > 0);
   }, [globalData, selectedDate, blockedActivityIds]);
 
-  const [previewActivity, setPreviewActivity] = useState<Activity | null>(null);
-  const [editingActivity, setEditingActivity] = useState<Activity | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [editing, setEditingActivity] = useState<Activity | null>(null);
+  // Resolve open sheets against the latest projection, including conversion and deletion.
+  const sheetRows = previewId || editing ? (globalData ?? []).flatMap(group => group.activities) : [];
+  const previewActivity = sheetRows.find(a => a.id === previewId) ?? null;
+  const editingActivity = editing && sheetRows.some(a => a.id === editing.id && !a.is_masked) ? editing : null;
   const [editingTripDates, setEditingTripDates] = useState<{ start_date: string | null; end_date: string | null; trip_id: string; base_currency: string } | null>(null);
   const { data: editingTripRole } = useCurrentMemberRole(editingTripDates?.trip_id ?? '');
 
@@ -254,7 +260,7 @@ export default function GlobalCalendarScreen() {
                   key={trip.id}
                   trip={trip}
                   activities={activitiesForDate}
-                  onActivityPress={(activity) => setPreviewActivity(activity)}
+                  onActivityPress={(activity) => setPreviewId(activity.id)}
                   onTripPress={(tripId) =>
                     router.push({ pathname: '/trip/[id]', params: { id: tripId } } as never)
                   }
@@ -267,18 +273,18 @@ export default function GlobalCalendarScreen() {
 
       <CalendarActivitySheet
         visible={!!previewActivity}
-        onClose={() => setPreviewActivity(null)}
+        onClose={() => setPreviewId(null)}
         activity={previewActivity}
         onEdit={(act) => {
           const trip = trips?.find((t) => t.id === act.trip_id);
           if (!trip) return;
           setEditingActivity(act);
           setEditingTripDates({ start_date: trip.start_date, end_date: trip.end_date, trip_id: trip.id, base_currency: trip.base_currency });
-          setPreviewActivity(null);
+          setPreviewId(null);
         }}
         onViewFullDetails={(activityId) => {
           const tripId = previewActivity?.trip_id;
-          setPreviewActivity(null);
+          setPreviewId(null);
           if (tripId) {
             router.push({
               pathname: '/trip/[id]',
@@ -299,6 +305,7 @@ export default function GlobalCalendarScreen() {
           tripStartDate={editingTripDates.start_date}
           tripEndDate={editingTripDates.end_date}
           isOrganizer={editingTripRole === 'organizer'}
+          currentUserId={currentUserId}
         />
       )}
     </SafeAreaView>

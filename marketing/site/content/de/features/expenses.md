@@ -9,7 +9,7 @@ date: 2026-07-21
 updated: 2026-12-15
 altPath: /features/expenses/
 keywords: Reisekosten teilen App, Kosten teilen Urlaub App, Hotelkosten teilen App, Urlaubsausgaben Tracker
-related: /de/features/voting/, /de/features/transfers/, /de/features/analytics/, /de/vs/splitwise/, /de/blog/how-to-split-travel-expenses/, /de/blog/group-trip-receipts-and-expense-reports/, /de/split-calculator/
+related: /de/features/voting/, /de/features/transfers/, /de/features/analytics/, /de/vs/splitwise/, /de/blog/how-to-split-travel-expenses/, /de/blog/group-trip-receipts-and-expense-reports/, /de/split-calculator/, /de/budget-calculator/
 breadcrumbLabel: Kostenteilung
 ---
 

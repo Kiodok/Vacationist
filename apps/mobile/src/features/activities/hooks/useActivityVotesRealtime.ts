@@ -94,6 +94,8 @@ export function useActivityVotesRealtime(tripId: string) {
           queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
         },
         onActivityUpdate: (activity) => {
+          // Hidden transitions arrive separately via activity_changes.
+          if (activity.is_mystery) return;
           const previousActivity = queryClient.getQueryData<Activity>(['activities', activity.id]);
           const listActivities = queryClient.getQueryData<Activity[]>(['trips', tripId, 'activities', 'all']);
           const prev = previousActivity ?? listActivities?.find((a) => a.id === activity.id);
@@ -102,6 +104,7 @@ export function useActivityVotesRealtime(tripId: string) {
             !prev.votes_revealed_at &&
             (!!activity.votes_revealed_at || !activity.voting_open);
 
+          if (prev?.is_mystery) return;
           applyActivityCacheOp(queryClient, tripId, { kind: 'replace', activity });
 
           if (justRevealedBlind) {

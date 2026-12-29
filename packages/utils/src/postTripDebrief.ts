@@ -33,7 +33,7 @@ export interface PostTripDebriefInput {
   activityVotes: ActivityVote[];
   balances: MemberBalance[];
   currentUserId: string | undefined;
-  isOrganizer: boolean;
+  isOrganizer?: boolean;
   now?: Date;
 }
 
@@ -59,7 +59,6 @@ export function computePostTripDebrief(input: PostTripDebriefInput): PostTripDeb
     activityVotes,
     balances,
     currentUserId,
-    isOrganizer,
     now,
   } = input;
 
@@ -71,7 +70,7 @@ export function computePostTripDebrief(input: PostTripDebriefInput): PostTripDeb
   const memberCount = members.length > 0 ? members.length : (trip.member_count ?? 0);
 
   const visibleActivities = activities.filter(
-    (a) => !a.deleted_at && a.status !== 'skipped' && !isMysteryMaskedForUser(a, isOrganizer, now),
+    (a) => !a.deleted_at && a.status !== 'skipped' && !isMysteryMaskedForUser(a, currentUserId, now),
   );
 
   const completedActivityCount = visibleActivities.filter(

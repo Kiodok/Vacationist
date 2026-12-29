@@ -168,8 +168,10 @@ group trip planner, group vacation planning app, split travel expenses, activity
 
 ## Tools
 
-- [Trip cost split calculator](https://vacationist.app/split-calculator/): Free, no-signup calculator that works out the fewest transfers to settle a group's costs, all client-side.
+- [Trip cost split calculator](https://vacationist.app/split-calculator/): Free, no-signup calculator that works out the fewest transfers to settle a group's costs and imports directly into a new Vacationist trip.
 - [Reisekosten-Rechner](https://vacationist.app/de/split-calculator/): German version of the trip cost split calculator.
+- [Group trip budget estimator](https://vacationist.app/budget-calculator/): Free, no-signup budget estimator that calculates total and per-person trip budgets and imports straight into a new Vacationist trip.
+- [Reisebudget-Rechner](https://vacationist.app/de/budget-calculator/): German version of the group trip budget estimator.
 
 ## For organizers
 

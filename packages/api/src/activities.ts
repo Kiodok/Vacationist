@@ -25,15 +25,9 @@ export async function getActivitiesPage(
   tripId: string,
   offset = 0,
 ): Promise<ActivitiesPage> {
-  const { data, error } = await supabase
-    .from('activities')
-    .select('*')
-    .eq('trip_id', tripId)
-    .is('deleted_at', null)
-    .order('created_at', { ascending: false })
-    .order('id', { ascending: false })
-    .range(offset, offset + ACTIVITY_PAGE_SIZE - 1);
-
+  const { data, error } = await supabase.rpc('get_visible_activities', {
+    p_trip_ids: [tripId], p_offset: offset, p_limit: ACTIVITY_PAGE_SIZE, p_feed: true,
+  });
   if (error) throw error;
   const items = await trustEmptyList((data as unknown as Activity[]) ?? []);
   return { items, hasMore: items.length === ACTIVITY_PAGE_SIZE };
@@ -56,20 +50,16 @@ const ALL_ACTIVITIES_MAX_BATCHES = 20;
  * activities-tab feed (getActivitiesPage) is a separate, smaller fetch.
  */
 export async function getAllActivities(tripId: string): Promise<Activity[]> {
+  return loadActivities([tripId], false);
+}
+
+async function loadActivities(tripIds: string[], calendar: boolean): Promise<Activity[]> {
   const all: Activity[] = [];
   for (let i = 0; i < ALL_ACTIVITIES_MAX_BATCHES; i++) {
-    const offset = i * ALL_ACTIVITIES_BATCH_SIZE;
-    const { data, error } = await supabase
-      .from('activities')
-      .select('*')
-      .eq('trip_id', tripId)
-      .is('deleted_at', null)
-      .order('activity_date', { ascending: true, nullsFirst: false })
-      .order('start_time', { ascending: true, nullsFirst: false })
-      .order('created_at', { ascending: false })
-      .order('id', { ascending: false })
-      .range(offset, offset + ALL_ACTIVITIES_BATCH_SIZE - 1);
-
+    const { data, error } = await supabase.rpc('get_visible_activities', {
+      p_trip_ids: tripIds, p_calendar: calendar,
+      p_limit: ALL_ACTIVITIES_BATCH_SIZE, p_offset: i * ALL_ACTIVITIES_BATCH_SIZE,
+    });
     if (error) throw error;
     const batch = (data as unknown as Activity[]) ?? [];
     all.push(...batch);
@@ -79,14 +69,12 @@ export async function getAllActivities(tripId: string): Promise<Activity[]> {
 }
 
 export async function getActivity(activityId: string): Promise<Activity> {
-  const { data, error } = await supabase
-    .from('activities')
-    .select('*')
-    .eq('id', activityId)
-    .single();
-
+  const { data, error } = await supabase.rpc('get_visible_activities', {
+    p_activity_id: activityId, p_limit: 1,
+  });
   if (error) throw error;
-  return data as unknown as Activity;
+  if (!data?.[0]) throw new Error('Activity unavailable');
+  return data[0] as unknown as Activity;
 }
 
 export async function createActivity(tripId: string, input: CreateActivityInput): Promise<Activity> {
@@ -272,20 +260,21 @@ export function unsubscribeFromActivityVoting(channel: RealtimeChannel): void {
 }
 
 export async function getActivitiesForTrips(tripIds: string[]): Promise<Activity[]> {
-  if (tripIds.length === 0) return [];
+  return tripIds.length ? loadActivities(tripIds, true) : [];
+}
 
-  const { data, error } = await supabase
-    .from('activities')
-    .select('*')
-    .in('trip_id', tripIds)
-    .is('deleted_at', null)
-    .not('activity_date', 'is', null)
-    .order('activity_date', { ascending: true, nullsFirst: false })
-    .order('start_time', { ascending: true, nullsFirst: false })
-    .order('created_at', { ascending: false });
-
-  if (error) throw error;
-  return trustEmptyList(data as unknown as Activity[]);
+// RLS suppresses the original event when a row becomes hidden.
+export function subscribeToMysteryChanges(
+  onChange: (tripId: string, activityId: string) => void,
+  onSubscribed: () => void,
+): () => void {
+  const channel = freshChannel('mystery-changes')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'activity_changes' },
+      ({ new: row }) => {
+        if ('trip_id' in row && 'activity_id' in row) onChange(row.trip_id, row.activity_id);
+      })
+    .subscribe((status) => { if (status === 'SUBSCRIBED') onSubscribed(); });
+  return () => { void supabase.removeChannel(channel); };
 }
 
 export interface CalendarActivityRealtimeCallbacks {

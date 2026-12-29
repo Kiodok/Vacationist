@@ -10,7 +10,7 @@ date: 2026-09-20
 updated: 2026-09-20
 altPath: /pricing/
 keywords: ist Vacationist kostenlos, Vacationist Preise, kostenloser Gruppenreise-Planer, Gruppenreise App ohne Werbung
-related: /de/vs/, /de/features/, /de/about/, /de/split-calculator/, /de/for/event-organizers/, /de/for/student-groups/
+related: /de/vs/, /de/features/, /de/about/, /de/split-calculator/, /de/budget-calculator/, /de/for/event-organizers/, /de/for/student-groups/
 breadcrumbLabel: Preise
 ---
 

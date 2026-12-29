@@ -119,27 +119,40 @@ describe('computePostTripDebrief', () => {
     expect(result.currency).toBe('USD');
   });
 
-  it('excludes unrevealed mystery activities for non-organizers', () => {
-    const result = computePostTripDebrief({
+  it('masks unrevealed mystery activities for non-creators (even organizers) and shows them to the creator', () => {
+    const mystery = makeActivity({
+      id: 'm1',
+      title: 'Secret Rooftop Dinner',
+      created_by: 'u1',
+      is_mystery: true,
+      activity_date: null,
+      mystery_revealed_at: null,
+    });
+
+    const organizerResult = computePostTripDebrief({
       trip: { start_date: '2025-07-01', end_date: '2025-07-03', base_currency: 'EUR' },
       members: [{ user_id: 'u1' }, { user_id: 'u2' }],
-      activities: [
-        makeActivity({
-          id: 'm1',
-          title: 'Secret Rooftop Dinner',
-          is_mystery: true,
-          activity_date: null,
-          mystery_revealed_at: null,
-        }),
-      ],
+      activities: [mystery],
       accommodations: [],
       activityVotes: [],
       balances: [],
       currentUserId: 'u2',
+      isOrganizer: true,
+    });
+    expect(organizerResult.completedActivityCount).toBe(0);
+    expect(organizerResult.topActivityTitle).toBeNull();
+
+    const creatorResult = computePostTripDebrief({
+      trip: { start_date: '2025-07-01', end_date: '2025-07-03', base_currency: 'EUR' },
+      members: [{ user_id: 'u1' }, { user_id: 'u2' }],
+      activities: [mystery],
+      accommodations: [],
+      activityVotes: [],
+      balances: [],
+      currentUserId: 'u1',
       isOrganizer: false,
     });
-
-    expect(result.completedActivityCount).toBe(0);
-    expect(result.topActivityTitle).toBeNull();
+    expect(creatorResult.completedActivityCount).toBe(1);
+    expect(creatorResult.topActivityTitle).toBe('Secret Rooftop Dinner');
   });
 });

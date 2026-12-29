@@ -162,5 +162,12 @@
   "notificationPermission.body": "Aktiviere sie, um Erinnerungen und Neuigkeiten aus deinen Reisen zu erhalten.",
   "notificationPermission.enable": "Aktivieren",
   "notificationPermission.openSettings": "Einstellungen öffnen",
-  "notificationPermission.webHint": "Erlaube Benachrichtigungen für diese Seite in deinen Browser-Einstellungen und lade die Seite danach neu."
+  "notificationPermission.webHint": "Erlaube Benachrichtigungen für diese Seite in deinen Browser-Einstellungen und lade die Seite danach neu.",
+  "docExpiry.bannerTitle": "Reisedokument prüfen (nur für dich sichtbar)",
+  "docExpiry.tripExpired": "Dein {{doc}} ist vor dieser Reise abgelaufen ({{date}}).",
+  "docExpiry.tripDuring": "Dein {{doc}} läuft während dieser Reise ab ({{date}}).",
+  "docExpiry.tripWindow": "Dein {{doc}} ({{date}}) ist nach Reiseende weniger als {{months}} Monate gültig.",
+  "docExpiry.bannerAction": "Reisedokumente öffnen",
+  "docExpiry.badgeExpired": "Abgelaufen",
+  "docExpiry.badgeSoon": "< {{months}} Mon. gültig"
 }

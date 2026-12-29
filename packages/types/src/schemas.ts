@@ -940,3 +940,64 @@ export const updateRoadmapFeatureSchema = z.object({
 });
 
 export type UpdateRoadmapFeatureInput = z.infer<typeof updateRoadmapFeatureSchema>;
+
+// Open-web calculator → Vacationist trip import payload (v1.43.3)
+export const calculatorImportBudgetSchema = z.object({
+  v: z.literal(1),
+  source: z.literal('budget'),
+  title: z.string().trim().max(100).optional(),
+  currency: currencyCodeSchema,
+  travelers: z.number().int().min(1).max(100),
+  nights: z.number().int().min(1).max(365),
+  budget_per_person: z.number().finite().positive().max(1_000_000),
+  total_budget: z.number().finite().positive().max(100_000_000),
+  categories: z
+    .array(
+      z.object({
+        key: z.string().trim().min(1).max(40),
+        label: z.string().trim().min(1).max(80),
+        amount: z.number().finite().nonnegative().max(100_000_000),
+      }),
+    )
+    .max(20),
+  buffer_percent: z.number().finite().min(0).max(100).optional(),
+});
+
+export const calculatorImportSplitSchema = z.object({
+  v: z.literal(1),
+  source: z.literal('split'),
+  title: z.string().trim().max(100).optional(),
+  currency: currencyCodeSchema,
+  people: z.array(z.string().trim().min(1).max(60)).min(1).max(30),
+  expenses: z
+    .array(
+      z.object({
+        title: z.string().trim().min(1).max(120),
+        amount: z.number().finite().positive().max(10_000_000),
+        paidBy: z.string().trim().min(1).max(60),
+        splitAmong: z.array(z.string().trim().min(1).max(60)).min(1).max(30),
+      }),
+    )
+    .min(1)
+    .max(50),
+  settlements: z
+    .array(
+      z.object({
+        from: z.string().trim().min(1).max(60),
+        to: z.string().trim().min(1).max(60),
+        amount: z.number().finite().positive().max(10_000_000),
+      }),
+    )
+    .max(50)
+    .optional(),
+  budget_per_person: z.number().finite().positive().max(1_000_000).optional(),
+});
+
+export const calculatorImportSchema = z.discriminatedUnion('source', [
+  calculatorImportBudgetSchema,
+  calculatorImportSplitSchema,
+]);
+
+export type BudgetCalculatorImportPayload = z.infer<typeof calculatorImportBudgetSchema>;
+export type SplitCalculatorImportPayload = z.infer<typeof calculatorImportSplitSchema>;
+export type CalculatorImportPayload = z.infer<typeof calculatorImportSchema>;

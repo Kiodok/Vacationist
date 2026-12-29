@@ -9,10 +9,8 @@ import { getDeviceTimezone } from '../../../utils/deviceTimezone';
 /**
  * Keeps `users.timezone` equal to the phone's timezone, silently.
  *
- * The user never picks a timezone (v1.39.0): times are floating wall-clock digits, so a zone only
- * matters to the server-side activity-reminder cron, which needs to know when each member's local
- * morning is. Flying Germany → Porto changes the phone's zone; the next time the app is opened online
- * this notices and updates the profile, and reminders follow the traveller.
+ * Times float with the traveller. The server uses the last synced zone
+ * for reminders and mystery reveals, without a manual timezone picker.
  *
  * Runs on sign-in and every return to the foreground. Skips when offline (retried next time) and when a
  * write for the same value already failed this session (no retry storm on a flaky profile row).

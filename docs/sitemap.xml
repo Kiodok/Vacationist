@@ -228,6 +228,18 @@
     </image:image>
   </url>
   <url>
+    <loc>https://vacationist.app/budget-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/budget-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vacationist.app/de/budget-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/budget-calculator/"/>
+    <image:image>
+      <image:loc>https://vacationist.app/assets/og/budget-calculator.png</image:loc>
+    </image:image>
+  </url>
+  <url>
     <loc>https://vacationist.app/changelog/</loc>
     <lastmod>2026-12-15</lastmod>
     <changefreq>monthly</changefreq>
@@ -429,6 +441,18 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/blog/travel-document-safety-guide/"/>
     <image:image>
       <image:loc>https://vacationist.app/assets/og/de-blog-travel-document-safety-guide.png</image:loc>
+    </image:image>
+  </url>
+  <url>
+    <loc>https://vacationist.app/de/budget-calculator/</loc>
+    <lastmod>2026-12-29</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+    <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/budget-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="de" href="https://vacationist.app/de/budget-calculator/"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://vacationist.app/budget-calculator/"/>
+    <image:image>
+      <image:loc>https://vacationist.app/assets/og/de-budget-calculator.png</image:loc>
     </image:image>
   </url>
   <url>
@@ -646,7 +670,7 @@
   </url>
   <url>
     <loc>https://vacationist.app/de/split-calculator/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/split-calculator/"/>
@@ -1018,7 +1042,7 @@
   </url>
   <url>
     <loc>https://vacationist.app/split-calculator/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-29</lastmod>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
     <xhtml:link rel="alternate" hreflang="en" href="https://vacationist.app/split-calculator/"/>

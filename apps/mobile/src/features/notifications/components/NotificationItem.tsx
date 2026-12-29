@@ -133,6 +133,26 @@ const BODY_TEMPLATES: Record<string, Record<string, string>> = {
     en: "Ready to plan your own trip? Create one in seconds — it's free.",
     de: 'Bereit für deine eigene Reise? Erstelle sie in wenigen Sekunden, ganz kostenlos.',
   },
+  doc_expiry_trip_expired: {
+    en: 'Your {{entity}} expires before "{{trip}}" ({{creator}}). Renew it in time.',
+    de: 'Dein {{entity}} läuft vor „{{trip}}“ ab ({{creator}}). Kümmere dich rechtzeitig um Ersatz.',
+  },
+  doc_expiry_trip_during: {
+    en: 'Your {{entity}} expires during "{{trip}}" ({{creator}}).',
+    de: 'Dein {{entity}} läuft während „{{trip}}“ ab ({{creator}}).',
+  },
+  doc_expiry_trip_window: {
+    en: 'Your {{entity}} ({{creator}}) may fall below common validity rules for "{{trip}}".',
+    de: 'Dein {{entity}} ({{creator}}) unterschreitet für „{{trip}}“ möglicherweise die übliche Restgültigkeit.',
+  },
+  doc_expiry_standalone_expired: {
+    en: 'Your saved {{entity}} expired on {{creator}}. Update it before your next trip.',
+    de: 'Dein hinterlegter {{entity}} ist am {{creator}} abgelaufen. Aktualisiere ihn vor deiner nächsten Reise.',
+  },
+  doc_expiry_standalone_soon: {
+    en: 'Your saved {{entity}} expires on {{creator}}. Check if you need to renew it soon.',
+    de: 'Dein hinterlegter {{entity}} läuft am {{creator}} ab. Prüfe rechtzeitig, ob du ihn erneuern musst.',
+  },
 };
 
 // Several notification kinds reuse one DB type and are distinguished by the body or
@@ -150,7 +170,12 @@ type EffectiveNotificationType =
   | 'review_nudge'
   | 'member_left_removed'
   | 'guest_upgrade_nudge'
-  | 'sleeper_nudge';
+  | 'sleeper_nudge'
+  | 'doc_expiry_trip_expired'
+  | 'doc_expiry_trip_during'
+  | 'doc_expiry_trip_window'
+  | 'doc_expiry_standalone_expired'
+  | 'doc_expiry_standalone_soon';
 
 function resolveEffectiveType(notification: Notification): EffectiveNotificationType {
   // i_got_it shared packing notifications reuse type='shared_packing' but their
@@ -182,16 +207,39 @@ function resolveEffectiveType(notification: Notification): EffectiveNotification
   if (notification.type === 'reminder' && notification.related_type === 'sleeper_nudge') {
     return 'sleeper_nudge';
   }
+  if (
+    notification.type === 'reminder' &&
+    (notification.related_type === 'doc_expiry_trip_expired' ||
+      notification.related_type === 'doc_expiry_trip_during' ||
+      notification.related_type === 'doc_expiry_trip_window' ||
+      notification.related_type === 'doc_expiry_standalone_expired' ||
+      notification.related_type === 'doc_expiry_standalone_soon')
+  ) {
+    return notification.related_type;
+  }
   if (notification.type === 'member_left' && notification.context_entity === 'removed') {
     return 'member_left_removed';
   }
   return notification.type;
 }
 
+function localizeEntity(entity: string | null, lang: string, effectiveType: EffectiveNotificationType): string {
+  if (!entity) return '';
+  if (entity === 'Mystery Surprise' && lang === 'de') {
+    return 'Geheime Überraschung';
+  }
+  if (effectiveType.startsWith('doc_expiry_')) {
+    if (entity === 'passport') return lang === 'de' ? 'Reisepass' : 'Passport';
+    if (entity === 'id_card') return lang === 'de' ? 'Personalausweis' : 'ID card';
+  }
+  return entity;
+}
+
 function translateBody(notification: Notification): string | null {
   const lang = i18n.language?.split('-')[0] ?? 'en';
+  const effectiveType = resolveEffectiveType(notification);
 
-  const templates = BODY_TEMPLATES[resolveEffectiveType(notification)];
+  const templates = BODY_TEMPLATES[effectiveType];
   if (!templates) return notification.body;
 
   const hasContext = notification.context_entity || notification.context_trip || notification.context_creator;
@@ -206,7 +254,7 @@ function translateBody(notification: Notification): string | null {
   if (template.includes('{{trip}}') && !notification.context_trip) return notification.body;
 
   return template
-    .replaceAll('{{entity}}', notification.context_entity ?? '')
+    .replaceAll('{{entity}}', localizeEntity(notification.context_entity, lang, effectiveType))
     .replaceAll('{{trip}}', notification.context_trip ?? '')
     .replaceAll('{{creator}}', notification.context_creator ?? '');
 }

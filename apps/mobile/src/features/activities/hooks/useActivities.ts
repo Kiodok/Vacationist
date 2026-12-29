@@ -1,3 +1,4 @@
+import { revealInterval } from '../utils/revealInterval';
 import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
   getActivitiesPage,
@@ -44,6 +45,7 @@ export function useActivities(tripId: string) {
     // version pairing even with a typed initialPageParam.
     queryFn: ({ pageParam }) => getActivitiesPage(tripId, (pageParam as number) ?? 0),
     initialPageParam: 0,
+    refetchInterval: q => revealInterval(q.state.data?.pages.flatMap(page => page.items)),
     // Offset from page COUNT, not summed item lengths — an optimistic
     // insert/remove mutates a page's items[] and would otherwise corrupt the
     // next offset.
@@ -64,6 +66,7 @@ export function useAllActivities(tripId: string, enabled = true) {
   return useQuery({
     queryKey: allActivitiesKey(tripId),
     queryFn: () => getAllActivities(tripId),
+    refetchInterval: q => revealInterval(q.state.data),
     retry: 2,
     enabled: !!tripId && enabled,
   });
@@ -73,6 +76,7 @@ export function useActivity(activityId: string) {
   return useQuery({
     queryKey: ['activities', activityId],
     queryFn: () => getActivity(activityId),
+    refetchInterval: q => revealInterval(q.state.data ? [q.state.data] : []),
     retry: 2,
     enabled: isQueryableId(activityId),
   });
@@ -152,11 +156,13 @@ export function useUpdateActivity() {
       applyActivityCacheOp(queryClient, tripId, { kind: 'patch', id: activityId, patch: input });
       return { snapshot };
     },
-    onError: (_err, { tripId }, context) => {
+    onError: (error, { tripId, activityId }, context) => {
       if (context !== undefined) {
         restoreActivityCaches(queryClient, tripId, context.snapshot);
       }
-      addToast('error', i18n.t('activities:toast.updateFailed'));
+      void queryClient.resetQueries({ queryKey: ['activities', activityId], exact: true });
+      addToast('error', i18n.t(error.message === 'MYSTERY_HAS_VOTES'
+        ? 'activities:toast.mysteryHasVotes' : 'activities:toast.updateFailed'));
     },
   });
 }

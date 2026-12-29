@@ -3,6 +3,8 @@ import { dayjs } from './dayjs';
 
 export type MysteryActivityFields = Pick<
   Activity,
+  | 'created_by'
+  | 'is_masked'
   | 'is_mystery'
   | 'mystery_hint'
   | 'mystery_reveal_date'
@@ -38,6 +40,7 @@ export function isMysteryRevealed(
   activity: MysteryActivityFields,
   now: Date = new Date(),
 ): boolean {
+  if (activity.is_masked) return false;
   if (!activity.is_mystery) return true;
   if (activity.mystery_revealed_at) return true;
 
@@ -51,12 +54,32 @@ export function isMysteryRevealed(
 
 /**
  * Returns true when an activity's title and details must stay masked for the
- * current viewer (non-organizer viewing an unrevealed mystery slot).
+ * current viewer (anyone other than the creator viewing an unrevealed mystery slot).
  */
 export function isMysteryMaskedForUser(
   activity: MysteryActivityFields,
-  isOrganizer: boolean,
+  currentUserId: string | null | undefined,
   now: Date = new Date(),
 ): boolean {
-  return Boolean(activity.is_mystery) && !isOrganizer && !isMysteryRevealed(activity, now);
+  if (activity.is_masked !== undefined) return activity.is_masked;
+  const isCreator = Boolean(currentUserId && activity.created_by === currentUserId);
+  return Boolean(activity.is_mystery) && !isCreator && !isMysteryRevealed(activity, now);
+}
+
+/**
+ * Returns true when the current user is allowed to manually reveal the mystery
+ * activity early (creator only, while still unrevealed).
+ */
+export function canRevealMysteryActivity(
+  activity: MysteryActivityFields,
+  currentUserId: string | null | undefined,
+  now: Date = new Date(),
+): boolean {
+  return Boolean(
+    activity.is_mystery &&
+      currentUserId &&
+      activity.created_by === currentUserId &&
+      !activity.mystery_revealed_at &&
+      !isMysteryRevealed(activity, now),
+  );
 }

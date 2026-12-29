@@ -177,5 +177,16 @@
   "debrief.youOwe": "Du schuldest {{amount}}",
   "debrief.settleCta": "Abrechnen",
   "debrief.sparkNextTrip": "Nächsten Trip mit dieser Crew planen",
-  "create.sparkBanner": "Neuer Start mit eurer Crew aus \"{{trip}}\"."
+  "create.sparkBanner": "Neuer Start mit eurer Crew aus \"{{trip}}\".",
+  "create.importSplitTitle": "Aus dem Reisekosten-Rechner übernommen",
+  "create.importSplitSummary": "{{count}} Ausgabe · {{total}} gesamt ({{perPerson}}/Person) + Notizen zum Ausgleich",
+  "create.importSplitSummary_other": "{{count}} Ausgaben · {{total}} gesamt ({{perPerson}}/Person) + Notizen zum Ausgleich",
+  "create.importSplitNoteTitle": "Reisekosten-Rechner Übersicht",
+  "create.importSplitExpenseMeta": "Bezahlt von {{paidBy}} · Aufgeteilt auf: {{splitAmong}}",
+  "create.importBudgetTitle": "Aus dem Budgetplaner übernommen",
+  "create.importBudgetSummary": "{{travelers}} Personen · {{nights}} Nächte · {{perPerson}}/Person + Notizen zur Aufteilung",
+  "create.importBudgetNoteTitle": "Budgetplaner Übersicht",
+  "create.importDismiss": "Importierte Daten entfernen",
+  "create.importCurrencyNotice": "Der Import bleibt in {{original}}. Gib das Budget pro Person neu in {{currency}} ein.",
+  "toast.importFailed": "Der Import konnte nicht bestätigt werden. Deine Daten bleiben erhalten. Versuche es erneut."
 }

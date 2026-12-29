@@ -45,12 +45,12 @@ export interface TripMarkdownInput {
 
 export interface TripMarkdownOptions {
   includeExpenses: boolean;
-  isOrganizer?: boolean;
+  currentUserId?: string;
 }
 
 export function generateTripMarkdown(input: TripMarkdownInput, options: TripMarkdownOptions): string {
   const { trip, members, activities, accommodations, flights, vehicles, rentals, shoppingLists, shoppingItems, notes, expenses } = input;
-  const { includeExpenses, isOrganizer = true } = options;
+  const { includeExpenses, currentUserId } = options;
   const lines: string[] = [];
 
   const hasDates = !!(trip.start_date && trip.end_date);
@@ -128,7 +128,7 @@ export function generateTripMarkdown(input: TripMarkdownInput, options: TripMark
       const time = a.start_time
         ? ` ${a.start_time.slice(0, 5)}${a.end_time ? '–' + a.end_time.slice(0, 5) : ''}`
         : '';
-      if (isMysteryMaskedForUser(a, isOrganizer)) {
+      if (isMysteryMaskedForUser(a, currentUserId)) {
         lines.push(`**Mystery Surprise**${time}`);
         if (a.mystery_hint) lines.push(`- Hint: ${a.mystery_hint}`);
         lines.push('');
@@ -148,7 +148,7 @@ export function generateTripMarkdown(input: TripMarkdownInput, options: TripMark
       lines.push('### Unscheduled Activities');
       lines.push('');
       for (const a of noDate) {
-        if (isMysteryMaskedForUser(a, isOrganizer)) {
+        if (isMysteryMaskedForUser(a, currentUserId)) {
           lines.push('**Mystery Surprise**');
           if (a.mystery_hint) lines.push(`- Hint: ${a.mystery_hint}`);
           lines.push('');

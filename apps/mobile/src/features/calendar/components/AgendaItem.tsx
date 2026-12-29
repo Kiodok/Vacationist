@@ -11,9 +11,10 @@ interface AgendaItemProps {
   onPress: (activity: Activity) => void;
   attendees?: string[];
   isOrganizer?: boolean;
+  currentUserId?: string;
 }
 
-export function AgendaItem({ activity, onPress, attendees, isOrganizer = false }: AgendaItemProps) {
+export function AgendaItem({ activity, onPress, attendees, currentUserId }: AgendaItemProps) {
   const { t } = useTranslation('calendar');
   const { t: tActivities } = useTranslation('activities');
   const timeLabel = formatActivityTime(activity.start_time, activity.end_time, t('allDay'));
@@ -22,7 +23,7 @@ export function AgendaItem({ activity, onPress, attendees, isOrganizer = false }
   const [, setTick] = useState(0);
   // Times float: compared with the device's own clock (see utils/activityStatus.ts).
   const ongoing = isActivityHappeningNow(activity);
-  const mysteryMasked = isMysteryMaskedForUser(activity, isOrganizer);
+  const mysteryMasked = isMysteryMaskedForUser(activity, currentUserId);
   const revealDt = mysteryMasked ? getMysteryRevealDateTime(activity) : null;
   const revealLabel = revealDt ? `${dayjs.utc(revealDt.date).format('D MMM')} · ${revealDt.time}` : null;
 

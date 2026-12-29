@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
+import { revealInterval } from './revealInterval';
 import { QueryClient } from '@tanstack/react-query';
 import type { Activity } from '@vacationist/types';
 import {
+  evictActivityDetails,
   prependActivity,
   patchActivity,
   removeActivity,
@@ -231,5 +233,31 @@ describe('applyActivityCacheOp', () => {
 
     expect(qc.getQueryData(activitiesPageKey(tripId))).toEqual(pagedBefore);
     expect(qc.getQueryData(allActivitiesKey(tripId))).toEqual(allBefore);
+  });
+});
+
+describe('mystery conversion', () => {
+  it('evicts previously public details and children even without mounted observers', () => {
+    const qc = new QueryClient();
+    const rows = [activity({ id: 'was-public' }), activity({ id: 'keep', title: 'Other' })];
+    qc.setQueryData(activitiesPageKey('trip-1'), data([rows]));
+    qc.setQueryData(allActivitiesKey('trip-1'), rows);
+    qc.setQueryData(['global-calendar-activities', ['trip-1']], rows);
+    for (const suffix of [[], ['notes'], ['documents']]) {
+      qc.setQueryData(['activities', 'was-public', ...suffix], rows[0]);
+    }
+    evictActivityDetails(qc, 'trip-1', 'was-public');
+    const snapshot = JSON.stringify(qc.getQueryCache().getAll().map(q => q.state.data));
+    expect(snapshot).not.toContain('Museum visit');
+    expect(snapshot).toContain('Other');
+    qc.clear();
+  });
+
+  it('requests confirmation at reveal and retries when still masked', () => {
+    const row = activity({ id: 'hidden', is_mystery: true, is_masked: true,
+      activity_date: '2026-12-29', start_time: '12:00' });
+    expect(revealInterval([row], Date.parse('2026-12-29T11:59:00'))).toBe(60_500);
+    expect(revealInterval([row], Date.parse('2026-12-29T12:00:00'))).toBe(60_000);
+    expect(revealInterval([{ ...row, is_masked: false }])).toBe(false);
   });
 });

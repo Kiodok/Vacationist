@@ -3,7 +3,7 @@ import { View, Text, Pressable, Modal, ScrollView, ActivityIndicator } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import type { Activity, VoteType } from '@vacationist/types';
-import { formatActivityTime, dayjs, isWinningActivity, resolveCoAuthor, isBlindVotingHidden, isMysteryMaskedForUser, isMysteryRevealed, getMysteryRevealDateTime } from '@vacationist/utils';
+import { formatActivityTime, dayjs, isWinningActivity, resolveCoAuthor, isBlindVotingHidden, isMysteryMaskedForUser, canRevealMysteryActivity, getMysteryRevealDateTime } from '@vacationist/utils';
 import { StatusIndicator } from '../../activities/components/StatusIndicator';
 import { VoteSummary } from '../../activities/components/VoteChip';
 import { CoAuthorBadge } from '../../../components/CoAuthorBadge';
@@ -45,17 +45,17 @@ export function CalendarActivitySheet({
   const [showVotes, setShowVotes] = useState(false);
 
   const isOrganizer = role === 'organizer';
-  const mysteryMasked = activity ? isMysteryMaskedForUser(activity, isOrganizer) : false;
+  const isCreator = Boolean(currentUserId && activity?.created_by === currentUserId);
+  const mysteryMasked = activity ? isMysteryMaskedForUser(activity, currentUserId) : false;
   const blindHidden = activity ? isBlindVotingHidden(activity) : false;
-  const canRevealMystery =
-    !!activity && isOrganizer && activity.is_mystery && !activity.mystery_revealed_at && !isMysteryRevealed(activity);
+  const canRevealMystery = activity ? canRevealMysteryActivity(activity, currentUserId) : false;
   const revealDt = activity?.is_mystery ? getMysteryRevealDateTime(activity) : null;
   const revealLabel = revealDt ? `${dayjs.utc(revealDt.date).format('ddd, D MMM')} · ${revealDt.time}` : null;
 
   const canEdit =
     !mysteryMasked &&
-    (role === 'organizer' ||
-      (role === 'participant' && activity?.created_by === currentUserId));
+    (isOrganizer ||
+      (isCreator && (role === 'participant' || Boolean(activity?.is_mystery))));
 
   const { attendees, voterDetails } = useMemo(() => {
     if (!members) return { attendees: [], voterDetails: [] };

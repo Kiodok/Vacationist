@@ -66,6 +66,11 @@
   "type.new_chat_message": "New chat message in {{trip}}",
   "type.trip_invite": "Added to a trip",
   "type.sleeper_nudge": "Ready to plan your own trip?",
+  "type.doc_expiry_trip_expired": "Document expired before trip",
+  "type.doc_expiry_trip_during": "Document expires during trip",
+  "type.doc_expiry_trip_window": "Check document validity",
+  "type.doc_expiry_standalone_expired": "Travel document expired",
+  "type.doc_expiry_standalone_soon": "Travel document expiring soon",
   "nudge.confirmTitle": "Send nudge?",
   "nudge.confirmBody": "This will send a push notification to all trip members.",
   "nudge.confirmSend": "Send"

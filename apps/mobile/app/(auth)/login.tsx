@@ -4,9 +4,10 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { makeRedirectUri } from 'expo-auth-session';
 import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Button, Input, useThemeColors } from '@vacationist/ui';
+import { Button, Input, ThemedIcon, useThemeColors } from '@vacationist/ui';
 import { signInWithMagicLink } from '@vacationist/api';
 import { useToastStore } from '../../src/stores/toastStore';
+import { peekPendingCalculatorImport } from '../../src/features/trips/utils/calculatorImport';
 import { useGoogleSignIn } from '../../src/features/auth/hooks/useGoogleSignIn';
 import { useAppleSignIn } from '../../src/features/auth/hooks/useAppleSignIn';
 import { useCaptchaToken } from '../../src/features/auth/hooks/useCaptchaToken';
@@ -25,6 +26,7 @@ export default function LoginScreen() {
   const captcha = useCaptchaToken();
   const colors = useThemeColors();
   const showGoogleButton = Platform.OS !== 'web' || captcha.passed;
+  const hasPendingImport = Platform.OS === 'web' && peekPendingCalculatorImport() !== null;
 
   const { signIn: handleGoogleSignIn, loading: googleLoading } =
     useGoogleSignIn((msg) => addToast('error', msg));
@@ -93,6 +95,18 @@ export default function LoginScreen() {
             {t('login.tagline')}
           </Text>
         </View>
+
+        {hasPendingImport && (
+          <View
+            className="bg-primary/10 border border-primary/25 rounded-md px-md py-sm mb-lg flex-row items-center gap-sm"
+            style={{ alignSelf: 'center', maxWidth: 340, width: '100%' }}
+          >
+            <ThemedIcon name="calculator-outline" size={18} color={colors.primary} />
+            <Text className="text-body-small text-text-primary flex-1">
+              {t('login.calculatorImportReady')}
+            </Text>
+          </View>
+        )}
 
         <View className="gap-md" style={{ alignSelf: 'center', width: 240 }}>
           {showGoogleButton ? (

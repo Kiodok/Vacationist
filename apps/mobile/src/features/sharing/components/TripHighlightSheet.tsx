@@ -26,6 +26,7 @@ import { colors, ThemedIcon, useResolvedTheme, useThemeColors } from '@vacationi
 import { SwipeToDismiss } from '../../../components/SwipeToDismiss';
 import { SheetScrollArea } from '../../../components/SheetScrollArea';
 import { useToastStore } from '../../../stores/toastStore';
+import { useAuthStore } from '../../../stores/authStore';
 import { useTrip } from '../../trips/hooks/useTrips';
 import { useTripMembers, useCurrentMemberRole } from '../../trips/hooks/useMembers';
 import { useActiveInvites, useCreateInvite } from '../../trips/hooks/useInvites';
@@ -79,6 +80,7 @@ export function TripHighlightSheet({
   const { data: members = [] } = useTripMembers(tripId);
   const { data: role } = useCurrentMemberRole(tripId);
   const isOrganizer = role === 'organizer';
+  const currentUserId = useAuthStore((s) => s.user?.id);
   const { data: activeInvites = [] } = useActiveInvites(tripId);
   const createInvite = useCreateInvite(tripId);
 
@@ -166,10 +168,10 @@ export function TripHighlightSheet({
       accommodationVotesById,
       blindVoteCounts,
       format: 'square',
-      isOrganizer,
+      currentUserId,
       joinBadgeText,
     });
-  }, [trip, members, allActivities, allAccommodations, activityVotes, accommodationVotesById, blindVoteCounts, isOrganizer, joinBadgeText]);
+  }, [trip, members, allActivities, allAccommodations, activityVotes, accommodationVotesById, blindVoteCounts, currentUserId, joinBadgeText]);
 
   const cardWidth = Math.min(screenWidth - 48, 360);
   const buttonTextColor = isColorful ? colors.surface : '#FFFFFF';

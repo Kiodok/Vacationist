@@ -139,3 +139,19 @@ export function applyActivityCacheOp(qc: QueryClient, tripId: string, op: Activi
     qc.removeQueries({ queryKey: ['activities', op.id], exact: true });
   }
 }
+
+// A converted row may no longer be readable. Purge the old value before
+// refetching, including inactive calendar and attachment caches.
+export function evictActivityDetails(qc: QueryClient, tripId: string, id: string) {
+  const lists = { queryKey: activitiesPageKey(tripId) };
+  const calendars = { queryKey: ['global-calendar-activities'] };
+  void qc.cancelQueries(lists);
+  void qc.cancelQueries(calendars);
+  const remove = { kind: 'remove', id } as const;
+  qc.setQueryData<ActivitiesData>(activitiesPageKey(tripId), old => removeActivity(old, id));
+  qc.setQueryData<Activity[]>(allActivitiesKey(tripId), old => applyToList(old, remove));
+  qc.setQueriesData<Activity[]>(calendars, old => applyToList(old, remove));
+  void qc.resetQueries({ queryKey: ['activities', id] });
+  void qc.invalidateQueries(lists);
+  void qc.invalidateQueries(calendars);
+}

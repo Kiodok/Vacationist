@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { getActivitiesForTrips } from '@vacationist/api';
 import type { Activity, GlobalCalendarTrip } from '@vacationist/types';
+import { revealInterval } from '../../activities/utils/revealInterval';
 import { useTrips } from '../../trips/hooks/useTrips';
 
 export function useGlobalCalendarActivities() {
@@ -12,7 +13,7 @@ export function useGlobalCalendarActivities() {
   return useQuery({
     queryKey: ['global-calendar-activities', tripIds],
     queryFn: () => getActivitiesForTrips(tripIds),
-    refetchInterval: 30_000,
+    refetchInterval: q => Math.min(30_000, revealInterval(q.state.data) || 30_000),
     select: (data: Activity[]): GlobalCalendarTrip[] => {
       if (!trips) return [];
 

@@ -8,7 +8,33 @@
   - **Prod project ref:** `fsfsqghbejwvgxujoyne` (`eu-central-2`, Zurich)
 - **Chronological layout note:** This log is split-ordered: the top section (`2026-12-15` security hardening down through `2026-06-15`) runs reverse-chronologically, while the lower marketing/infra/recent section (starting around line 5874, `2026-08-06` through `2026-12-15`) runs forward-chronologically. Always check both the top and the tail when looking for the latest entries.
 
-## 2026-12-26 (latest) — v1.43.2 Blind Voting with Group Reveal & Mystery Surprise Activity Slot (1 migration)
+## 2026-12-29 (development only) — Mystery activity protection and atomic calculator imports
+
+- Applied `20261229120000_protect_mystery_activity_reads.sql` and `20261229130000_atomic_calculator_import.sql` to dev. The production rollout is pending. Apply both before publishing the updated web and mobile clients.
+- Activity RLS now hides unrevealed rows from non-creators. Updated clients use `get_visible_activities` for safe schedule placeholders and `activity_changes` for Realtime invalidation. Older clients omit hidden rows. Reveals follow the viewer's synced timezone. Previously downloaded information cannot be recalled.
+- Activity notes, document metadata, Storage access, cost rollups and outgoing notifications respect visibility. Converting an activity with ballots returns `MYSTERY_HAS_VOTES`. Conversion does not announce voting results.
+- `create_trip_from_calculator` writes a trip, expenses in the original currency and numbered notes in one transaction. The import UUID is the trip ID. Retrying the same request returns the existing caller-owned trip. Invitations follow commit.
+- Regenerated API types from dev. Verified unique RPC signatures and ran `supabase/tests/mystery_and_calculator.sql` in a rollback-only transaction against dev. No Edge Function changes required for these two migrations.
+
+## 2026-12-29 (dev and production) — v1.43.3 Creator-Only Mystery Activities & Passport/ID Expiry Reminders (2 migrations + 1 Edge Function)
+
+- **Migration `20261229100000_mystery_activity_creator_only.sql`:**
+  - Added helper `private.is_activity_mystery_hidden(...)` (`STABLE`, `SECURITY DEFINER`).
+  - Replaced `public.create_activity` (exact same 20-param signature, single overload): removed organizer-only gate so any trip member (including guests) can create a mystery activity.
+  - Replaced `public.reveal_mystery_activity(UUID)`: creator-only early reveal (`created_by = auth.uid()`).
+  - Replaced `public.soft_delete_activity(UUID)`: allows organizers (moderation) and mystery creators (including guests) to soft-delete.
+  - Replaced `public.check_activity_update_permissions()`: blocks non-creators (including organizers) from editing unrevealed mystery activities while letting organizer soft-delete pass through; automatically zeros voting flags when a creator converts an own activity into a mystery activity.
+  - Masked all 4 activity notification paths while unrevealed: `private.notify_new_activity()`, `private.notify_activity_note_added()`, `private.notify_schedule_change()`, and `private.create_activity_reminders()` (creator receives the real title).
+- **Migration `20261229110000_document_expiry_reminders.sql`:**
+  - `ALTER TABLE public.notifications ALTER COLUMN trip_id DROP NOT NULL` to support trip-independent reminders.
+  - Added metadata-only RPC `public.get_my_travel_document_expiry_summary()` returning `(id, document_type, expiry_date)` with zero encrypted PII.
+  - Added `private.create_document_expiry_reminders()` (upcoming trips 0..90d in 90d/30d/7d buckets + trip-independent reminders for expired/soon documents; uses `app.batch_push_pending` deferral) and scheduled daily `pg_cron` job `document-expiry-reminders-daily` (`0 9 * * *` UTC).
+- **Edge Function `push-notification`:**
+  - Localizes `'Mystery Surprise'` → `'Geheime Überraschung'` for DE recipients.
+  - Added EN/DE templates, `effectiveType` mappings, nullable `trip_id` guard, and `isNudge` fix for all 5 `doc_expiry_*` virtual notification types.
+- **Safety & Applied:** Strictly additive / backwards-compatible with live clients; no new user FKs (no `delete_own_account()` change needed). Both migrations verified on dev and applied to prod, types regenerated via `npm run supabase:types`, CLI re-linked to dev, and `push-notification` redeployed (`--use-api`) to both dev and prod.
+
+## 2026-12-26 — v1.43.2 Blind Voting with Group Reveal & Mystery Surprise Activity Slot (1 migration)
 
 - **Migration `20261226220000_blind_voting_and_mystery_activities.sql`:**
   - Added `blind_voting BOOLEAN NOT NULL DEFAULT FALSE` and `votes_revealed_at TIMESTAMPTZ DEFAULT NULL` on `public.activities` and `public.accommodations`.

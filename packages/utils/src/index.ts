@@ -52,7 +52,23 @@ export {
 export type { DayMapStop, MapsRouteResult } from './mapsRoute';
 export { isBlindVotingHidden, getBlindVoteCount } from './blindVoting';
 export type { BlindVotableEntity } from './blindVoting';
-export { getMysteryRevealDateTime, isMysteryRevealed, isMysteryMaskedForUser } from './mysteryActivity';
+export { getMysteryRevealDateTime, isMysteryRevealed, isMysteryMaskedForUser, canRevealMysteryActivity } from './mysteryActivity';
 export type { MysteryActivityFields, MysteryRevealDateTime } from './mysteryActivity';
 export { computePostTripDebrief } from './postTripDebrief';
 export type { PostTripDebriefMember, PostTripDebriefInput, PostTripDebriefResult } from './postTripDebrief';
+export {
+  PASSPORT_VALIDITY_MONTHS,
+  ID_CARD_VALIDITY_MONTHS,
+  getRequiredValidityMonths,
+  evaluateDocumentExpiryForTrip,
+  evaluateStandaloneDocumentExpiry,
+} from './documentExpiry';
+export type { DocumentExpirySeverity, DocumentExpiryWarning } from './documentExpiry';
+export {
+  CALCULATOR_IMPORT_MAX_LENGTH,
+  encodeCalculatorImport,
+  decodeCalculatorImport,
+  buildCalculatorNotes,
+  buildSplitImportNoteBody,
+  buildBudgetImportNoteBody,
+} from './calculatorImport';

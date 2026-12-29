@@ -1,5 +1,6 @@
 import { supabase, freshChannel } from './client';
 import { getUserIdOfflineSafe, trustEmptyList } from './session';
+import type { CalculatorImportPayload, CreateTripNoteInput } from '@vacationist/types';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { Trip, CreateTripInput, UpdateTripInput, TripTabContent, CostSummaryRow, MyCostShareRow } from '@vacationist/types';
 
@@ -52,6 +53,30 @@ export async function getTripTabContent(tripId: string): Promise<TripTabContent>
     shopping: false,
     notes: false,
   };
+}
+
+export interface TripCalculatorImport {
+  id: string;
+  payload: CalculatorImportPayload;
+  notes: CreateTripNoteInput[];
+  expenseMetadata: string[];
+}
+
+export async function createTripFromCalculator(input: CreateTripInput, request: TripCalculatorImport): Promise<Trip> {
+  const { payload, id, notes, expenseMetadata } = request;
+  const { data, error } = await supabase.rpc('create_trip_from_calculator', {
+    p_import_id: id,
+    p_trip: input,
+    p_notes: notes,
+    p_payload: payload.source === 'budget' ? payload : {
+      ...payload,
+      expenses: payload.expenses.map((expense, index) => ({
+        ...expense, metadata: expenseMetadata[index],
+      })),
+    },
+  });
+  if (error) throw error;
+  return data as Trip;
 }
 
 export async function createTrip(input: CreateTripInput): Promise<Trip> {

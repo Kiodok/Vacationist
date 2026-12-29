@@ -18,7 +18,8 @@ import '../utils/mutationDefaults';
 // build that changed a query's shape gets one clean refetch instead of
 // rehydrating a mismatched blob (this used to require hand-bumping the persister
 // key — see the v1.34.x activities-InfiniteData incident).
-const CACHE_BUSTER = Constants.expoConfig?.version ?? 'dev';
+// Drop pre-projection activity rows even when an OTA keeps the same version.
+const CACHE_BUSTER = (Constants.expoConfig?.version ?? 'dev') + '-activity-visibility-v1';
 
 focusManager.setEventListener((handleFocus) => {
   const subscription = AppState.addEventListener('change', (state: AppStateStatus) => {

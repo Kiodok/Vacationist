@@ -12,6 +12,7 @@ export function useUpsertTravelDocument() {
     mutationFn: (input: UpsertTravelDocumentInput) => upsertTravelDocument(input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['travelDocuments'] });
+      queryClient.invalidateQueries({ queryKey: ['travel-document-expiry-summary'] });
       addToast('success', i18n.t('profile:toast.docSaved'));
     },
     onError: () => {

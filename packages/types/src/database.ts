@@ -114,6 +114,8 @@ export interface Activity {
   auto_close: boolean;
   blind_voting: boolean;
   votes_revealed_at: string | null;
+  /** When present, the server has decided visibility for this viewer. */
+  is_masked?: boolean;
   is_mystery: boolean;
   mystery_hint: string | null;
   mystery_reveal_date: string | null;
@@ -603,7 +605,7 @@ export interface RestoreCredential {
 
 export interface Notification {
   id: string;
-  trip_id: string;
+  trip_id: string | null;
   user_id: string;
   type: NotificationType;
   title: string;
@@ -673,6 +675,12 @@ export interface MemberDocumentAccessEntry {
   expires_at: string | null;
   /** Outer 7-day window — a grant never opened auto-expires at this time. */
   grant_deadline: string;
+}
+
+export interface TravelDocumentExpirySummary {
+  id: string;
+  document_type: DocumentType;
+  expiry_date: string | null;
 }
 
 export interface AccessibleMemberDocument {

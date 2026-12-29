@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { View, Text, Pressable, TouchableOpacity, Linking, Animated, Platform } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { dayjs, formatCurrency, isBlindVotingHidden, isMysteryMaskedForUser, isMysteryRevealed, getMysteryRevealDateTime, type CoAuthorInfo } from '@vacationist/utils';
@@ -23,6 +24,7 @@ interface ActivityCardProps {
   blindVoteCount?: number;
   memberCount?: number;
   isOrganizer?: boolean;
+  onDelete?: () => void;
 }
 
 export function ActivityCard({
@@ -38,14 +40,17 @@ export function ActivityCard({
   blindVoteCount,
   memberCount,
   isOrganizer = false,
+  onDelete,
 }: ActivityCardProps) {
   const { t } = useTranslation('activities');
+  const { t: tCommon } = useTranslation('common');
   const theme = useResolvedTheme();
   const isColorful = theme === 'colorful';
+  const [confirmingMysteryDelete, setConfirmingMysteryDelete] = useState(false);
   const myVote = votes.find((v) => v.user_id === currentUserId);
   const votingClosed = !activity.voting_open;
   const blindHidden = isBlindVotingHidden(activity);
-  const mysteryMasked = isMysteryMaskedForUser(activity, isOrganizer);
+  const mysteryMasked = isMysteryMaskedForUser(activity, currentUserId);
   const mysteryRevealed = activity.is_mystery && isMysteryRevealed(activity);
   const revealDt = activity.is_mystery ? getMysteryRevealDateTime(activity) : null;
   const revealLabel = revealDt
@@ -86,10 +91,41 @@ export function ActivityCard({
                 </Text>
               </View>
             </View>
-            <View className="px-sm py-xs rounded-full bg-primary/10">
-              <Text className="text-primary text-label font-medium">{t('mystery.badge')}</Text>
+            <View className="flex-row items-center gap-xs">
+              <View className="px-sm py-xs rounded-full bg-primary/10">
+                <Text className="text-primary text-label font-medium">{t('mystery.badge')}</Text>
+              </View>
+              {isOrganizer && onDelete && (
+                <Pressable
+                  onPress={() => setConfirmingMysteryDelete((v) => !v)}
+                  hitSlop={8}
+                  className="p-xs"
+                >
+                  <ThemedIcon name="trash-outline" size={16} color={colors.danger} />
+                </Pressable>
+              )}
             </View>
           </View>
+
+          {confirmingMysteryDelete && onDelete && (
+            <View className="flex-row items-center justify-end gap-sm pt-xs border-t border-border">
+              <Text className="text-text-secondary text-body-small flex-1">{t('confirm.delete')}</Text>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => setConfirmingMysteryDelete(false)}
+                style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 6 }}
+              >
+                <Text className="text-text-secondary text-body-small">{tCommon('button.cancel')}</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                activeOpacity={0.7}
+                onPress={() => { setConfirmingMysteryDelete(false); onDelete(); }}
+                style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 6, backgroundColor: 'rgba(255, 92, 92, 0.2)' }}
+              >
+                <Text className="text-danger text-body-small font-semibold">{tCommon('button.yes')}</Text>
+              </TouchableOpacity>
+            </View>
+          )}
 
           {activity.mystery_hint ? (
             <View className="bg-background/60 border border-border rounded-sm px-sm py-xs">

@@ -47,6 +47,8 @@ function resolvePath(data) {
 
   if (type === 'trip_deleted') return '/';
 
+  if (type === 'reminder' && relatedType && relatedType.indexOf('doc_expiry_') === 0) return '/profile';
+
   if (!tripId) return '/';
 
   var highlight = relatedId ? '&highlightId=' + relatedId : '';

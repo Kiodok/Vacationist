@@ -2,19 +2,31 @@
  * Vacationist trip cost split calculator (/split-calculator/, /de/split-calculator/).
  *
  * Standalone, client-side only — no network calls, nothing persisted, nothing sent to a
- * server. Mirrors the two-step debt-simplification algorithm the app itself uses
+ * server unless the user clicks "Continue in Vacationist" to open their numbers in the web app.
+ * Mirrors the two-step debt-simplification algorithm the app itself uses
  * (packages/utils/src/settlements.ts computeSettlements()): net balance per person, then
  * greedily match the largest creditor against the largest debtor until everyone is at zero.
- * Reimplemented here in vanilla JS rather than imported because this static site has no
- * bundler — if that algorithm's shape ever changes, mirror the change here too.
  *
- * Per-page copy (all user-visible strings this script generates) comes from
- * window.SPLIT_CALC_I18N, set inline by the embedding markdown page (see
- * marketing/site/content/split-calculator/index.md and its /de/ twin) so this one file
- * serves both languages without hardcoding either.
+ * Per-page copy comes from window.SPLIT_CALC_I18N, set inline by the embedding markdown page.
  */
 (function () {
   var T = window.SPLIT_CALC_I18N || {};
+  var IMPORT_BASE_URL = 'https://web.vacationist.app/trip/create?import=';
+  var CURRENCY_SYMBOLS = {
+    EUR: '€',
+    CHF: 'CHF ',
+    USD: '$',
+    GBP: '£',
+    CAD: 'CA$',
+    AUD: 'A$',
+    JPY: '¥',
+    SEK: 'kr ',
+    NOK: 'kr ',
+    DKK: 'kr ',
+    PLN: 'zł ',
+    CZK: 'Kč ',
+  };
+
   var peopleList = document.getElementById('sc-people');
   var expensesList = document.getElementById('sc-expenses');
   var addPersonBtn = document.getElementById('sc-add-person');
@@ -22,6 +34,7 @@
   var calcBtn = document.getElementById('sc-calculate');
   var resultsEl = document.getElementById('sc-results');
   var currencyInput = document.getElementById('sc-currency');
+  var tripTitleInput = document.getElementById('sc-trip-title');
   if (!peopleList || !expensesList || !calcBtn || !resultsEl) return;
 
   var nextId = 1;
@@ -33,6 +46,27 @@
   function personName(id) {
     var p = people.filter(function (p) { return p.id === id; })[0];
     return p ? p.name : '';
+  }
+
+  function encodePayload(obj) {
+    var json = JSON.stringify(obj);
+    var bytes;
+    if (typeof TextEncoder !== 'undefined') {
+      bytes = new TextEncoder().encode(json);
+    } else {
+      var str = unescape(encodeURIComponent(json));
+      bytes = new Uint8Array(str.length);
+      for (var i = 0; i < str.length; i++) bytes[i] = str.charCodeAt(i);
+    }
+    var binary = '';
+    for (var j = 0; j < bytes.length; j++) binary += String.fromCharCode(bytes[j]);
+    return btoa(binary).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function formatMoney(currencyCode, amount) {
+    var sym = CURRENCY_SYMBOLS[currencyCode] || (currencyCode + ' ');
+    var fixed = currencyCode === 'JPY' ? Math.round(amount).toString() : amount.toFixed(2);
+    return sym + fixed;
   }
 
   function renderPeople() {
@@ -189,47 +223,115 @@
     return settlements;
   }
 
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   calcBtn.addEventListener('click', function () {
     resultsEl.hidden = false;
     resultsEl.innerHTML = '';
 
     if (people.length < 2) {
-      resultsEl.innerHTML = '<p class="split-calc-empty">' + (T.needTwo || 'Add at least 2 people.') + '</p>';
+      resultsEl.innerHTML = '<p class="split-calc-empty">' + escapeHtml(T.needTwo || 'Add at least 2 people.') + '</p>';
       return;
     }
 
     var balances = {};
     people.forEach(function (p) { balances[p.id] = 0; });
-    expenses.forEach(function (e) {
+    var validExpenses = [];
+    var total = 0;
+
+    expenses.forEach(function (e, idx) {
       if (!e.amount || e.amount <= 0 || !e.splitAmong.length || e.paidBy === null) return;
       var share = e.amount / e.splitAmong.length;
       balances[e.paidBy] = (balances[e.paidBy] || 0) + e.amount;
       e.splitAmong.forEach(function (id) { balances[id] = (balances[id] || 0) - share; });
+      total += e.amount;
+
+      var paidByName = (personName(e.paidBy) || (T.personPlaceholder || 'Person')).trim().slice(0, 60);
+      var splitNames = e.splitAmong
+        .map(function (id) { return (personName(id) || '').trim().slice(0, 60); })
+        .filter(Boolean);
+      if (!splitNames.length) return;
+
+      validExpenses.push({
+        title: ((e.description || '').trim() || ((T.defaultExpensePrefix || 'Expense') + ' ' + (idx + 1))).slice(0, 120),
+        amount: roundCurrency(e.amount),
+        paidBy: paidByName,
+        splitAmong: splitNames.slice(0, 30),
+      });
     });
 
     var settlements = computeSettlements(balances);
-    var currency = (currencyInput && currencyInput.value) || '€';
+    var currencyCode = (currencyInput && currencyInput.value && /^[A-Z]{3}$/.test(currencyInput.value))
+      ? currencyInput.value
+      : 'EUR';
 
     if (!settlements.length) {
-      resultsEl.innerHTML = '<p class="split-calc-empty">' + (T.allSettled || 'Everyone is settled up.') + '</p>';
-      return;
+      resultsEl.innerHTML = '<p class="split-calc-empty">' + escapeHtml(T.allSettled || 'Everyone is settled up.') + '</p>';
+    } else {
+      var wrap = document.createElement('div');
+      wrap.className = 'split-calc-settlement';
+      settlements.forEach(function (s) {
+        var row = document.createElement('div');
+        row.className = 'split-calc-settlement-row';
+        var fromName = escapeHtml(personName(s.from));
+        var toName = escapeHtml(personName(s.to));
+        var amountText = escapeHtml(formatMoney(currencyCode, s.amount));
+        row.innerHTML = (T.settleLine || '{from} owes {to}: {amount}')
+          .replace('{from}', '<strong>' + fromName + '</strong>')
+          .replace('{to}', '<strong>' + toName + '</strong>')
+          .replace('{amount}', amountText);
+        wrap.appendChild(row);
+      });
+      resultsEl.appendChild(wrap);
     }
 
-    var wrap = document.createElement('div');
-    wrap.className = 'split-calc-settlement';
-    settlements.forEach(function (s) {
-      var row = document.createElement('div');
-      row.className = 'split-calc-settlement-row';
-      var fromName = personName(s.from);
-      var toName = personName(s.to);
-      var amountText = currency + s.amount.toFixed(2);
-      row.innerHTML = (T.settleLine || '{from} owes {to}: {amount}')
-        .replace('{from}', '<strong>' + fromName + '</strong>')
-        .replace('{to}', '<strong>' + toName + '</strong>')
-        .replace('{amount}', amountText);
-      wrap.appendChild(row);
-    });
-    resultsEl.appendChild(wrap);
+    if (validExpenses.length > 0 && validExpenses.length <= 50) {
+      var cleanPeople = people
+        .map(function (p) { return (p.name || '').trim().slice(0, 60); })
+        .filter(Boolean)
+        .slice(0, 30);
+      var titleVal = tripTitleInput && tripTitleInput.value ? tripTitleInput.value.trim().slice(0, 100) : '';
+      var payload = {
+        v: 1,
+        source: 'split',
+        currency: currencyCode,
+        people: cleanPeople.length ? cleanPeople : ['You'],
+        expenses: validExpenses,
+        settlements: settlements.slice(0, 50).map(function (s) {
+          return {
+            from: (personName(s.from) || 'Member').trim().slice(0, 60),
+            to: (personName(s.to) || 'Member').trim().slice(0, 60),
+            amount: s.amount,
+          };
+        }),
+        budget_per_person: roundCurrency(total / Math.max(1, cleanPeople.length || people.length)),
+      };
+      if (titleVal) payload.title = titleVal;
+
+      var encoded = encodePayload(payload);
+      if (encoded.length <= 16384) {
+        var box = document.createElement('div');
+        box.className = 'calc-import-box';
+        var link = document.createElement('a');
+        link.className = 'calc-import-cta';
+        link.href = IMPORT_BASE_URL + encoded;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.textContent = T.importCta || 'Continue in Vacationist →';
+        box.appendChild(link);
+        var hint = document.createElement('p');
+        hint.className = 'calc-import-hint';
+        hint.textContent = T.importHint || 'Opens a new trip pre-filled with your currency, expenses, and settle-up breakdown.';
+        box.appendChild(hint);
+        resultsEl.appendChild(box);
+      }
+    }
   });
 
   // Seed one example expense so the "Calculate" button has something to show immediately.
@@ -237,7 +339,7 @@
     expenses.push({
       description: T.exampleDesc || '',
       amount: null,
-      paidBy: people[0].id,
+      paidBy: people[0] ? people[0].id : null,
       splitAmong: people.map(function (p) { return p.id; }),
     });
   }

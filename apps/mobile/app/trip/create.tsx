@@ -10,8 +10,14 @@ import { useTranslation } from 'react-i18next';
 import { Button, Input, ThemedIcon, useThemeColors, useResolvedTheme } from '@vacationist/ui';
 import { createTripSchema, TRIP_DESCRIPTION_MAX_LENGTH } from '@vacationist/types';
 import type { CreateTripInput } from '@vacationist/types';
-import { DELETED_USER_ID } from '@vacationist/utils';
+import { i18n } from '@vacationist/i18n';
+import {
+  DELETED_USER_ID,
+  formatCurrency,
+  buildCalculatorNotes,
+} from '@vacationist/utils';
 import { useCreateTrip, useTrip } from '../../src/features/trips/hooks/useTrips';
+import { resumeCalculatorImport, clearPendingCalculatorImport, type PendingImport } from '../../src/features/trips/utils/calculatorImport';
 import { useTripMembers } from '../../src/features/trips/hooks/useMembers';
 import { useAuthStore } from '../../src/stores/authStore';
 import { useCurrencies } from '../../src/features/currencies/hooks/useCurrencies';
@@ -26,11 +32,15 @@ import { useToastStore } from '../../src/stores/toastStore';
 export default function CreateTripScreen() {
   const { t } = useTranslation('trips');
   const router = useRouter();
-  const { fromTripId } = useLocalSearchParams<{ fromTripId?: string }>();
+  const { fromTripId, import: importParam } = useLocalSearchParams<{ fromTripId?: string; import?: string }>();
   const currentUserId = useAuthStore((s) => s.user?.id);
   const { data: sourceTrip } = useTrip(fromTripId ?? '');
   const { data: sourceMembers } = useTripMembers(fromTripId ?? '');
   const prefilledRef = useRef(false);
+  const authReady = useAuthStore((s) => !s.isLoading && s.hasSession && !s.offlineReauthRequired);
+  const submitting = useRef(false);
+  const [pending, setPending] = useState<PendingImport | null>(null);
+  const importedCalc = pending?.payload;
   const createTrip = useCreateTrip();
   const inviteUsersToTrip = useInviteUsersToTrip();
   const [showCurrencyPicker, setShowCurrencyPicker] = useState(false);
@@ -49,7 +59,7 @@ export default function CreateTripScreen() {
       )
     : currencies;
 
-  const { control, handleSubmit, watch, setValue, formState: { errors } } = useForm<CreateTripInput>({
+  const { control, handleSubmit, watch, setValue, getValues, formState: { errors, isSubmitting } } = useForm<CreateTripInput>({
     resolver: zodResolver(createTripSchema),
     defaultValues: {
       title: '',
@@ -61,11 +71,12 @@ export default function CreateTripScreen() {
       end_date: null,
       budget_per_person: null,
       base_currency: 'EUR',
-      // Filled silently from the phone (times float; the zone is only used for server-side reminders).
+      // Fallback for server-side reminders and mystery reveals.
       timezone: getDeviceTimezone(),
     },
   });
 
+  const baseCurrency = watch('base_currency');
   const destinationName = watch('destination_name') ?? null;
   const destinationSlug = watch('destination_slug') ?? null;
   const destinationCountryCode = watch('destination_country_code') ?? null;
@@ -89,6 +100,21 @@ export default function CreateTripScreen() {
     setValue('base_currency', sourceTrip.base_currency);
   }, [fromTripId, sourceTrip, sourceMembers, currentUserId, setValue]);
 
+  useEffect(() => {
+    if (!authReady || !currentUserId || fromTripId) return;
+    const record = resumeCalculatorImport(currentUserId, importParam);
+    if (!record) return;
+    setPending(record);
+    const { payload } = record;
+    if (payload.title) {
+      setValue('title', payload.title.slice(0, 100));
+    }
+    setValue('base_currency', payload.currency);
+    if (payload.budget_per_person != null && payload.budget_per_person > 0) {
+      setValue('budget_per_person', Math.round(payload.budget_per_person * 100) / 100);
+    }
+  }, [authReady, currentUserId, fromTripId, importParam, setValue]);
+
   async function onSubmit(data: CreateTripInput) {
     // Creating a trip is deliberately NOT queueable: it fans out into membership, RLS and the example-trip
     // trigger, and the screen needs the new trip's id to navigate. Attempting it offline used to leave this
@@ -97,8 +123,22 @@ export default function CreateTripScreen() {
       useToastStore.getState().addToast('warning', t('toast.createNeedsConnection'));
       return;
     }
+    if (submitting.current || !authReady || !currentUserId) return;
+    submitting.current = true;
     try {
-      const trip = await createTrip.mutateAsync(data);
+      const lang = i18n.language?.split('-')[0] === 'de' ? 'de' : 'en';
+      const calculator = pending && importedCalc ? {
+        id: pending.id,
+        payload: importedCalc,
+        notes: buildCalculatorNotes(importedCalc, t(importedCalc.source === 'split'
+          ? 'create.importSplitNoteTitle' : 'create.importBudgetNoteTitle'), lang),
+        expenseMetadata: importedCalc.source === 'split' ? importedCalc.expenses.map((exp) =>
+          t('create.importSplitExpenseMeta', {
+            paidBy: exp.paidBy, splitAmong: exp.splitAmong.join(', '),
+          }).slice(0, 500).replace(/[\uD800-\uDBFF]$/, '')) : [],
+      } : undefined;
+      const trip = await createTrip.mutateAsync({ ...data, calculator });
+      if (pending) clearPendingCalculatorImport(pending.id);
       if (selectedInviteeIds.length > 0) {
         try {
           await inviteUsersToTrip.mutateAsync({ tripId: trip.id, userIds: selectedInviteeIds });
@@ -108,7 +148,7 @@ export default function CreateTripScreen() {
       }
       router.replace({ pathname: '/trip/[id]', params: { id: trip.id } } as never);
     } catch {
-      // Error feedback handled by mutation onError callback
+      submitting.current = false; // Failed saves keep the same import ID for retry.
     }
   }
 
@@ -128,6 +168,64 @@ export default function CreateTripScreen() {
             <Text className="text-body-small text-text-primary flex-1">
               {t('create.sparkBanner', { trip: sourceTrip.title })}
             </Text>
+          </View>
+        ) : null}
+
+        {importedCalc ? (
+          <View className="bg-primary/10 border border-primary/25 rounded-md px-md py-sm flex-row items-start gap-sm">
+            <ThemedIcon name="calculator-outline" size={18} color={colors.primary} />
+            <View className="flex-1 gap-xs">
+              <Text className="text-body-small font-semibold text-text-primary">
+                {importedCalc.source === 'split'
+                  ? t('create.importSplitTitle')
+                  : t('create.importBudgetTitle')}
+              </Text>
+              <Text className="text-body-small text-text-secondary">
+                {importedCalc.source === 'split'
+                  ? t('create.importSplitSummary', {
+                      count: importedCalc.expenses.length,
+                      total: formatCurrency(
+                        importedCalc.expenses.reduce((s, e) => s + e.amount, 0),
+                        importedCalc.currency,
+                      ),
+                      perPerson: formatCurrency(
+                        importedCalc.budget_per_person ??
+                          importedCalc.expenses.reduce((s, e) => s + e.amount, 0) /
+                            Math.max(1, importedCalc.people.length),
+                        importedCalc.currency,
+                      ),
+                    })
+                  : t('create.importBudgetSummary', {
+                      travelers: importedCalc.travelers,
+                      nights: importedCalc.nights,
+                      perPerson: formatCurrency(importedCalc.budget_per_person, importedCalc.currency),
+                    })}
+              </Text>
+              {baseCurrency !== importedCalc.currency && (
+                <Text className="text-body-small text-text-secondary">
+                  {t('create.importCurrencyNotice', { original: importedCalc.currency, currency: baseCurrency })}
+                </Text>
+              )}
+            </View>
+            <Pressable
+              disabled={isSubmitting}
+              onPress={() => {
+                if (pending) clearPendingCalculatorImport(pending.id);
+                setPending(null);
+                if (getValues('title') === importedCalc.title) setValue('title', '');
+                if (baseCurrency === importedCalc.currency) {
+                  setValue('base_currency', 'EUR');
+                  if (getValues('budget_per_person') === importedCalc.budget_per_person) {
+                    setValue('budget_per_person', null);
+                  }
+                }
+              }}
+              hitSlop={8}
+              accessibilityLabel={t('create.importDismiss')}
+              className="p-xs"
+            >
+              <ThemedIcon name="close" size={16} color={colors.textMuted} />
+            </Pressable>
           </View>
         ) : null}
 
@@ -274,7 +372,15 @@ export default function CreateTripScreen() {
                         {filteredCurrencies.map((c) => (
                           <Pressable
                             key={c.code}
-                            onPress={() => { onChange(c.code); setShowCurrencyPicker(false); setCurrencyQuery(''); }}
+                            onPress={() => {
+                              if (importedCalc && c.code !== value) {
+                                setValue('budget_per_person', c.code === importedCalc.currency
+                                  ? importedCalc.budget_per_person ?? null : null);
+                              }
+                              onChange(c.code);
+                              setShowCurrencyPicker(false);
+                              setCurrencyQuery('');
+                            }}
                             className="px-md py-sm flex-row items-center justify-between"
                             style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1, backgroundColor: value === c.code ? `${colors.primary}1F` : 'transparent' })}
                           >
@@ -303,8 +409,9 @@ export default function CreateTripScreen() {
         <View className="mt-md">
           <Button
             label={t('create.submit')}
+            disabled={!authReady || !currentUserId}
             onPress={() => { void handleSubmit(onSubmit)(); }}
-            loading={isMutationBusy(createTrip)}
+            loading={isSubmitting || isMutationBusy(createTrip) || isMutationBusy(inviteUsersToTrip)}
           />
         </View>
       </ScrollView>

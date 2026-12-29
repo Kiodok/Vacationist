@@ -13,6 +13,7 @@ interface AgendaListProps {
   onActivityPress: (activity: Activity) => void;
   attendeesByActivity?: Record<string, string[]>;
   isOrganizer?: boolean;
+  currentUserId?: string;
 }
 
 interface AgendaSection {
@@ -21,7 +22,7 @@ interface AgendaSection {
   data: Activity[];
 }
 
-export function AgendaList({ activities, selectedDate, onActivityPress, attendeesByActivity, isOrganizer = false }: AgendaListProps) {
+export function AgendaList({ activities, selectedDate, onActivityPress, attendeesByActivity, isOrganizer = false, currentUserId }: AgendaListProps) {
   const { t } = useTranslation('calendar');
 
   if (activities.length === 0) {
@@ -48,6 +49,7 @@ export function AgendaList({ activities, selectedDate, onActivityPress, attendee
           onPress={onActivityPress}
           attendees={attendeesByActivity?.[item.id]}
           isOrganizer={isOrganizer}
+          currentUserId={currentUserId}
         />
       )}
       renderSectionHeader={({ section }) => (

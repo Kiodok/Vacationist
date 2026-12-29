@@ -11,6 +11,7 @@ export function useDeleteTravelDocument() {
     mutationFn: (documentId: string) => deleteTravelDocument(documentId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['travelDocuments'] });
+      queryClient.invalidateQueries({ queryKey: ['travel-document-expiry-summary'] });
       addToast('success', i18n.t('profile:toast.docDeleted'));
     },
     onError: () => {

@@ -5,7 +5,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { useCollapsibleSections } from '../../../src/hooks/useCollapsibleSections';
 import { CollapsibleSectionHeader } from '../../../src/components/CollapsibleSectionHeader';
-import { dayjs, isActivityAutoCompleted, isActivityOngoing, getDayMapStops, isWinningActivity, resolveCoAuthor, isBlindVotingHidden, getBlindVoteCount, isMysteryMaskedForUser, isMysteryRevealed } from '@vacationist/utils';
+import { dayjs, isActivityAutoCompleted, isActivityOngoing, getDayMapStops, isWinningActivity, resolveCoAuthor, isBlindVotingHidden, getBlindVoteCount, isMysteryMaskedForUser, isMysteryRevealed, canRevealMysteryActivity } from '@vacationist/utils';
 import type { Activity, BlindVoteCount, VoteType, CreateActivityInput, UpdateActivityInput, Currency } from '@vacationist/types';
 import { useActivities, useAllActivities, useCreateActivity, useUpdateActivity, useDeleteActivity, useCloseVoting, useReopenVoting, useRevealActivityVotes, useRevealMysteryActivity } from '../../../src/features/activities/hooks/useActivities';
 import { useCalendarActivities } from '../../../src/features/calendar/hooks/useCalendarActivities';
@@ -130,10 +130,10 @@ export default function ActivitiesTab() {
   const maskedActivityIds = useMemo(() => {
     const ids = new Set<string>();
     for (const a of activities) {
-      if (isMysteryMaskedForUser(a, isOrganizer)) ids.add(a.id);
+      if (isMysteryMaskedForUser(a, user?.id)) ids.add(a.id);
     }
     return ids;
-  }, [activities, isOrganizer, revealTick]);
+  }, [activities, user?.id, revealTick]);
   const openVoteCount = useMemo(
     () =>
       activities.filter(
@@ -145,9 +145,9 @@ export default function ActivitiesTab() {
           !isActivityAutoCompleted(a) &&
           !isActivityOngoing(a) &&
           !blockedActivityIds.has(a.id) &&
-          !isMysteryMaskedForUser(a, isOrganizer),
+          !isMysteryMaskedForUser(a, user?.id),
       ).length,
-    [activities, blockedActivityIds, isOrganizer, revealTick],
+    [activities, blockedActivityIds, user?.id, revealTick],
   );
   const todayStr = dayjs().format('YYYY-MM-DD');
   const todayStops = useMemo(
@@ -173,13 +173,13 @@ export default function ActivitiesTab() {
     const q = searchQuery.trim().toLowerCase();
     if (!q) return activities;
     return activities.filter((a) => {
-      if (isMysteryMaskedForUser(a, isOrganizer)) return false;
+      if (isMysteryMaskedForUser(a, user?.id)) return false;
       return (
         a.title.toLowerCase().includes(q) ||
         a.description?.toLowerCase().includes(q)
       );
     });
-  }, [activities, searchQuery, isOrganizer, revealTick]);
+  }, [activities, searchQuery, user?.id, revealTick]);
 
   const { inPlanningList, plannedList, blockedList, ongoingList, completedList } = useMemo(() => {
     const inPlanning: Activity[] = [];
@@ -510,7 +510,7 @@ export default function ActivitiesTab() {
         isOrganizer={isOrganizer}
       />
 
-      {editingActivity && (
+      {editingActivity && activities.some(a => a.id === editingActivity.id && !a.is_masked) && (
         <EditActivitySheet
           visible={!!editingActivity}
           onClose={() => setEditingActivity(null)}
@@ -521,6 +521,7 @@ export default function ActivitiesTab() {
           tripStartDate={trip?.start_date ?? null}
           tripEndDate={trip?.end_date ?? null}
           isOrganizer={isOrganizer}
+          currentUserId={user?.id}
         />
       )}
 
@@ -586,9 +587,10 @@ function ActivityCardWithVotes({
   const theme = useResolvedTheme();
   const isColorful = theme === 'colorful';
   const isOrganizer = role === 'organizer';
+  const isCreator = Boolean(currentUserId && activity.created_by === currentUserId);
   const blindHidden = isBlindVotingHidden(activity);
-  const mysteryMasked = isMysteryMaskedForUser(activity, isOrganizer);
-  const canRevealMystery = isOrganizer && activity.is_mystery && !activity.mystery_revealed_at && !isMysteryRevealed(activity);
+  const mysteryMasked = isMysteryMaskedForUser(activity, currentUserId);
+  const canRevealMystery = canRevealMysteryActivity(activity, currentUserId);
   const { data: votes = [] } = useActivityVotes(activity.id);
   const { data: members } = useTripMembers(tripId);
   const castVote = useCastVote();
@@ -614,11 +616,12 @@ function ActivityCardWithVotes({
   );
 
   const canEdit =
-    isOrganizer ||
-    (role === 'participant' && activity.created_by === currentUserId);
+    !mysteryMasked &&
+    (isOrganizer ||
+      (isCreator && (role === 'participant' || Boolean(activity.is_mystery))));
   const canDelete =
     isOrganizer ||
-    (role === 'participant' && activity.created_by === currentUserId);
+    (isCreator && (role === 'participant' || Boolean(activity.is_mystery)));
   const canCloseVoting = isOrganizer && activity.voting_open && !activity.is_mystery;
   const canReopenVoting = isOrganizer && !activity.voting_open && !activity.is_mystery;
   const canRevealVotes = isOrganizer && blindHidden;
@@ -883,6 +886,7 @@ function ActivityCardWithVotes({
         blindVoteCount={blindVoteCount}
         memberCount={memberCount}
         isOrganizer={isOrganizer}
+        onDelete={isOrganizer && mysteryMasked ? onDelete : undefined}
       />
 
       {!activity.is_mystery && (

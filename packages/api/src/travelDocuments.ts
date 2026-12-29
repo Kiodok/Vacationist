@@ -2,6 +2,7 @@ import { supabase } from './client';
 import { trustEmptyList } from './session';
 import type {
   TravelDocument,
+  TravelDocumentExpirySummary,
   DocumentAccessRequest,
   AccessibleMemberDocument,
   MemberDocumentAccessEntry,
@@ -10,6 +11,13 @@ import type {
 } from '@vacationist/types';
 
 // ─── Own documents ──────────────────────────────────────────────────────────
+
+/** Metadata-only expiry summary (no encrypted PII, no biometric gate required). */
+export async function getMyTravelDocumentExpirySummary(): Promise<TravelDocumentExpirySummary[]> {
+  const { data, error } = await supabase.rpc('get_my_travel_document_expiry_summary');
+  if (error) throw error;
+  return trustEmptyList(((data ?? []) as unknown) as TravelDocumentExpirySummary[]);
+}
 
 export async function getMyTravelDocuments(): Promise<TravelDocument[]> {
   const { data, error } = await supabase.rpc('get_my_travel_documents');

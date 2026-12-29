@@ -437,9 +437,8 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
                 </>
               )}
 
-              {/* Mystery Surprise Activity — organizers only */}
-              {isOrganizer && (
-                <View className="gap-sm">
+              {/* Mystery Surprise Activity — any trip member (including guests) */}
+              <View className="gap-sm">
                   <Controller
                     control={control}
                     name="is_mystery"
@@ -524,8 +523,7 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
                       <Text className="text-body-small text-text-muted">{t('field.mysteryRevealDefaultHint')}</Text>
                     </View>
                   )}
-                </View>
-              )}
+              </View>
 
               {/* Documents Enabled */}
               <Controller

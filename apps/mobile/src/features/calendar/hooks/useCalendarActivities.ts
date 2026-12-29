@@ -1,3 +1,4 @@
+import { revealInterval } from '../../activities/utils/revealInterval';
 import { useQuery } from '@tanstack/react-query';
 import { getAllActivities } from '@vacationist/api';
 import type { Activity } from '@vacationist/types';
@@ -14,6 +15,7 @@ export function useCalendarActivities(tripId: string) {
   return useQuery({
     queryKey: allActivitiesKey(tripId),
     queryFn: () => getAllActivities(tripId),
+    refetchInterval: q => revealInterval(q.state.data),
     select: (data: Activity[]): Record<string, Activity[]> => {
       const scheduled = data.filter((a) => a.activity_date !== null);
       return groupActivitiesByDate(scheduled);

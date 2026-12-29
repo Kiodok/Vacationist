@@ -158,7 +158,39 @@ const NOTIFICATION_TRANSLATIONS: Record<string, LocaleTranslations> = {
     en: { title: 'New chat message in {{trip}}', body: '{{creator}} sent a message.' },
     de: { title: 'Neue Chat-Nachricht in {{trip}}', body: '{{creator}} hat eine Nachricht gesendet.' },
   },
+  doc_expiry_trip_expired: {
+    en: { title: '{{entity}} expired before trip', body: 'Your {{entity}} expires before "{{trip}}" ({{creator}}). Renew it in time.' },
+    de: { title: '{{entity}} vor Reise abgelaufen', body: 'Dein {{entity}} läuft vor „{{trip}}“ ab ({{creator}}). Kümmere dich rechtzeitig um Ersatz.' },
+  },
+  doc_expiry_trip_during: {
+    en: { title: '{{entity}} expires during trip', body: 'Your {{entity}} expires during "{{trip}}" ({{creator}}).' },
+    de: { title: '{{entity}} läuft während der Reise ab', body: 'Dein {{entity}} läuft während „{{trip}}“ ab ({{creator}}).' },
+  },
+  doc_expiry_trip_window: {
+    en: { title: '{{entity}} validity check', body: 'Your {{entity}} ({{creator}}) may fall below common validity rules for "{{trip}}".' },
+    de: { title: 'Gültigkeit prüfen: {{entity}}', body: 'Dein {{entity}} ({{creator}}) unterschreitet für „{{trip}}“ möglicherweise die übliche Restgültigkeit.' },
+  },
+  doc_expiry_standalone_expired: {
+    en: { title: '{{entity}} expired', body: 'Your saved {{entity}} expired on {{creator}}. Update it before your next trip.' },
+    de: { title: '{{entity}} abgelaufen', body: 'Dein hinterlegter {{entity}} ist am {{creator}} abgelaufen. Aktualisiere ihn vor deiner nächsten Reise.' },
+  },
+  doc_expiry_standalone_soon: {
+    en: { title: '{{entity}} expiring soon', body: 'Your saved {{entity}} expires on {{creator}}. Check if you need to renew it soon.' },
+    de: { title: '{{entity}} läuft bald ab', body: 'Dein hinterlegter {{entity}} läuft am {{creator}} ab. Prüfe rechtzeitig, ob du ihn erneuern musst.' },
+  },
 };
+
+function localizeEntity(entity: string | null | undefined, lang: string, effectiveType: string): string | null | undefined {
+  if (!entity) return entity;
+  if (entity === 'Mystery Surprise' && lang === 'de') {
+    return 'Geheime Überraschung';
+  }
+  if (effectiveType.startsWith('doc_expiry_')) {
+    if (entity === 'passport') return lang === 'de' ? 'Reisepass' : 'Passport';
+    if (entity === 'id_card') return lang === 'de' ? 'Personalausweis' : 'ID card';
+  }
+  return entity;
+}
 
 interface NotifContext {
   entity?: string | null;
@@ -204,6 +236,11 @@ function translateNotification(
     type === 'reminder' && relatedType === 'guest_upgrade_nudge' ? 'guest_upgrade_nudge' :
     type === 'reminder' && relatedType === 'review_nudge' ? 'review_nudge' :
     type === 'reminder' && relatedType === 'sleeper_nudge' ? 'sleeper_nudge' :
+    type === 'reminder' && relatedType === 'doc_expiry_trip_expired' ? 'doc_expiry_trip_expired' :
+    type === 'reminder' && relatedType === 'doc_expiry_trip_during' ? 'doc_expiry_trip_during' :
+    type === 'reminder' && relatedType === 'doc_expiry_trip_window' ? 'doc_expiry_trip_window' :
+    type === 'reminder' && relatedType === 'doc_expiry_standalone_expired' ? 'doc_expiry_standalone_expired' :
+    type === 'reminder' && relatedType === 'doc_expiry_standalone_soon' ? 'doc_expiry_standalone_soon' :
     type === 'member_left' && context?.entity === 'removed' ? 'member_left_removed' :
     // Chat content is never stored in context_entity (see resolveChatPreview()) — it is
     // resolved on demand right before this function is called. If that resolution came
@@ -215,23 +252,31 @@ function translateNotification(
   const map = NOTIFICATION_TRANSLATIONS[effectiveType];
   const translated = map ? (map[lang] ?? map['en']) : null;
 
-  const hasContext = context && (context.entity != null || context.trip != null || context.creator != null);
+  const localizedContext: NotifContext | undefined = context
+    ? { ...context, entity: localizeEntity(context.entity, lang, effectiveType) }
+    : context;
+  const hasContext = localizedContext && (localizedContext.entity != null || localizedContext.trip != null || localizedContext.creator != null);
 
   // For nudges (type='reminder', no context_trip): use the DB title/body — it is already
   // translated by the organizer's client before being stored. For trip reminders
-  // (type='reminder', context_trip is set) and all other types: use the translated template.
-  const isNudge = type === 'reminder' && !context?.trip;
+  // (type='reminder', context_trip is set), document expiry reminders, and all other types:
+  // use the translated template.
+  const isNudge =
+    type === 'reminder' &&
+    !localizedContext?.trip &&
+    !relatedType?.startsWith('doc_expiry_') &&
+    relatedType !== 'sleeper_nudge';
   const rawTitle = isNudge ? fallbackTitle : (translated?.title ?? fallbackTitle);
-  const title = hasContext && !isNudge ? interpolate(rawTitle, context!) : rawTitle;
+  const title = hasContext && !isNudge ? interpolate(rawTitle, localizedContext!) : rawTitle;
 
   let body: string;
   // Guard: if the template uses {{trip}} but context_trip is null (e.g. a "claimed"
   // shared-packing notification), rendering would produce an empty trip name.
   const templateNeedsTrip = translated?.body?.includes('{{trip}}') ?? false;
-  if (templateNeedsTrip && !context?.trip) {
+  if (templateNeedsTrip && !localizedContext?.trip) {
     body = dbBody ?? '';
   } else if (hasContext && translated?.body && !isNudge) {
-    body = interpolate(translated.body, context!);
+    body = interpolate(translated.body, localizedContext!);
   } else {
     body = dbBody ?? translated?.body ?? '';
   }
@@ -336,7 +381,7 @@ async function resolveChatPreview(type: string, relatedId: string | null): Promi
 interface SingleNotificationPayload {
   batch?: false;
   notification_id: string;
-  trip_id: string;
+  trip_id: string | null;
   user_id: string;
   type: string;
   title: string;
@@ -514,7 +559,7 @@ async function sendToExpo(
 
 async function handleSingle(payload: SingleNotificationPayload): Promise<Response> {
   const prefCol = preferenceColumn(payload.type, payload.related_type);
-  if (prefCol !== null) {
+  if (prefCol !== null && payload.trip_id !== null) {
     const { data: prefs } = await supabase
       .from('notification_preferences')
       .select(prefCol)

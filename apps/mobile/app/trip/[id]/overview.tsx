@@ -32,6 +32,7 @@ import { useCalendarSync } from '../../../src/features/trips/hooks/useCalendarSy
 import { CalendarPickerSheet } from '../../../src/features/trips/components/CalendarPickerSheet';
 import { TripHighlightSheet } from '../../../src/features/sharing/components/TripHighlightSheet';
 import { TripExportSheet } from '../../../src/features/sharing/components/TripExportSheet';
+import { DocumentExpiryWarningBanner } from '../../../src/features/profile/components/DocumentExpiryWarningBanner';
 
 interface OverviewTabProps {
   onTabChange?: (tab: string) => void;
@@ -138,7 +139,7 @@ export default function OverviewTab({ onTabChange }: OverviewTabProps) {
   const maskedActivityIds = new Set<string>();
   for (const a of todayActivities) {
     if (isBlindVotingHidden(a)) blindHiddenActivityIds.add(a.id);
-    if (isMysteryMaskedForUser(a, isOrganizer)) maskedActivityIds.add(a.id);
+    if (isMysteryMaskedForUser(a, user?.id)) maskedActivityIds.add(a.id);
   }
   const blockedActivityIds = new Set<string>();
   for (const v of allTripVotes ?? []) {
@@ -226,6 +227,15 @@ export default function OverviewTab({ onTabChange }: OverviewTabProps) {
               dismissPostTripDebrief(id!);
               setDebriefDismissed(true);
             }}
+          />
+        ) : null}
+
+        {/* Private self-only travel document expiry warning */}
+        {!isTerminalTrip && !trip.is_example && hasDates ? (
+          <DocumentExpiryWarningBanner
+            tripStartDate={trip.start_date}
+            tripEndDate={trip.end_date}
+            onPressOpenProfile={() => router.push('/(tabs)/profile' as never)}
           />
         ) : null}
 

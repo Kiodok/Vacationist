@@ -54,11 +54,15 @@ import { captureWebAttributionOnce } from '../src/features/consent/utils/webAttr
 import { extractInviteToken } from '../src/features/auth/utils/extractInviteToken';
 import { resolveAuthedJoinRedirect } from '../src/features/auth/utils/resolveAuthedJoinRedirect';
 import { consumePostAuthRedirect } from '../src/features/roadmap/utils/postAuthRedirect';
+import { useMysteryVisibility } from '../src/features/activities/hooks/useMysteryVisibility';
+import { captureCalculatorImportOnce, peekPendingCalculatorImport } from '../src/features/trips/utils/calculatorImport';
 import { incrementAppOpenCount } from '../src/utils/appOpenCounter';
 
 // Module-level, not a component effect — must run before AuthGate's redirect effect can send
-// an unauthenticated visitor to /login and strip rdt_cid/utm_* off the URL. No-ops on native.
+// an unauthenticated visitor to /login and strip rdt_cid/utm_* or ?import=... off the URL.
+// No-ops on native.
 captureWebAttributionOnce();
+captureCalculatorImportOnce();
 
 if (Platform.OS !== 'web') {
   Notifications.setNotificationHandler({
@@ -176,6 +180,7 @@ function AuthGate() {
   useGlobalOfflinePrefetch();
   // Keep users.timezone = the phone's zone, silently (reminders follow the traveller).
   useDeviceTimezoneSync();
+  useMysteryVisibility(hasSession ? userId : undefined, user?.timezone);
 
   // Fire-and-forget, as early as possible so it's ready before any sign-in flow completes.
   // Android + Play Store installs only; no-ops everywhere else. See installReferrer.ts.
@@ -267,6 +272,11 @@ function AuthGate() {
       return;
     }
 
+    // The invite effect below also recovers tokens from another OAuth page load.
+    if (hasSession && Platform.OS === 'web' && segments[1] !== 'join') {
+      if (pendingInviteToken) return;
+      try { if (sessionStorage.getItem('pendingInviteToken')) return; } catch { /* restricted storage */ }
+    }
     if (!hasSession && !inAuth) {
       router.replace('/(auth)/login');
     } else if (hasSession) {
@@ -282,6 +292,10 @@ function AuthGate() {
           return;
         }
         if (Platform.OS === 'web') {
+          if (!pendingInviteToken && peekPendingCalculatorImport()) {
+            router.replace('/trip/create' as never);
+            return;
+          }
           const postAuth = consumePostAuthRedirect();
           if (postAuth) {
             router.replace(postAuth as never);
@@ -291,14 +305,19 @@ function AuthGate() {
         router.replace(redirect as never);
       } else if (Platform.OS === 'web') {
         // Web OAuth / Magic Link returns to `/` (segments[0] === '(tabs)'), not
-        // `/(auth)`, so consume any pending roadmap return target here as well.
+        // `/(auth)`, so consume any pending calculator import or roadmap return target here.
+        if (pathname === '/trip/create' || pendingInviteToken) return;
+        if (pathname === '/' && peekPendingCalculatorImport()) {
+          router.replace('/trip/create' as never);
+          return;
+        }
         const postAuth = consumePostAuthRedirect();
         if (postAuth) {
           router.replace(postAuth as never);
         }
       }
     }
-  }, [hasSession, isLoading, offlineReauthRequired, segments, globalParams.token, router]);
+  }, [hasSession, isLoading, offlineReauthRequired, segments, globalParams.token, pathname, pendingInviteToken, router]);
 
   // Process invite token saved before OAuth redirect (Zustand or sessionStorage).
   // Waits for `user` to be set — the profile must exist before the RLS-gated

@@ -6,6 +6,7 @@ import { dayjs, generateDateRange, getDayMapStops, isBlindVotingHidden, isMyster
 import type { Activity, UpdateActivityInput, Currency } from '@vacationist/types';
 import { useTrip } from '../../../src/features/trips/hooks/useTrips';
 import { useTripMembers, useCurrentMemberRole } from '../../../src/features/trips/hooks/useMembers';
+import { useAuthStore } from '../../../src/stores/authStore';
 import { useUpdateActivity } from '../../../src/features/activities/hooks/useActivities';
 import { useTripActivityVotes } from '../../../src/features/activities/hooks/useVotes';
 import { useCalendarActivities } from '../../../src/features/calendar/hooks/useCalendarActivities';
@@ -49,6 +50,7 @@ export default function CalendarTab({ onTabChange }: Readonly<CalendarTabProps>)
 
   const { data: role } = useCurrentMemberRole(tripId!);
   const isOrganizer = role === 'organizer';
+  const currentUserId = useAuthStore((s) => s.user?.id);
   const { data: allTripVotes } = useTripActivityVotes(tripId!);
   const blindHiddenActivityIds = useMemo(() => {
     const ids = new Set<string>();
@@ -63,11 +65,11 @@ export default function CalendarTab({ onTabChange }: Readonly<CalendarTabProps>)
     const ids = new Set<string>();
     for (const acts of Object.values(activitiesByDate ?? {})) {
       for (const a of acts) {
-        if (isMysteryMaskedForUser(a, isOrganizer)) ids.add(a.id);
+        if (isMysteryMaskedForUser(a, currentUserId)) ids.add(a.id);
       }
     }
     return ids;
-  }, [activitiesByDate, isOrganizer]);
+  }, [activitiesByDate, currentUserId]);
   const blockedActivityIds = useMemo(() => {
     if (!allTripVotes) return new Set<string>();
     const blocked = new Set<string>();
@@ -128,8 +130,12 @@ export default function CalendarTab({ onTabChange }: Readonly<CalendarTabProps>)
     return result;
   }, [members, batchVotes, selectedActivities]);
 
-  const [previewActivity, setPreviewActivity] = useState<Activity | null>(null);
-  const [editingActivity, setEditingActivity] = useState<Activity | null>(null);
+  const [previewId, setPreviewId] = useState<string | null>(null);
+  const [editing, setEditingActivity] = useState<Activity | null>(null);
+  // Resolve open sheets against the latest projection, including conversion and deletion.
+  const sheetRows = previewId || editing ? Object.values(activitiesByDate ?? {}).flat() : [];
+  const previewActivity = sheetRows.find(a => a.id === previewId) ?? null;
+  const editingActivity = editing && sheetRows.some(a => a.id === editing.id && !a.is_masked) ? editing : null;
   const updateActivityMutation = useUpdateActivity();
 
   const handleUpdate = (input: UpdateActivityInput) => {
@@ -231,20 +237,21 @@ export default function CalendarTab({ onTabChange }: Readonly<CalendarTabProps>)
       <AgendaList
         activities={selectedActivities}
         selectedDate={selectedDate}
-        onActivityPress={setPreviewActivity}
+        onActivityPress={(activity) => setPreviewId(activity.id)}
         attendeesByActivity={attendeesByActivity}
         isOrganizer={isOrganizer}
+        currentUserId={currentUserId}
       />
       <CalendarActivitySheet
         visible={!!previewActivity}
-        onClose={() => setPreviewActivity(null)}
+        onClose={() => setPreviewId(null)}
         activity={previewActivity}
         onEdit={(act) => {
-          setPreviewActivity(null);
+          setPreviewId(null);
           setEditingActivity(act);
         }}
         onViewFullDetails={(activityId) => {
-          setPreviewActivity(null);
+          setPreviewId(null);
           router.setParams({ activityId } as never);
           onTabChange?.('Activities');
         }}
@@ -261,6 +268,7 @@ export default function CalendarTab({ onTabChange }: Readonly<CalendarTabProps>)
           tripStartDate={trip.start_date}
           tripEndDate={trip.end_date}
           isOrganizer={isOrganizer}
+          currentUserId={currentUserId}
         />
       )}
 

@@ -386,10 +386,106 @@ body {
 .split-calc-results { margin-top: 1.5rem; padding-top: 1.5rem; border-top: 1px solid var(--border); }
 .split-calc-settlement { display: flex; flex-direction: column; gap: 0.5rem; }
 .split-calc-settlement-row {
-  display: flex; align-items: center; gap: 0.5rem;
+  display: block;
   background: var(--bg); border: 1px solid var(--border); border-radius: 10px;
   padding: 0.7rem 0.9rem; font-size: 0.9rem; color: var(--text);
 }
 .split-calc-settlement-row strong { color: var(--pri-lite); }
 .split-calc-empty { color: var(--text3); font-size: 0.85rem; }
 .split-calc-note { color: var(--text3); font-size: 0.78rem; margin-top: 1rem; }
+
+/* ── BUDGET ESTIMATOR (/budget-calculator/, /de/budget-calculator/) & IMPORT CTA ── */
+.budget-calc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 0.9rem;
+}
+.budget-calc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.83rem;
+  color: var(--text2);
+}
+.budget-calc-field input,
+.budget-calc-field select {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.92rem;
+  padding: 0.55rem 0.7rem;
+}
+.budget-calc-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.budget-calc-stat {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.budget-calc-stat span { font-size: 0.78rem; color: var(--text2); }
+.budget-calc-stat strong { font-size: 1.25rem; color: var(--pri-lite); letter-spacing: -0.01em; }
+.budget-calc-breakdown {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: 1.25rem;
+}
+.budget-calc-breakdown-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem 0.75rem;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.02);
+  border: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--text2);
+}
+.budget-calc-breakdown-row strong { color: var(--text); }
+.calc-import-box {
+  margin-top: 1.15rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--pri-dim);
+  border: 1px solid rgba(108, 99, 255, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+.calc-import-cta,
+a.calc-import-cta,
+article a.calc-import-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--primary);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.92rem;
+  padding: 0.65rem 1.25rem;
+  border-radius: 8px;
+}
+.calc-import-cta:hover,
+a.calc-import-cta:hover,
+article a.calc-import-cta:hover {
+  opacity: 0.92;
+  color: #fff;
+  text-decoration: none;
+}
+.calc-import-hint {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text2);
+}

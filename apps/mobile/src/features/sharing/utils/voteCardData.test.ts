@@ -85,7 +85,7 @@ describe('buildVoteCardData', () => {
       },
       blindVoteCounts: [{ entity_type: 'accommodation', entity_id: 'acc1', vote_count: 3 }],
       format: 'square',
-      isOrganizer: false,
+      currentUserId: 'other-user',
       joinBadgeText: 'vacationist.app/join',
       now: new Date(2026, 7, 1, 10, 0),
     });
@@ -116,7 +116,7 @@ describe('buildVoteCardData', () => {
       accommodations: [],
       activityVotes: [],
       format: 'square',
-      isOrganizer: true,
+      currentUserId: 'u1',
     });
     expect(data.items).toHaveLength(4);
     expect(data.overflowCount).toBe(2);
@@ -145,7 +145,7 @@ describe('buildVoteCardData', () => {
         { id: 'v1', trip_id: 't1', activity_id: 'blocked', user_id: 'u1', vote: 'group_blocker', created_at: '' },
       ],
       format: 'square',
-      isOrganizer: true,
+      currentUserId: 'u1',
     });
 
     expect(data.items.map((i) => i.id)).toEqual(['stay-keep', 'keep']);

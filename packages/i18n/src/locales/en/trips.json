@@ -177,5 +177,16 @@
   "debrief.youOwe": "You owe {{amount}}",
   "debrief.settleCta": "Settle up",
   "debrief.sparkNextTrip": "Plan next trip with this crew",
-  "create.sparkBanner": "Starting fresh with your crew from \"{{trip}}\"."
+  "create.sparkBanner": "Starting fresh with your crew from \"{{trip}}\".",
+  "create.importSplitTitle": "Imported from Split Calculator",
+  "create.importSplitSummary": "{{count}} expense · {{total}} total ({{perPerson}}/person) + settlement notes",
+  "create.importSplitSummary_other": "{{count}} expenses · {{total}} total ({{perPerson}}/person) + settlement notes",
+  "create.importSplitNoteTitle": "Split Calculator Breakdown",
+  "create.importSplitExpenseMeta": "Paid by {{paidBy}} · Split among: {{splitAmong}}",
+  "create.importBudgetTitle": "Imported from Budget Estimator",
+  "create.importBudgetSummary": "{{travelers}} travelers · {{nights}} nights · {{perPerson}}/person + breakdown notes",
+  "create.importBudgetNoteTitle": "Trip Budget Breakdown",
+  "create.importDismiss": "Remove imported data",
+  "create.importCurrencyNotice": "The breakdown stays in {{original}}. Enter a new per-person budget in {{currency}}.",
+  "toast.importFailed": "We couldn't confirm the import. Your entries are saved here. Please try again."
 }

@@ -2,7 +2,8 @@ import { useMemo } from 'react';
 import type { Activity, TransferFlight } from '@vacationist/types';
 import { dayjs } from '@vacationist/utils';
 import { useTrip } from '../../trips/hooks/useTrips';
-import { useTripMembers, useCurrentMemberRole } from '../../trips/hooks/useMembers';
+import { useTripMembers } from '../../trips/hooks/useMembers';
+import { useAuthStore } from '../../../stores/authStore';
 import { useAllActivities } from '../../activities/hooks/useActivities';
 import { useAccommodations } from '../../accommodations/hooks/useAccommodations';
 import { useTransferFlights } from '../../transfer/hooks/useTransferFlights';
@@ -46,8 +47,7 @@ export function useHighlightCandidates(tripId: string): {
 } {
   const tripQuery = useTrip(tripId);
   const membersQuery = useTripMembers(tripId);
-  const roleQuery = useCurrentMemberRole(tripId);
-  const isOrganizer = roleQuery.data === 'organizer';
+  const currentUserId = useAuthStore((s) => s.user?.id);
   const activitiesQuery = useAllActivities(tripId);
   const accommodationsQuery = useAccommodations(tripId);
   const flightsQuery = useTransferFlights(tripId);
@@ -85,7 +85,7 @@ export function useHighlightCandidates(tripId: string): {
     const memberFirstNames = members.slice(0, 5).map((m) => m.user.name.split(' ')[0]);
 
     const sortedActivities = activities
-      .filter((a) => !a.deleted_at && !isMysteryMaskedForUser(a, isOrganizer))
+      .filter((a) => !a.deleted_at && !isMysteryMaskedForUser(a, currentUserId))
       .sort(compareActivities);
     const autoPickIds = new Set(
       sortedActivities
@@ -134,7 +134,7 @@ export function useHighlightCandidates(tripId: string): {
       rentals: rentals.filter((r) => !r.deleted_at).map(toItem),
       recipes: recipes.map(toItem),
     };
-  }, [trip, members, activities, accommodations, flights, vehicles, rentals, recipes, shoppingItems, isOrganizer]);
+  }, [trip, members, activities, accommodations, flights, vehicles, rentals, recipes, shoppingItems, currentUserId]);
 
   return { candidates, isLoaded };
 }

@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { View, Text, Pressable } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { TravelDocument } from '@vacationist/types';
-import dayjs from 'dayjs';
+import { evaluateStandaloneDocumentExpiry } from '@vacationist/utils';
 import { colors , ThemedIcon } from '@vacationist/ui';
 import type { IoniconsName } from '@vacationist/ui';
 
@@ -23,11 +23,9 @@ function maskNumber(n: string): string {
   return '****' + n.slice(-4);
 }
 
-function expiryColor(expiryDate: string | null): string {
-  if (!expiryDate) return colors.textMuted;
-  const monthsLeft = dayjs(expiryDate).diff(dayjs(), 'month');
-  if (monthsLeft < 0) return colors.danger;
-  if (monthsLeft < 6) return colors.warning;
+function expiryColor(severity: 'expired' | 'below_window' | 'during_trip' | null): string {
+  if (severity === 'expired' || severity === 'during_trip') return colors.danger;
+  if (severity === 'below_window') return colors.warning;
   return colors.textMuted;
 }
 
@@ -51,7 +49,8 @@ export function TravelDocumentCard({ document, onEdit, onDelete, isDeleting }: T
   }, [revealed]);
 
   const docNumber = revealed ? document.document_number : maskNumber(document.document_number);
-  const expColor = expiryColor(document.expiry_date);
+  const expiryWarning = evaluateStandaloneDocumentExpiry(document);
+  const expColor = expiryColor(expiryWarning?.severity ?? null);
 
   return (
     <View className="bg-surface border border-border rounded-md p-md gap-sm">
@@ -133,11 +132,27 @@ export function TravelDocumentCard({ document, onEdit, onDelete, isDeleting }: T
         )}
 
         {document.expiry_date && (
-          <View className="flex-row justify-between">
+          <View className="flex-row justify-between items-center gap-sm">
             <Text className="text-body-small text-text-secondary">{t('docField.expires')}</Text>
-            <Text className="text-body-small font-medium" style={{ color: expColor }}>
-              {document.expiry_date}
-            </Text>
+            <View className="flex-row items-center gap-xs">
+              {expiryWarning && (
+                <View
+                  className="px-xs py-[2px] rounded-full"
+                  style={{
+                    backgroundColor: expiryWarning.severity === 'expired' ? `${colors.danger}1F` : `${colors.warning}1F`,
+                  }}
+                >
+                  <Text className="text-label font-medium" style={{ color: expColor }}>
+                    {expiryWarning.severity === 'expired'
+                      ? t('docExpiry.badgeExpired')
+                      : t('docExpiry.badgeSoon', { months: expiryWarning.requiredMonths })}
+                  </Text>
+                </View>
+              )}
+              <Text className="text-body-small font-medium" style={{ color: expColor }}>
+                {document.expiry_date}
+              </Text>
+            </View>
           </View>
         )}
 

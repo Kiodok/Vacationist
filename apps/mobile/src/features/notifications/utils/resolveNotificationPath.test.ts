@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 import { describe, it, expect } from 'vitest';
 import { resolveNotificationPath } from './resolveNotificationPath';
 import type { Notification } from '@vacationist/types';
@@ -10,6 +12,19 @@ const RECEIPT = 'receipt-uuid-123';
 function n(type: Notification['type'], related_type: string | null = null, related_id?: string | null): Input {
   return { type, trip_id: TRIP, related_type, related_id };
 }
+
+describe('web and native reminder navigation', () => {
+  const sw = readFileSync(new URL('../../../../public/sw.js', import.meta.url), 'utf8');
+  const webPath = runInNewContext(sw + '\nresolvePath', { self: { addEventListener() {} } });
+  it.each(['doc_expiry_trip_expired', 'doc_expiry_trip_during', 'doc_expiry_trip_window',
+    'doc_expiry_standalone_expired', 'doc_expiry_standalone_soon', 'activity_reminder',
+    'expense_reminder', 'trip'])('routes %s consistently', (relatedType) => {
+    const tripId = relatedType.includes('standalone') ? null : TRIP;
+    const native = resolveNotificationPath({ type: 'reminder', trip_id: tripId, related_type: relatedType });
+    if (relatedType.startsWith('doc_expiry_')) expect(native).toBe('/(tabs)/profile');
+    expect(webPath({ type: 'reminder', tripId, relatedType })).toBe(native?.replace('/(tabs)', ''));
+  });
+});
 
 describe('resolveNotificationPath', () => {
   it('returns null when trip_id is empty string', () => {
@@ -79,6 +94,13 @@ describe('resolveNotificationPath', () => {
 
   it('routes reminder with sleeper_nudge related_type to trip creation', () => {
     expect(resolveNotificationPath(n('reminder', 'sleeper_nudge'))).toBe('/trip/create');
+  });
+
+  it('routes doc_expiry reminders to profile even when trip_id is null', () => {
+    expect(resolveNotificationPath({ type: 'reminder', trip_id: null, related_type: 'doc_expiry_standalone_expired' })).toBe('/(tabs)/profile');
+    expect(resolveNotificationPath({ type: 'reminder', trip_id: null, related_type: 'doc_expiry_standalone_soon' })).toBe('/(tabs)/profile');
+    expect(resolveNotificationPath(n('reminder', 'doc_expiry_trip_window'))).toBe('/(tabs)/profile');
+    expect(resolveNotificationPath(n('reminder', 'doc_expiry_trip_expired'))).toBe('/(tabs)/profile');
   });
 
   it('routes trip_invite to trip root (already a member by the time this exists)', () => {
