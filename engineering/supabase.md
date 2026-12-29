@@ -8,9 +8,9 @@
   - **Prod project ref:** `fsfsqghbejwvgxujoyne` (`eu-central-2`, Zurich)
 - **Chronological layout note:** This log is split-ordered: the top section (`2026-12-15` security hardening down through `2026-06-15`) runs reverse-chronologically, while the lower marketing/infra/recent section (starting around line 5874, `2026-08-06` through `2026-12-15`) runs forward-chronologically. Always check both the top and the tail when looking for the latest entries.
 
-## 2026-12-29 (development only) — Mystery activity protection and atomic calculator imports
+## 2026-12-29 (dev and production) — Mystery activity protection and atomic calculator imports
 
-- Applied `20261229120000_protect_mystery_activity_reads.sql` and `20261229130000_atomic_calculator_import.sql` to dev. The production rollout is pending. Apply both before publishing the updated web and mobile clients.
+- Applied `20261229120000_protect_mystery_activity_reads.sql` and `20261229130000_atomic_calculator_import.sql` to dev and production. The production dry run contained only these two migrations. Both projects now match all 289 local migration versions and have identical definitions for the nine affected functions and five policies. Verified the four triggers, Realtime publication and authenticated-only access for both new RPCs. The CLI remains linked to dev.
 - Activity RLS now hides unrevealed rows from non-creators. Updated clients use `get_visible_activities` for safe schedule placeholders and `activity_changes` for Realtime invalidation. Older clients omit hidden rows. Reveals follow the viewer's synced timezone. Previously downloaded information cannot be recalled.
 - Activity notes, document metadata, Storage access, cost rollups and outgoing notifications respect visibility. Converting an activity with ballots returns `MYSTERY_HAS_VOTES`. Conversion does not announce voting results.
 - `create_trip_from_calculator` writes a trip, expenses in the original currency and numbered notes in one transaction. The import UUID is the trip ID. Retrying the same request returns the existing caller-owned trip. Invitations follow commit.
