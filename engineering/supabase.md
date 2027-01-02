@@ -8,6 +8,15 @@
   - **Prod project ref:** `fsfsqghbejwvgxujoyne` (`eu-central-2`, Zurich)
 - **Chronological layout note:** This log is split-ordered: the top section (`2026-12-15` security hardening down through `2026-06-15`) runs reverse-chronologically, while the lower marketing/infra/recent section (starting around line 5874, `2026-08-06` through `2026-12-15`) runs forward-chronologically. Always check both the top and the tail when looking for the latest entries.
 
+## 2027-01-02 (dev and production) — `get_monthly_active_users_report` read-only MAU RPC (1 migration)
+
+- **Migration `20270102160000_get_monthly_active_users_report.sql`:**
+  - Added read-only `STABLE` `SECURITY DEFINER` (`SET search_path = ''`) RPC `public.get_monthly_active_users_report(p_months INTEGER DEFAULT 6)` backing `scripts/signups-report.mjs` (`npm run signups:report`).
+  - Aggregates Monthly Active Users across `auth.sessions`/`auth.refresh_tokens`, non-example `public.*` trip writes (excluding `public.trip_tab_reads`, which was baseline-seeded on `2027-01-02`), and push-token updates across `p_months` complete calendar months (clamped `[1, 24]`) plus current month-to-date in UTC. Also returns new/returning/engaged splits, real trips created, next-month auth-active retention, refresh-token multi-day stickiness (`≥2d` active, avg active days), and new-session platform breakdown by User-Agent.
+  - Excludes the Deleted User sentinel (`00000000-0000-0000-0000-000000000000`) and `is_example = true` demo trips.
+  - Locked down strictly to `service_role` (`REVOKE ALL ... FROM PUBLIC, anon, authenticated; GRANT EXECUTE ... TO service_role;`).
+- **Applied & Verified:** Applied to dev (`aejywkbkcwyanhyzhrle`) then prod (`fsfsqghbejwvgxujoyne`) via Supabase MCP with ledger versions aligned to `20270102160000` on both projects. Verified `EXECUTE` granted only to `postgres`/`service_role`, and prod results match Aug–Dec 2026 (`89, 122, 159, 194, 286` Total MAU). Regenerated `packages/api/src/database.types.ts` from dev.
+
 ## 2027-01-02 (dev and production) — v1.43.4 Unread Tab Watermarks & Voting Deadlines / 3h Reminders (2 migrations + 1 Edge Function)
 
 - **Migration `20270102140000_trip_tab_unread_reads.sql`:**

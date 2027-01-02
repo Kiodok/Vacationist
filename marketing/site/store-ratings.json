@@ -25,17 +25,17 @@
       }
     },
     "source": "itunes-lookup",
-    "checkedAt": "2026-12-15"
+    "checkedAt": "2027-01-02"
   },
   "playStore": {
-    "bucket": null,
-    "ratingValue": 4.9,
-    "ratingCount": 14,
-    "source": "manual",
-    "checkedAt": "2026-09-17"
+    "ratingValue": 4.94,
+    "ratingCount": 17,
+    "bucket": "pubsite_prod_4871205259084418605",
+    "source": "play-console-bucket",
+    "checkedAt": "2027-01-02"
   },
   "combined": {
-    "ratingValue": 4.91,
-    "ratingCount": 16
+    "ratingValue": 4.95,
+    "ratingCount": 19
   }
 }

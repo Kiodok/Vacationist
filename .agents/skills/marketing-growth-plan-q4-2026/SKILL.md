@@ -284,11 +284,7 @@ those columns aren't found. Falls back to the pre-existing manual
 Still 10 short of `REVIEW_SCHEMA_MIN` (25); confirmed the homepage build is still byte-identical
 to the pre-numbers version (fully dormant, as designed).
 
-**Unverified:** the CSV column-name assumptions in `parseRatingsOverviewCsv()` haven't been
-checked against a real file yet (blocked on the propagation delay above) — if Google's actual
-header text differs, the function throws loudly with the real header row rather than silently
-producing a wrong number; fix the two regexes in that function to match once a real file is
-finally readable.
+**Resolved 2027-01-02:** Bucket ACL propagation succeeded (`gs://pubsite_prod_4871205259084418605`). Google's real `stats/ratings/ratings_com.vacationist.mobile_<yyyyMM>_overview.csv` header is `Date,Package Name,Daily Average Rating,Total Average Rating` (no count column), so `scripts/fetch-store-ratings.mjs` now pairs `Total Average Rating` from `stats/ratings/*_overview.csv` with the deduplicated rating count from `reviews/reviews_<pkg>_<yyyyMM>.csv` (which includes textless star-only ratings) and cross-checks both averages (warning if diff > `0.05`). Bucket ID `pubsite_prod_4871205259084418605` is now cached in `marketing/site/store-ratings.json`, and plain `npm run ratings:sync` works end-to-end with no flags (19/25 combined as of 2027-01-02: Play 4.94 × 17 + App Store 5.0 × 2; raw overview `4.9411` vs reviews avg `4.9412`).
 
 ## Phase 3 — Product Hunt: repo side PREPARED 2026-09-18, staged, NOT committed
 

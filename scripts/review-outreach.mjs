@@ -60,6 +60,21 @@ async function fetchAll(table, select, filterFn) {
   return rows;
 }
 
+async function fetchAllIn(table, select, col, ids, extraFilterFn) {
+  const CHUNK_SIZE = 100;
+  let rows = [];
+  for (let i = 0; i < ids.length; i += CHUNK_SIZE) {
+    const chunk = ids.slice(i, i + CHUNK_SIZE);
+    const part = await fetchAll(table, select, (q) => {
+      let next = q.in(col, chunk);
+      if (extraFilterFn) next = extraFilterFn(next);
+      return next;
+    });
+    rows = rows.concat(part);
+  }
+  return rows;
+}
+
 // ─────────────────────────────────────────────────────────────────────────
 // 1. Fetch
 // ─────────────────────────────────────────────────────────────────────────
@@ -73,7 +88,7 @@ const tripIds = trips.map((t) => t.id);
 
 console.log('Fetching trip members …');
 const members = tripIds.length
-  ? await fetchAll('trip_members', 'trip_id, user_id, role', (q) => q.in('trip_id', tripIds))
+  ? await fetchAllIn('trip_members', 'trip_id, user_id, role', 'trip_id', tripIds)
   : [];
 
 console.log('Fetching non-guest users with an email on file …');
@@ -84,13 +99,13 @@ const userById = new Map(users.map((u) => [u.id, u]));
 
 console.log('Fetching settled expense splits …');
 const expenses = tripIds.length
-  ? await fetchAll('expenses', 'id, trip_id, created_at', (q) => q.in('trip_id', tripIds).is('archived_at', null))
+  ? await fetchAllIn('expenses', 'id, trip_id, created_at', 'trip_id', tripIds, (q) => q.is('archived_at', null))
   : [];
 const tripIdByExpenseId = new Map(expenses.map((e) => [e.id, e.trip_id]));
 const expenseIds = expenses.map((e) => e.id);
 const settledSplits = expenseIds.length
-  ? await fetchAll('expense_splits', 'expense_id, user_id, status', (q) =>
-      q.in('expense_id', expenseIds).eq('status', 'settled'),
+  ? await fetchAllIn('expense_splits', 'expense_id, user_id, status', 'expense_id', expenseIds, (q) =>
+      q.eq('status', 'settled'),
     )
   : [];
 const expenseCreatedAt = new Map(expenses.map((e) => [e.id, e.created_at]));

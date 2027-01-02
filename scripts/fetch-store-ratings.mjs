@@ -10,12 +10,18 @@
  * this pulls a handful of storefronts and combines them count-weighted.
  *
  * Play Store: fetched from the private per-developer-account Cloud Storage bucket of monthly
- * ratings CSVs, using a DEDICATED, minimal-permission service account
+ * ratings and reviews CSVs (`pubsite_prod_<digits>` or `pubsite_prod_rev_<digits>`), using a
+ * DEDICATED, minimal-permission service account
  * (play-ratings-reader@vacationist.iam.gserviceaccount.com — created 2026-09-17, zero IAM roles
  * on the vacationist GCP project; its only access is a Play Console account-level permission
  * grant, "View app information and download bulk reports (read only)"). Deliberately NOT the
  * eas.json play-store-service-account.json used for EAS submit — that one is scoped for
  * publishing releases, far broader than reading a stats bucket.
+ *
+ * Automated Play sync reads `Total Average Rating` from
+ * `stats/ratings/ratings_<pkg>_<yyyyMM>_overview.csv` (Google's overview CSV does NOT include
+ * a rating count column) and deduplicated `ratingCount` from
+ * `reviews/reviews_<pkg>_<yyyyMM>.csv` (which includes star-only ratings without text).
  *
  * One-time setup (see the marketing-growth-plan-q4-2026 skill for the full record):
  *   1. play-ratings-service-account.json must exist at the repo root (gitignored, never
@@ -28,8 +34,8 @@
  *      bucket access). This step has no API; only a human with Play Console access can do it.
  *   3. The bucket ID has no discovery API either (Google's own limitation) — copy it from
  *      Play Console → Statistics → Download reports (Cloud Storage URI, format
- *      pubsite_prod_rev_<digits>) and pass it once via --play-bucket=<id>; it's cached in
- *      store-ratings.json (playStore.bucket) so later runs don't need it again.
+ *      pubsite_prod_<digits> or pubsite_prod_rev_<digits>) and pass it once via --play-bucket=<id>;
+ *      it's cached in store-ratings.json (playStore.bucket) so later runs don't need it again.
  *
  * Without the key file or the bucket id, Play Store falls back to manual entry exactly as
  * before: --play-rating=<v> --play-count=<n> from Play Console → Ratings.
@@ -109,33 +115,157 @@ const appStore = {
 // ─────────────────────────────────────────────────────────────────────────
 
 /**
+ * Minimal RFC-4180 CSV parser supporting quoted fields, escaped quotes (""), embedded commas,
+ * and embedded newlines (\r\n or \n) inside quoted review text.
+ */
+function parseCsv(text) {
+  const rows = [];
+  let row = [];
+  let field = '';
+  let inQuotes = false;
+
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inQuotes) {
+      if (ch === '"') {
+        if (text[i + 1] === '"') {
+          field += '"';
+          i++;
+        } else {
+          inQuotes = false;
+        }
+      } else {
+        field += ch;
+      }
+    } else if (ch === '"') {
+      inQuotes = true;
+    } else if (ch === ',') {
+      row.push(field);
+      field = '';
+    } else if (ch === '\r') {
+      if (text[i + 1] === '\n') i++;
+      row.push(field);
+      field = '';
+      if (row.some((cell) => cell.length > 0)) rows.push(row);
+      row = [];
+    } else if (ch === '\n') {
+      row.push(field);
+      field = '';
+      if (row.some((cell) => cell.length > 0)) rows.push(row);
+      row = [];
+    } else {
+      field += ch;
+    }
+  }
+  row.push(field);
+  if (row.some((cell) => cell.length > 0)) rows.push(row);
+  return rows;
+}
+
+/**
  * Google's own guidance for these exports: don't rely on column position, the shape has changed
  * across report versions. Match by header name instead, and fail loudly (never guess) if the
  * expected columns aren't found — the Pillar 4 rule against estimating applies just as much to
  * "probably the 5th column" as to a hand-typed number.
  */
 function parseRatingsOverviewCsv(text, sourceLabel) {
-  const lines = text.split(/\r?\n/).filter((l) => l.length > 0);
-  if (lines.length < 2) throw new Error(`${sourceLabel}: file has no data rows`);
-  const header = lines[0].split(',').map((h) => h.trim().replace(/^"|"$/g, ''));
+  const rows = parseCsv(text);
+  if (rows.length < 2) throw new Error(`${sourceLabel}: file has no data rows`);
+  const header = rows[0].map((h) => h.trim());
   const findCol = (pattern) => header.findIndex((h) => pattern.test(h));
-  const valueCol = findCol(/^total average rating$/i);
-  const countCol = findCol(/^total average rating count$/i);
-  if (valueCol === -1 || countCol === -1) {
+  const valueCol = findCol(/^(total average rating)$/i);
+  const dateCol = findCol(/^date$/i);
+  if (valueCol === -1) {
     throw new Error(
-      `${sourceLabel}: expected "Total Average Rating" / "Total Average Rating Count" columns not found.\n` +
+      `${sourceLabel}: expected "Total Average Rating" column not found.\n` +
         `Raw header: ${JSON.stringify(header)}\n` +
         `Fix parseRatingsOverviewCsv() in scripts/fetch-store-ratings.mjs to match the real column names, then re-run.`,
     );
   }
-  // Last data row = most recent day in this month's file = the current lifetime cumulative total.
-  const lastRow = lines[lines.length - 1].split(',').map((c) => c.trim().replace(/^"|"$/g, ''));
-  const ratingValue = parseFloat(lastRow[valueCol]);
-  const ratingCount = parseInt(lastRow[countCol], 10);
-  if (!Number.isFinite(ratingValue) || !Number.isFinite(ratingCount)) {
-    throw new Error(`${sourceLabel}: could not parse numbers from last row: ${JSON.stringify(lastRow)}`);
+  // Walk backwards to find the most recent row with a finite Total Average Rating
+  // (handles trailing empty/NA rows right after month-end).
+  for (let i = rows.length - 1; i >= 1; i--) {
+    const row = rows[i];
+    const rawVal = (row[valueCol] ?? '').trim();
+    const ratingValueRaw = parseFloat(rawVal);
+    if (Number.isFinite(ratingValueRaw)) {
+      const date = dateCol !== -1 ? (row[dateCol] ?? '').trim() : '';
+      return { ratingValueRaw, date };
+    }
   }
-  return { ratingValue, ratingCount };
+  throw new Error(`${sourceLabel}: no data row contained a finite "Total Average Rating"`);
+}
+
+function parseReviewsCsv(text, sourceLabel) {
+  const rows = parseCsv(text);
+  if (rows.length < 1) throw new Error(`${sourceLabel}: file is empty`);
+  const header = rows[0].map((h) => h.trim());
+  const findCol = (pattern) => header.findIndex((h) => pattern.test(h));
+  const starCol = findCol(/^star rating$/i);
+  const submitCol = findCol(/^review submit millis since epoch$/i);
+  const updateCol = findCol(/^review last update millis since epoch$/i);
+  const linkCol = findCol(/^review link$/i);
+  if (starCol === -1 || submitCol === -1 || updateCol === -1 || linkCol === -1) {
+    throw new Error(
+      `${sourceLabel}: expected review columns ("Star Rating", "Review Submit Millis Since Epoch", ` +
+        `"Review Last Update Millis Since Epoch", "Review Link") not found.\n` +
+        `Raw header: ${JSON.stringify(header)}\n` +
+        `Fix parseReviewsCsv() in scripts/fetch-store-ratings.mjs to match the real column names, then re-run.`,
+    );
+  }
+  const entries = [];
+  for (let i = 1; i < rows.length; i++) {
+    const row = rows[i];
+    const rawStar = (row[starCol] ?? '').trim();
+    const stars = Number(rawStar);
+    if (!Number.isInteger(stars) || stars < 1 || stars > 5) {
+      throw new Error(`${sourceLabel}: invalid Star Rating "${rawStar}" on row ${i + 1}`);
+    }
+    const link = (row[linkCol] ?? '').trim();
+    const submitMillis = (row[submitCol] ?? '').trim();
+    const updateMillisRaw = (row[updateCol] ?? '').trim();
+    const updateMillis = updateMillisRaw ? Number(updateMillisRaw) : 0;
+    const idMatch = link.match(/[?&]reviewId=([^&]+)/);
+    const key = idMatch
+      ? `id:${idMatch[1]}`
+      : submitMillis
+        ? `submit:${submitMillis}`
+        : `${sourceLabel}:${i}`;
+    entries.push({ key, stars, updateMillis: Number.isFinite(updateMillis) ? updateMillis : 0 });
+  }
+  return entries;
+}
+
+async function fetchPlayStoreReviewsCount(bucket) {
+  const prefix = `reviews/reviews_${PLAY_PACKAGE_NAME}_`;
+  const [files] = await bucket.getFiles({ prefix });
+  const reviewFiles = files
+    .map((f) => f.name)
+    .filter((n) => n.endsWith('.csv'))
+    .sort(); // chronological by yyyyMM
+  if (reviewFiles.length === 0) {
+    throw new Error(`No "${prefix}*.csv" files found in gs://${bucket.name}/reviews/`);
+  }
+  // Deduplicate across monthly files — an edited review reappears in the later month's CSV.
+  const deduped = new Map();
+  for (const name of reviewFiles) {
+    const [contents] = await bucket.file(name).download();
+    const text = contents.toString('utf16le').replace(/^\uFEFF/, '');
+    const entries = parseReviewsCsv(text, name);
+    for (const entry of entries) {
+      const prev = deduped.get(entry.key);
+      if (!prev || entry.updateMillis >= prev.updateMillis) {
+        deduped.set(entry.key, entry);
+      }
+    }
+  }
+  const ratingCount = deduped.size;
+  if (ratingCount === 0) {
+    throw new Error(`No review/rating rows parsed from ${reviewFiles.length} file(s) under ${prefix}`);
+  }
+  const sumStars = [...deduped.values()].reduce((sum, e) => sum + e.stars, 0);
+  const reviewsAvg = sumStars / ratingCount;
+  return { ratingCount, reviewsAvg, fileCount: reviewFiles.length };
 }
 
 async function fetchPlayStoreFromBucket(bucketId) {
@@ -154,20 +284,34 @@ async function fetchPlayStoreFromBucket(bucketId) {
   }
   // Reports post 3–7 days into the month for the prior month, so the newest file can be present
   // but nearly empty right after month-end — try it, fall back to the previous month on failure.
+  let overview = null;
   let lastError;
   for (const name of overviewFiles.slice(0, 2)) {
     try {
       const [contents] = await bucket.file(name).download();
-      const text = contents.toString('utf16le').replace(/^﻿/, '');
-      const result = parseRatingsOverviewCsv(text, name);
-      console.log(`  Parsed ${name}: ${result.ratingValue} (${result.ratingCount})`);
-      return result;
+      const text = contents.toString('utf16le').replace(/^\uFEFF/, '');
+      overview = parseRatingsOverviewCsv(text, name);
+      console.log(`  Parsed ${name}: Total Average Rating ${overview.ratingValueRaw} (as of ${overview.date || 'unknown date'})`);
+      break;
     } catch (err) {
       console.warn(`  ! ${name}: ${err.message}`);
       lastError = err;
     }
   }
-  throw lastError;
+  if (!overview) throw lastError;
+
+  const { ratingCount, reviewsAvg, fileCount } = await fetchPlayStoreReviewsCount(bucket);
+  console.log(
+    `  Reviews cross-check: ${reviewsAvg.toFixed(4)} across ${ratingCount} deduplicated rating(s) ` +
+      `from ${fileCount} monthly file(s) vs overview ${overview.ratingValueRaw}.`,
+  );
+  if (Math.abs(reviewsAvg - overview.ratingValueRaw) > 0.05) {
+    console.warn(
+      `  ⚠ Play Store average mismatch (> 0.05): reviews/ avg ${reviewsAvg.toFixed(4)} vs ` +
+        `overview Total Average Rating ${overview.ratingValueRaw}. Verify manually in Play Console.`,
+    );
+  }
+  return { ratingValue: Math.round(overview.ratingValueRaw * 100) / 100, ratingCount };
 }
 
 let playStore = { ratingValue: null, ratingCount: null, bucket: null, source: 'manual', checkedAt: null };

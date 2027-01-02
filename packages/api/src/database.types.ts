@@ -3385,6 +3385,31 @@ export type Database = {
           user_name: string
         }[]
       }
+      get_monthly_active_users_report: {
+        Args: { p_months?: number }
+        Returns: {
+          android_native_users: number
+          auth_active_mau: number
+          avg_active_days: number
+          desktop_web_users: number
+          engaged_full_mau: number
+          engaged_real_trip_mau: number
+          full_mau: number
+          guest_mau: number
+          ios_native_users: number
+          is_current_month: boolean
+          mobile_web_users: number
+          month: string
+          new_mau: number
+          real_trips_created: number
+          retained_next_month: number
+          returning_full_mau: number
+          returning_mau: number
+          rt_active_mau: number
+          total_mau: number
+          users_2plus_days: number
+        }[]
+      }
       get_my_active_grants: {
         Args: Record<PropertyKey, never>
         Returns: {

@@ -10,7 +10,7 @@ Current snapshot updated on 2027-01-02 (`v1.43.4` implemented uncommitted; all 5
 ## Active Open Blockers & Tech Lead Actions
 
 1. **Product Hunt launch gate (`REVIEW_SCHEMA_MIN = 25`):**
-   Repo side is prepared (`marketing/product-hunt-launch.md`), gated on reaching 25 combined store ratings (currently 16 as of 2026-12-15 in `marketing/site/store-ratings.json`). Run `npm run reviews:outreach` and `npm run ratings:sync`.
+   Repo side is prepared (`marketing/product-hunt-launch.md`), gated on reaching 25 combined store ratings (currently 19 as of 2027-01-02 in `marketing/site/store-ratings.json`: Play 4.94 × 17 automated via GCS bucket + App Store 5.0 × 2). Run `npm run reviews:outreach` and `npm run ratings:sync`.
 2. **Quarterly "ask the engines" GEO citation audit:**
    Manual prompt protocol in `marketing/seo-strategy.md` §3 — scheduled for 2026-12, needs human runs in ChatGPT, Perplexity, Claude, Google AI Overviews, and Copilot.
 3. **Marketing site phone-width visual check (`/` and `/de/`):**

@@ -1,17 +1,19 @@
 #!/usr/bin/env node
 /**
- * DB-truth sign-up trend & velocity report. Reads public.users directly with the service-role
- * key — unlike scripts/analytics-report.mjs (which reads analytics_events, so it only sees
- * consented marketing-site visitors who fired a tracked sign_up event) this sees every account
- * that exists in the database, any platform, any acquisition source. Renders a single
- * self-contained HTML report — no server, no external chart library, nothing committed.
+ * DB-truth sign-up trend, velocity & Monthly Active Users (MAU) report. Reads public.users
+ * directly with the service-role key and calls public.get_monthly_active_users_report() for
+ * MAU across auth sessions/refresh tokens, non-example trip writes, and push-token updates —
+ * unlike scripts/analytics-report.mjs (which reads analytics_events, so it only sees consented
+ * marketing-site visitors who fired a tracked sign_up event) this sees every account that exists
+ * in the database, any platform, any acquisition source. Renders a single self-contained HTML
+ * report — no server, no external chart library, nothing committed.
  *
  * Setup (once): same .env.production as analytics-report.mjs — copy .env.production.example to
  *   .env.production at the repo root and fill in SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY.
  *   Point it at dev instead if you're testing the pipeline itself. .env.production is gitignored.
  *
- * Run:      node scripts/signups-report.mjs [--days=60]
- *           (via npm: npm run signups:report -- --days=30)
+ * Run:      node scripts/signups-report.mjs [--days=60] [--months=6]
+ *           (via npm: npm run signups:report -- --days=30 --months=6)
  * Output:   signups-reports/report.html (gitignored — overwritten each run), opened
  *           automatically in your default browser.
  */
@@ -41,6 +43,10 @@ if (!SUPABASE_URL || !SERVICE_KEY) {
 
 const daysArg = process.argv.find((a) => a.startsWith('--days='));
 const DAYS = daysArg ? Math.max(14, parseInt(daysArg.slice('--days='.length), 10)) : 60;
+
+const monthsArg = process.argv.find((a) => a.startsWith('--months='));
+const parsedMonths = monthsArg ? parseInt(monthsArg.slice('--months='.length), 10) : 6;
+const MONTHS = Number.isFinite(parsedMonths) ? Math.min(24, Math.max(1, parsedMonths)) : 6;
 
 const supabase = createClient(SUPABASE_URL, SERVICE_KEY, { auth: { persistSession: false } });
 
@@ -78,6 +84,20 @@ let users = [];
   }
 }
 console.log(`Fetched ${users.length} users.`);
+
+console.log(`Fetching MAU analysis (last ${MONTHS} full months + current MTD) …`);
+const { data: mauRowsRaw, error: mauError } = await supabase.rpc('get_monthly_active_users_report', {
+  p_months: MONTHS,
+});
+if (mauError) {
+  console.error('MAU query failed:', mauError.message);
+  process.exit(1);
+}
+const mauRows = (mauRowsRaw ?? []).map((r) => ({
+  ...r,
+  avg_active_days: Number(r.avg_active_days ?? 0),
+}));
+console.log(`Fetched ${mauRows.length} MAU month row(s).`);
 
 // ─────────────────────────────────────────────────────────────────────────
 // 2. Aggregate
@@ -165,6 +185,40 @@ const kpis = {
   wowGrowthPct,
 };
 
+// ── MAU KPIs & derived monthly metrics (completed months for headlines so partial MTD never skews them) ──
+const PRO_MAU_TARGET = 500;
+const fullMonths = mauRows.filter((r) => !r.is_current_month);
+const latestFull = fullMonths[fullMonths.length - 1] ?? null;
+const prevFull = fullMonths.length >= 2 ? fullMonths[fullMonths.length - 2] : null;
+const mauMomPct =
+  latestFull && prevFull && prevFull.total_mau > 0
+    ? ((latestFull.total_mau - prevFull.total_mau) / prevFull.total_mau) * 100
+    : null;
+const proMilestonePct = latestFull ? (latestFull.total_mau / PRO_MAU_TARGET) * 100 : null;
+// Latest complete M+1 retention pair is the month BEFORE latestFull (since latestFull's next month is partial MTD).
+const retSource = fullMonths.length >= 2 ? fullMonths[fullMonths.length - 2] : null;
+const latestRetPct =
+  retSource && retSource.auth_active_mau > 0
+    ? (retSource.retained_next_month / retSource.auth_active_mau) * 100
+    : null;
+
+const mauTableRows = mauRows.map((r, i) => {
+  const prev = i > 0 ? mauRows[i - 1] : null;
+  const next = i < mauRows.length - 1 ? mauRows[i + 1] : null;
+  const momPct =
+    !r.is_current_month && prev && prev.total_mau > 0
+      ? ((r.total_mau - prev.total_mau) / prev.total_mau) * 100
+      : null;
+  const retNextPartial = Boolean(next?.is_current_month);
+  const retNextPct =
+    !r.is_current_month && r.auth_active_mau > 0 && next
+      ? (r.retained_next_month / r.auth_active_mau) * 100
+      : null;
+  const engagedPct = r.total_mau > 0 ? (r.engaged_real_trip_mau / r.total_mau) * 100 : null;
+  const twoPlusPct = r.rt_active_mau > 0 ? (r.users_2plus_days / r.rt_active_mau) * 100 : null;
+  return { ...r, momPct, retNextPct, retNextPartial, engagedPct, twoPlusPct };
+});
+
 // ─────────────────────────────────────────────────────────────────────────
 // 3. Render — inline SVG, no client library. Same palette/CSS as analytics-report.mjs so both
 //    local reports feel like one system.
@@ -174,8 +228,8 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const fmt = (n) => n.toLocaleString('en-US');
 const fmtPct = (n) => (n === null ? '—' : `${n >= 0 ? '+' : ''}${n.toFixed(1)}%`);
 
-function statTile(label, value) {
-  return `<div class="stat-tile"><div class="stat-label">${esc(label)}</div><div class="stat-value">${esc(value)}</div></div>`;
+function statTile(label, value, sub) {
+  return `<div class="stat-tile"><div class="stat-label">${esc(label)}</div><div class="stat-value">${esc(value)}</div>${sub ? `<div class="stat-sub">${esc(sub)}</div>` : ''}</div>`;
 }
 
 // Multi-series line chart — full signups (bars-as-line), guest signups, and the 7-day moving
@@ -261,13 +315,149 @@ function weeklyTable(weeks) {
   return `<table class="data-table"><thead><tr><th>Week (newest first)</th><th class="num">Full sign-ups</th><th class="num">WoW change</th></tr></thead><tbody>${rows}</tbody></table>`;
 }
 
+// Multi-series monthly MAU trend chart (completed months only) with dots, tooltips, and a
+// collision-free legend above the chart + final Total MAU label.
+function mauTrendChart(months) {
+  if (months.length === 0) return '<p class="empty">No completed-month MAU data in this window.</p>';
+  const W = 820, H = 250, padL = 44, padR = 46, padT = 16, padB = 28;
+  const plotW = W - padL - padR, plotH = H - padT - padB;
+  const maxY = Math.max(
+    1,
+    ...months.flatMap((d) => [d.total_mau, d.full_mau, d.engaged_real_trip_mau, d.guest_mau]),
+  );
+  const x = (i) => padL + (months.length <= 1 ? plotW / 2 : (i / (months.length - 1)) * plotW);
+  const y = (v) => padT + plotH - (v / maxY) * plotH;
+
+  const series = [
+    { key: 'total_mau', label: 'Total MAU', lineCls: 'line-1', dotCls: 'series-1', textCls: 'series-1-text' },
+    { key: 'full_mau', label: 'Full accounts', lineCls: 'line-3', dotCls: 'series-3', textCls: 'series-3-text' },
+    { key: 'engaged_real_trip_mau', label: 'Engaged (real trip)', lineCls: 'line-4', dotCls: 'series-4', textCls: 'series-4-text' },
+    { key: 'guest_mau', label: 'Guests', lineCls: 'line-2', dotCls: 'series-2', textCls: 'series-2-text' },
+  ];
+
+  const gridlines = [0, 0.25, 0.5, 0.75, 1]
+    .map((f) => {
+      const gy = padT + plotH * (1 - f);
+      return `<line x1="${padL}" y1="${gy}" x2="${padL + plotW}" y2="${gy}" class="gridline"/>
+        <text x="${padL - 8}" y="${gy + 4}" class="axis-label" text-anchor="end">${fmt(Math.round(maxY * f))}</text>`;
+    })
+    .join('');
+
+  const pathsAndDots = series
+    .map((s) => {
+      const d = months.map((m, i) => `${i === 0 ? 'M' : 'L'} ${x(i).toFixed(1)} ${y(m[s.key]).toFixed(1)}`).join(' ');
+      const dots = months
+        .map(
+          (m, i) => `<circle cx="${x(i).toFixed(1)}" cy="${y(m[s.key]).toFixed(1)}" r="3.5" class="${s.dotCls}"><title>${esc(m.month)} — ${esc(s.label)}: ${fmt(m[s.key])}</title></circle>`,
+        )
+        .join('');
+      return `<path d="${d}" class="${s.lineCls}" fill="none"/>${dots}`;
+    })
+    .join('');
+
+  const lastIdx = months.length - 1;
+  const last = months[lastIdx];
+  const endLabel = `<text x="${(x(lastIdx) + 8).toFixed(1)}" y="${(y(last.total_mau) + 4).toFixed(1)}" class="line-end-label series-1-text">${fmt(last.total_mau)}</text>`;
+
+  const xLabels = months
+    .map((m, i) => `<text x="${x(i).toFixed(1)}" y="${H - 8}" class="axis-label" text-anchor="middle">${esc(m.month)}</text>`)
+    .join('');
+
+  const legend = series
+    .map((s) => `<span class="legend-item"><span class="legend-swatch ${s.dotCls}"></span>${esc(s.label)}</span>`)
+    .join('');
+
+  return `
+    <div class="legend">${legend}</div>
+    <svg viewBox="0 0 ${W} ${H}" class="chart-svg" role="img" aria-label="Monthly Active Users trend">
+      ${gridlines}
+      ${pathsAndDots}
+      ${endLabel}
+      ${xLabels}
+    </svg>`;
+}
+
+function mauBreakdownTable(rows) {
+  if (rows.length === 0) return '<p class="empty">No MAU rows returned.</p>';
+  const body = rows
+    .map((r) => {
+      const label = r.is_current_month ? `${r.month} (MTD)` : r.month;
+      const engagedStr =
+        r.engagedPct === null ? fmt(r.engaged_real_trip_mau) : `${fmt(r.engaged_real_trip_mau)} (${r.engagedPct.toFixed(0)}%)`;
+      const retStr =
+        r.retNextPct === null
+          ? '—'
+          : `${r.retNextPct.toFixed(1)}%${r.retNextPartial ? '*' : ''} (${fmt(r.retained_next_month)}/${fmt(r.auth_active_mau)})`;
+      const twoPlusStr =
+        r.twoPlusPct === null ? '—' : `${r.twoPlusPct.toFixed(0)}% (${fmt(r.users_2plus_days)}/${fmt(r.rt_active_mau)})`;
+      return `<tr${r.is_current_month ? ' class="mtd"' : ''}>
+        <td>${esc(label)}</td>
+        <td class="num"><strong>${fmt(r.total_mau)}</strong></td>
+        <td class="num">${fmtPct(r.momPct)}</td>
+        <td class="num">${fmt(r.full_mau)}</td>
+        <td class="num">${fmt(r.guest_mau)}</td>
+        <td class="num">${fmt(r.new_mau)}</td>
+        <td class="num">${fmt(r.returning_mau)}</td>
+        <td class="num">${esc(engagedStr)}</td>
+        <td class="num">${fmt(r.real_trips_created)}</td>
+        <td class="num">${esc(retStr)}</td>
+        <td class="num">${esc(twoPlusStr)}</td>
+        <td class="num">${r.avg_active_days.toFixed(2)}</td>
+      </tr>`;
+    })
+    .join('');
+  return `<div class="table-wrap"><table class="data-table">
+    <thead><tr>
+      <th>Month</th>
+      <th class="num">Total MAU</th>
+      <th class="num">MoM</th>
+      <th class="num">Full</th>
+      <th class="num">Guests</th>
+      <th class="num">New</th>
+      <th class="num">Returning</th>
+      <th class="num">Engaged (real trip)</th>
+      <th class="num">Real trips</th>
+      <th class="num">M+1 retention</th>
+      <th class="num">≥2d active</th>
+      <th class="num">Avg days</th>
+    </tr></thead>
+    <tbody>${body}</tbody>
+  </table></div>`;
+}
+
+function platformTable(rows) {
+  if (rows.length === 0) return '<p class="empty">No session platform data in this window.</p>';
+  const body = rows
+    .map((r) => {
+      const label = r.is_current_month ? `${r.month} (MTD)` : r.month;
+      return `<tr${r.is_current_month ? ' class="mtd"' : ''}>
+        <td>${esc(label)}</td>
+        <td class="num">${fmt(r.mobile_web_users)}</td>
+        <td class="num">${fmt(r.ios_native_users)}</td>
+        <td class="num">${fmt(r.android_native_users)}</td>
+        <td class="num">${fmt(r.desktop_web_users)}</td>
+      </tr>`;
+    })
+    .join('');
+  return `<div class="table-wrap"><table class="data-table">
+    <thead><tr>
+      <th>Month</th>
+      <th class="num">Mobile Web</th>
+      <th class="num">iOS Native</th>
+      <th class="num">Android Native</th>
+      <th class="num">Desktop Web</th>
+    </tr></thead>
+    <tbody>${body}</tbody>
+  </table></div>`;
+}
+
 const hasData = users.length > 0;
 
 const html = `<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Vacationist — Sign-up Report</title>
+<title>Vacationist — Sign-ups &amp; MAU Report</title>
 <style>
   :root {
     color-scheme: light;
@@ -291,8 +481,9 @@ const html = `<!doctype html>
     font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
     padding: 2rem 1.5rem 4rem;
   }
-  main { max-width: 900px; margin: 0 auto; }
+  main { max-width: 980px; margin: 0 auto; }
   h1 { font-size: 1.4rem; margin: 0 0 0.25rem; }
+  .section-heading { font-size: 1.15rem; margin: 2.25rem 0 1rem; padding-top: 1.25rem; border-top: 1px solid var(--border); }
   .subtitle { color: var(--text-secondary); margin: 0 0 2rem; font-size: 0.9rem; }
   .card {
     background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px;
@@ -303,6 +494,16 @@ const html = `<!doctype html>
   .stat-tile { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 1rem 1.25rem; }
   .stat-label { color: var(--text-secondary); font-size: 0.8rem; margin-bottom: 0.35rem; }
   .stat-value { font-size: 1.6rem; font-weight: 600; }
+  .stat-sub { color: var(--text-muted); font-size: 0.78rem; margin-top: 0.2rem; }
+  .table-wrap { overflow-x: auto; }
+  .legend { display: flex; gap: 1rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+  .legend-item { font-size: 0.8rem; color: var(--text-secondary); display: inline-flex; align-items: center; gap: 0.4rem; }
+  .legend-swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+  .series-1 { fill: var(--series-1); background: var(--series-1); }
+  .series-2 { fill: var(--series-2); background: var(--series-2); }
+  .series-3 { fill: var(--series-3); background: var(--series-3); }
+  .series-4 { fill: var(--series-4); background: var(--series-4); }
+  tr.mtd { opacity: 0.75; font-style: italic; }
   .chart-svg { width: 100%; height: auto; display: block; }
   .line-1 { stroke: var(--series-1); stroke-width: 2; }
   .line-2 { stroke: var(--series-2); stroke-width: 2; }
@@ -324,8 +525,8 @@ const html = `<!doctype html>
 </head>
 <body>
 <main>
-  <h1>Vacationist — Sign-up Report</h1>
-  <p class="subtitle">Last ${DAYS} days · generated ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC · ${SUPABASE_URL.includes('fsfsqghbejwvgxujoyne') ? 'prod' : 'dev'} · source: public.users (DB truth, not attribution-dependent)</p>
+  <h1>Vacationist — Sign-ups &amp; MAU Report</h1>
+  <p class="subtitle">Last ${DAYS} days (sign-ups) · last ${MONTHS} full months + MTD (MAU) · generated ${new Date().toISOString().slice(0, 16).replace('T', ' ')} UTC · ${SUPABASE_URL.includes('fsfsqghbejwvgxujoyne') ? 'prod' : 'dev'} · source: public.users + get_monthly_active_users_report (DB truth)</p>
 
   ${!hasData ? '<div class="card"><p class="empty">No users created in this window.</p></div>' : ''}
 
@@ -362,6 +563,45 @@ const html = `<!doctype html>
     <h2>Weekly breakdown</h2>
     ${weeklyTable(weeks)}
     <p class="footnote">Trailing 7-day buckets ending today, newest first, capped at 8 weeks. "WoW change" compares each row to the 7 days immediately before it.</p>
+  </div>
+
+  <h2 class="section-heading">Monthly Active Users (MAU)</h2>
+
+  <div class="stat-row">
+    ${statTile(
+      latestFull ? `Latest full-month MAU (${latestFull.month})` : 'Latest full-month MAU',
+      latestFull ? fmt(latestFull.total_mau) : '—',
+      latestFull ? `${fmt(latestFull.full_mau)} full · ${fmt(latestFull.guest_mau)} guests` : '',
+    )}
+    ${statTile('MoM MAU growth', fmtPct(mauMomPct), prevFull ? `vs ${prevFull.month} (${fmt(prevFull.total_mau)})` : '')}
+    ${statTile(
+      `Pro milestone (${PRO_MAU_TARGET} MAU)`,
+      proMilestonePct === null ? '—' : `${proMilestonePct.toFixed(1)}%`,
+      latestFull ? `${fmt(Math.max(0, PRO_MAU_TARGET - latestFull.total_mau))} to go` : '',
+    )}
+    ${statTile(
+      retSource ? `M+1 retention (${retSource.month})` : 'M+1 retention',
+      latestRetPct === null ? '—' : `${latestRetPct.toFixed(1)}%`,
+      retSource ? `${fmt(retSource.retained_next_month)}/${fmt(retSource.auth_active_mau)} auth-active` : '',
+    )}
+  </div>
+
+  <div class="card">
+    <h2>Monthly MAU trend (completed months)</h2>
+    ${mauTrendChart(fullMonths)}
+    <p class="footnote">Completed UTC calendar months only (current month-to-date is excluded from the chart so partial progress never looks like a drop). Hover any dot for exact values.</p>
+  </div>
+
+  <div class="card">
+    <h2>Monthly MAU, engagement &amp; retention</h2>
+    ${mauBreakdownTable(mauTableRows)}
+    <p class="footnote"><strong>Methodology:</strong> Total MAU is the union of <code>auth.sessions</code>/<code>auth.refresh_tokens</code> activity, non-example <code>public.*</code> trip writes (excluding baseline-seeded <code>trip_tab_reads</code>), and push-token updates. The "Deleted User" sentinel and <code>is_example = true</code> demo trips are excluded. Purely offline read-only opens that never refresh a token or write are not captured, so these counts are a conservative floor. <code>M+1 retention</code> measures the share of auth-active users active again the following month; <code>*</code> indicates the next month is still in progress (MTD). <code>≥2d active</code> and <code>Avg days</code> come from distinct refresh-token creation days within the month.</p>
+  </div>
+
+  <div class="card">
+    <h2>Platform breakdown (new sessions by User-Agent)</h2>
+    ${platformTable(mauTableRows)}
+    <p class="footnote">Distinct users creating a new <code>auth.sessions</code> row per UTC month, bucketed by User-Agent. A user who signs in on more than one platform in the same month is counted in each matching column. Users who only refreshed existing tokens without starting a new session are not listed here.</p>
   </div>
 </main>
 </body>
