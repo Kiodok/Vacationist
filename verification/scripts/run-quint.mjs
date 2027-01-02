@@ -1,10 +1,15 @@
 import { readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
+import { ensureQuintEvaluator } from './ensure-quint-evaluator.mjs';
 
 const quintDir = join(process.cwd(), 'verification', 'quint');
 const specs = readdirSync(quintDir).filter((f) => f.endsWith('.qnt')).sort();
 const mode = process.argv.includes('--verify') ? 'verify' : 'run';
+
+if (mode === 'run') {
+  await ensureQuintEvaluator();
+}
 
 let failed = 0;
 for (const file of specs) {

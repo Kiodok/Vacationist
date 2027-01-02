@@ -11,8 +11,8 @@ jobs:
     name: Typecheck, Unit, Edge Helpers & fast-check PBT
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -26,16 +26,21 @@ jobs:
     name: Quint Specs (typecheck, run, verify) & ITF Trace Replay
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
       - run: npm ci
+      - name: Cache Quint binaries (Rust evaluator & Apalache)
+        uses: actions/cache@v6
+        with:
+          path: ~/.quint
+          key: quint-binaries-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('node_modules/@informalsystems/quint/package.json') }}
       - run: npm run verify:quint
       - run: node verification/scripts/run-quint.mjs --verify
       - run: npm run verify:traces
@@ -44,12 +49,12 @@ jobs:
     name: Local Supabase pgTAP & RLS Property Tests
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-      - uses: supabase/setup-cli@v1
+      - uses: supabase/setup-cli@v3
         with:
           version: latest
       - run: npm ci
