@@ -22,8 +22,8 @@ describe.skipIf(!shouldRun)('Local Supabase RLS & Privilege Isolation (fast-chec
   it('User A never reads or mutates User B private trips, packing items, or travel docs', async () => {
     await fc.assert(
       fc.asyncProperty(
-        fc.string({ minLength: 3, maxLength: 20 }),
-        fc.string({ minLength: 3, maxLength: 20 }),
+        fc.stringMatching(/^[A-Za-z0-9 _-]{3,20}$/),
+        fc.stringMatching(/^[A-Za-z0-9 _-]{3,20}$/),
         async (titleA, titleB) => {
           const emailA = `pbt-a-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`;
           const emailB = `pbt-b-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`;
@@ -40,16 +40,20 @@ describe.skipIf(!shouldRun)('Local Supabase RLS & Privilege Isolation (fast-chec
             await clientA.auth.signInWithPassword({ email: emailA, password });
             await clientB.auth.signInWithPassword({ email: emailB, password });
 
-            const { data: tripA } = await clientA
+            const { data: tripA, error: tripAErr } = await clientA
               .from('trips')
               .insert({ title: titleA, base_currency: 'EUR', timezone: 'UTC', created_by: userAId })
               .select('id')
               .single();
-            const { data: tripB } = await clientB
+            expect(tripAErr).toBeNull();
+            expect(tripA).not.toBeNull();
+            const { data: tripB, error: tripBErr } = await clientB
               .from('trips')
               .insert({ title: titleB, base_currency: 'EUR', timezone: 'UTC', created_by: userBId })
               .select('id')
               .single();
+            expect(tripBErr).toBeNull();
+            expect(tripB).not.toBeNull();
 
             // User A cannot see User B's trip.
             const { data: aReadsB } = await clientA.from('trips').select('id').eq('id', tripB!.id);

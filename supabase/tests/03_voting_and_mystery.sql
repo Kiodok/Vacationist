@@ -1,6 +1,6 @@
 -- pgTAP test suite: Blind voting RLS hiding, organizer insert guard, mystery MYSTERY_HAS_VOTES
 BEGIN;
-SELECT plan(4);
+SELECT plan(5);
 
 DO $$
 DECLARE
@@ -46,11 +46,31 @@ SELECT throws_ok(
   'Non-organizer cannot create activity with auto_close=true'
 );
 
+UPDATE public.activities SET is_mystery = true WHERE id = current_setting('test.act')::uuid;
+RESET ROLE;
+
+SELECT is(
+  (SELECT is_mystery FROM public.activities WHERE id = current_setting('test.act')::uuid),
+  false,
+  'Non-creator participant cannot convert activity to mystery (blocked by RLS)'
+);
+
+SELECT set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333302', true);
+SET LOCAL ROLE authenticated;
+SELECT set_config(
+  'test.bob_act',
+  public.create_activity(current_setting('test.trip')::uuid, 'Bob Activity')::text,
+  true
+);
+RESET ROLE;
+
+SELECT set_config('request.jwt.claim.sub', '33333333-3333-3333-3333-333333333301', true);
+SET LOCAL ROLE authenticated;
 SELECT throws_ok(
-  $$UPDATE public.activities SET is_mystery = true WHERE id = current_setting('test.act')::uuid$$,
+  $$UPDATE public.activities SET is_mystery = true WHERE id = current_setting('test.bob_act')::uuid$$,
   NULL,
-  NULL,
-  'Non-creator cannot convert activity to mystery'
+  'Only the creator can change mystery settings or edit a hidden activity',
+  'Non-creator organizer cannot convert activity to mystery'
 );
 
 RESET ROLE;

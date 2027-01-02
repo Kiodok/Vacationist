@@ -58,7 +58,8 @@ jobs:
         run: supabase test db supabase/tests/0*.sql
       - name: Run integration SQL test (mystery & calculator)
         run: |
-          eval "$(supabase status -o env | sed 's/^/export /')"
+          eval "$(supabase status -o env | grep -E '^[A-Z0-9_]+=' | sed 's/^/export /')"
+          test -n "$DB_URL"
           psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/mystery_and_calculator.sql
       - name: Run fast-check multi-user RLS PBT
         env:
@@ -66,10 +67,13 @@ jobs:
           SUPABASE_LOCAL_ANON_KEY: ${{ secrets.LOCAL_ANON_KEY || '' }}
           SUPABASE_LOCAL_SERVICE_ROLE_KEY: ${{ secrets.LOCAL_SERVICE_ROLE_KEY || '' }}
         run: |
-          eval "$(supabase status -o env | sed 's/^/export /')"
+          eval "$(supabase status -o env | grep -E '^[A-Z0-9_]+=' | sed 's/^/export /')"
+          LOCAL_ANON="${ANON_KEY:-$PUBLISHABLE_KEY}"
+          LOCAL_SERVICE="${SERVICE_ROLE_KEY:-$SECRET_KEY}"
+          test -n "$API_URL" && test -n "$LOCAL_ANON" && test -n "$LOCAL_SERVICE"
           SUPABASE_LOCAL_URL="$API_URL" \
-          SUPABASE_LOCAL_ANON_KEY="$ANON_KEY" \
-          SUPABASE_LOCAL_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" \
+          SUPABASE_LOCAL_ANON_KEY="$LOCAL_ANON" \
+          SUPABASE_LOCAL_SERVICE_ROLE_KEY="$LOCAL_SERVICE" \
           npx --prefix apps/mobile vitest run verification/supabase-pbt/rls.pbt.test.ts
       - if: always()
         run: supabase stop --no-backup

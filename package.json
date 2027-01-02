@@ -47,7 +47,8 @@
     "assets:producthunt": "node scripts/generate-producthunt-assets.mjs",
     "assets:appstore": "node scripts/generate-appstore-creative.mjs",
     "assets:appstore-search": "node scripts/generate-appstore-search-card.mjs",
-    "appstore:publish": "node scripts/appstore-publish.mjs"
+    "appstore:publish": "node scripts/appstore-publish.mjs",
+    "postinstall": "node -e \"const fs=require('fs');if(fs.existsSync('verification/scripts/patch-quint-tar8.cjs'))require('./verification/scripts/patch-quint-tar8.cjs')\""
   },
   "devDependencies": {
     "@firfi/quint-connect": "^2.1.1",
@@ -67,11 +68,12 @@
   },
   "overrides": {
     "css-select": "^7.0.0",
+    "tar": "^8.2.5",
     "@expo/fingerprint": {
-      "minimatch": "^11.0.18"
+      "minimatch": "^11.0.33"
     },
     "@sentry/bundler-plugins": {
-      "glob": "^14.0.9"
+      "glob": "^15.0.21"
     }
   }
 }

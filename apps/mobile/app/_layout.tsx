@@ -159,7 +159,7 @@ function AuthGate() {
     'Nunito-Bold': require('../assets/fonts/Nunito-Bold.ttf'),
   });
   const router = useRouter();
-  const segments = useSegments();
+  const segments: readonly string[] = useSegments();
   const pathname = usePathname();
   const hasSession = useAuthStore((s) => s.hasSession);
   const isLoading = useAuthStore((s) => s.isLoading);

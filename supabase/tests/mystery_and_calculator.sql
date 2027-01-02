@@ -32,8 +32,10 @@ BEGIN
   ASSERT (SELECT count(*) FROM public.expenses WHERE trip_id = tid) = 1;
   ASSERT (SELECT currency = 'EUR' AND paid_by = owner_id FROM public.expenses WHERE trip_id = tid);
   ASSERT (SELECT count(*) FROM public.trip_notes WHERE trip_id = tid) = 1;
+  RESET ROLE;
   INSERT INTO public.trip_members(trip_id,user_id,role) VALUES (tid,creator,'participant');
   INSERT INTO public.trip_members(trip_id,user_id,role) VALUES (tid,guest,'guest');
+  SET LOCAL ROLE authenticated;
   PERFORM set_config('request.jwt.claim.sub', creator::text, true);
   activity := public.create_activity(tid, 'Public');
   BEGIN
