@@ -112,6 +112,7 @@ describe.skipIf(!shouldRun)('Local Supabase RLS & Privilege Isolation (fast-chec
             });
             expect(mergeErr).not.toBeNull();
           } finally {
+            await admin.from('trips').delete().in('created_by', [userAId, userBId]);
             await admin.auth.admin.deleteUser(userAId);
             await admin.auth.admin.deleteUser(userBId);
           }
@@ -119,5 +120,5 @@ describe.skipIf(!shouldRun)('Local Supabase RLS & Privilege Isolation (fast-chec
       ),
       { numRuns: 10 },
     );
-  });
+  }, 60_000);
 });

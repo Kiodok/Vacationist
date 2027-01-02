@@ -16,6 +16,9 @@ DECLARE
   guest uuid := gen_random_uuid();
 BEGIN
   INSERT INTO auth.users(id, is_anonymous) VALUES (owner_id,true),(creator,true),(outsider,true),(guest,true);
+  INSERT INTO public.exchange_rates (currency, rate, as_of)
+  VALUES ('EUR', 1.0, CURRENT_DATE), ('USD', 1.1, CURRENT_DATE)
+  ON CONFLICT (currency, as_of) DO NOTHING;
   PERFORM set_config('request.jwt.claim.sub', owner_id::text, true);
   UPDATE public.users SET timezone = 'Pacific/Honolulu' WHERE id = owner_id;
   UPDATE public.users SET timezone = 'Pacific/Kiritimati' WHERE id = guest;
