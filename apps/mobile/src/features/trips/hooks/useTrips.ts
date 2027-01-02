@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
-import { getTrips, getTrip, getTripTabContent, createTrip, createTripFromCalculator, type TripCalculatorImport, softDeleteTrip, TripNotFoundError, looksSessionValid } from '@vacationist/api';
-import type { CreateTripInput, Trip, UpdateTripVariables } from '@vacationist/types';
+import { getTrips, getTrip, getTripTabContent, getTripTabUnread, markTripTabSeen, getMyTripsUnreadSummary, EMPTY_TRIP_TAB_UNREAD, createTrip, createTripFromCalculator, type TripCalculatorImport, softDeleteTrip, TripNotFoundError, looksSessionValid } from '@vacationist/api';
+import type { CreateTripInput, Trip, TripTabKey, TripTabUnread, TripUnreadSummary, UpdateTripVariables } from '@vacationist/types';
 import { i18n } from '@vacationist/i18n';
 import { useToastStore } from '../../../stores/toastStore';
 import { useAuthStore } from '../../../stores/authStore';
@@ -75,6 +75,68 @@ export function useTripTabContent(tripId: string) {
     retry: 2,
   });
 }
+
+export function useTripTabUnread(tripId: string) {
+  const hasSession = useAuthStore((s) => s.hasSession);
+  return useQuery({
+    queryKey: ['trips', tripId, 'tab-unread'],
+    queryFn: () => getTripTabUnread(tripId),
+    enabled: hasSession && !!tripId,
+    retry: 2,
+    refetchInterval: 30_000,
+  });
+}
+
+export function useMyTripsUnreadSummary() {
+  const hasSession = useAuthStore((s) => s.hasSession);
+  return useQuery({
+    queryKey: ['trips', 'unread-summary'],
+    queryFn: getMyTripsUnreadSummary,
+    enabled: hasSession,
+    retry: 2,
+    refetchInterval: 30_000,
+  });
+}
+
+// Non-persisted, silent best-effort watermark sync: browsing tabs offline must
+// never queue warning toasts.
+export function useMarkTripTabSeen() {
+  const queryClient = useQueryClient();
+
+  return useMutation<void, Error, { tripId: string; tabKey: TripTabKey }>({
+    retry: false,
+    mutationFn: ({ tripId, tabKey }) => markTripTabSeen(tripId, tabKey),
+    onMutate: ({ tripId, tabKey }) => {
+      let nextUnread: TripTabUnread | undefined;
+      queryClient.setQueryData<TripTabUnread>(
+        ['trips', tripId, 'tab-unread'],
+        (old) => {
+          if (!old || !old[tabKey]) return old;
+          nextUnread = { ...old, [tabKey]: false };
+          return nextUnread;
+        },
+      );
+      if (nextUnread) {
+        const updated = nextUnread;
+        const hasAny = Object.values(updated).some(Boolean);
+        queryClient.setQueryData<TripUnreadSummary[]>(
+          ['trips', 'unread-summary'],
+          (old) =>
+            old?.map((row) =>
+              row.trip_id === tripId
+                ? { ...row, has_unread_chat: updated.chat, has_any_unread: hasAny }
+                : row,
+            ),
+        );
+      }
+    },
+    onError: () => {
+      // Silent best-effort watermark sync.
+    },
+  });
+}
+
+export { EMPTY_TRIP_TAB_UNREAD };
 
 export function useCreateTrip() {
   const queryClient = useQueryClient();

@@ -178,6 +178,10 @@ const NOTIFICATION_TRANSLATIONS: Record<string, LocaleTranslations> = {
     en: { title: '{{entity}} expiring soon', body: 'Your saved {{entity}} expires on {{creator}}. Check if you need to renew it soon.' },
     de: { title: '{{entity}} läuft bald ab', body: 'Dein hinterlegter {{entity}} läuft am {{creator}} ab. Prüfe rechtzeitig, ob du ihn erneuern musst.' },
   },
+  voting_deadline_reminder: {
+    en: { title: 'Voting closes in 3 hours', body: 'Voting for "{{entity}}" in "{{trip}}" closes in 3 hours. Cast your vote!' },
+    de: { title: 'Abstimmung endet in 3 Stunden', body: 'Die Abstimmung für "{{entity}}" in "{{trip}}" schließt in 3 Stunden. Stimme jetzt ab!' },
+  },
 };
 
 function localizeEntity(entity: string | null | undefined, lang: string, effectiveType: string): string | null | undefined {
@@ -241,6 +245,11 @@ function translateNotification(
     type === 'reminder' && relatedType === 'doc_expiry_trip_window' ? 'doc_expiry_trip_window' :
     type === 'reminder' && relatedType === 'doc_expiry_standalone_expired' ? 'doc_expiry_standalone_expired' :
     type === 'reminder' && relatedType === 'doc_expiry_standalone_soon' ? 'doc_expiry_standalone_soon' :
+    type === 'reminder' && (
+      relatedType === 'voting_deadline_activity' ||
+      relatedType === 'voting_deadline_accommodation' ||
+      relatedType === 'voting_deadline_flight'
+    ) ? 'voting_deadline_reminder' :
     type === 'member_left' && context?.entity === 'removed' ? 'member_left_removed' :
     // Chat content is never stored in context_entity (see resolveChatPreview()) — it is
     // resolved on demand right before this function is called. If that resolution came

@@ -75,6 +75,9 @@ function resolvePath(data) {
     case 'reminder':
       if (relatedType === 'expense_reminder') return '/trip/' + tripId + '?tab=Expenses';
       if (relatedType === 'activity_reminder') return '/trip/' + tripId + '?tab=Activities' + highlight;
+      if (relatedType === 'voting_deadline_activity') return '/trip/' + tripId + '?tab=Activities' + highlight;
+      if (relatedType === 'voting_deadline_accommodation') return '/trip/' + tripId + '?tab=Base' + highlight;
+      if (relatedType === 'voting_deadline_flight') return '/trip/' + tripId + '?tab=Transfer' + highlight;
       return '/trip/' + tripId;
     case 'document_access_request':
       return '/profile';

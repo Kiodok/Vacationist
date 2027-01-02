@@ -10,6 +10,8 @@ interface MessageActionsSheetProps {
   message: TripMessageWithSender | null;
   canEdit: boolean;
   canDelete: boolean;
+  isFailed?: boolean;
+  onRetry?: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onClose: () => void;
@@ -20,6 +22,8 @@ export function MessageActionsSheet({
   message,
   canEdit,
   canDelete,
+  isFailed = false,
+  onRetry,
   onEdit,
   onDelete,
   onClose,
@@ -52,7 +56,18 @@ export function MessageActionsSheet({
             </Text>
           )}
 
-          {canEdit && (
+          {isFailed && onRetry && (
+            <Pressable
+              onPress={onRetry}
+              className="flex-row items-center gap-sm py-sm"
+              style={({ pressed }) => ({ minHeight: 44, opacity: pressed ? 0.7 : 1 })}
+            >
+              <ThemedIcon name="refresh-outline" size={20} color={colors.primary} />
+              <Text className="text-body text-primary font-semibold">{t('action.retry')}</Text>
+            </Pressable>
+          )}
+
+          {canEdit && !isFailed && (
             <Pressable
               onPress={onEdit}
               className="flex-row items-center gap-sm py-sm"
@@ -65,12 +80,14 @@ export function MessageActionsSheet({
 
           {canDelete && !confirmDelete && (
             <Pressable
-              onPress={() => setConfirmDelete(true)}
+              onPress={() => (isFailed ? onDelete() : setConfirmDelete(true))}
               className="flex-row items-center gap-sm py-sm"
               style={({ pressed }) => ({ minHeight: 44, opacity: pressed ? 0.7 : 1 })}
             >
               <ThemedIcon name="trash-outline" size={20} color={colors.danger} />
-              <Text className="text-body text-danger">{t('action.delete')}</Text>
+              <Text className="text-body text-danger">
+                {isFailed ? t('action.discardFailed') : t('action.delete')}
+              </Text>
             </Pressable>
           )}
 

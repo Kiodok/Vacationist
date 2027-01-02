@@ -153,6 +153,10 @@ const BODY_TEMPLATES: Record<string, Record<string, string>> = {
     en: 'Your saved {{entity}} expires on {{creator}}. Check if you need to renew it soon.',
     de: 'Dein hinterlegter {{entity}} läuft am {{creator}} ab. Prüfe rechtzeitig, ob du ihn erneuern musst.',
   },
+  voting_deadline_reminder: {
+    en: 'Voting for "{{entity}}" in "{{trip}}" closes in 3 hours. Cast your vote!',
+    de: 'Die Abstimmung für "{{entity}}" in "{{trip}}" schließt in 3 Stunden. Stimme jetzt ab!',
+  },
 };
 
 // Several notification kinds reuse one DB type and are distinguished by the body or
@@ -175,7 +179,8 @@ type EffectiveNotificationType =
   | 'doc_expiry_trip_during'
   | 'doc_expiry_trip_window'
   | 'doc_expiry_standalone_expired'
-  | 'doc_expiry_standalone_soon';
+  | 'doc_expiry_standalone_soon'
+  | 'voting_deadline_reminder';
 
 function resolveEffectiveType(notification: Notification): EffectiveNotificationType {
   // i_got_it shared packing notifications reuse type='shared_packing' but their
@@ -216,6 +221,14 @@ function resolveEffectiveType(notification: Notification): EffectiveNotification
       notification.related_type === 'doc_expiry_standalone_soon')
   ) {
     return notification.related_type;
+  }
+  if (
+    notification.type === 'reminder' &&
+    (notification.related_type === 'voting_deadline_activity' ||
+      notification.related_type === 'voting_deadline_accommodation' ||
+      notification.related_type === 'voting_deadline_flight')
+  ) {
+    return 'voting_deadline_reminder';
   }
   if (notification.type === 'member_left' && notification.context_entity === 'removed') {
     return 'member_left_removed';

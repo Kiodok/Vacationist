@@ -1,7 +1,8 @@
 import { useEffect, useRef, useCallback } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAppForeground } from '../../../hooks/useAppForeground';
-import { subscribeToMessages, unsubscribeFromMessages, getMessageById } from '@vacationist/api';
+import { subscribeToMessages, unsubscribeFromMessages, getMessageById, markTripTabSeen } from '@vacationist/api';
+import { useAuthStore } from '../../../stores/authStore';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { TripMessage } from '@vacationist/types';
 import {
@@ -39,6 +40,10 @@ export function useTripChatRealtime(tripId: string) {
       const decrypted = await getMessageById(message.id);
       if (!decrypted) return;
       queryClient.setQueryData<MessagesData>(queryKey, (old) => resolveOptimistic(old, decrypted));
+      const currentUserId = useAuthStore.getState().user?.id;
+      if (decrypted.created_by !== currentUserId) {
+        void markTripTabSeen(tripId, 'chat').catch(() => {});
+      }
     } catch {
       // Silently ignore realtime fetch errors — the optimistic message from
       // useCreateMessage is already in the cache; next manual refresh will sync.

@@ -56,6 +56,17 @@ export const AVATAR_COLORS = [
   '#F97316', // orange
 ] as const;
 
+export const COLORFUL_AVATAR_COLORS = [
+  '#6B3A75', // deep plum
+  '#9D174D', // deep rose
+  '#8A3B00', // deep burnt sienna
+  '#065F46', // deep emerald
+  '#1E40AF', // deep cobalt
+  '#115E59', // deep teal
+  '#9F1239', // deep crimson
+  '#690F0C', // deep maroon
+] as const;
+
 export type ColorKey = keyof Colors;
 
 export const darkColors: Colors = {
@@ -74,7 +85,7 @@ export const darkColors: Colors = {
   info: '#3B82F6',
   textPrimary: '#F2F2F2',
   textSecondary: '#A0A0A0',
-  textMuted: '#5C5C5C',
+  textMuted: '#8A8A8A',
 };
 
 export const lightColors: Colors = {

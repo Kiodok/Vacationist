@@ -35,6 +35,7 @@ function activity(overrides: Partial<Activity> & { id: string }): Activity {
     auto_close: false,
     blind_voting: false,
     votes_revealed_at: null,
+    voting_closes_at: null,
     is_mystery: false,
     mystery_hint: null,
     mystery_reveal_date: null,

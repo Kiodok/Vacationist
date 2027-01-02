@@ -71,6 +71,7 @@
   "type.doc_expiry_trip_window": "Dokumentengültigkeit prüfen",
   "type.doc_expiry_standalone_expired": "Reisedokument abgelaufen",
   "type.doc_expiry_standalone_soon": "Reisedokument läuft bald ab",
+  "type.voting_deadline_reminder": "Abstimmung endet in 3 Stunden",
   "nudge.confirmTitle": "Anstoß senden?",
   "nudge.confirmBody": "Alle Reiseteilnehmer erhalten eine Push-Benachrichtigung.",
   "nudge.confirmSend": "Senden"

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { View, Text } from 'react-native';
 import { Image } from 'expo-image';
-import { AVATAR_COLORS } from '@vacationist/ui';
+import { AVATAR_COLORS, COLORFUL_AVATAR_COLORS, useResolvedTheme, useThemeColors } from '@vacationist/ui';
 
 type AvatarSize = 'xs' | 'sm' | 'md' | 'lg';
 
@@ -40,6 +40,9 @@ interface MemberAvatarProps {
 export function MemberAvatar({ name, avatarUrl, size = 'md', colorSeed }: MemberAvatarProps) {
   const config = sizeConfig[size];
   const [imgError, setImgError] = useState(false);
+  const theme = useResolvedTheme();
+  const themeColors = useThemeColors();
+  const isColorful = theme === 'colorful';
 
   if (avatarUrl && !imgError) {
     return (
@@ -57,7 +60,8 @@ export function MemberAvatar({ name, avatarUrl, size = 'md', colorSeed }: Member
   }
 
   const seed = colorSeed ?? name;
-  const color = AVATAR_COLORS[hashCode(seed) % AVATAR_COLORS.length];
+  const palette = isColorful ? COLORFUL_AVATAR_COLORS : AVATAR_COLORS;
+  const color = palette[hashCode(seed) % palette.length];
 
   return (
     <View
@@ -65,7 +69,9 @@ export function MemberAvatar({ name, avatarUrl, size = 'md', colorSeed }: Member
         width: config.sizePx,
         height: config.sizePx,
         borderRadius: config.sizePx / 2,
-        backgroundColor: color + '26',
+        backgroundColor: isColorful ? themeColors.surfaceElevated : color + '26',
+        borderWidth: isColorful ? 1.5 : 0,
+        borderColor: isColorful ? color : undefined,
         alignItems: 'center',
         justifyContent: 'center',
       }}

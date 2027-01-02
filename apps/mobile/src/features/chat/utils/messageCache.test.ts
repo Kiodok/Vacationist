@@ -102,6 +102,14 @@ describe('resolveOptimistic', () => {
     expect(result.pages[0].items.map((m) => m.id)).toEqual(['real-1', '__optimistic-3']);
   });
 
+  it('prefers explicit localId match when multiple identical optimistic messages exist', () => {
+    const twin1 = msg({ id: '__optimistic-1', created_by: 'user-1', text: 'dup' });
+    const twin2 = msg({ id: '__optimistic-2', created_by: 'user-1', text: 'dup' });
+    const existing = data([[twin1, twin2]]);
+    const result = resolveOptimistic(existing, msg({ id: 'real-2', created_by: 'user-1', text: 'dup' }), '__optimistic-2');
+    expect(result.pages[0].items.map((m) => m.id)).toEqual(['real-2', '__optimistic-1']);
+  });
+
   it('is a no-op when the confirmed message already arrived via realtime', () => {
     const existing = data([[real, msg({ id: 'a' })]]);
     const result = resolveOptimistic(existing, real);

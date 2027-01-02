@@ -10,5 +10,11 @@
   "unknownSender": "Ehemaliges Mitglied",
   "toast.sendFailed": "Nachricht konnte nicht gesendet werden",
   "toast.updateFailed": "Nachricht konnte nicht aktualisiert werden",
-  "toast.deleteFailed": "Nachricht konnte nicht gelöscht werden"
+  "toast.deleteFailed": "Nachricht konnte nicht gelöscht werden",
+  "status.sending": "Wird gesendet…",
+  "status.pendingOffline": "Wartend",
+  "status.failedTapToRetry": "Senden fehlgeschlagen · Tippen zum Wiederholen",
+  "action.retry": "Erneut senden",
+  "action.discardFailed": "Nachricht verwerfen",
+  "toast.retryFailed": "Nachricht konnte noch nicht gesendet werden. Prüfe deine Verbindung und versuche es erneut."
 }

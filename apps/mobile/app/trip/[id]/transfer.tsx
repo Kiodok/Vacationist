@@ -710,6 +710,7 @@ export default function TransferTab() {
           currency={currency}
           tripStartDate={trip?.start_date ?? undefined}
           tripEndDate={trip?.end_date ?? undefined}
+          isOrganizer={role === 'organizer'}
         />
       )}
       {editingVehicle && (
@@ -1082,6 +1083,7 @@ function FlightCardWithVotes({
         onRemoveVote={handleRemoveVote}
         isPending={isMutationBusy(castVote)}
         memberMap={memberMap}
+        votingClosesAt={flight.voting_closes_at}
       />
 
       <BookFlightSheet

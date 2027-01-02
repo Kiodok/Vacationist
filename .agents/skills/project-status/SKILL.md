@@ -5,7 +5,7 @@ description: Use when checking current Vacationist release status, open operatio
 
 # Vacationist Project Status & Open Items
 
-Current snapshot updated on 2026-12-26 (`v1.43.2` roadmap cards shipped; ready for commit/rollout).
+Current snapshot updated on 2027-01-02 (`v1.43.4` implemented uncommitted; all 5 roadmap cards in `in_progress`, awaiting Tech Lead QA).
 
 ## Active Open Blockers & Tech Lead Actions
 
@@ -27,7 +27,14 @@ Current snapshot updated on 2026-12-26 (`v1.43.2` roadmap cards shipped; ready f
    - v1.35.0 Zero-Tap Sign-In: Google backup / D2D transfer restore test on preview/prod build (`release-history/references/v1-35-0-batch.md`).
    - v1.39.0 / v1.39.5 / v1.39.10–v1.41.0: physical device offline & multi-organizer QA.
 
-## Recent Shipped / Active Work (`v1.42.0` → `v1.43.2`)
+## Recent Shipped / Active Work (`v1.42.0` → `v1.43.4`)
+
+- **`v1.43.4` — Unread Chat & Tab Activity Dots, Retry Failed Chat Messages, Automatic Voting Deadlines & 3h Reminders (implemented, uncommitted, all 5 roadmap cards in `in_progress`):**
+  - Migrations `20270102140000_trip_tab_unread_reads.sql` and `20270102150000_voting_deadlines_and_reminders.sql` live on dev + prod (ledger versions aligned, `database.types.ts` regenerated, `engineering/supabase.md` updated).
+  - Unread watermarks (`public.trip_tab_reads`, `get_trip_tab_unread`, `mark_trip_tab_seen`, `get_my_trips_unread_summary`) with baseline seed for existing members; red unread dots on all 11 trip tabs, native `Menu` pill + rows, and `TripCard` (including unread chat indicator).
+  - Persisted `failedChatMessagesStore` + `optimisticRehydrate` for `createTripMessage` + `queuedFailure` capture + targeted rollback + single-tap retry/discard UI in `ChatTab` / `ChatMessageRow` / `MessageActionsSheet`.
+  - Voting deadlines (`voting_closes_at`, `voting_deadline_reminded_at`) across `activities`, `accommodations`, and `transfer_flights` + 5-min `pg_cron` jobs (`close-expired-votes` force-closes & clears `group_blocker`; `create-voting-deadline-reminders` notifies non-voters 3h before close honoring `reminder` pref). `push-notification` v54 deployed to dev + prod; `sw.js`, `NotificationItem`, `resolveNotificationPath`, `VotingDeadlineField`, `VotingDeadlineBadge`, all 6 create/edit sheets, 3 cards, and `VoteSheet` wired.
+  - Bumped `apps/mobile/app.config.ts` version to `1.43.4`.
 
 - **`v1.43.2` — Blind Voting, Mystery Activities, Shareable Highlight & Vote Cards, Post-Trip Debrief & Next-Trip Spark (roadmap cards `shipped`, uncommitted pending Tech Lead commit/rollout):**
   - Migration `20261226220000_blind_voting_and_mystery_activities.sql` live on dev + prod (types regenerated, CLI re-linked to dev): blind voting RLS + auto-reveal triggers + aggregate count RPC (`get_trip_blind_vote_counts`) + organizer reveal RPCs + mystery surprise activity columns + push reminder masking.

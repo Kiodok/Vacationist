@@ -8,6 +8,7 @@
   (set programmatically by the theme store via NativeWind's useColorScheme)
 */
 :root {
+  color-scheme: light;
   --color-background: 255 255 255;
   --color-surface: 245 245 247;
   --color-surface-elevated: 255 255 255;
@@ -25,13 +26,14 @@
 }
 
 .dark {
+  color-scheme: dark;
   --color-background: 15 15 15;
   --color-surface: 26 26 26;
   --color-surface-elevated: 36 36 36;
   --color-border: 46 46 46;
   --color-text-primary: 242 242 242;
   --color-text-secondary: 160 160 160;
-  --color-text-muted: 92 92 92;
+  --color-text-muted: 138 138 138;
   --color-primary: 108 99 255;
   --color-primary-light: 138 132 255;
   --color-success: 62 207 142;
@@ -41,6 +43,7 @@
 }
 
 .colorful {
+  color-scheme: light;
   --color-background: 253 164 68;
   --color-surface: 254 206 138;
   --color-surface-elevated: 254 224 173;

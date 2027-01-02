@@ -113,6 +113,7 @@ export function useCreateActivity() {
         auto_close: input.is_mystery ? false : (input.auto_close ?? false),
         blind_voting: input.is_mystery ? false : (input.blind_voting ?? false),
         votes_revealed_at: null,
+        voting_closes_at: input.is_mystery ? null : (input.voting_closes_at ?? null),
         is_mystery: input.is_mystery ?? false,
         mystery_hint: input.is_mystery ? (input.mystery_hint ?? null) : null,
         mystery_reveal_date: input.is_mystery ? (input.mystery_reveal_date ?? null) : null,

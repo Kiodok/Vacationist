@@ -72,3 +72,11 @@ export {
   buildSplitImportNoteBody,
   buildBudgetImportNoteBody,
 } from './calculatorImport';
+export {
+  splitLocalDeadline,
+  combineLocalDeadline,
+  isDeadlinePassed,
+  isDeadlineClosingSoon,
+  formatVotingDeadline,
+} from './votingDeadline';
+export type { FormattedVotingDeadline } from './votingDeadline';

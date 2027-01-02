@@ -114,6 +114,7 @@ export interface Activity {
   auto_close: boolean;
   blind_voting: boolean;
   votes_revealed_at: string | null;
+  voting_closes_at: string | null;
   /** When present, the server has decided visibility for this viewer. */
   is_masked?: boolean;
   is_mystery: boolean;
@@ -164,6 +165,7 @@ export interface Accommodation {
   auto_close: boolean;
   blind_voting: boolean;
   votes_revealed_at: string | null;
+  voting_closes_at: string | null;
   check_in_date: string | null;
   check_out_date: string | null;
   created_by: string;
@@ -427,6 +429,7 @@ export interface TransferFlight {
   status: TransferFlightStatus;
   voting_open: boolean;
   auto_close: boolean;
+  voting_closes_at: string | null;
   created_by: string;
   created_at: string;
   updated_at: string;
@@ -894,4 +897,28 @@ export interface BlindVoteCount {
   entity_type: 'activity' | 'accommodation';
   entity_id: string;
   vote_count: number;
+}
+
+export const TRIP_TAB_KEYS = [
+  'chat',
+  'prework',
+  'base',
+  'transfer',
+  'expenses',
+  'activities',
+  'calendar',
+  'stuff',
+  'shopping',
+  'notes',
+  'settings',
+] as const;
+
+export type TripTabKey = (typeof TRIP_TAB_KEYS)[number];
+
+export type TripTabUnread = Record<TripTabKey, boolean>;
+
+export interface TripUnreadSummary {
+  trip_id: string;
+  has_unread_chat: boolean;
+  has_any_unread: boolean;
 }

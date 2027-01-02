@@ -99,6 +99,7 @@ export async function createActivity(tripId: string, input: CreateActivityInput)
     p_mystery_hint: input.is_mystery ? (input.mystery_hint ?? undefined) : undefined,
     p_mystery_reveal_date: input.is_mystery ? (input.mystery_reveal_date ?? undefined) : undefined,
     p_mystery_reveal_time: input.is_mystery ? (input.mystery_reveal_time ?? undefined) : undefined,
+    p_voting_closes_at: input.is_mystery ? undefined : (input.voting_closes_at ?? undefined),
   });
 
   if (error) throw error;

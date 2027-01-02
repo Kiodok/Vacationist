@@ -6,7 +6,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { createActivitySchemaForTrip, type CreateActivityInput, type Currency, ACTIVITY_CATEGORIES } from '@vacationist/types';
-import { sanitizeDecimalInput } from '@vacationist/utils';
+import { sanitizeDecimalInput, isDeadlinePassed } from '@vacationist/utils';
 import { DateTimePickerField } from '../../../components/DateTimePickerField';
 import { OptionPickerSheet } from '../../../components/OptionPickerSheet';
 import { colors, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
@@ -18,6 +18,7 @@ import { DiscardConfirmBar } from '../../../components/DiscardConfirmBar';
 import { useDiscardGuard } from '../../../hooks/useDiscardGuard';
 import { LinkPreviewCard } from '../../../components/LinkPreviewCard';
 import { useLinkPreviewFetch } from '../../../hooks/useLinkPreviewFetch';
+import { VotingDeadlineField } from '../../../components/VotingDeadlineField';
 
 interface CreateActivitySheetProps {
   visible: boolean;
@@ -49,6 +50,7 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
       reservation_required: false,
       auto_close: false,
       blind_voting: false,
+      voting_closes_at: null,
       is_mystery: false,
       mystery_hint: null,
       mystery_reveal_date: null,
@@ -79,6 +81,8 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
 
   const selectedCurrency = (watch('currency') || currency) as Currency;
   const currencyField = useActivityCurrencyField(selectedCurrency, (code) => setValue('currency', code));
+  const votingClosesAt = watch('voting_closes_at');
+  const deadlineError = !!(votingClosesAt && isDeadlinePassed(votingClosesAt));
 
   // Re-computed on every call (not a stale mount-time snapshot) so a currency picked for one
   // entry is reflected as the default for the very next one in the same sheet-open session.
@@ -88,6 +92,7 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
     reservation_required: false,
     auto_close: false,
     blind_voting: false,
+    voting_closes_at: null,
     is_mystery: false,
     mystery_hint: null,
     mystery_reveal_date: null,
@@ -96,6 +101,7 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
   });
 
   const onValid = (data: CreateActivityInput) => {
+    if (data.voting_closes_at && isDeadlinePassed(data.voting_closes_at)) return;
     const matchedPreview = preview && data.external_url && preview.url === data.external_url ? preview : null;
     onSubmit({ ...data, link_preview: matchedPreview });
     clearPreview();
@@ -150,7 +156,7 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
                   render={({ field: { onChange, onBlur, value } }) => (
                     <TextInput
                       className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                      placeholderTextColor="#5C5C5C"
+                      placeholderTextColor={colors.textMuted}
                       placeholder={t('placeholder.title')}
                       value={value}
                       onChangeText={onChange}
@@ -173,7 +179,7 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
                   render={({ field: { onChange, onBlur, value } }) => (
                     <TextInput
                       className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                      placeholderTextColor="#5C5C5C"
+                      placeholderTextColor={colors.textMuted}
                       placeholder={t('placeholder.description')}
                       value={value ?? ''}
                       onChangeText={onChange}
@@ -299,7 +305,7 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
                     render={({ field: { onChange } }) => (
                       <TextInput
                         className="flex-1 bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                        placeholderTextColor="#5C5C5C"
+                        placeholderTextColor={colors.textMuted}
                         placeholder="0.00"
                         value={costText}
                         onChangeText={(text) => {
@@ -331,7 +337,7 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
                   render={({ field: { onChange, value } }) => (
                     <TextInput
                       className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                      placeholderTextColor="#5C5C5C"
+                      placeholderTextColor={colors.textMuted}
                       placeholder="https://..."
                       value={value ?? ''}
                       onChangeText={(t) => onChange(t || null)}
@@ -360,7 +366,7 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
                   render={({ field: { onChange, value } }) => (
                     <TextInput
                       className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                      placeholderTextColor="#5C5C5C"
+                      placeholderTextColor={colors.textMuted}
                       placeholder={t('placeholder.mapsUrl')}
                       value={value ?? ''}
                       onChangeText={(t) => onChange(t || null)}
@@ -434,6 +440,18 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
                       )}
                     />
                   </View>
+
+                  <Controller
+                    control={control}
+                    name="voting_closes_at"
+                    render={({ field: { onChange, value } }) => (
+                      <VotingDeadlineField
+                        value={value ?? null}
+                        onChange={onChange}
+                        error={errors.voting_closes_at?.message}
+                      />
+                    )}
+                  />
                 </>
               )}
 
@@ -455,6 +473,7 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
                             if (next) {
                               setValue('auto_close', false);
                               setValue('blind_voting', false);
+                              setValue('voting_closes_at', null);
                             }
                           }}
                           trackColor={{ false: '#3E3E3E', true: isColorful ? colors.surface : colors.primary }}
@@ -475,7 +494,7 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
                           render={({ field: { onChange, onBlur, value } }) => (
                             <TextInput
                               className="bg-background border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                              placeholderTextColor="#5C5C5C"
+                              placeholderTextColor={colors.textMuted}
                               placeholder={t('placeholder.mysteryHint')}
                               value={value ?? ''}
                               onChangeText={(txt) => onChange(txt || null)}
@@ -546,9 +565,11 @@ export function CreateActivitySheet({ visible, onClose, onSubmit, isPending, cur
               {/* Submit */}
               <Pressable
                 onPress={() => { void handleSubmit(onValid)(); }}
-                disabled={isPending}
-                className="items-center py-sm rounded-md mt-sm bg-primary"
-                style={({ pressed }) => ({ minHeight: 48, opacity: isPending || pressed ? 0.7 : 1 })}
+                disabled={isPending || deadlineError}
+                className={`items-center py-sm rounded-md mt-sm ${
+                  isPending || deadlineError ? 'bg-primary/50' : 'bg-primary'
+                }`}
+                style={({ pressed }) => ({ minHeight: 48, opacity: pressed ? 0.7 : 1 })}
               >
                 <Text className="text-white text-body font-semibold" style={isColorful ? { color: colors.surface } : undefined}>
                   {tCommon('button.save')}

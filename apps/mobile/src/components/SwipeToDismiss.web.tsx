@@ -1,6 +1,6 @@
 import { createContext, type ReactNode } from 'react';
 import { Platform, Pressable, View, type StyleProp, type ViewStyle } from 'react-native';
-import { useResolvedTheme } from '@vacationist/ui';
+import { useResolvedTheme, useThemeColors } from '@vacationist/ui';
 
 /**
  * Web build: swipe-to-dismiss is native-only (Tech Lead decision, 2026-09-10).
@@ -26,15 +26,20 @@ interface SwipeToDismissProps {
 }
 
 export function SwipeToDismiss({ onDismiss, className, style, children }: SwipeToDismissProps) {
-  const isColorful = useResolvedTheme() === 'colorful';
+  const theme = useResolvedTheme();
+  const isColorful = theme === 'colorful';
+  const isLight = theme === 'light';
+  const themeColors = useThemeColors();
+  const scrimColor = theme === 'dark' ? 'rgba(0, 0, 0, 0.72)' : 'rgba(0, 0, 0, 0.45)';
   return (
     <View className="flex-1 justify-end">
-      <Pressable className="absolute inset-0 bg-background/80" onPress={onDismiss} />
+      <Pressable className="absolute inset-0" style={{ backgroundColor: scrimColor }} onPress={onDismiss} />
       <View
         className={className}
         style={[
           style,
           isColorful && Platform.OS === 'web' ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : null,
+          isLight ? { borderTopWidth: 1, borderTopColor: themeColors.border, ...(Platform.OS === 'web' ? { boxShadow: '0 -4px 20px rgba(0,0,0,0.12)' } : {}) } : null,
         ]}
       >
         {children}

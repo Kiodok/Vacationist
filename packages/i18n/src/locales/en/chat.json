@@ -10,5 +10,11 @@
   "unknownSender": "Former member",
   "toast.sendFailed": "Failed to send message",
   "toast.updateFailed": "Failed to update message",
-  "toast.deleteFailed": "Failed to delete message"
+  "toast.deleteFailed": "Failed to delete message",
+  "status.sending": "Sending…",
+  "status.pendingOffline": "Pending",
+  "status.failedTapToRetry": "Failed to send · Tap to retry",
+  "action.retry": "Retry sending",
+  "action.discardFailed": "Discard message",
+  "toast.retryFailed": "Still couldn't send message. Check your connection and try again."
 }

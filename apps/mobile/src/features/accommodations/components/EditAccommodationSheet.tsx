@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useForm, Controller, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { updateAccommodationSchema, type UpdateAccommodationInput, type Accommodation, type Currency } from '@vacationist/types';
-import { sanitizeDecimalInput } from '@vacationist/utils';
+import { sanitizeDecimalInput, isDeadlinePassed } from '@vacationist/utils';
 import { DateTimePickerField } from '../../../components/DateTimePickerField';
 import { colors, useResolvedTheme } from '@vacationist/ui';
 import { EntityCurrencyField } from '../../currencies/components/EntityCurrencyField';
@@ -16,6 +16,7 @@ import { DiscardConfirmBar } from '../../../components/DiscardConfirmBar';
 import { useDiscardGuard } from '../../../hooks/useDiscardGuard';
 import { LinkPreviewCard } from '../../../components/LinkPreviewCard';
 import { useLinkPreviewFetch } from '../../../hooks/useLinkPreviewFetch';
+import { VotingDeadlineField } from '../../../components/VotingDeadlineField';
 
 interface EditAccommodationSheetProps {
   visible: boolean;
@@ -26,9 +27,10 @@ interface EditAccommodationSheetProps {
   currency: string;
   tripStartDate?: string | null;
   tripEndDate?: string | null;
+  isOrganizer?: boolean;
 }
 
-export function EditAccommodationSheet({ visible, onClose, onSubmit, isPending, accommodation, currency, tripStartDate, tripEndDate }: EditAccommodationSheetProps) {
+export function EditAccommodationSheet({ visible, onClose, onSubmit, isPending, accommodation, currency, tripStartDate, tripEndDate, isOrganizer = false }: EditAccommodationSheetProps) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('accommodations');
   const { t: tCommon } = useTranslation('common');
@@ -59,6 +61,13 @@ export function EditAccommodationSheet({ visible, onClose, onSubmit, isPending, 
   const checkIn = useWatch({ control, name: 'check_in_date' });
   const checkOut = useWatch({ control, name: 'check_out_date' });
   const dateOrderError = !!(checkIn && checkOut && checkOut <= checkIn);
+  const votingClosesAt = useWatch({ control, name: 'voting_closes_at' });
+  const deadlineError = !!(
+    isOrganizer &&
+    (votingClosesAt ?? null) !== (accommodation.voting_closes_at ?? null) &&
+    votingClosesAt &&
+    isDeadlinePassed(votingClosesAt)
+  );
 
   const minDate = tripStartDate ? new Date(tripStartDate + 'T00:00:00') : undefined;
   const maxDate = tripEndDate ? new Date(tripEndDate + 'T00:00:00') : undefined;
@@ -76,6 +85,7 @@ export function EditAccommodationSheet({ visible, onClose, onSubmit, isPending, 
         notes: accommodation.notes ?? undefined,
         check_in_date: accommodation.check_in_date ?? undefined,
         check_out_date: accommodation.check_out_date ?? undefined,
+        voting_closes_at: accommodation.voting_closes_at ?? null,
       });
       const nextPriceText = accommodation.price_total != null ? String(accommodation.price_total) : '';
       setPriceText(nextPriceText);
@@ -85,9 +95,17 @@ export function EditAccommodationSheet({ visible, onClose, onSubmit, isPending, 
 
   const onValid = (data: UpdateAccommodationInput) => {
     if (dateOrderError) return;
+    const deadlineChanged = (data.voting_closes_at ?? null) !== (accommodation.voting_closes_at ?? null);
+    if (isOrganizer && deadlineChanged && data.voting_closes_at && isDeadlinePassed(data.voting_closes_at)) {
+      return;
+    }
     Keyboard.dismiss();
     const matchedPreview = preview && data.external_url && preview.url === data.external_url ? preview : null;
-    onSubmit({ ...data, link_preview: matchedPreview });
+    const payload: UpdateAccommodationInput = { ...data, link_preview: matchedPreview };
+    if (!isOrganizer) {
+      delete payload.voting_closes_at;
+    }
+    onSubmit(payload);
   };
 
   const previewChanged = (preview?.url ?? null) !== (accommodation.link_preview?.url ?? null);
@@ -131,7 +149,7 @@ export function EditAccommodationSheet({ visible, onClose, onSubmit, isPending, 
                   render={({ field: { onChange, onBlur, value } }) => (
                     <TextInput
                       className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                      placeholderTextColor="#5C5C5C"
+                      placeholderTextColor={colors.textMuted}
                       placeholder={t('placeholder.title')}
                       value={value ?? ''}
                       onChangeText={onChange}
@@ -154,7 +172,7 @@ export function EditAccommodationSheet({ visible, onClose, onSubmit, isPending, 
                   render={({ field: { onChange, onBlur, value } }) => (
                     <TextInput
                       className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                      placeholderTextColor="#5C5C5C"
+                      placeholderTextColor={colors.textMuted}
                       placeholder={t('placeholder.description')}
                       value={value ?? ''}
                       onChangeText={onChange}
@@ -178,7 +196,7 @@ export function EditAccommodationSheet({ visible, onClose, onSubmit, isPending, 
                     render={({ field: { onChange } }) => (
                       <TextInput
                         className="flex-1 bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                        placeholderTextColor="#5C5C5C"
+                        placeholderTextColor={colors.textMuted}
                         placeholder="0.00"
                         value={priceText}
                         onChangeText={(t) => {
@@ -228,7 +246,7 @@ export function EditAccommodationSheet({ visible, onClose, onSubmit, isPending, 
                   render={({ field: { onChange, value } }) => (
                     <TextInput
                       className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                      placeholderTextColor="#5C5C5C"
+                      placeholderTextColor={colors.textMuted}
                       placeholder={t('placeholder.url')}
                       value={value ?? ''}
                       onChangeText={(t) => onChange(t || null)}
@@ -257,7 +275,7 @@ export function EditAccommodationSheet({ visible, onClose, onSubmit, isPending, 
                   render={({ field: { onChange, value } }) => (
                     <TextInput
                       className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                      placeholderTextColor="#5C5C5C"
+                      placeholderTextColor={colors.textMuted}
                       placeholder={t('placeholder.mapsUrl')}
                       value={value ?? ''}
                       onChangeText={(t) => onChange(t || null)}
@@ -317,7 +335,7 @@ export function EditAccommodationSheet({ visible, onClose, onSubmit, isPending, 
                   render={({ field: { onChange, onBlur, value } }) => (
                     <TextInput
                       className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                      placeholderTextColor="#5C5C5C"
+                      placeholderTextColor={colors.textMuted}
                       placeholder={t('placeholder.notes')}
                       value={value ?? ''}
                       onChangeText={onChange}
@@ -331,12 +349,27 @@ export function EditAccommodationSheet({ visible, onClose, onSubmit, isPending, 
                 />
               </View>
 
+              {/* Voting Deadline — organizer only while voting is open */}
+              {isOrganizer && accommodation.voting_open && (
+                <Controller
+                  control={control}
+                  name="voting_closes_at"
+                  render={({ field: { onChange, value } }) => (
+                    <VotingDeadlineField
+                      value={value ?? null}
+                      onChange={onChange}
+                      error={errors.voting_closes_at?.message}
+                    />
+                  )}
+                />
+              )}
+
               {/* Submit */}
               <Pressable
                 onPress={() => { void handleSubmit(onValid)(); }}
-                disabled={isPending || dateOrderError}
+                disabled={isPending || dateOrderError || deadlineError}
                 className={`items-center py-sm rounded-md mt-sm ${
-                  isPending || dateOrderError ? 'bg-primary/50' : 'bg-primary'
+                  isPending || dateOrderError || deadlineError ? 'bg-primary/50' : 'bg-primary'
                 }`}
                 style={({ pressed }) => ({ minHeight: 48, opacity: pressed ? 0.7 : 1 })}
               >

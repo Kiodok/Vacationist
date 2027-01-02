@@ -79,6 +79,7 @@ export const NOTIFICATION_ICON_COLORS: Record<string, IconColorConfig> = {
   doc_expiry_trip_window:        { icon: 'id-card-outline',      color: WARNING },
   doc_expiry_standalone_expired: { icon: 'alert-circle-outline', color: accentColors.rose },
   doc_expiry_standalone_soon:    { icon: 'id-card-outline',      color: WARNING },
+  voting_deadline_reminder:      { icon: 'hourglass-outline',    color: WARNING },
 };
 
 export const METADATA_ICON_COLORS: Record<string, IconColorConfig> = {

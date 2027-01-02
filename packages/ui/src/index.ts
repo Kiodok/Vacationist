@@ -1,7 +1,7 @@
 export { default as tailwindConfig } from '../tailwind.config';
 export { Button } from './components/Button';
 export { Input } from './components/Input';
-export { colors, darkColors, lightColors, colorfulColors, useThemeColors, setLiveColors, accentColors, AVATAR_COLORS } from './theme';
+export { colors, darkColors, lightColors, colorfulColors, useThemeColors, setLiveColors, accentColors, AVATAR_COLORS, COLORFUL_AVATAR_COLORS } from './theme';
 export type { ColorKey, Colors, AccentColors } from './theme';
 export { ThemeProvider, useResolvedTheme } from './themeContext';
 export type { ResolvedTheme } from './themeContext';

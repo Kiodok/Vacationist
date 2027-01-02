@@ -16,7 +16,7 @@ import {
   GestureHandlerRootView,
   type GestureType,
 } from 'react-native-gesture-handler';
-import { useResolvedTheme } from '@vacationist/ui';
+import { useResolvedTheme, useThemeColors } from '@vacationist/ui';
 import {
   SHEET_DRAG_ACTIVATE_Y,
   SHEET_DRAG_FAIL_X,
@@ -73,7 +73,11 @@ interface SwipeToDismissProps {
  * scrollable scrolls instead. See sheetGesture.ts for the thresholds.
  */
 export function SwipeToDismiss({ onDismiss, dismissGuard, onDismissBlocked, className, style, children }: SwipeToDismissProps) {
-  const isColorful = useResolvedTheme() === 'colorful';
+  const theme = useResolvedTheme();
+  const isColorful = theme === 'colorful';
+  const isLight = theme === 'light';
+  const themeColors = useThemeColors();
+  const scrimColor = theme === 'dark' ? 'rgba(0, 0, 0, 0.72)' : 'rgba(0, 0, 0, 0.45)';
   const translateY = useSharedValue(0);
   const panelHeight = useSharedValue(0);
 
@@ -136,7 +140,7 @@ export function SwipeToDismiss({ onDismiss, dismissGuard, onDismissBlocked, clas
       <GestureHandlerRootView style={{ flex: 1 }}>
         <View className="flex-1 justify-end">
           <Pressable className="absolute inset-0" onPress={onDismiss}>
-            <Animated.View className="flex-1 bg-background/80" style={scrimStyle} />
+            <Animated.View className="flex-1" style={[{ backgroundColor: scrimColor }, scrimStyle]} />
           </Pressable>
           <GestureDetector gesture={pan}>
             <Animated.View
@@ -146,6 +150,7 @@ export function SwipeToDismiss({ onDismiss, dismissGuard, onDismissBlocked, clas
                 style,
                 panelStyle,
                 isColorful && Platform.OS === 'web' ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : null,
+                isLight ? { borderTopWidth: 1, borderTopColor: themeColors.border, ...(Platform.OS === 'web' ? { boxShadow: '0 -4px 20px rgba(0,0,0,0.12)' } : {}) } : null,
               ]}
             >
               {children}

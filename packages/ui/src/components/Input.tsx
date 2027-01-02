@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { TextInput, View, Text, type TextInputProps } from 'react-native';
+import { useThemeColors } from '../theme';
 
 interface InputProps extends Omit<TextInputProps, 'className'> {
   label?: string;
@@ -11,6 +12,7 @@ interface InputProps extends Omit<TextInputProps, 'className'> {
 
 export function Input({ label, required = false, error, className = '', ...props }: InputProps) {
   const [focused, setFocused] = useState(false);
+  const themeColors = useThemeColors();
 
   const borderColor = error
     ? 'border-danger'
@@ -27,7 +29,7 @@ export function Input({ label, required = false, error, className = '', ...props
       )}
       <TextInput
         className={`min-h-[48px] rounded-sm bg-surface border ${borderColor} px-md text-body text-text-primary`}
-        placeholderTextColor="#5C5C5C"
+        placeholderTextColor={themeColors.textMuted}
         onFocus={(e) => {
           setFocused(true);
           props.onFocus?.(e);

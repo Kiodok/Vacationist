@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { getTripMessages } from '@vacationist/api';
+import { getTripMessages, createMessage } from '@vacationist/api';
 import type {
+  MessageSender,
   TripMessageWithSender,
   CreateTripMessageVariables,
   UpdateTripMessageVariables,
@@ -10,10 +11,12 @@ import { i18n } from '@vacationist/i18n';
 import { createOptimisticId } from '../../../utils/optimisticId';
 import { useToastStore } from '../../../stores/toastStore';
 import { useAuthStore } from '../../../stores/authStore';
+import { useFailedChatMessagesStore, type FailedChatMessage } from '../../../stores/failedChatMessagesStore';
 import {
   prependMessage,
   replaceMessage,
   removeMessage,
+  resolveOptimistic,
   type MessagesData,
 } from '../utils/messageCache';
 
@@ -33,39 +36,89 @@ export function useTripMessages(tripId: string) {
 // persisted mutations replay correctly after a cold start. Hooks keep
 // onMutate (optimistic update) and onError (rollback + toast).
 
+interface CreateMessageContext {
+  optimisticId: string;
+  createdAt: string;
+  createdBy: string;
+  text: string;
+  sender: MessageSender | null;
+}
+
 export function useCreateMessage() {
   const queryClient = useQueryClient();
   const addToast = useToastStore((s) => s.addToast);
 
-  return useMutation<TripMessageWithSender, Error, CreateTripMessageVariables, { previous: MessagesData | undefined }>({
+  return useMutation<TripMessageWithSender, Error, CreateTripMessageVariables, CreateMessageContext>({
     mutationKey: ['createTripMessage'],
-    onMutate: async ({ tripId, input }) => {
+    onMutate: async ({ tripId, input, localId }) => {
       await queryClient.cancelQueries({ queryKey: ['trips', tripId, 'messages'] });
-      const previous = queryClient.getQueryData<MessagesData>(['trips', tripId, 'messages']);
 
       const user = useAuthStore.getState().user;
       const now = new Date().toISOString();
+      const optimisticId = localId ?? createOptimisticId();
+      const sender: MessageSender | null = user ? { name: user.name, avatar_url: user.avatar_url } : null;
+      const text = input.text.trim();
+      const createdBy = user?.id ?? '';
       const optimistic: TripMessageWithSender = {
-        id: createOptimisticId(),
+        id: optimisticId,
         trip_id: tripId,
-        created_by: user?.id ?? '',
-        text: input.text.trim(),
+        created_by: createdBy,
+        text,
         created_at: now,
         updated_at: now,
         deleted_at: null,
-        sender: user ? { name: user.name, avatar_url: user.avatar_url } : null,
+        sender,
       };
       queryClient.setQueryData<MessagesData>(
         ['trips', tripId, 'messages'],
         (old) => prependMessage(old, optimistic),
       );
-      return { previous };
+      return { optimisticId, createdAt: now, createdBy, text, sender };
     },
     onError: (_err, { tripId }, context) => {
-      if (context !== undefined) {
-        queryClient.setQueryData(['trips', tripId, 'messages'], context.previous);
+      if (context) {
+        // Targeted removal preserves any realtime messages received while the send was in flight.
+        queryClient.setQueryData<MessagesData>(
+          ['trips', tripId, 'messages'],
+          (old) => old && removeMessage(old, context.optimisticId),
+        );
+        // Never discard failed messages — surface them with single-tap retry.
+        useFailedChatMessagesStore.getState().addFailedMessage({
+          localId: context.optimisticId,
+          tripId,
+          text: context.text,
+          createdBy: context.createdBy,
+          createdAt: context.createdAt,
+          sender: context.sender,
+        });
       }
       addToast('error', i18n.t('chat:toast.sendFailed'));
+    },
+  });
+}
+
+// Non-persisted retry: fails fast when still offline so the user gets honest
+// feedback and the message stays in the red failed state until connection returns.
+export function useRetryFailedMessage() {
+  const queryClient = useQueryClient();
+  const addToast = useToastStore((s) => s.addToast);
+
+  return useMutation<TripMessageWithSender, Error, FailedChatMessage>({
+    retry: false,
+    mutationFn: async (failed) => createMessage(failed.tripId, { text: failed.text }),
+    onMutate: (failed) => {
+      useFailedChatMessagesStore.getState().markRetrying(failed.tripId, failed.localId);
+    },
+    onSuccess: (message, failed) => {
+      queryClient.setQueryData<MessagesData>(
+        ['trips', failed.tripId, 'messages'],
+        (old) => resolveOptimistic(old, message, failed.localId),
+      );
+      useFailedChatMessagesStore.getState().removeFailedMessage(failed.tripId, failed.localId);
+    },
+    onError: (_err, failed) => {
+      useFailedChatMessagesStore.getState().markFailed(failed.tripId, failed.localId);
+      addToast('error', i18n.t('chat:toast.retryFailed'));
     },
   });
 }

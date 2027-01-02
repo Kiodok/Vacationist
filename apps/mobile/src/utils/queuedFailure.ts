@@ -1,7 +1,11 @@
 import type { QueryClient, Mutation } from '@tanstack/react-query';
+import type { CreateTripMessageVariables } from '@vacationist/types';
 import { refreshSessionQuietly } from '@vacationist/api';
 import { i18n } from '@vacationist/i18n';
 import { useToastStore } from '../stores/toastStore';
+import { useAuthStore } from '../stores/authStore';
+import { useFailedChatMessagesStore } from '../stores/failedChatMessagesStore';
+import { removeMessage, type MessagesData } from '../features/chat/utils/messageCache';
 import { isAuthError } from './errorClassification';
 
 /**
@@ -46,6 +50,27 @@ export async function handleQueuedFailure(qc: QueryClient, mutation: Mutation<un
       } catch {
         // Fall through to the generic toast below — the retry itself failed too.
       }
+    }
+    if (key === 'createTripMessage') {
+      const msgVars = variables as CreateTripMessageVariables | undefined;
+      if (msgVars?.tripId && msgVars?.input?.text) {
+        const localId = msgVars.localId ?? `__optimistic-failed-${mutation.state.submittedAt}-${mutation.mutationId}`;
+        const user = useAuthStore.getState().user;
+        qc.setQueryData<MessagesData>(
+          ['trips', msgVars.tripId, 'messages'],
+          (old) => (old ? removeMessage(old, localId) : old),
+        );
+        useFailedChatMessagesStore.getState().addFailedMessage({
+          localId,
+          tripId: msgVars.tripId,
+          text: msgVars.input.text.trim(),
+          createdBy: user?.id ?? '',
+          createdAt: new Date(mutation.state.submittedAt || Date.now()).toISOString(),
+          sender: user ? { name: user.name, avatar_url: user.avatar_url } : null,
+        });
+      }
+      useToastStore.getState().addToast('error', i18n.t('chat:toast.sendFailed'));
+      return;
     }
     useToastStore.getState().addToast('warning', i18n.t('common:offline.mutationFailed'));
     // The optimistic row the queued change produced is now a phantom — a refetch drops it.

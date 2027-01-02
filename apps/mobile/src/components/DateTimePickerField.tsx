@@ -65,6 +65,7 @@ interface DateTimePickerFieldProps {
   value: string | null | undefined;
   onChange: (value: string | null) => void;
   error?: string;
+  hasError?: boolean;
   mode: 'date' | 'time';
   placeholder?: string;
   minimumDate?: Date;
@@ -137,12 +138,14 @@ export function DateTimePickerField({
   value,
   onChange,
   error,
+  hasError = false,
   mode,
   placeholder,
   minimumDate,
   maximumDate,
   clearable = false,
 }: DateTimePickerFieldProps) {
+  const isInvalid = Boolean(error || hasError);
   const [show, setShow] = useState(false);
   // iOS tray only: the value being spun. Committed to the form on Done, discarded on Cancel/backdrop.
   const [draft, setDraft] = useState<Date>(() => new Date());
@@ -177,7 +180,7 @@ export function DateTimePickerField({
         )}
         <div style={{
           backgroundColor: themeColors.surface,
-          border: `1px solid ${themeColors.border}`,
+          border: `1px solid ${isInvalid ? themeColors.danger : themeColors.border}`,
           borderRadius: 4,
           minHeight: 48,
           display: 'flex',
@@ -263,7 +266,7 @@ export function DateTimePickerField({
       {label && (
         <Text className="text-label text-text-muted uppercase">{label}</Text>
       )}
-      <View className="bg-surface border border-border rounded-sm px-md min-h-[48px] flex-row items-center gap-sm">
+      <View className={`bg-surface border ${isInvalid ? 'border-danger' : 'border-border'} rounded-sm px-md min-h-[48px] flex-row items-center gap-sm`}>
         <Pressable
           onPress={openPicker}
           className="flex-1 flex-row items-center justify-between py-md"
@@ -332,7 +335,7 @@ export function DateTimePickerField({
               onPress={() => setShow(false)}
               accessibilityLabel={i18n.t('common:button.cancel')}
             >
-              <View className="flex-1 bg-background/80" />
+              <View className="flex-1" style={{ backgroundColor: theme === 'dark' ? 'rgba(0, 0, 0, 0.72)' : 'rgba(0, 0, 0, 0.45)' }} />
             </Pressable>
             <View className="bg-surface-elevated rounded-t-lg px-md pt-sm pb-xl">
               <View className="flex-row justify-between items-center mb-sm">

@@ -6,7 +6,7 @@ import { useRouter } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { ROADMAP_BASE_URL } from '../../src/features/roadmap/utils/roadmapHelpers';
 import { dayjs } from '@vacationist/utils';
-import { useTrips } from '../../src/features/trips/hooks/useTrips';
+import { useTrips, useMyTripsUnreadSummary } from '../../src/features/trips/hooks/useTrips';
 import { TripCard, getEffectiveStatus } from '../../src/features/trips/components/TripCard';
 import { TripListSkeleton } from '../../src/features/trips/components/TripListSkeleton';
 import { EmptyTrips } from '../../src/features/trips/components/EmptyTrips';
@@ -80,6 +80,17 @@ export default function TripsScreen() {
   const router = useRouter();
   const tripsQuery = useTrips();
   const { data: trips, refetch } = tripsQuery;
+  const { data: unreadSummaries } = useMyTripsUnreadSummary();
+  const unreadByTripId = useMemo(() => {
+    const map = new Map<string, { hasUnread: boolean; hasUnreadChat: boolean }>();
+    for (const row of unreadSummaries ?? []) {
+      map.set(row.trip_id, {
+        hasUnread: row.has_any_unread,
+        hasUnreadChat: row.has_unread_chat,
+      });
+    }
+    return map;
+  }, [unreadSummaries]);
   const ux = getQueryDisplayState(tripsQuery);
   const user = useAuthStore((s) => s.user);
   const [avatarError, setAvatarError] = useState(false);
@@ -338,10 +349,13 @@ export default function TripsScreen() {
               </Text>
             );
           }
+          const unread = unreadByTripId.get(item.id);
           return (
             <View className="mb-sm">
               <TripCard
                 trip={item}
+                hasUnread={unread?.hasUnread ?? false}
+                hasUnreadChat={unread?.hasUnreadChat ?? false}
                 onPress={() => handleTripPress(item.id)}
               />
             </View>

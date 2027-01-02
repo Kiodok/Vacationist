@@ -147,6 +147,7 @@ export const createActivitySchema = z.object({
   reservation_required: z.boolean().optional(),
   auto_close: z.boolean().optional(),
   blind_voting: z.boolean().optional(),
+  voting_closes_at: z.string().datetime({ offset: true }).nullable().optional(),
   is_mystery: z.boolean().optional(),
   mystery_hint: z.string().max(200).nullable().optional(),
   mystery_reveal_date: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
@@ -217,6 +218,7 @@ export const createAccommodationSchema = z.object({
   notes: z.string().max(500).optional(),
   auto_close: z.boolean().optional(),
   blind_voting: z.boolean().optional(),
+  voting_closes_at: z.string().datetime({ offset: true }).nullable().optional(),
   check_in_date: z.string().optional(),
   check_out_date: z.string().optional(),
 });
@@ -437,6 +439,7 @@ const flightBaseSchema = z.object({
   external_url: httpsUrlSchema.nullable().optional(),
   notes: z.string().max(500).optional(),
   auto_close: z.boolean().optional(),
+  voting_closes_at: z.string().datetime({ offset: true }).nullable().optional(),
 });
 
 export const createTransferFlightSchema = flightBaseSchema.superRefine((data, ctx) => {
@@ -805,7 +808,7 @@ export type DeleteTripNoteVariables = { noteId: string; tripId: string };
 export type ToggleTripNoteDoneVariables = { noteId: string; tripId: string; isDone: boolean };
 
 // --- Trip message mutation variables ---
-export type CreateTripMessageVariables = { tripId: string; input: CreateTripMessageInput };
+export type CreateTripMessageVariables = { tripId: string; input: CreateTripMessageInput; localId?: string };
 export type UpdateTripMessageVariables = { messageId: string; tripId: string; input: UpdateTripMessageInput };
 export type DeleteTripMessageVariables = { messageId: string; tripId: string };
 

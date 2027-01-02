@@ -6,6 +6,7 @@ import { colors, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
 import { VoteChip } from './VoteChip';
 import { BoundedVirtualList } from '../../../components/BoundedVirtualList';
 import { SwipeToDismiss } from '../../../components/SwipeToDismiss';
+import { VotingDeadlineBadge } from '../../../components/VotingDeadlineBadge';
 
 interface VoteRecord {
   user_id: string;
@@ -29,6 +30,7 @@ interface VoteSheetProps {
   canReveal?: boolean;
   onRevealVotes?: () => void;
   isRevealing?: boolean;
+  votingClosesAt?: string | null;
 }
 
 export function VoteSheet({
@@ -47,6 +49,7 @@ export function VoteSheet({
   canReveal = false,
   onRevealVotes,
   isRevealing = false,
+  votingClosesAt,
 }: VoteSheetProps) {
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('activities');
@@ -76,7 +79,10 @@ export function VoteSheet({
           {/* Casting controls — only shown while voting is open */}
           {votingOpen && (
             <>
-              <Text className="text-heading-m text-text-primary mb-md">{t('vote.castTitle')}</Text>
+              <View className="flex-row items-center justify-between gap-sm mb-md">
+                <Text className="text-heading-m text-text-primary">{t('vote.castTitle')}</Text>
+                <VotingDeadlineBadge votingClosesAt={votingClosesAt} votingOpen={votingOpen} />
+              </View>
               <View className="gap-sm mb-md">
                 {myVote && (
                   <Pressable

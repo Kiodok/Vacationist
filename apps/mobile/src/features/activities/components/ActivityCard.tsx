@@ -7,6 +7,7 @@ import { VoteChip, VoteSummary } from './VoteChip';
 import { StatusIndicator } from './StatusIndicator';
 import { CoAuthorBadge } from '../../../components/CoAuthorBadge';
 import { LinkPreviewCard } from '../../../components/LinkPreviewCard';
+import { VotingDeadlineBadge } from '../../../components/VotingDeadlineBadge';
 import { colors, CATEGORY_ICON_COLORS, METADATA_ICON_COLORS, RichText, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
 import { useHighlightAnimation } from '../../../hooks/useHighlightAnimation';
 import { getVoteBorderColor } from '../../../utils/voteUtils';
@@ -297,6 +298,7 @@ export function ActivityCard({
             </Pressable>
           )}
         </View>
+        <VotingDeadlineBadge votingClosesAt={activity.voting_closes_at} votingOpen={activity.voting_open} />
         {blindHidden ? (
           <Pressable
             onPress={onVotePress}

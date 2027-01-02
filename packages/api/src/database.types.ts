@@ -12,31 +12,6 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "14.5"
   }
-  graphql_public: {
-    Tables: {
-      [_ in never]: never
-    }
-    Views: {
-      [_ in never]: never
-    }
-    Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json
-          operationName?: string
-          query?: string
-          variables?: Json
-        }
-        Returns: Json
-      }
-    }
-    Enums: {
-      [_ in never]: never
-    }
-    CompositeTypes: {
-      [_ in never]: never
-    }
-  }
   public: {
     Tables: {
       accommodation_notes: {
@@ -168,6 +143,8 @@ export type Database = {
           trip_id: string
           updated_at: string
           votes_revealed_at: string | null
+          voting_closes_at: string | null
+          voting_deadline_reminded_at: string | null
           voting_open: boolean
         }
         ComputedFields: never
@@ -193,6 +170,8 @@ export type Database = {
           trip_id: string
           updated_at?: string
           votes_revealed_at?: string | null
+          voting_closes_at?: string | null
+          voting_deadline_reminded_at?: string | null
           voting_open?: boolean
         }
         Update: {
@@ -217,6 +196,8 @@ export type Database = {
           trip_id?: string
           updated_at?: string
           votes_revealed_at?: string | null
+          voting_closes_at?: string | null
+          voting_deadline_reminded_at?: string | null
           voting_open?: boolean
         }
         Relationships: [
@@ -273,6 +254,8 @@ export type Database = {
           trip_id: string
           updated_at: string
           votes_revealed_at: string | null
+          voting_closes_at: string | null
+          voting_deadline_reminded_at: string | null
           voting_open: boolean
         }
         ComputedFields: never
@@ -305,6 +288,8 @@ export type Database = {
           trip_id: string
           updated_at?: string
           votes_revealed_at?: string | null
+          voting_closes_at?: string | null
+          voting_deadline_reminded_at?: string | null
           voting_open?: boolean
         }
         Update: {
@@ -336,6 +321,8 @@ export type Database = {
           trip_id?: string
           updated_at?: string
           votes_revealed_at?: string | null
+          voting_closes_at?: string | null
+          voting_deadline_reminded_at?: string | null
           voting_open?: boolean
         }
         Relationships: [
@@ -2301,6 +2288,8 @@ export type Database = {
           title: string
           trip_id: string
           updated_at: string
+          voting_closes_at: string | null
+          voting_deadline_reminded_at: string | null
           voting_open: boolean
         }
         ComputedFields: never
@@ -2333,6 +2322,8 @@ export type Database = {
           title: string
           trip_id: string
           updated_at?: string
+          voting_closes_at?: string | null
+          voting_deadline_reminded_at?: string | null
           voting_open?: boolean
         }
         Update: {
@@ -2364,6 +2355,8 @@ export type Database = {
           title?: string
           trip_id?: string
           updated_at?: string
+          voting_closes_at?: string | null
+          voting_deadline_reminded_at?: string | null
           voting_open?: boolean
         }
         Relationships: [
@@ -2846,6 +2839,43 @@ export type Database = {
           },
         ]
       }
+      trip_tab_reads: {
+        Row: {
+          last_seen_at: string
+          tab_key: string
+          trip_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          last_seen_at?: string
+          tab_key: string
+          trip_id: string
+          user_id: string
+        }
+        Update: {
+          last_seen_at?: string
+          tab_key?: string
+          trip_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trip_tab_reads_trip_id_fkey"
+            columns: ["trip_id"]
+            isOneToOne: false
+            referencedRelation: "trips"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "trip_tab_reads_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "users"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trips: {
         Row: {
           base_currency: string
@@ -3210,6 +3240,7 @@ export type Database = {
           p_start_time?: string
           p_title: string
           p_trip_id: string
+          p_voting_closes_at?: string
         }
         Returns: string
       }
@@ -3419,6 +3450,14 @@ export type Database = {
           trip_title: string
         }[]
       }
+      get_my_trips_unread_summary: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          has_any_unread: boolean
+          has_unread_chat: boolean
+          trip_id: string
+        }[]
+      }
       get_own_apple_refresh_token: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -3559,6 +3598,22 @@ export type Database = {
           transfer: boolean
         }[]
       }
+      get_trip_tab_unread: {
+        Args: { p_trip_id: string }
+        Returns: {
+          activities: boolean
+          base: boolean
+          calendar: boolean
+          chat: boolean
+          expenses: boolean
+          notes: boolean
+          prework: boolean
+          settings: boolean
+          shopping: boolean
+          stuff: boolean
+          transfer: boolean
+        }[]
+      }
       get_unread_notification_count: {
         Args: { p_trip_id?: string }
         Returns: number
@@ -3590,6 +3645,10 @@ export type Database = {
       }
       mark_notification_read: {
         Args: { p_notification_id: string }
+        Returns: undefined
+      }
+      mark_trip_tab_seen: {
+        Args: { p_tab_key: string; p_trip_id: string }
         Returns: undefined
       }
       merge_account_data: {
@@ -3957,9 +4016,6 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
     Enums: {},
   },

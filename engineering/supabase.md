@@ -8,6 +8,23 @@
   - **Prod project ref:** `fsfsqghbejwvgxujoyne` (`eu-central-2`, Zurich)
 - **Chronological layout note:** This log is split-ordered: the top section (`2026-12-15` security hardening down through `2026-06-15`) runs reverse-chronologically, while the lower marketing/infra/recent section (starting around line 5874, `2026-08-06` through `2026-12-15`) runs forward-chronologically. Always check both the top and the tail when looking for the latest entries.
 
+## 2027-01-02 (dev and production) — v1.43.4 Unread Tab Watermarks & Voting Deadlines / 3h Reminders (2 migrations + 1 Edge Function)
+
+- **Migration `20270102140000_trip_tab_unread_reads.sql`:**
+  - Created `public.trip_tab_reads (trip_id, user_id, tab_key, last_seen_at)` with RLS scoped to own `trip_member` rows, `ON DELETE CASCADE` on `trip_id` and `user_id` (clean account deletion/merge), and index `idx_trip_tab_reads_user_trip`.
+  - Seeded baseline `last_seen_at = NOW()` for all existing `trip_members` across all 11 tracked tab keys (`chat`, `prework`, `base`, `transfer`, `expenses`, `activities`, `calendar`, `stuff`, `shopping`, `notes`, `settings`) so existing trips do not light up on rollout. Future joins fall back to `trip_members.joined_at`.
+  - Added `public.mark_trip_tab_seen(UUID, TEXT)` (`SECURITY DEFINER`), `public.get_trip_tab_unread(UUID)` (`SECURITY INVOKER` — honors blind-voting and mystery-activity RLS automatically), and `public.get_my_trips_unread_summary()` (`SECURITY INVOKER`, lateral delegation to `get_trip_tab_unread`).
+- **Migration `20270102150000_voting_deadlines_and_reminders.sql`:**
+  - Added `voting_closes_at TIMESTAMPTZ DEFAULT NULL` and `voting_deadline_reminded_at TIMESTAMPTZ DEFAULT NULL` plus partial cron indexes on `public.activities`, `public.accommodations`, and `public.transfer_flights`.
+  - Dropped 20-param and recreated 21-param `public.create_activity(...)` (single overload) adding trailing `p_voting_closes_at TIMESTAMPTZ DEFAULT NULL` (forced `NULL` for mystery activities).
+  - Updated `public.get_visible_activities(...)` to mask `voting_closes_at` and `voting_deadline_reminded_at` as `NULL` on hidden mystery slots.
+  - Updated `check_activity_update_permissions()`, `check_accommodation_auto_close_permissions()`, and `check_transfer_flight_auto_close_permissions()` to guard `voting_closes_at` as organizer-only, reset `voting_deadline_reminded_at` on deadline change, clear deadline columns on mystery conversion, and bypass organizer checks when `current_setting('app.voting_deadline_cron', true) = 'true'`.
+  - Updated `reopen_activity_voting`, `reopen_accommodation_voting`, and `reopen_transfer_flight_voting` to clear expired deadlines and reset `voting_deadline_reminded_at`.
+  - Added `private.close_expired_votes()` (force-closes expired open votes, reveals blind votes, deletes `group_blocker` votes) and `private.create_voting_deadline_reminders()` (~3 hours before close, non-voters only, honors `COALESCE(np.reminder, TRUE)`), both scheduled via `pg_cron` every 5 minutes (`close-expired-votes`, `create-voting-deadline-reminders`).
+- **Edge Function `push-notification`:**
+  - Added EN/DE `voting_deadline_reminder` translation and `effectiveType` mapping for `voting_deadline_activity`, `voting_deadline_accommodation`, and `voting_deadline_flight`. Redeployed (`verify_jwt: false`) to dev and prod.
+- **Applied & Verified:** Applied to both dev (`aejywkbkcwyanhyzhrle`) and prod (`fsfsqghbejwvgxujoyne`) via Supabase MCP (prod applied in small statements to avoid MCP timeouts), ledger versions aligned to `20270102140000` and `20270102150000` on both projects, single 21-param `create_activity` overload verified, all 3 unread RPCs verified, and both pg_cron jobs active on dev and prod. Regenerated `packages/api/src/database.types.ts` from dev.
+
 ## 2027-01-02 (dev and production) — `guest_upgraded_at` email sync, self-update guard, and backfill (1 migration)
 
 - **Migration `20270102120000_guest_upgrade_email_sync_and_guard.sql`:**

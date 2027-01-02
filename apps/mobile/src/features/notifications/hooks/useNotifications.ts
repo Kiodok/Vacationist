@@ -91,6 +91,8 @@ export function useNotificationsRealtime() {
               },
             );
             queryClient.invalidateQueries({ queryKey: ['trips', notification.trip_id, 'notifications', 'unread-count'] });
+            queryClient.invalidateQueries({ queryKey: ['trips', notification.trip_id, 'tab-unread'] });
+            queryClient.invalidateQueries({ queryKey: ['trips', 'unread-summary'] });
           }
         },
         onUpdate: (notification) => {

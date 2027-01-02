@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { createTransferFlightSchema, type CreateTransferFlightInput, TRANSFER_DIRECTION, type Currency } from '@vacationist/types';
-import { sanitizeDecimalInput } from '@vacationist/utils';
+import { sanitizeDecimalInput, isDeadlinePassed } from '@vacationist/utils';
 import { DateTimePickerField } from '../../../components/DateTimePickerField';
 import { colors, useResolvedTheme } from '@vacationist/ui';
 import { EntityCurrencyField } from '../../currencies/components/EntityCurrencyField';
@@ -14,6 +14,7 @@ import { SwipeToDismiss } from '../../../components/SwipeToDismiss';
 import { SheetScrollArea } from '../../../components/SheetScrollArea';
 import { DiscardConfirmBar } from '../../../components/DiscardConfirmBar';
 import { useDiscardGuard } from '../../../hooks/useDiscardGuard';
+import { VotingDeadlineField } from '../../../components/VotingDeadlineField';
 
 interface CreateFlightSheetProps {
   visible: boolean;
@@ -50,6 +51,7 @@ export function CreateFlightSheet({ visible, onClose, onSubmit, isPending, curre
       title: '',
       direction: 'outbound-return',
       auto_close: false,
+      voting_closes_at: null,
       is_business: false,
       currency: initialTransferCurrency(currency),
     },
@@ -61,16 +63,20 @@ export function CreateFlightSheet({ visible, onClose, onSubmit, isPending, curre
   const returnDepartureTime = watch('return_departure_time');
   const selectedCurrency = (watch('currency') || currency) as Currency;
   const currencyField = useTransferCurrencyField(selectedCurrency, (code) => setValue('currency', code));
+  const votingClosesAt = watch('voting_closes_at');
+  const deadlineError = !!(votingClosesAt && isDeadlinePassed(votingClosesAt));
 
   const resetValues = () => ({
     title: '',
     direction: 'outbound-return' as const,
     auto_close: false,
+    voting_closes_at: null,
     is_business: false,
     currency: initialTransferCurrency(currency),
   });
 
   const onValid = (data: CreateTransferFlightInput) => {
+    if (data.voting_closes_at && isDeadlinePassed(data.voting_closes_at)) return;
     Keyboard.dismiss();
     onSubmit(data);
     reset(resetValues());
@@ -122,7 +128,7 @@ export function CreateFlightSheet({ visible, onClose, onSubmit, isPending, curre
                     render={({ field: { onChange, onBlur, value } }) => (
                       <TextInput
                         className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                        placeholderTextColor="#5C5C5C"
+                        placeholderTextColor={colors.textMuted}
                         placeholder={t('flight.placeholder.title')}
                         value={value}
                         onChangeText={onChange}
@@ -171,7 +177,7 @@ export function CreateFlightSheet({ visible, onClose, onSubmit, isPending, curre
                     render={({ field: { onChange, onBlur, value } }) => (
                       <TextInput
                         className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                        placeholderTextColor="#5C5C5C"
+                        placeholderTextColor={colors.textMuted}
                         placeholder={t('flight.placeholder.airline')}
                         value={value ?? ''}
                         onChangeText={onChange}
@@ -197,7 +203,7 @@ export function CreateFlightSheet({ visible, onClose, onSubmit, isPending, curre
                       render={({ field: { onChange, onBlur, value } }) => (
                         <TextInput
                           className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                          placeholderTextColor="#5C5C5C"
+                          placeholderTextColor={colors.textMuted}
                           placeholder={t('flight.placeholder.departure')}
                           value={value ?? ''}
                           onChangeText={onChange}
@@ -216,7 +222,7 @@ export function CreateFlightSheet({ visible, onClose, onSubmit, isPending, curre
                       render={({ field: { onChange, onBlur, value } }) => (
                         <TextInput
                           className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                          placeholderTextColor="#5C5C5C"
+                          placeholderTextColor={colors.textMuted}
                           placeholder={t('flight.placeholder.arrival')}
                           value={value ?? ''}
                           onChangeText={onChange}
@@ -336,7 +342,7 @@ export function CreateFlightSheet({ visible, onClose, onSubmit, isPending, curre
                           render={({ field: { onChange, onBlur, value } }) => (
                             <TextInput
                               className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                              placeholderTextColor="#5C5C5C"
+                              placeholderTextColor={colors.textMuted}
                               placeholder={t('flight.placeholder.arrival')}
                               value={value ?? ''}
                               onChangeText={onChange}
@@ -355,7 +361,7 @@ export function CreateFlightSheet({ visible, onClose, onSubmit, isPending, curre
                           render={({ field: { onChange, onBlur, value } }) => (
                             <TextInput
                               className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                              placeholderTextColor="#5C5C5C"
+                              placeholderTextColor={colors.textMuted}
                               placeholder={t('flight.placeholder.departure')}
                               value={value ?? ''}
                               onChangeText={onChange}
@@ -479,7 +485,7 @@ export function CreateFlightSheet({ visible, onClose, onSubmit, isPending, curre
                       render={({ field: { onChange } }) => (
                         <TextInput
                           className="flex-1 bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                          placeholderTextColor="#5C5C5C"
+                          placeholderTextColor={colors.textMuted}
                           placeholder={t('flight.placeholder.price')}
                           value={priceText}
                           onChangeText={(text) => {
@@ -511,7 +517,7 @@ export function CreateFlightSheet({ visible, onClose, onSubmit, isPending, curre
                     render={({ field: { onChange, value } }) => (
                       <TextInput
                         className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                        placeholderTextColor="#5C5C5C"
+                        placeholderTextColor={colors.textMuted}
                         placeholder={t('flight.placeholder.url')}
                         value={value ?? ''}
                         onChangeText={(text) => onChange(text || null)}
@@ -535,7 +541,7 @@ export function CreateFlightSheet({ visible, onClose, onSubmit, isPending, curre
                     render={({ field: { onChange, onBlur, value } }) => (
                       <TextInput
                         className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                        placeholderTextColor="#5C5C5C"
+                        placeholderTextColor={colors.textMuted}
                         placeholder={t('flight.placeholder.notes')}
                         value={value ?? ''}
                         onChangeText={onChange}
@@ -567,6 +573,19 @@ export function CreateFlightSheet({ visible, onClose, onSubmit, isPending, curre
                   )}
                 />
 
+                {/* Voting Deadline */}
+                <Controller
+                  control={control}
+                  name="voting_closes_at"
+                  render={({ field: { onChange, value } }) => (
+                    <VotingDeadlineField
+                      value={value ?? null}
+                      onChange={onChange}
+                      error={errors.voting_closes_at?.message}
+                    />
+                  )}
+                />
+
                 {/* Business expense */}
                 <Controller
                   control={control}
@@ -587,8 +606,8 @@ export function CreateFlightSheet({ visible, onClose, onSubmit, isPending, curre
 
                 <Pressable
                   onPress={() => { void handleSubmit(onValid)(); }}
-                  disabled={isPending}
-                  className={`items-center py-sm rounded-md mt-sm ${isPending ? 'bg-primary/50' : 'bg-primary'}`}
+                  disabled={isPending || deadlineError}
+                  className={`items-center py-sm rounded-md mt-sm ${isPending || deadlineError ? 'bg-primary/50' : 'bg-primary'}`}
                   style={({ pressed }) => ({ minHeight: 48, opacity: pressed ? 0.7 : 1 })}
                 >
                   <Text className="text-white text-body font-semibold" style={isColorful ? { color: colors.surface } : undefined}>

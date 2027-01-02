@@ -44,6 +44,7 @@ export async function createAccommodation(tripId: string, input: CreateAccommoda
       notes: input.notes ?? null,
       auto_close: input.auto_close ?? false,
       blind_voting: input.blind_voting ?? false,
+      voting_closes_at: input.voting_closes_at ?? null,
       check_in_date: input.check_in_date ?? null,
       check_out_date: input.check_out_date ?? null,
       created_by: user.id,

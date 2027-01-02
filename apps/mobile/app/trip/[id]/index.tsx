@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { dayjs } from '@vacationist/utils';
 import { TripNotFoundError } from '@vacationist/api';
 import { useQueryClient } from '@tanstack/react-query';
-import { useTrip, useTripTabContent } from '../../../src/features/trips/hooks/useTrips';
+import { useTrip, useTripTabContent, useTripTabUnread, useMarkTripTabSeen } from '../../../src/features/trips/hooks/useTrips';
 import { useTripRealtime } from '../../../src/features/trips/hooks/useTripRealtime';
 import { useCurrentMemberRole } from '../../../src/features/trips/hooks/useMembers';
 import { useAuthStore } from '../../../src/stores/authStore';
@@ -22,7 +22,7 @@ import { colors, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
 import type { IoniconsName } from '@vacationist/ui';
 import { TripMenuTab, type TripMenuItem } from '../../../src/features/trips/components/TripMenuTab';
 import { OfflineIndicator } from '../../../src/components/OfflineIndicator';
-import type { TripTabContent } from '@vacationist/types';
+import type { TripTabContent, TripTabKey } from '@vacationist/types';
 import { getQueryDisplayState } from '../../../src/hooks/useOfflineAwareQuery';
 import { OfflineEmptyState } from '../../../src/components/OfflineEmptyState';
 import OverviewTab from './overview';
@@ -65,6 +65,20 @@ const TAB_CONTENT_KEY: Partial<Record<ContentTab, keyof TripTabContent>> = {
   Notes: 'notes',
 };
 
+
+const TAB_UNREAD_KEY: Partial<Record<ContentTab, TripTabKey>> = {
+  Chat: 'chat',
+  Prework: 'prework',
+  Base: 'base',
+  Transfer: 'transfer',
+  Expenses: 'expenses',
+  Activities: 'activities',
+  Calendar: 'calendar',
+  Stuff: 'stuff',
+  Shopping: 'shopping',
+  Notes: 'notes',
+  Settings: 'settings',
+};
 
 // One glyph per section for the Menu tab. Where a section has a counterpart elsewhere in the app it
 // reuses that glyph (Base = the accommodation bed, Transfer = the flight, Expenses = the wallet…).
@@ -121,6 +135,8 @@ export default function TripDetailScreen() {
   useTripRealtime(id!);
   const { data: role } = useCurrentMemberRole(id!);
   const { data: tabContent } = useTripTabContent(id!);
+  const { data: tabUnread } = useTripTabUnread(id!);
+  const { mutate: markTabSeen } = useMarkTripTabSeen();
   const queryClient = useQueryClient();
   const [activeTab, setActiveTab] = useState<Tab>(() => getInitialTab(tab));
   const tabBarRef = useRef<ScrollView>(null);
@@ -142,12 +158,25 @@ export default function TripDetailScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    if (!id || activeTab === 'Menu' || activeTab === 'Overview') return;
+    const unreadKey = TAB_UNREAD_KEY[activeTab];
+    if (!unreadKey) return;
+    if (tabUnread === undefined || tabUnread[unreadKey]) {
+      markTabSeen({ tripId: id, tabKey: unreadKey });
+    }
+  }, [id, activeTab, tabUnread, markTabSeen]);
+
   const handleTabChange = (newTab: Tab) => {
     // Only the active tab is ever mounted, so the tab-content flags can only go
     // stale while the user is looking at (and possibly adding to) the tab they're
     // about to leave. Invalidate here instead of polling in the background.
     if (newTab !== activeTab) {
       queryClient.invalidateQueries({ queryKey: ['trips', id, 'tab-content'] });
+    }
+    if (id && newTab !== 'Menu' && newTab !== 'Overview') {
+      const unreadKey = TAB_UNREAD_KEY[newTab];
+      if (unreadKey) markTabSeen({ tripId: id, tabKey: unreadKey });
     }
     setActiveTab(newTab);
     tabBarRef.current?.scrollTo({ x: tabPositions.current[newTab] ?? 0, animated: true });
@@ -240,6 +269,13 @@ export default function TripDetailScreen() {
     }
   }
 
+  const isTabUnread = (tabKey: ContentTab): boolean => {
+    if (activeTab === tabKey) return false;
+    const unreadKey = TAB_UNREAD_KEY[tabKey];
+    return !!unreadKey && !!tabUnread?.[unreadKey];
+  };
+  const hasAnyUnread = CONTENT_TABS.some((tabKey) => isTabUnread(tabKey));
+
   // The Menu tab lists every content section and reuses the pill bar's has-data signal.
   const menuItems: TripMenuItem[] = CONTENT_TABS.map((tabKey) => {
     const contentKey = TAB_CONTENT_KEY[tabKey];
@@ -248,6 +284,7 @@ export default function TripDetailScreen() {
       label: getTabLabel(tabKey),
       icon: TAB_ICONS[tabKey],
       hasData: !!contentKey && !!tabContent?.[contentKey],
+      hasUnread: isTabUnread(tabKey),
     };
   });
 
@@ -297,12 +334,13 @@ export default function TripDetailScreen() {
             const isActive = activeTab === tabKey;
             const contentKey = tabKey === 'Menu' ? undefined : TAB_CONTENT_KEY[tabKey];
             const hasData = !isActive && !!contentKey && !!tabContent?.[contentKey];
+            const hasUnread = tabKey === 'Menu' ? !isActive && hasAnyUnread : isTabUnread(tabKey);
             return (
             <Pressable
               key={tabKey}
               onPress={() => handleTabChange(tabKey)}
               onLayout={(e) => { tabPositions.current[tabKey] = e.nativeEvent.layout.x; }}
-              className={`px-md py-sm rounded-full ${
+              className={`px-md py-sm rounded-full flex-row items-center gap-[6px] ${
                 isActive ? 'bg-primary' : 'bg-surface'
               }`}
               style={{
@@ -320,6 +358,13 @@ export default function TripDetailScreen() {
               >
                 {getTabLabel(tabKey)}
               </Text>
+              {hasUnread && (
+                <View
+                  className="w-[8px] h-[8px] rounded-full"
+                  style={{ backgroundColor: colors.danger }}
+                  accessibilityLabel={t('unread.badge')}
+                />
+              )}
             </Pressable>
             );
           })}

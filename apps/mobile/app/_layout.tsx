@@ -414,6 +414,7 @@ function ThemeController() {
       document.documentElement.classList.toggle('colorful', theme === 'colorful');
       document.documentElement.style.backgroundColor =
         theme === 'colorful' ? '#FDA444' : effective === 'dark' ? '#0F0F0F' : '#FFFFFF';
+      document.documentElement.style.colorScheme = effective === 'dark' ? 'dark' : 'light';
     }
     if (Platform.OS !== 'web' || typeof window !== 'undefined') {
       cssColorScheme.set(effective);
@@ -433,6 +434,7 @@ function ThemeController() {
         }
         if (Platform.OS === 'web' && typeof document !== 'undefined') {
           document.documentElement.classList.toggle('colorful', theme === 'colorful');
+          document.documentElement.style.colorScheme = effective === 'dark' ? 'dark' : 'light';
         }
       }
     });

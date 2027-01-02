@@ -6,6 +6,7 @@ import type {
   UpdateShoppingItemGlobalVariables,
   DeleteShoppingItemVariables,
   CreateExpenseVariables,
+  CreateTripMessageVariables,
 } from '@vacationist/types';
 import { OPTIMISTIC_ID_PREFIX } from './optimisticId';
 import {
@@ -15,6 +16,7 @@ import {
   removeShoppingItem,
 } from '../features/shopping/utils/shoppingItemCache';
 import { addOptimisticExpense } from '../features/expenses/utils/expenseCache';
+import { addOptimisticMessage } from '../features/chat/utils/messageCache';
 
 /**
  * Re-applies the optimistic cache patches of queued offline mutations after a cold start.
@@ -72,6 +74,16 @@ const REHYDRATORS: Record<string, Rehydrator> = {
   createExpense: (qc, v, ctx) => {
     const { tripId, input, id } = v as CreateExpenseVariables;
     addOptimisticExpense(qc, { optimisticId: id ?? ctx.optimisticId, tripId, input, createdBy: ctx.userId });
+  },
+  createTripMessage: (qc, v, ctx) => {
+    const { tripId, input, localId } = v as CreateTripMessageVariables;
+    addOptimisticMessage(qc, {
+      optimisticId: localId ?? ctx.optimisticId,
+      tripId,
+      text: input.text,
+      createdBy: ctx.userId,
+      sender: null,
+    });
   },
 };
 

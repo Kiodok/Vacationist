@@ -40,8 +40,6 @@ export async function createTransferFlight(tripId: string, input: CreateTransfer
 
   const { data, error } = await supabase
     .from('transfer_flights')
-    // TODO: remove cast after running `supabase gen types` — auto_close not in generated schema yet
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     .insert({
       trip_id: tripId,
       title: input.title,
@@ -62,8 +60,9 @@ export async function createTransferFlight(tripId: string, input: CreateTransfer
       external_url: input.external_url ?? null,
       notes: input.notes ?? null,
       auto_close: input.auto_close ?? false,
+      voting_closes_at: input.voting_closes_at ?? null,
       created_by: user.id,
-    } as any)
+    })
     .select()
     .single();
 
@@ -74,9 +73,7 @@ export async function createTransferFlight(tripId: string, input: CreateTransfer
 export async function updateTransferFlight(flightId: string, input: UpdateTransferFlightInput): Promise<TransferFlight> {
   const { data, error } = await supabase
     .from('transfer_flights')
-    // TODO: remove cast after running `supabase gen types` — auto_close not in generated schema yet
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .update(input as any)
+    .update(input)
     .eq('id', flightId)
     .select()
     .single();

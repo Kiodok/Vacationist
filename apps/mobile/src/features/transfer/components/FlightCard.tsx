@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import type { TransferFlight, TransferFlightVote } from '@vacationist/types';
 import { formatCurrency, formatNaiveTimestamp } from '@vacationist/utils';
 import { VoteChip, VoteSummary } from '../../activities/components/VoteChip';
+import { VotingDeadlineBadge } from '../../../components/VotingDeadlineBadge';
 import { colors, METADATA_ICON_COLORS, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
 import { useHighlightAnimation } from '../../../hooks/useHighlightAnimation';
 import { getVoteBorderColor } from '../../../utils/voteUtils';
@@ -171,6 +172,7 @@ export function FlightCard({ flight, votes, currentUserId, isWinner, onPress, on
               </Pressable>
             )}
           </View>
+          <VotingDeadlineBadge votingClosesAt={flight.voting_closes_at} votingOpen={flight.voting_open} />
           {votes.length > 0 && (
             <Pressable
               onPress={onVotePress}

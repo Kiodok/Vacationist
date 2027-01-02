@@ -906,6 +906,7 @@ function ActivityCardWithVotes({
         canReveal={canRevealVotes}
         onRevealVotes={onRevealVotes}
         isRevealing={isRevealingVotes}
+        votingClosesAt={activity.voting_closes_at}
       />
       )}
     </>

@@ -13,11 +13,13 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { useTranslation } from 'react-i18next';
 import type { TripMessageWithSender } from '@vacationist/types';
-import { useTripMessages, useCreateMessage, useUpdateMessage, useDeleteMessage } from '../../../src/features/chat/hooks/useTripMessages';
+import { useTripMessages, useCreateMessage, useUpdateMessage, useDeleteMessage, useRetryFailedMessage } from '../../../src/features/chat/hooks/useTripMessages';
 import { useTripChatRealtime } from '../../../src/features/chat/hooks/useTripChatRealtime';
 import { useTripMembers, useCurrentMemberRole } from '../../../src/features/trips/hooks/useMembers';
 import { useAuthStore } from '../../../src/stores/authStore';
-import { ChatMessageRow } from '../../../src/features/chat/components/ChatMessageRow';
+import { useFailedChatMessagesStore, type FailedChatMessage } from '../../../src/stores/failedChatMessagesStore';
+import { createOptimisticId, isOptimisticId } from '../../../src/utils/optimisticId';
+import { ChatMessageRow, type MessageDeliveryState } from '../../../src/features/chat/components/ChatMessageRow';
 import { ChatInputBar } from '../../../src/features/chat/components/ChatInputBar';
 import { MessageActionsSheet } from '../../../src/features/chat/components/MessageActionsSheet';
 import { colors, EmptyState } from '@vacationist/ui';
@@ -42,18 +44,40 @@ export default function ChatTab() {
   const createMessage = useCreateMessage();
   const updateMessage = useUpdateMessage();
   const deleteMessage = useDeleteMessage();
+  const retryFailedMessage = useRetryFailedMessage();
+  const failedMessages = useFailedChatMessagesStore((s) => s.byTripId[tripId!]);
+  const removeFailedMessage = useFailedChatMessagesStore((s) => s.removeFailedMessage);
 
   const [actionMessage, setActionMessage] = useState<TripMessageWithSender | null>(null);
   const [editingMessage, setEditingMessage] = useState<TripMessageWithSender | null>(null);
 
   const isOrganizer = role === 'organizer';
 
+  const failedById = useMemo(() => {
+    const map = new Map<string, FailedChatMessage>();
+    for (const item of failedMessages ?? []) map.set(item.localId, item);
+    return map;
+  }, [failedMessages]);
+
   // Pages are newest-first (keyset desc) — flatten and reverse for ascending
-  // chronological rendering, newest at the bottom.
-  const messages = useMemo(
-    () => (data?.pages ?? []).flatMap((page) => page.items).reverse(),
-    [data],
-  );
+  // chronological rendering, newest at the bottom, merged with any failed sends.
+  const messages = useMemo(() => {
+    const serverMessages = (data?.pages ?? []).flatMap((page) => page.items).reverse();
+    if (!failedMessages || failedMessages.length === 0) return serverMessages;
+    const failedRows: TripMessageWithSender[] = failedMessages.map((f) => ({
+      id: f.localId,
+      trip_id: f.tripId,
+      created_by: f.createdBy,
+      text: f.text,
+      created_at: f.createdAt,
+      updated_at: f.createdAt,
+      deleted_at: null,
+      sender: f.sender,
+    }));
+    return [...serverMessages, ...failedRows].sort((a, b) =>
+      a.created_at.localeCompare(b.created_at),
+    );
+  }, [data, failedMessages]);
 
   const canEditMessage = (message: TripMessageWithSender) =>
     message.created_by === currentUser?.id;
@@ -61,15 +85,25 @@ export default function ChatTab() {
     canEditMessage(message) || isOrganizer;
 
   const handleSend = (text: string) => {
-    createMessage.mutate({ tripId: tripId!, input: { text } });
+    createMessage.mutate({ tripId: tripId!, input: { text }, localId: createOptimisticId() });
   };
 
   const handleSaveEdit = (messageId: string, text: string) => {
     updateMessage.mutate({ messageId, tripId: tripId!, input: { text } });
   };
 
+  const handleRetryFailed = (failed: FailedChatMessage) => {
+    if (failed.status === 'retrying') return;
+    retryFailedMessage.mutate(failed);
+  };
+
   const handleDelete = () => {
     if (!actionMessage) return;
+    if (failedById.has(actionMessage.id)) {
+      removeFailedMessage(tripId!, actionMessage.id);
+      setActionMessage(null);
+      return;
+    }
     deleteMessage.mutate({ messageId: actionMessage.id, tripId: tripId! });
     setActionMessage(null);
   };
@@ -154,14 +188,25 @@ export default function ChatTab() {
               />
             </View>
           }
-          renderItem={({ item }) => (
-            <ChatMessageRow
-              message={item}
-              isOwn={canEditMessage(item)}
-              canDelete={canDeleteMessage(item)}
-              onLongPress={setActionMessage}
-            />
-          )}
+          renderItem={({ item }) => {
+            const failed = failedById.get(item.id);
+            const deliveryState: MessageDeliveryState = failed
+              ? failed.status
+              : isOptimisticId(item.id)
+                ? 'pending'
+                : 'sent';
+            return (
+              <ChatMessageRow
+                message={item}
+                isOwn={!!failed || canEditMessage(item)}
+                canDelete={!!failed || canDeleteMessage(item)}
+                deliveryState={deliveryState}
+                onLongPress={setActionMessage}
+                onRetry={failed ? () => handleRetryFailed(failed) : undefined}
+                onDiscardFailed={failed ? () => removeFailedMessage(tripId!, failed.localId) : undefined}
+              />
+            );
+          }}
           refreshControl={
             <RefreshControl
               refreshing={ux.refreshing}
@@ -188,7 +233,17 @@ export default function ChatTab() {
       <MessageActionsSheet
         message={actionMessage}
         canEdit={actionMessage ? canEditMessage(actionMessage) : false}
-        canDelete={actionMessage ? canDeleteMessage(actionMessage) : false}
+        canDelete={actionMessage ? (failedById.has(actionMessage.id) || canDeleteMessage(actionMessage)) : false}
+        isFailed={actionMessage ? failedById.has(actionMessage.id) : false}
+        onRetry={
+          actionMessage && failedById.has(actionMessage.id)
+            ? () => {
+                const target = failedById.get(actionMessage.id)!;
+                setActionMessage(null);
+                handleRetryFailed(target);
+              }
+            : undefined
+        }
         onEdit={handleEdit}
         onDelete={handleDelete}
         onClose={() => setActionMessage(null)}

@@ -100,6 +100,24 @@ describe('reapplyOptimisticRows — the restart-while-offline bug', () => {
     expect(isOptimisticId(page0[0].id)).toBe(true);
     expect(qc.getQueryData<ExpenseWithSplits[]>(['trips', TRIP, 'expenses', 'all'])!.map((e) => e.title)).toEqual(['Dinner', 'Old']);
   });
+
+  it('brings an offline-sent chat message back after a restart', () => {
+    qc.setQueryData(['trips', TRIP, 'messages'], {
+      pages: [{ items: [], nextCursor: null }],
+      pageParams: [undefined],
+    });
+    queueMutation(qc, 'createTripMessage', {
+      tripId: TRIP,
+      input: { text: 'On the train!' },
+      localId: '__optimistic-chat-1',
+    });
+
+    expect(reapplyOptimisticRows(qc, () => 'me')).toBe(1);
+
+    const items = qc.getQueryData<{ pages: Array<{ items: Array<{ id: string; text: string; created_by: string }> }> }>(['trips', TRIP, 'messages'])!.pages[0].items;
+    expect(items).toHaveLength(1);
+    expect(items[0]).toMatchObject({ id: '__optimistic-chat-1', text: 'On the train!', created_by: 'me' });
+  });
 });
 
 describe('reapplyOptimisticRows — safety', () => {

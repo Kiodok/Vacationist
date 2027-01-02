@@ -46,7 +46,7 @@ export {
 
 export { getUserProfile, ensureUserProfile, ensureUserProfileWithStatus, claimSignupAttribution, updateUserProfile, uploadAvatar, getUsersByIds } from './users';
 
-export { getTrips, getTrip, getTripTabContent, createTrip, createTripFromCalculator, updateTrip, softDeleteTrip, TripNotFoundError, subscribeToTripRealtime, unsubscribeFromTrip, getTripCostSummary, getMyTripCostShares } from './trips';
+export { getTrips, getTrip, getTripTabContent, getTripTabUnread, markTripTabSeen, getMyTripsUnreadSummary, EMPTY_TRIP_TAB_UNREAD, createTrip, createTripFromCalculator, updateTrip, softDeleteTrip, TripNotFoundError, subscribeToTripRealtime, unsubscribeFromTrip, getTripCostSummary, getMyTripCostShares } from './trips';
 export type { TripRealtimeCallbacks, TripCalculatorImport } from './trips';
 
 export { getTripMembers, removeTripMember, leaveTrip, updateMemberRole, getCurrentMemberRole } from './members';

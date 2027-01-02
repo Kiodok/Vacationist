@@ -5,7 +5,7 @@ import { useForm, Controller, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { createAccommodationSchema, type CreateAccommodationInput, type Currency } from '@vacationist/types';
-import { sanitizeDecimalInput } from '@vacationist/utils';
+import { sanitizeDecimalInput, isDeadlinePassed } from '@vacationist/utils';
 import { DateTimePickerField } from '../../../components/DateTimePickerField';
 import { colors, useResolvedTheme } from '@vacationist/ui';
 import { EntityCurrencyField } from '../../currencies/components/EntityCurrencyField';
@@ -16,6 +16,7 @@ import { DiscardConfirmBar } from '../../../components/DiscardConfirmBar';
 import { useDiscardGuard } from '../../../hooks/useDiscardGuard';
 import { LinkPreviewCard } from '../../../components/LinkPreviewCard';
 import { useLinkPreviewFetch } from '../../../hooks/useLinkPreviewFetch';
+import { VotingDeadlineField } from '../../../components/VotingDeadlineField';
 
 interface CreateAccommodationSheetProps {
   visible: boolean;
@@ -41,6 +42,7 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
       currency: initialAccommodationCurrency(currency),
       auto_close: false,
       blind_voting: false,
+      voting_closes_at: null,
       is_business: false,
       check_in_date: tripStartDate ?? undefined,
       check_out_date: tripEndDate ?? undefined,
@@ -65,6 +67,8 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
   const checkIn = useWatch({ control, name: 'check_in_date' });
   const checkOut = useWatch({ control, name: 'check_out_date' });
   const dateOrderError = !!(checkIn && checkOut && checkOut <= checkIn);
+  const votingClosesAt = useWatch({ control, name: 'voting_closes_at' });
+  const deadlineError = !!(votingClosesAt && isDeadlinePassed(votingClosesAt));
 
   const minDate = tripStartDate ? new Date(tripStartDate + 'T00:00:00') : undefined;
   const maxDate = tripEndDate ? new Date(tripEndDate + 'T00:00:00') : undefined;
@@ -76,6 +80,7 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
     currency: initialAccommodationCurrency(currency),
     auto_close: false,
     blind_voting: false,
+    voting_closes_at: null,
     is_business: false,
     check_in_date: tripStartDate ?? undefined,
     check_out_date: tripEndDate ?? undefined,
@@ -91,6 +96,7 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
 
   const onValid = (data: CreateAccommodationInput) => {
     if (dateOrderError) return;
+    if (data.voting_closes_at && isDeadlinePassed(data.voting_closes_at)) return;
     Keyboard.dismiss();
     const matchedPreview = preview && data.external_url && preview.url === data.external_url ? preview : null;
     onSubmit({ ...data, link_preview: matchedPreview });
@@ -146,7 +152,7 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
                   render={({ field: { onChange, onBlur, value } }) => (
                     <TextInput
                       className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                      placeholderTextColor="#5C5C5C"
+                      placeholderTextColor={colors.textMuted}
                       placeholder={t('placeholder.title')}
                       value={value}
                       onChangeText={onChange}
@@ -169,7 +175,7 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
                   render={({ field: { onChange, onBlur, value } }) => (
                     <TextInput
                       className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                      placeholderTextColor="#5C5C5C"
+                      placeholderTextColor={colors.textMuted}
                       placeholder={t('placeholder.description')}
                       value={value ?? ''}
                       onChangeText={onChange}
@@ -193,7 +199,7 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
                     render={({ field: { onChange } }) => (
                       <TextInput
                         className="flex-1 bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                        placeholderTextColor="#5C5C5C"
+                        placeholderTextColor={colors.textMuted}
                         placeholder="0.00"
                         value={priceText}
                         onChangeText={(t) => {
@@ -225,7 +231,7 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
                   render={({ field: { onChange, value } }) => (
                     <TextInput
                       className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                      placeholderTextColor="#5C5C5C"
+                      placeholderTextColor={colors.textMuted}
                       placeholder={t('placeholder.url')}
                       value={value ?? ''}
                       onChangeText={(t) => onChange(t || null)}
@@ -254,7 +260,7 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
                   render={({ field: { onChange, value } }) => (
                     <TextInput
                       className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                      placeholderTextColor="#5C5C5C"
+                      placeholderTextColor={colors.textMuted}
                       placeholder={t('placeholder.mapsUrl')}
                       value={value ?? ''}
                       onChangeText={(t) => onChange(t || null)}
@@ -314,7 +320,7 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
                   render={({ field: { onChange, onBlur, value } }) => (
                     <TextInput
                       className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                      placeholderTextColor="#5C5C5C"
+                      placeholderTextColor={colors.textMuted}
                       placeholder={t('placeholder.notes')}
                       value={value ?? ''}
                       onChangeText={onChange}
@@ -367,6 +373,19 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
                 )}
               />
 
+              {/* Voting Deadline */}
+              <Controller
+                control={control}
+                name="voting_closes_at"
+                render={({ field: { onChange, value } }) => (
+                  <VotingDeadlineField
+                    value={value ?? null}
+                    onChange={onChange}
+                    error={errors.voting_closes_at?.message}
+                  />
+                )}
+              />
+
               {/* Business expense */}
               <Controller
                 control={control}
@@ -388,9 +407,9 @@ export function CreateAccommodationSheet({ visible, onClose, onSubmit, isPending
               {/* Submit */}
               <Pressable
                 onPress={() => { void handleSubmit(onValid)(); }}
-                disabled={isPending || dateOrderError}
+                disabled={isPending || dateOrderError || deadlineError}
                 className={`items-center py-sm rounded-md mt-sm ${
-                  isPending || dateOrderError ? 'bg-primary/50' : 'bg-primary'
+                  isPending || dateOrderError || deadlineError ? 'bg-primary/50' : 'bg-primary'
                 }`}
                 style={({ pressed }) => ({ minHeight: 48, opacity: pressed ? 0.7 : 1 })}
               >

@@ -1,6 +1,7 @@
 import { View, Text } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { TripStatus } from '@vacationist/types';
+import { useResolvedTheme } from '@vacationist/ui';
 
 const statusStyle: Record<TripStatus, { bg: string; text: string }> = {
   planning: { bg: 'bg-primary/10', text: 'text-primary' },
@@ -9,13 +10,21 @@ const statusStyle: Record<TripStatus, { bg: string; text: string }> = {
   archived: { bg: 'bg-border/20', text: 'text-text-muted' },
 };
 
+const colorfulStatusStyle: Record<TripStatus, { bg: string; text: string }> = {
+  planning: { bg: 'bg-primary', text: 'text-surface-elevated font-semibold' },
+  active: { bg: 'bg-success', text: 'text-surface-elevated font-semibold' },
+  completed: { bg: 'bg-surface-elevated border border-border', text: 'text-text-secondary font-medium' },
+  archived: { bg: 'bg-surface-elevated border border-border', text: 'text-text-muted font-medium' },
+};
+
 interface StatusBadgeProps {
   status: TripStatus;
 }
 
 export function StatusBadge({ status }: StatusBadgeProps) {
   const { t } = useTranslation('trips');
-  const style = statusStyle[status];
+  const theme = useResolvedTheme();
+  const style = theme === 'colorful' ? colorfulStatusStyle[status] : statusStyle[status];
   const labelKey = `status.${status}` as const;
 
   return (

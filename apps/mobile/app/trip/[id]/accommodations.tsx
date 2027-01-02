@@ -220,6 +220,7 @@ export default function AccommodationsTab() {
           currency={trip?.base_currency ?? 'EUR'}
           tripStartDate={trip?.start_date ?? null}
           tripEndDate={trip?.end_date ?? null}
+          isOrganizer={role === 'organizer'}
         />
       )}
 
@@ -572,6 +573,7 @@ function AccommodationCardWithVotes({
         canReveal={canRevealVotes}
         onRevealVotes={onRevealVotes}
         isRevealing={isRevealingVotes}
+        votingClosesAt={accommodation.voting_closes_at}
       />
 
     </>

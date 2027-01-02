@@ -32,7 +32,7 @@ const darkVars = vars({
   '--color-border': '46 46 46',
   '--color-text-primary': '242 242 242',
   '--color-text-secondary': '160 160 160',
-  '--color-text-muted': '92 92 92',
+  '--color-text-muted': '138 138 138',
   '--font-family-base': 'System',
   '--color-primary': '108 99 255',
   '--color-primary-light': '138 132 255',

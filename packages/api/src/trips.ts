@@ -2,7 +2,7 @@ import { supabase, freshChannel } from './client';
 import { getUserIdOfflineSafe, trustEmptyList } from './session';
 import type { CalculatorImportPayload, CreateTripNoteInput } from '@vacationist/types';
 import type { RealtimeChannel } from '@supabase/supabase-js';
-import type { Trip, CreateTripInput, UpdateTripInput, TripTabContent, CostSummaryRow, MyCostShareRow } from '@vacationist/types';
+import type { Trip, CreateTripInput, UpdateTripInput, TripTabContent, TripTabKey, TripTabUnread, TripUnreadSummary, CostSummaryRow, MyCostShareRow } from '@vacationist/types';
 
 export class TripNotFoundError extends Error {
   constructor() {
@@ -53,6 +53,41 @@ export async function getTripTabContent(tripId: string): Promise<TripTabContent>
     shopping: false,
     notes: false,
   };
+}
+
+export const EMPTY_TRIP_TAB_UNREAD: TripTabUnread = {
+  chat: false,
+  prework: false,
+  base: false,
+  transfer: false,
+  expenses: false,
+  activities: false,
+  calendar: false,
+  stuff: false,
+  shopping: false,
+  notes: false,
+  settings: false,
+};
+
+export async function getTripTabUnread(tripId: string): Promise<TripTabUnread> {
+  const { data, error } = await supabase.rpc('get_trip_tab_unread', { p_trip_id: tripId });
+  if (error) throw error;
+  const row = (data as unknown as TripTabUnread[])?.[0];
+  return row ?? { ...EMPTY_TRIP_TAB_UNREAD };
+}
+
+export async function markTripTabSeen(tripId: string, tabKey: TripTabKey): Promise<void> {
+  const { error } = await supabase.rpc('mark_trip_tab_seen', {
+    p_trip_id: tripId,
+    p_tab_key: tabKey,
+  });
+  if (error) throw error;
+}
+
+export async function getMyTripsUnreadSummary(): Promise<TripUnreadSummary[]> {
+  const { data, error } = await supabase.rpc('get_my_trips_unread_summary');
+  if (error) throw error;
+  return trustEmptyList((data as unknown as TripUnreadSummary[]) ?? []);
 }
 
 export interface TripCalculatorImport {

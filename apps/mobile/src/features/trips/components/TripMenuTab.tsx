@@ -9,6 +9,8 @@ export interface TripMenuItem {
   icon: IoniconsName;
   /** The tab holds content — same signal as the outlined border on its pill. */
   hasData: boolean;
+  /** The tab has unseen updates from other trip members. */
+  hasUnread?: boolean;
 }
 
 interface TripMenuTabProps {
@@ -51,13 +53,19 @@ export function TripMenuTab({ items, onSelect }: TripMenuTabProps) {
           <Text className="flex-1 text-body text-text-primary" numberOfLines={1}>
             {item.label}
           </Text>
-          {item.hasData && (
+          {item.hasUnread ? (
+            <View
+              className="w-[8px] h-[8px] rounded-full"
+              style={{ backgroundColor: colors.danger }}
+              accessibilityLabel={t('menu.hasUnread')}
+            />
+          ) : item.hasData ? (
             <View
               className="w-[8px] h-[8px] rounded-full"
               style={{ backgroundColor: colors.textPrimary }}
               accessibilityLabel={t('menu.hasContent')}
             />
-          )}
+          ) : null}
           <ThemedIcon name="chevron-forward" size={20} color={colors.textSecondary} />
         </TouchableOpacity>
       ))}

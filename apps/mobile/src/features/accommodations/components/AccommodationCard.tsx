@@ -5,6 +5,7 @@ import type { Accommodation, AccommodationVote } from '@vacationist/types';
 import { VoteChip, VoteSummary } from '../../activities/components/VoteChip';
 import { CoAuthorBadge } from '../../../components/CoAuthorBadge';
 import { LinkPreviewCard } from '../../../components/LinkPreviewCard';
+import { VotingDeadlineBadge } from '../../../components/VotingDeadlineBadge';
 import { colors, METADATA_ICON_COLORS, RichText, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
 import { getVoteBorderColor } from '../../../utils/voteUtils';
 
@@ -152,6 +153,7 @@ export function AccommodationCard({ accommodation, votes, currentUserId, onPress
               </Pressable>
             )}
           </View>
+          <VotingDeadlineBadge votingClosesAt={accommodation.voting_closes_at} votingOpen={accommodation.voting_open} />
           {blindHidden ? (
             <Pressable
               onPress={onVotePress}

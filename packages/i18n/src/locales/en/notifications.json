@@ -71,6 +71,7 @@
   "type.doc_expiry_trip_window": "Check document validity",
   "type.doc_expiry_standalone_expired": "Travel document expired",
   "type.doc_expiry_standalone_soon": "Travel document expiring soon",
+  "type.voting_deadline_reminder": "Voting closes in 3 hours",
   "nudge.confirmTitle": "Send nudge?",
   "nudge.confirmBody": "This will send a push notification to all trip members.",
   "nudge.confirmSend": "Send"

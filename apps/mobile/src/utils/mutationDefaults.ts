@@ -172,6 +172,7 @@ import type {
   DeleteTransferPublicTransportVariables,
 } from '@vacationist/types';
 import { useToastStore } from '../stores/toastStore';
+import { useFailedChatMessagesStore } from '../stores/failedChatMessagesStore';
 import { i18n } from '@vacationist/i18n';
 import { addSentryBreadcrumb } from './sentry';
 import { isOptimisticId } from './optimisticId';
@@ -902,11 +903,14 @@ queryClient.setMutationDefaults(['toggleTripNoteDone'], {
 
 queryClient.setMutationDefaults(['createTripMessage'], {
   mutationFn: ({ tripId, input }: CreateTripMessageVariables) => createMessage(tripId, input),
-  onSuccess: (message: TripMessageWithSender, { tripId }: CreateTripMessageVariables) => {
+  onSuccess: (message: TripMessageWithSender, { tripId, localId }: CreateTripMessageVariables) => {
     queryClient.setQueryData<MessagesData>(
       ['trips', tripId, 'messages'],
-      (old) => resolveOptimistic(old, message),
+      (old) => resolveOptimistic(old, message, localId),
     );
+    if (localId) {
+      useFailedChatMessagesStore.getState().removeFailedMessage(tripId, localId);
+    }
   },
 });
 

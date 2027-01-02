@@ -80,6 +80,7 @@ export function useCreateTransferFlight() {
         status: 'suggested',
         voting_open: true,
         auto_close: input.auto_close ?? false,
+        voting_closes_at: input.voting_closes_at ?? null,
         created_by: useAuthStore.getState().user?.id ?? '',
         created_at: now,
         updated_at: now,
