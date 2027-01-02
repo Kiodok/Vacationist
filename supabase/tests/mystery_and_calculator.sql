@@ -57,7 +57,7 @@ BEGIN
   ASSERT NOT EXISTS (SELECT FROM public.activities WHERE id = activity);
   ASSERT NOT EXISTS (SELECT FROM public.activity_notes WHERE activity_id = activity);
   ASSERT NOT EXISTS (SELECT FROM public.activity_documents WHERE activity_id = activity);
-  ASSERT EXISTS (SELECT FROM public.notifications WHERE related_id = activity AND type = 'activity_note' AND context_entity = 'Mystery Surprise' AND body NOT LIKE '%Secret%');
+  ASSERT NOT EXISTS (SELECT FROM public.notifications WHERE related_id = activity AND type = 'activity_note');
   ASSERT NOT EXISTS (SELECT FROM public.notifications WHERE related_id = activity AND type = 'vote_finalized');
   ASSERT EXISTS (SELECT FROM public.activity_changes WHERE activity_id = activity);
   SELECT * INTO slot FROM public.get_visible_activities(ARRAY[tid],activity);
@@ -66,9 +66,11 @@ BEGIN
   ASSERT NOT EXISTS (SELECT FROM public.get_visible_activities(ARRAY[tid]));
   PERFORM set_config('request.jwt.claim.sub', creator::text, true);
   PERFORM public.reveal_mystery_activity(activity);
+  INSERT INTO public.activity_notes(activity_id,created_by,content) VALUES (activity,creator,'Public after reveal');
   PERFORM set_config('request.jwt.claim.sub', owner_id::text, true);
   ASSERT EXISTS (SELECT FROM public.activities WHERE id = activity AND title = 'Secret');
   ASSERT EXISTS (SELECT FROM public.activity_notes WHERE activity_id = activity);
+  ASSERT EXISTS (SELECT FROM public.notifications WHERE related_id = activity AND type = 'activity_note' AND context_entity = 'Secret');
   PERFORM set_config('request.jwt.claim.sub', creator::text, true);
   activity := public.create_activity(tid, 'Timezone', p_is_mystery => true,
     p_mystery_reveal_date => (now() AT TIME ZONE 'UTC')::date, p_mystery_reveal_time => (now() AT TIME ZONE 'UTC')::time);
@@ -77,7 +79,7 @@ BEGIN
   ASSERT EXISTS (SELECT FROM public.notifications WHERE related_id = activity AND context_entity = 'Timezone');
   PERFORM set_config('request.jwt.claim.sub', owner_id::text, true);
   ASSERT NOT EXISTS (SELECT FROM public.activities WHERE id = activity);
-  ASSERT EXISTS (SELECT FROM public.notifications WHERE related_id = activity AND context_entity = 'Mystery Surprise');
+  ASSERT EXISTS (SELECT FROM public.notifications WHERE related_id = activity AND context_entity = 'Mystery Surprise' AND context_creator IS NULL AND body NOT LIKE '%Timezone%');
   PERFORM public.soft_delete_activity(activity);
   ASSERT NOT EXISTS (SELECT FROM public.get_visible_activities(ARRAY[tid],activity));
   PERFORM public.get_trip_cost_summary(tid);

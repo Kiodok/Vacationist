@@ -29,16 +29,20 @@ describe.skipIf(!shouldRun)('Local Supabase RLS & Privilege Isolation (fast-chec
           const emailB = `pbt-b-${Date.now()}-${Math.random().toString(36).slice(2)}@example.test`;
           const password = 'PbtTestPassword!123';
 
-          const { data: userAData } = await admin.auth.admin.createUser({ email: emailA, password, email_confirm: true });
-          const { data: userBData } = await admin.auth.admin.createUser({ email: emailB, password, email_confirm: true });
+          const { data: userAData, error: userAErr } = await admin.auth.admin.createUser({ email: emailA, password, email_confirm: true });
+          expect(userAErr).toBeNull();
+          const { data: userBData, error: userBErr } = await admin.auth.admin.createUser({ email: emailB, password, email_confirm: true });
+          expect(userBErr).toBeNull();
           const userAId = userAData.user!.id;
           const userBId = userBData.user!.id;
 
           try {
             const clientA = createClient(SUPABASE_URL!, ANON_KEY!, { auth: { persistSession: false } });
             const clientB = createClient(SUPABASE_URL!, ANON_KEY!, { auth: { persistSession: false } });
-            await clientA.auth.signInWithPassword({ email: emailA, password });
-            await clientB.auth.signInWithPassword({ email: emailB, password });
+            const { error: signInAErr } = await clientA.auth.signInWithPassword({ email: emailA, password });
+            expect(signInAErr).toBeNull();
+            const { error: signInBErr } = await clientB.auth.signInWithPassword({ email: emailB, password });
+            expect(signInBErr).toBeNull();
 
             const { data: tripA, error: tripAErr } = await clientA
               .from('trips')
