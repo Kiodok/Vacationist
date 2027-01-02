@@ -76,7 +76,15 @@ export function TurnstileWidget({ onToken, onExpired, onError, resetNonce }: Pro
       domStorageEnabled
       style={styles.widget}
       pointerEvents="none"
-      originWhitelist={['*']}
+      originWhitelist={['https://web.vacationist.app', 'https://challenges.cloudflare.com', 'about:blank']}
+      onShouldStartLoadWithRequest={(req) => {
+        const url = req.url ?? '';
+        return (
+          url === 'about:blank' ||
+          url.startsWith('https://web.vacationist.app/') ||
+          url.startsWith('https://challenges.cloudflare.com/')
+        );
+      }}
     />
   );
 }

@@ -209,7 +209,7 @@
     <p>
       We also operate a minimal first-party analytics log of our own, for the same purpose (understanding which marketing channels lead to sign-ups). It intentionally <strong>never stores an IP address</strong> - see "Our own analytics" in Section 6.
     </p>
-    <p>This data is collected only on the Website, not by anything embedded in the mobile App itself. However, if you install the App after clicking a Reddit ad and then sign up, a single sign-up confirmation - carrying the same click identifier, if one was captured - is reported from our server to Reddit for ad-measurement purposes. See "Attribution for app installs" in Section 6.</p>
+    <p>This data is collected only on the Website, not by anything embedded in the mobile App itself. On Android, if you install the App after clicking a Reddit ad, sign up, and actively opt in via the in-app ad-measurement prompt, a single sign-up confirmation carrying the same click identifier (if one was captured) is reported from our server to Reddit for ad-measurement purposes. You can change or withdraw this choice anytime under Profile &rarr; Privacy. See "Attribution for app installs" in Section 6.</p>
   </section>
 
   <section>
@@ -261,7 +261,7 @@
         (<a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Privacy Policy</a>)
       </li>
       <li>
-        <strong>Reddit, Inc.</strong> - advertising measurement: the Reddit Pixel on the Website (loaded only with your consent), and server-side sign-up attribution via Reddit's Conversions API when the App is installed following a Reddit ad click - see Section 6
+        <strong>Reddit, Inc.</strong> - advertising measurement: the Reddit Pixel on the Website (loaded only with your consent), and server-side sign-up attribution on Android via Reddit's Conversions API only after you opt in via the in-app prompt - see Section 6
         (<a href="https://www.reddit.com/policies/privacy-policy" target="_blank" rel="noopener">Privacy Policy</a>)
       </li>
       <li>
@@ -340,7 +340,7 @@
 
     <h2 style="font-size:0.95rem; border:none; margin-top:1.5rem; padding:0; color:#9ca3af;">Attribution for app installs (Conversions API)</h2>
     <p>
-      There is no Reddit SDK or pixel embedded in the mobile App itself. Instead, if you click a Reddit ad, the click identifier is temporarily encoded into the Google Play install link you land on. When you sign up in the App for the first time, our server (not Reddit) reads that identifier - if present - from the Play Store's own install-referrer mechanism, and reports a single "sign-up" confirmation back to Reddit via its Conversions API, together with the click identifier. If you installed the App without clicking a Reddit ad, there is no click identifier and nothing is reported to Reddit - your sign-up is still recorded in our own first-party analytics below, but only as an unattributed (organic) event. <strong>This mechanism only exists on Android</strong> - the App Store has no equivalent install-referrer handoff, so a sign-up from the iOS App is always recorded as an unattributed (organic) event and nothing about a Reddit ad click is ever reported for it.
+      There is no Reddit SDK or pixel embedded in the mobile App itself. Instead, if you click a Reddit ad, the click identifier is temporarily encoded into the Google Play install link you land on. On Android, <strong>only after you actively opt in</strong> via the in-app ad-measurement prompt, our server (not Reddit) reads that identifier - if present - from the Play Store's own install-referrer mechanism, and reports a single "sign-up" confirmation back to Reddit via its Conversions API, together with the click identifier. If you decline, leave the prompt undecided, or installed the App without clicking a Reddit ad, nothing is reported to Reddit. You can change or withdraw your consent at any time under Profile &rarr; Privacy. <strong>This mechanism only exists on Android</strong> - the App Store has no equivalent install-referrer handoff, so on iOS nothing about a Reddit ad click is ever reported to Reddit and no prompt is shown.
     </p>
 
     <h2 style="font-size:0.95rem; border:none; margin-top:1.5rem; padding:0; color:#9ca3af;">Our own analytics</h2>

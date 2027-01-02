@@ -47,6 +47,16 @@ export function combineLocalDeadline(
 
   const local = new Date(year, month - 1, day, hour, minute, 0, 0);
   if (Number.isNaN(local.getTime())) return null;
+  // Reject silent calendar overflow (e.g. 2026-02-31 rolling into 2026-03-03).
+  if (
+    local.getFullYear() !== year ||
+    local.getMonth() !== month - 1 ||
+    local.getDate() !== day ||
+    local.getHours() !== hour ||
+    local.getMinutes() !== minute
+  ) {
+    return null;
+  }
   return local.toISOString();
 }
 

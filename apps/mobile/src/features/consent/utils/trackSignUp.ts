@@ -32,11 +32,9 @@ let trackedUserId: string | null = null;
 // Web fires BOTH the client-side Reddit Pixel and a server-side attribution-capi report,
 // sharing one conversionId so Reddit deduplicates them into a single conversion (the pixel
 // alone is not resilient to ad blockers; CAPI alone can't see organic non-ad traffic as
-// easily) — both gated on the in-app cookie-consent banner (ConsentBanner). Native has no
-// pixel to pair with (impossible there), so attribution-capi is its only signal; native also
-// has no equivalent banner — attribution there relies on Privacy Policy disclosure of the
-// Conversions API transfer (see Part F), not an in-app consent gate. Worth a final legal
-// check if that's not the intended posture.
+// easily) — both gated on the in-app consent banner (ConsentBanner). Android has no pixel to
+// pair with, so attribution-capi is its only signal, gated on an explicit opt-in consent
+// banner and Profile → Privacy toggle (Option B, 2027-01-02).
 export function maybeTrackSignUp(profile: User): void {
   if (trackedUserId === profile.id || profile.is_guest) return;
 
@@ -70,6 +68,11 @@ export function maybeTrackSignUp(profile: User): void {
   // compliant. Tech Lead decision (iOS build-prep pass): skip native_app reporting on iOS
   // entirely rather than add ATT for an attribution signal that would be empty anyway.
   if (Platform.OS === 'ios') return;
+
+  // Android: opt-in gate (Option B, 2027-01-02). Checked BEFORE claiming so an undecided or
+  // declined user never spends their one-time attribution claim; if they opt in later via
+  // the banner or Profile → Privacy toggle, useConsentPixel re-invokes maybeTrackSignUp.
+  if (useConsentStore.getState().decision !== 'granted') return;
 
   claimSignupAttribution(profile.id)
     .then((claimed) => {

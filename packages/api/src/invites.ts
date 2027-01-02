@@ -1,6 +1,6 @@
 import * as ExpoCrypto from 'expo-crypto';
 import { supabase } from './client';
-import { getUserIdOfflineSafe, trustEmptyList } from './session';
+import { getUserIdOfflineSafe, looksSessionValid, trustEmptyList } from './session';
 import type { InviteToken, CreateInviteInput, InviteExpiry, RecentCollaborator } from '@vacationist/types';
 
 function getExpiresAt(expiresIn: InviteExpiry): string {
@@ -105,8 +105,12 @@ export async function getTripInviteStats(
       .eq('trip_id', tripId)
       .is('deleted_at', null),
   ]);
-  return {
-    accommodationCount: accResult.count ?? 0,
-    activityCount: actResult.count ?? 0,
-  };
+  if (accResult.error) throw accResult.error;
+  if (actResult.error) throw actResult.error;
+  const accommodationCount = accResult.count ?? 0;
+  const activityCount = actResult.count ?? 0;
+  if (accommodationCount === 0 && activityCount === 0 && !(await looksSessionValid())) {
+    throw new Error('Empty trip invite stats while session validity is unverified');
+  }
+  return { accommodationCount, activityCount };
 }

@@ -3,6 +3,7 @@ import { dehydrate, hydrate, type DehydratedState, type QueryClient, type Mutati
 import { storage } from './mmkvStorage';
 import { isPersistedMutationKey } from './queryClient';
 import { reapplyOptimisticRows } from './optimisticRehydrate';
+import { readStoredSession } from '@vacationist/api';
 import { useAuthStore } from '../stores/authStore';
 
 /**
@@ -100,6 +101,11 @@ export function hydrateMutationQueue(queryClient: QueryClient): void {
   // queue and deletes it, and a bug in a rehydrator must never cost the user their pending changes.
   try {
     reapplyOptimisticRows(queryClient, () => useAuthStore.getState().user?.id ?? '');
+    void readStoredSession().then((stored) => {
+      if (!useAuthStore.getState().user?.id && stored?.userId) {
+        reapplyOptimisticRows(queryClient, () => stored.userId);
+      }
+    }).catch(() => {});
   } catch {
     // Cosmetic only — the mutations still replay on reconnect.
   }

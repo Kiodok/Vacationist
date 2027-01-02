@@ -20,6 +20,9 @@ dist/
 # Local-only sign-up trend report (scripts/signups-report.mjs) — regenerated on demand, never committed
 /signups-reports/
 
+# Apalache symbolic model checker output (regenerated on demand by `quint verify`)
+/_apalache-out/
+
 # Google service account keys — never committed. play-store-service-account.json (EAS submit,
 # referenced by apps/mobile/eas.json) was already kept out by discipline alone with no rule here;
 # play-ratings-service-account.json (scripts/fetch-store-ratings.mjs, Growth Plan Q4 2026 Phase 2)

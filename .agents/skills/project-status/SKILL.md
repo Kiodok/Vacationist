@@ -15,19 +15,25 @@ Current snapshot updated on 2027-01-02 (`v1.43.4` implemented uncommitted; all 5
    Manual prompt protocol in `marketing/seo-strategy.md` §3 — scheduled for 2026-12, needs human runs in ChatGPT, Perplexity, Claude, Google AI Overviews, and Copilot.
 3. **Marketing site phone-width visual check (`/` and `/de/`):**
    Desktop visual check completed 2026-12-15; phone-width check including `#compare` table horizontal scroll flagged open in `marketing/seo-strategy.md` (verify via Antigravity `browser` subagent).
-4. **Play Data Safety doc refresh (`engineering/play_data_safety.md`):**
-   Still reflects v1.29.1 Sentry sample rates and lacks post-Aug-2026 Android flows (Restore Credentials, uploaded receipts/tickets/activity docs, invite-a-friend attribution) plus two unresolved Tech Lead legal calls (Sentry replay masking; native Reddit CAPI consent).
+4. **Play Data Safety & App Store Privacy (`engineering/play_data_safety.md`, `engineering/app_store_privacy.md`):**
+   Play Console Data Safety form submitted 2027-01-02; Sentry Replay masking confirmed in Dashboard (2027-01-02); Android Reddit CAPI opt-in consent banner + Profile → Privacy switch implemented (Option B, 2027-01-02) with EN/DE privacy policies updated. `engineering/app_store_privacy.md` created for App Store Connect submission.
 5. **Contact-graph matching (`growth-ideas.md` §3.1):**
    **Parked (2026-12-16)** — build nothing. Blocked by Play's 2027-01-27 Contacts Permission policy and BGH "Freunde finden". See [[contact-matching-parked]].
 6. **Apple iOS 27 SDK deadline:**
    App Store Connect requires iOS 27 SDK (Xcode 27+) starting April 2027. **Repo side landed on `main` (`v1.42.0` / Expo SDK 58, `86fb1ca`):** once the full iOS production build is shipped to App Store Connect, this deadline is satisfied. See [[apple-ios27-sdk-deadline]].
-7. **Connect existing Account physical-device pass:**
-   v1.39.11 Dashboard toggle (`security_manual_linking_enabled`) applied by Tech Lead on dev/prod; physical-device test of Connect fast path, merge path, and Disconnect remains pending. See `.agents/skills/release-history/references/v1-39-11-connect-account-fix.md`.
+7. **Connect existing Account physical-device pass (closed 2027-01-02):**
+   Verified working on physical device by Tech Lead (2027-01-02). See `.agents/skills/release-history/references/v1-39-11-connect-account-fix.md`.
 8. **Prod device/QA checks from earlier batches:**
-   - v1.35.0 Zero-Tap Sign-In: Google backup / D2D transfer restore test on preview/prod build (`release-history/references/v1-35-0-batch.md`).
+   - v1.35.0 Zero-Tap Sign-In: verified working by Tech Lead on 2027-01-02 (`release-history/references/v1-35-0-batch.md`).
    - v1.39.0 / v1.39.5 / v1.39.10–v1.41.0: physical device offline & multi-organizer QA.
 
 ## Recent Shipped / Active Work (`v1.42.0` → `v1.43.4`)
+
+- **`2027-01-02` — Full Security Audit & Formal Verification (applied on dev + prod; client/tests uncommitted):**
+  - Migrations `20270102170000_security_audit_privileges_and_rls.sql` and `20270102180000_security_audit_concurrency_and_integrity.sql` live on dev + prod (`drifted_trips: 27 -> 0`, 0 duplicate overloads, `function_search_path_mutable: 0`, only 4 allowlisted anon `SECURITY DEFINER` RPCs).
+  - All 14 Edge Functions hardened with `_shared/{constantTimeEqual,env,cors}.ts` and deployed identically to dev + prod (14/14 smoke tests green).
+  - Client/API fixes applied (strict captcha redirect allowlist, auth artifact purge on sign-out/user-switch, Sentry URL redaction + sensitive-screen screenshot stripping, `anon-key-fallback-guard` sweep, recipe dupe/ownership fixes, `CHAT_SCOPE`/`VOTING_SCOPE`, `isMutationBusy()`, hardcoded colors, removed all `as any` casts in `packages/api/src/`).
+  - Tech Lead items from audit (closed 2027-01-02): `auth_leaked_password_protection` intentionally kept off (Supabase Free plan; app is 100% passwordless). `GOOGLE_WEB_CLIENT_ID` and `GOOGLE_IOS_CLIENT_ID` set via CLI on both dev and prod; verified all 24 secrets including `APPLE_CLIENT_ID`, `APPLE_PRIVATE_KEY`, and `ANALYTICS_VISITOR_HASH_SALT` present on both. (The 1-function `authenticated_security_definer_function_executable` diff `147` dev vs `148` prod was identified as Supabase's built-in `rls_auto_enable()` event trigger helper on prod.)
 
 - **`v1.43.4` — Unread Chat & Tab Activity Dots, Retry Failed Chat Messages, Automatic Voting Deadlines & 3h Reminders (implemented, uncommitted, all 5 roadmap cards in `in_progress`):**
   - Migrations `20270102140000_trip_tab_unread_reads.sql` and `20270102150000_voting_deadlines_and_reminders.sql` live on dev + prod (ledger versions aligned, `database.types.ts` regenerated, `engineering/supabase.md` updated).

@@ -141,12 +141,12 @@ Every new component and screen **must be verified across all four modes**: `dark
 |-------|------|-------|----------|
 | `background` | `#0F0F0F` | `#FFFFFF` | `#FDA444` |
 | `surface` | `#1A1A1A` | `#F5F5F5` | `#FECE8A` |
-| `primary` | `#6C63FF` | `#6C63FF` | `#8c6196` |
+| `primary` | `#6C63FF` | `#6C63FF` | `#6B3A75` |
 | `textPrimary` | `#FFFFFF` | `#111111` | `#690F0C` |
 
 1. Never hardcode colors — use NativeWind tokens or `colors.*` / `useThemeColors()` from `@vacationist/ui`.
 2. Colorful web cards (`bg-surface` ≈ `bg-background`): add `boxShadow: '0 1px 4px rgba(0,0,0,0.12)'` when `isColorful && Platform.OS === 'web'`.
-3. Primary button/badge text: `theme === 'colorful' ? colors.surface : '#ffffff'` (white on `#8c6196` fails contrast).
+3. Primary button/badge text: `theme === 'colorful' ? colors.surface : '#ffffff'` (`Button` uses `surfaceElevated` `#FEE0AD` on `#6B3A75` = 6.63:1; `surface` `#FECE8A` on `#6B3A75` = 5.79:1).
 4. Vote/status borders in colorful: success `#00A864`, negative/blocker `colors.danger` (not orange), `borderWidth` 1 → 2.
 5. Use `useResolvedTheme()` from `@vacationist/ui` (never read theme directly from Zustand in components).
 6. If adding a token to `global.css`, update the inline pre-mount script in `apps/mobile/public/index.html`.

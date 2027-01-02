@@ -97,10 +97,10 @@ export function PublicTransportCard({ entry, onPress, detail, highlight }: Publi
           )}
         </View>
 
-        {entry.external_url && (
+        {entry.external_url && /^https:\/\//i.test(entry.external_url.trim()) && (
           <TouchableOpacity
             activeOpacity={0.7}
-            onPress={() => Linking.openURL(entry.external_url!)}
+            onPress={() => Linking.openURL(entry.external_url!.trim())}
             className="flex-row items-center gap-xs self-start max-w-full"
           >
             <ThemedIcon name="link-outline" size={14} color={colors.primary} />

@@ -1,26 +1,21 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { createRemoteJWKSet, jwtVerify } from 'npm:jose@5';
+import { corsHeaders, handleCorsPreflight, isOriginAllowed } from '../_shared/cors.ts';
+import { getServiceRoleKey, getSupabaseUrl, readBoundedText } from '../_shared/env.ts';
 
-// v1.39.10 — "Connect existing Account". Called from ConnectAccountSheet after
-// supabase.auth.linkIdentity() on the client has already failed with
-// `identity_already_exists` — meaning the Google/Apple identity the user just authenticated
-// with belongs to a DIFFERENT, pre-existing Vacationist account (the "source"), not a brand new
-// one. This function never trusts a client-supplied source id: it independently re-derives the
-// source account by calling signInWithIdToken() itself, server-side, with the same provider
-// token the client just obtained. Two actions:
-//   - 'preview' — read-only. Returns a summary of the source account so the client can show a
-//     confirmation screen before anything destructive happens.
-//   - 'commit' — merges the source account's data into the destination (the caller) via
-//     merge_account_data(), then deletes the now-empty source auth.users row. After this, the
-//     client re-attempts the real linkIdentity() call, which now succeeds for real since the
-//     identity is unclaimed.
-//
-// verify_jwt is left at the platform default (true), same posture as apple-token-exchange /
-// revoke-apple-token — the Authorization header already carries a validated session JWT; this
-// function re-derives identity via auth.getUser(jwt) the same defensive way those two do.
+const GOOGLE_JWKS = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
+const APPLE_JWKS = createRemoteJWKSet(new URL('https://appleid.apple.com/auth/keys'));
+
+const GOOGLE_AUDIENCES = [
+  Deno.env.get('GOOGLE_WEB_CLIENT_ID') ?? '632483929424-80snbqvfadb86eiidc4sfbee8nm30naj.apps.googleusercontent.com',
+  Deno.env.get('GOOGLE_IOS_CLIENT_ID') ?? '632483929424-3e5r0g6s6ko2uhgi3tmuhhioaarihn7o.apps.googleusercontent.com',
+].filter(Boolean);
+
+const APPLE_AUDIENCE = Deno.env.get('APPLE_CLIENT_ID') ?? 'com.vacationist.mobile';
 
 const supabase = createClient(
-  Deno.env.get('SUPABASE_URL')!,
-  JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!)['default'],
+  getSupabaseUrl(),
+  getServiceRoleKey(),
   { auth: { persistSession: false } },
 );
 
@@ -31,69 +26,129 @@ interface RequestBody {
   nonce?: string;
 }
 
-function json(body: unknown, status = 200): Response {
+function json(body: unknown, status: number, req: Request): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { 'Content-Type': 'application/json' },
+    headers: { 'Content-Type': 'application/json', ...corsHeaders(req) },
   });
 }
 
+async function sha256Hex(value: string): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
+  return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function verifyProviderSub(
+  provider: 'google' | 'apple',
+  token: string,
+  nonce: string | undefined,
+): Promise<string | null> {
+  try {
+    if (provider === 'google') {
+      const { payload } = await jwtVerify(token, GOOGLE_JWKS, {
+        issuer: ['https://accounts.google.com', 'accounts.google.com'],
+        audience: GOOGLE_AUDIENCES,
+      });
+      if (typeof payload.nonce === 'string' && payload.nonce.length > 0) {
+        if (!nonce) return null;
+        const expected = await sha256Hex(nonce);
+        if (payload.nonce !== nonce && payload.nonce !== expected) return null;
+      }
+      return typeof payload.sub === 'string' && payload.sub.length > 0 ? payload.sub : null;
+    }
+
+    const { payload } = await jwtVerify(token, APPLE_JWKS, {
+      issuer: 'https://appleid.apple.com',
+      audience: APPLE_AUDIENCE,
+    });
+    if (typeof payload.nonce === 'string' && payload.nonce.length > 0) {
+      if (!nonce) return null;
+      const expected = await sha256Hex(nonce);
+      if (payload.nonce !== expected && payload.nonce !== nonce) return null;
+    }
+    return typeof payload.sub === 'string' && payload.sub.length > 0 ? payload.sub : null;
+  } catch (err) {
+    console.error('[link-existing-account] JWKS verification failed:', err instanceof Error ? err.message : String(err));
+    return null;
+  }
+}
+
 Deno.serve(async (req: Request) => {
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+
+  if (!isOriginAllowed(req.headers.get('Origin'))) {
+    return new Response('Forbidden', { status: 403, headers: corsHeaders(req) });
+  }
   if (req.method !== 'POST') {
-    return new Response('Method Not Allowed', { status: 405 });
+    return new Response('Method Not Allowed', { status: 405, headers: corsHeaders(req) });
   }
 
   const authHeader = req.headers.get('Authorization');
   if (!authHeader?.startsWith('Bearer ')) {
-    console.error('[link-existing-account] 401: no/malformed Authorization header');
-    return new Response('Unauthorized', { status: 401 });
+    return new Response('Unauthorized', { status: 401, headers: corsHeaders(req) });
   }
   const jwt = authHeader.slice(7);
 
   const { data: { user: destination }, error: authError } = await supabase.auth.getUser(jwt);
   if (authError || !destination) {
-    console.error('[link-existing-account] 401: getUser rejected the token —', authError?.message ?? 'no user returned');
-    return new Response('Unauthorized', { status: 401 });
+    return new Response('Unauthorized', { status: 401, headers: corsHeaders(req) });
+  }
+  if (destination.is_anonymous) {
+    return json({ error: 'destination_is_guest' }, 403, req);
+  }
+
+  const { data: destinationProfile } = await supabase
+    .from('users')
+    .select('id, is_guest')
+    .eq('id', destination.id)
+    .maybeSingle();
+  if (!destinationProfile || destinationProfile.is_guest) {
+    return json({ error: 'destination_is_guest' }, 403, req);
+  }
+
+  const bodyResult = await readBoundedText(req, 16_384);
+  if (!bodyResult.ok) {
+    return new Response(bodyResult.reason === 'too_large' ? 'Payload Too Large' : 'Bad Request', {
+      status: bodyResult.reason === 'too_large' ? 413 : 400,
+      headers: corsHeaders(req),
+    });
   }
 
   let body: RequestBody;
   try {
-    body = await req.json();
+    body = JSON.parse(bodyResult.text);
   } catch {
-    return new Response('Bad Request', { status: 400 });
+    return new Response('Bad Request', { status: 400, headers: corsHeaders(req) });
   }
 
   const { action, provider, token, nonce } = body;
   if (!action || !provider || !token || !['preview', 'commit'].includes(action) || !['google', 'apple'].includes(provider)) {
-    return new Response('Bad Request', { status: 400 });
+    return new Response('Bad Request', { status: 400, headers: corsHeaders(req) });
   }
 
-  // Throwaway, non-persisting client used only to independently resolve which account this
-  // provider token actually belongs to — never trust an id passed in from the client. This is a
-  // plain, ordinary sign-in (same thing a fresh login with that identity would do), so it is
-  // safe even though we are about to delete that account on 'commit': we are simply confirming
-  // ownership, not creating any new state the account doesn't already have.
-  const tokenClient = createClient(
-    Deno.env.get('SUPABASE_URL')!,
-    JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!)['default'],
-    { auth: { persistSession: false } },
-  );
+  // Cryptographically verify the provider ID token and resolve the existing user strictly
+  // read-only — never calls signInWithIdToken(), so preview cannot create phantom accounts
+  // or trigger demo-trip seeding.
+  const providerSub = await verifyProviderSub(provider, token, nonce);
+  if (!providerSub) {
+    return json({ error: 'invalid_token' }, 400, req);
+  }
 
-  const { data: sourceAuth, error: sourceAuthError } = await tokenClient.auth.signInWithIdToken({
-    provider,
-    token,
-    nonce,
+  const { data: sourceId, error: lookupError } = await supabase.rpc('find_user_by_oauth_identity', {
+    p_provider: provider,
+    p_provider_sub: providerSub,
   });
-  if (sourceAuthError || !sourceAuth?.user) {
-    console.error('[link-existing-account] token verification failed —', sourceAuthError?.message ?? 'no user returned');
-    return json({ error: 'invalid_token' }, 400);
+  if (lookupError) {
+    console.error('[link-existing-account] find_user_by_oauth_identity failed:', lookupError.message);
+    return new Response('Internal Server Error', { status: 500, headers: corsHeaders(req) });
   }
-  const sourceId = sourceAuth.user.id;
+  if (!sourceId) {
+    return json({ error: 'source_not_found' }, 400, req);
+  }
 
   if (sourceId === destination.id) {
-    // Should not be reachable — the client's own linkIdentity() attempt would have succeeded
-    // directly in this case. Defensive guard only.
-    return json({ error: 'already_linked' }, 400);
+    return json({ error: 'already_linked' }, 400, req);
   }
 
   const { data: sourceProfile, error: sourceProfileError } = await supabase
@@ -102,11 +157,10 @@ Deno.serve(async (req: Request) => {
     .eq('id', sourceId)
     .single();
   if (sourceProfileError || !sourceProfile) {
-    console.error('[link-existing-account] source profile lookup failed —', sourceProfileError?.message ?? 'none');
-    return json({ error: 'source_not_found' }, 400);
+    return json({ error: 'source_not_found' }, 400, req);
   }
   if (sourceProfile.is_guest) {
-    return json({ error: 'source_is_guest' }, 400);
+    return json({ error: 'source_is_guest' }, 400, req);
   }
 
   if (action === 'preview') {
@@ -115,12 +169,16 @@ Deno.serve(async (req: Request) => {
       .select('trip_id', { count: 'exact', head: true })
       .eq('user_id', sourceId);
 
-    return json({
-      sourceName: sourceProfile.name,
-      sourceEmail: sourceProfile.email,
-      sourceCreatedAt: sourceProfile.created_at,
-      sourceTripCount: tripCount ?? 0,
-    });
+    return json(
+      {
+        sourceName: sourceProfile.name,
+        sourceEmail: sourceProfile.email,
+        sourceCreatedAt: sourceProfile.created_at,
+        sourceTripCount: tripCount ?? 0,
+      },
+      200,
+      req,
+    );
   }
 
   // action === 'commit'
@@ -130,18 +188,14 @@ Deno.serve(async (req: Request) => {
   });
   if (mergeError) {
     console.error('[link-existing-account] merge_account_data failed —', mergeError.message);
-    return new Response('Internal Server Error', { status: 500 });
+    return new Response('Internal Server Error', { status: 500, headers: corsHeaders(req) });
   }
 
   const { error: deleteError } = await supabase.auth.admin.deleteUser(sourceId);
   if (deleteError) {
-    // Data has already been merged onto the destination at this point — a failure to delete the
-    // now-empty source auth user leaves a harmless orphaned shell (no app data left), not a
-    // data-loss or inconsistency problem. Surfaced as an error so the client can tell the user
-    // the final linkIdentity() retry might still fail and to try again.
     console.error('[link-existing-account] admin.deleteUser failed after merge —', deleteError.message);
-    return json({ error: 'merged_but_delete_failed' }, 500);
+    return json({ error: 'merged_but_delete_failed' }, 500, req);
   }
 
-  return json({ success: true });
+  return json({ success: true }, 200, req);
 });

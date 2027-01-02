@@ -1,5 +1,29 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import webPush from 'npm:web-push@3.6.7';
+import { constantTimeEqual } from '../_shared/constantTimeEqual.ts';
+import { getServiceRoleKey, getSupabaseUrl, readBoundedText } from '../_shared/env.ts';
+
+function isAllowedWebPushEndpoint(raw: string): boolean {
+  try {
+    const parsed = new URL(raw.trim());
+    if (parsed.protocol !== 'https:' || parsed.username || parsed.password || parsed.port !== '') {
+      return false;
+    }
+    const host = parsed.hostname.toLowerCase();
+    return (
+      host === 'fcm.googleapis.com' ||
+      host === 'android.googleapis.com' ||
+      host === 'updates.push.services.mozilla.com' ||
+      host === 'web.push.apple.com' ||
+      host.endsWith('.push.apple.com') ||
+      host.endsWith('.push.services.mozilla.com') ||
+      host.endsWith('.notify.windows.com') ||
+      host.endsWith('.push.samsungosp.com')
+    );
+  } catch {
+    return false;
+  }
+}
 
 const EXPO_PUSH_URL = 'https://exp.host/--/api/v2/push/send';
 
@@ -296,8 +320,8 @@ function translateNotification(
 
 // Single client reused across all invocations — created once on cold start.
 const supabase = createClient(
-  Deno.env.get('SUPABASE_URL')!,
-  JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!)['default'],
+  getSupabaseUrl(),
+  getServiceRoleKey(),
   { auth: { persistSession: false } },
 );
 
@@ -340,10 +364,16 @@ async function sendWebPushToUsers(userIds: string[], buildPayload: (userId: stri
 
   await Promise.allSettled(
     (subs as WebPushSubRow[]).map(async (row) => {
+      if (!isAllowedWebPushEndpoint(row.endpoint)) {
+        console.warn('[push] dropping disallowed web push endpoint host');
+        staleEndpoints.push(row.endpoint);
+        return;
+      }
       try {
         await webPush.sendNotification(
           { endpoint: row.endpoint, keys: { p256dh: row.p256dh_key, auth: row.auth_key } },
           JSON.stringify(buildPayload(row.user_id)),
+          { timeout: 10_000 },
         );
       } catch (err) {
         const statusCode = (err as { statusCode?: number } | null)?.statusCode;
@@ -464,18 +494,6 @@ function preferenceColumn(type: string, relatedType?: string | null): string | n
   }
 }
 
-// Constant-time string comparison — prevents timing oracle attacks on the
-// service-role key, which bypasses all RLS policies if leaked.
-function constantTimeEqual(a: string, b: string): boolean {
-  const enc = new TextEncoder();
-  const ab = enc.encode(a);
-  const bb = enc.encode(b);
-  if (ab.length !== bb.length) return false;
-  let diff = 0;
-  for (let i = 0; i < ab.length; i++) diff |= ab[i] ^ bb[i];
-  return diff === 0;
-}
-
 function jsonResponse(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
@@ -516,57 +534,79 @@ function chunk<T>(items: T[], size: number): T[][] {
 async function sendChunkToExpo(
   messages: ExpoPushMessage[],
   tokens: string[],
-): Promise<{ sent: number; staleTokens: string[] }> {
-  const expoResponse = await fetch(EXPO_PUSH_URL, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'Accept': 'application/json',
-      'Accept-Encoding': 'gzip, deflate',
-    },
-    body: JSON.stringify(messages),
-  });
+): Promise<{ sent: number; staleTokens: string[]; failed: boolean }> {
+  let expoResponse: Response;
+  try {
+    expoResponse = await fetch(EXPO_PUSH_URL, {
+      method: 'POST',
+      signal: AbortSignal.timeout(10_000),
+      headers: {
+        'Content-Type': 'application/json',
+        'Accept': 'application/json',
+        'Accept-Encoding': 'gzip, deflate',
+      },
+      body: JSON.stringify(messages),
+    });
+  } catch (err) {
+    console.error('[push] expo fetch threw:', err);
+    return { sent: 0, staleTokens: [], failed: true };
+  }
 
   if (!expoResponse.ok) {
     console.error('[push] expo http error:', expoResponse.status, await expoResponse.text());
-    return { sent: 0, staleTokens: [] };
+    const transient = expoResponse.status === 429 || expoResponse.status >= 500;
+    return { sent: 0, staleTokens: [], failed: transient };
   }
 
-  const { data: tickets }: { data: ExpoPushTicket[] } = await expoResponse.json();
+  const parsed = (await expoResponse.json().catch(() => null)) as { data?: unknown } | null;
+  if (!parsed || !Array.isArray(parsed.data)) {
+    console.error('[push] expo returned unexpected payload shape');
+    return { sent: 0, staleTokens: [], failed: true };
+  }
+  const tickets = parsed.data as ExpoPushTicket[];
 
   const staleTokens: string[] = [];
   tickets.forEach((ticket, idx) => {
-    if (ticket.status === 'error' && ticket.details?.error === 'DeviceNotRegistered') {
+    if (ticket?.status === 'error' && ticket.details?.error === 'DeviceNotRegistered' && tokens[idx]) {
       staleTokens.push(tokens[idx]);
     }
   });
 
-  return { sent: tickets.filter((t) => t.status === 'ok').length, staleTokens };
+  return { sent: tickets.filter((t) => t?.status === 'ok').length, staleTokens, failed: false };
 }
 
 async function sendToExpo(
   messages: ExpoPushMessage[],
   tokens: string[],
-): Promise<{ sent: number; staleTokens: string[] }> {
+): Promise<{ sent: number; staleTokens: string[]; failed: boolean }> {
   const messageChunks = chunk(messages, EXPO_PUSH_CHUNK_SIZE);
   const tokenChunks = chunk(tokens, EXPO_PUSH_CHUNK_SIZE);
 
   let sent = 0;
+  let failed = false;
   const staleTokens: string[] = [];
 
-  // Sequential, not Promise.all — keeps behavior identical to today's single-
-  // request call under Expo rate limits, and callers already tolerate the
-  // latency of one synchronous await here.
   for (let i = 0; i < messageChunks.length; i++) {
     const result = await sendChunkToExpo(messageChunks[i], tokenChunks[i]);
     sent += result.sent;
+    if (result.failed) failed = true;
     staleTokens.push(...result.staleTokens);
   }
 
-  return { sent, staleTokens };
+  return { sent, staleTokens, failed };
 }
 
 async function handleSingle(payload: SingleNotificationPayload): Promise<Response> {
+  // Idempotency guard: skip duplicate deliveries if already marked sent.
+  const { data: notifRow } = await supabase
+    .from('notifications')
+    .select('push_sent_at')
+    .eq('id', payload.notification_id)
+    .maybeSingle();
+  if (notifRow?.push_sent_at) {
+    return jsonResponse({ sent: 0, reason: 'already_sent' });
+  }
+
   const prefCol = preferenceColumn(payload.type, payload.related_type);
   if (prefCol !== null && payload.trip_id !== null) {
     const { data: prefs } = await supabase
@@ -619,6 +659,7 @@ async function handleSingle(payload: SingleNotificationPayload): Promise<Respons
   // response shape callers already treat as "Expo delivery count").
   const rawTokens = ((tokens ?? []) as TokenRow[]).map((t) => t.push_token);
   let sent = 0;
+  let expoFailed = false;
 
   if (rawTokens.length > 0) {
     const messages: ExpoPushMessage[] = rawTokens.map((token) => ({
@@ -638,6 +679,7 @@ async function handleSingle(payload: SingleNotificationPayload): Promise<Respons
 
     const expoResult = await sendToExpo(messages, rawTokens);
     sent = expoResult.sent;
+    expoFailed = expoResult.failed;
 
     if (expoResult.staleTokens.length > 0) {
       await supabase
@@ -660,10 +702,12 @@ async function handleSingle(payload: SingleNotificationPayload): Promise<Respons
     },
   }));
 
-  // Always mark — even if sent=0 (all stale tokens / web-only recipient) — so pg_cron stops retrying.
-  await markPushSent([payload.notification_id]);
+  // Leave push_sent_at NULL on transient Expo 5xx/429/network failure so pg_cron retries.
+  if (!expoFailed) {
+    await markPushSent([payload.notification_id]);
+  }
 
-  return jsonResponse({ sent });
+  return jsonResponse({ sent, ...(expoFailed ? { retried: true } : {}) }, expoFailed ? 502 : 200);
 }
 
 async function handleBatch(payload: BatchNotificationPayload): Promise<Response> {
@@ -675,24 +719,40 @@ async function handleBatch(payload: BatchNotificationPayload): Promise<Response>
 
   if (user_ids.length === 0) return jsonResponse({ sent: 0, reason: 'no_recipients' });
 
+  // Skip rows already marked push_sent_at so retries never double-send.
+  const { data: unsentRows } = await supabase
+    .from('notifications')
+    .select('id')
+    .in('id', notification_ids)
+    .is('push_sent_at', null);
+  const unsentSet = new Set(((unsentRows ?? []) as { id: string }[]).map((r) => r.id));
+  const pendingPairs = user_ids
+    .map((uid, i) => ({ uid, nid: notification_ids[i] }))
+    .filter((p) => p.nid && unsentSet.has(p.nid));
+  if (pendingPairs.length === 0) {
+    return jsonResponse({ sent: 0, reason: 'already_sent' });
+  }
+  const activeUserIds = pendingPairs.map((p) => p.uid);
+  const activeNotifIds = pendingPairs.map((p) => p.nid);
+
   // Filter by notification preferences in one batch query.
-  let eligibleUserIds = user_ids;
+  let eligibleUserIds = activeUserIds;
   const prefCol = preferenceColumn(type, related_type);
-  if (prefCol !== null) {
+  if (prefCol !== null && trip_id !== null) {
     const { data: prefs } = await supabase
       .from('notification_preferences')
       .select(`user_id, ${prefCol}`)
-      .in('user_id', user_ids)
+      .in('user_id', activeUserIds)
       .eq('trip_id', trip_id);
 
     const disabledSet = new Set(
       (prefs as PrefRow[] ?? []).filter((p) => p[prefCol] === false).map((p) => p.user_id),
     );
-    eligibleUserIds = user_ids.filter((uid) => !disabledSet.has(uid));
+    eligibleUserIds = activeUserIds.filter((uid) => !disabledSet.has(uid));
   }
 
   if (eligibleUserIds.length === 0) {
-    await markPushSent(notification_ids);
+    await markPushSent(activeNotifIds);
     return jsonResponse({ sent: 0, reason: 'all_preferences_off' });
   }
 
@@ -724,15 +784,12 @@ async function handleBatch(payload: BatchNotificationPayload): Promise<Response>
     ((userLocales ?? []) as { id: string; locale: string }[]).map((u) => [u.id, u.locale ?? 'en'])
   );
 
-  // user_ids[i] and notification_ids[i] are positionally aligned.
-  const userToNotificationId = new Map(user_ids.map((uid, i) => [uid, notification_ids[i]]));
+  const userToNotificationId = new Map(pendingPairs.map((p) => [p.uid, p.nid]));
 
-  // Deliberately no early "no_tokens" return here — a recipient with ONLY a web push
-  // subscription (no Expo token at all) must still get pushed via sendWebPushToUsers below.
-  // `sent` reflects Expo deliveries only.
   const typedTokens = (allTokens ?? []) as TokenRow[];
   const rawTokens = typedTokens.map((t) => t.push_token);
   let sent = 0;
+  let expoFailed = false;
 
   if (typedTokens.length > 0) {
     const messages: ExpoPushMessage[] = typedTokens.map(({ push_token, user_id }, idx) => {
@@ -756,6 +813,7 @@ async function handleBatch(payload: BatchNotificationPayload): Promise<Response>
 
     const expoResult = await sendToExpo(messages, rawTokens);
     sent = expoResult.sent;
+    expoFailed = expoResult.failed;
 
     if (expoResult.staleTokens.length > 0) {
       await supabase.from('user_push_tokens').delete().in('push_token', expoResult.staleTokens);
@@ -778,10 +836,11 @@ async function handleBatch(payload: BatchNotificationPayload): Promise<Response>
     };
   });
 
-  // Always mark all rows — pg_cron must not retry them.
-  await markPushSent(notification_ids);
+  if (!expoFailed) {
+    await markPushSent(activeNotifIds);
+  }
 
-  return jsonResponse({ sent });
+  return jsonResponse({ sent, ...(expoFailed ? { retried: true } : {}) }, expoFailed ? 502 : 200);
 }
 
 Deno.serve(async (req: Request) => {
@@ -790,16 +849,21 @@ Deno.serve(async (req: Request) => {
   }
 
   const authHeader = req.headers.get('Authorization');
-  // PUSH_NOTIFICATION_SECRET is a dedicated edge function secret — independent of
-  // Supabase's own key format so it works regardless of JWT vs sb_secret_* migration.
   const pushSecret = Deno.env.get('PUSH_NOTIFICATION_SECRET');
-  if (!authHeader || !pushSecret || !constantTimeEqual(authHeader, `Bearer ${pushSecret}`)) {
+  if (!authHeader || !pushSecret || !(await constantTimeEqual(authHeader, `Bearer ${pushSecret}`))) {
     return new Response('Unauthorized', { status: 401 });
+  }
+
+  const bodyResult = await readBoundedText(req, 256 * 1024);
+  if (!bodyResult.ok) {
+    return new Response(bodyResult.reason === 'too_large' ? 'Payload Too Large' : 'Bad Request', {
+      status: bodyResult.reason === 'too_large' ? 413 : 400,
+    });
   }
 
   let payload: NotificationPayload;
   try {
-    payload = await req.json();
+    payload = JSON.parse(bodyResult.text);
   } catch {
     return new Response('Bad Request', { status: 400 });
   }

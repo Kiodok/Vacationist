@@ -1,5 +1,5 @@
 import { supabase, freshChannel } from './client';
-import { getUserIdOfflineSafe, trustEmptyList } from './session';
+import { getUserIdOfflineSafe, looksSessionValid, trustEmptyList } from './session';
 import type { CalculatorImportPayload, CreateTripNoteInput } from '@vacationist/types';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { Trip, CreateTripInput, UpdateTripInput, TripTabContent, TripTabKey, TripTabUnread, TripUnreadSummary, CostSummaryRow, MyCostShareRow } from '@vacationist/types';
@@ -40,19 +40,25 @@ export async function getTrip(tripId: string): Promise<Trip & { member_count: nu
 export async function getTripTabContent(tripId: string): Promise<TripTabContent> {
   const { data, error } = await supabase.rpc('get_trip_tab_content', { p_trip_id: tripId });
   if (error) throw error;
-  const row = (data as unknown as TripTabContent[])[0];
-  return row ?? {
-    chat: false,
-    prework: false,
-    base: false,
-    transfer: false,
-    expenses: false,
-    activities: false,
-    calendar: false,
-    stuff: false,
-    shopping: false,
-    notes: false,
-  };
+  const row = (data as unknown as TripTabContent[])?.[0];
+  if (!row) {
+    if (!(await looksSessionValid())) {
+      throw new Error('Empty trip tab content while session validity is unverified');
+    }
+    return {
+      chat: false,
+      prework: false,
+      base: false,
+      transfer: false,
+      expenses: false,
+      activities: false,
+      calendar: false,
+      stuff: false,
+      shopping: false,
+      notes: false,
+    };
+  }
+  return row;
 }
 
 export const EMPTY_TRIP_TAB_UNREAD: TripTabUnread = {
@@ -73,7 +79,13 @@ export async function getTripTabUnread(tripId: string): Promise<TripTabUnread> {
   const { data, error } = await supabase.rpc('get_trip_tab_unread', { p_trip_id: tripId });
   if (error) throw error;
   const row = (data as unknown as TripTabUnread[])?.[0];
-  return row ?? { ...EMPTY_TRIP_TAB_UNREAD };
+  if (!row) {
+    if (!(await looksSessionValid())) {
+      throw new Error('Empty trip tab unread while session validity is unverified');
+    }
+    return { ...EMPTY_TRIP_TAB_UNREAD };
+  }
+  return row;
 }
 
 export async function markTripTabSeen(tripId: string, tabKey: TripTabKey): Promise<void> {

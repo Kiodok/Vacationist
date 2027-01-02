@@ -1,0 +1,75 @@
+name: Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  unit-and-pbt:
+    name: Typecheck, Unit, Edge Helpers & fast-check PBT
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run verify:edge
+      - run: npm run verify:pbt
+
+  quint-and-traces:
+    name: Quint Specs (typecheck, run, verify) & ITF Trace Replay
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+      - run: npm run verify:quint
+      - run: node verification/scripts/run-quint.mjs --verify
+      - run: npm run verify:traces
+
+  local-supabase-rls:
+    name: Local Supabase pgTAP & RLS Property Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: npm ci
+      - run: supabase start
+      - name: Run pgTAP suites
+        run: supabase test db supabase/tests/0*.sql
+      - name: Run integration SQL test (mystery & calculator)
+        run: |
+          eval "$(supabase status -o env | sed 's/^/export /')"
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/tests/mystery_and_calculator.sql
+      - name: Run fast-check multi-user RLS PBT
+        env:
+          SUPABASE_LOCAL_URL: http://127.0.0.1:54321
+          SUPABASE_LOCAL_ANON_KEY: ${{ secrets.LOCAL_ANON_KEY || '' }}
+          SUPABASE_LOCAL_SERVICE_ROLE_KEY: ${{ secrets.LOCAL_SERVICE_ROLE_KEY || '' }}
+        run: |
+          eval "$(supabase status -o env | sed 's/^/export /')"
+          SUPABASE_LOCAL_URL="$API_URL" \
+          SUPABASE_LOCAL_ANON_KEY="$ANON_KEY" \
+          SUPABASE_LOCAL_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY" \
+          npx --prefix apps/mobile vitest run verification/supabase-pbt/rls.pbt.test.ts
+      - if: always()
+        run: supabase stop --no-backup

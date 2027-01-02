@@ -3,5 +3,14 @@
   "banner.body": "We use the Reddit Pixel and our own basic analytics to understand how visitors use this app and how our ads perform. Nothing runs until you accept.",
   "banner.accept": "Accept",
   "banner.decline": "Decline",
-  "banner.privacy": "Privacy policy"
+  "banner.privacy": "Privacy policy",
+  "android.title": "Ad measurement (optional)",
+  "android.body": "Allow us to confirm your sign-up with Reddit if you installed Vacationist from a Reddit ad. There are no ad SDKs or activity tracking in the app. Nothing is sent unless you allow it.",
+  "android.accept": "Allow",
+  "android.decline": "No thanks",
+  "privacy.sectionTitle": "Privacy",
+  "privacy.androidLabel": "Ad measurement",
+  "privacy.androidDesc": "Confirm sign-up with Reddit if you installed from a Reddit ad",
+  "privacy.webLabel": "Analytics & ad cookies",
+  "privacy.webDesc": "Allow Reddit Pixel and basic usage analytics on this web app"
 }

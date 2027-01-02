@@ -174,10 +174,6 @@ export default function TripDetailScreen() {
     if (newTab !== activeTab) {
       queryClient.invalidateQueries({ queryKey: ['trips', id, 'tab-content'] });
     }
-    if (id && newTab !== 'Menu' && newTab !== 'Overview') {
-      const unreadKey = TAB_UNREAD_KEY[newTab];
-      if (unreadKey) markTabSeen({ tripId: id, tabKey: unreadKey });
-    }
     setActiveTab(newTab);
     tabBarRef.current?.scrollTo({ x: tabPositions.current[newTab] ?? 0, animated: true });
     if (Platform.OS === 'web' && typeof window !== 'undefined') {

@@ -1,5 +1,6 @@
 import { supabase, freshChannel } from './client';
-import { getUserIdOfflineSafe, trustEmptyList } from './session';
+import type { Database } from './database.types';
+import { getUserIdOfflineSafe, looksSessionValid, trustEmptyList } from './session';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { Notification, NotificationPreference, UpdateNotificationPreferencesInput } from '@vacationist/types';
 
@@ -32,7 +33,11 @@ export async function getUnreadCount(tripId?: string): Promise<number> {
   });
 
   if (error) throw error;
-  return (data as number) ?? 0;
+  const count = (data as number) ?? 0;
+  if (count === 0 && !(await looksSessionValid())) {
+    throw new Error('Zero unread notification count while session validity is unverified');
+  }
+  return count;
 }
 
 export async function markNotificationRead(notificationId: string): Promise<void> {
@@ -87,8 +92,7 @@ export async function updateNotificationPreferences(
 
   const { data, error } = await supabase
     .from('notification_preferences')
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    .update(prefs as any)
+    .update(prefs as Database['public']['Tables']['notification_preferences']['Update'])
     .eq('trip_id', tripId)
     .eq('user_id', userId)
     .select()

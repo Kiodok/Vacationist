@@ -1,6 +1,6 @@
 import { supabase } from './client';
 import type { Database } from './database.types';
-import { trustEmptyList } from './session';
+import { hasStoredSession, looksSessionValid, trustEmptyList } from './session';
 import type {
   CreateRoadmapFeatureInput,
   RoadmapFeature,
@@ -202,6 +202,9 @@ export async function submitFeatureRequest(
 export async function isCurrentUserRoadmapAdmin(): Promise<boolean> {
   const { data, error } = await supabase.rpc('is_current_user_roadmap_admin');
   if (error) throw error;
+  if (!data && (await hasStoredSession()) && !(await looksSessionValid())) {
+    throw new Error('Roadmap admin check returned false while session validity is unverified');
+  }
   return Boolean(data);
 }
 

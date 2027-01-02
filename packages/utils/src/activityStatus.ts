@@ -53,12 +53,15 @@ export function isActivityOngoing(activity: ActivityWhen, now = dayjs()): boolea
   return now.isSame(dayjs(date), 'day');
 }
 
-/** The calendar agenda's "highlight as live" rule: today, started, and (when it has an end) not yet ended. */
+/** The calendar agenda's "highlight as live" rule: started, and (when it has an end) not yet ended (including overnight). */
 export function isActivityHappeningNow(activity: ActivityWhen, now = dayjs()): boolean {
   const { activity_date: date, start_time: startTime, end_time: endTime } = activity;
   if (!date || !startTime) return false;
-  if (now.format('YYYY-MM-DD') !== date) return false;
   const start = at(date, startTime);
-  if (!endTime) return !now.isBefore(start);
-  return !now.isBefore(start) && now.isBefore(at(date, endTime));
+  if (!endTime) {
+    return now.format('YYYY-MM-DD') === date && !now.isBefore(start);
+  }
+  let end = at(date, endTime);
+  if (endTime < startTime) end = end.add(1, 'day');
+  return !now.isBefore(start) && now.isBefore(end);
 }

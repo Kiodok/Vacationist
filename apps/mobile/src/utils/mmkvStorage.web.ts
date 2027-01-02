@@ -41,8 +41,30 @@ export const storage = {
       return undefined;
     }
   },
-  set: (key: string, value: string): void => {
-    trySet(PREFIX + key, value);
+  getBoolean: (key: string): boolean | undefined => {
+    if (typeof localStorage === 'undefined') return undefined;
+    try {
+      const value = localStorage.getItem(PREFIX + key);
+      if (value === 'true') return true;
+      if (value === 'false') return false;
+      return undefined;
+    } catch {
+      return undefined;
+    }
+  },
+  getNumber: (key: string): number | undefined => {
+    if (typeof localStorage === 'undefined') return undefined;
+    try {
+      const value = localStorage.getItem(PREFIX + key);
+      if (value === null) return undefined;
+      const num = Number(value);
+      return Number.isFinite(num) ? num : undefined;
+    } catch {
+      return undefined;
+    }
+  },
+  set: (key: string, value: string | number | boolean): void => {
+    trySet(PREFIX + key, String(value));
   },
   remove: (key: string): void => {
     if (typeof localStorage === 'undefined') return;

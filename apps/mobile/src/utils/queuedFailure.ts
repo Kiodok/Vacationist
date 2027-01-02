@@ -53,6 +53,7 @@ export async function handleQueuedFailure(qc: QueryClient, mutation: Mutation<un
     }
     if (key === 'createTripMessage') {
       const msgVars = variables as CreateTripMessageVariables | undefined;
+      let alreadyRecorded = false;
       if (msgVars?.tripId && msgVars?.input?.text) {
         const localId = msgVars.localId ?? `__optimistic-failed-${mutation.state.submittedAt}-${mutation.mutationId}`;
         const user = useAuthStore.getState().user;
@@ -60,16 +61,24 @@ export async function handleQueuedFailure(qc: QueryClient, mutation: Mutation<un
           ['trips', msgVars.tripId, 'messages'],
           (old) => (old ? removeMessage(old, localId) : old),
         );
-        useFailedChatMessagesStore.getState().addFailedMessage({
-          localId,
-          tripId: msgVars.tripId,
-          text: msgVars.input.text.trim(),
-          createdBy: user?.id ?? '',
-          createdAt: new Date(mutation.state.submittedAt || Date.now()).toISOString(),
-          sender: user ? { name: user.name, avatar_url: user.avatar_url } : null,
-        });
+        const failedStore = useFailedChatMessagesStore.getState();
+        alreadyRecorded = (failedStore.byTripId[msgVars.tripId] ?? []).some(
+          (m) => m.localId === localId,
+        );
+        if (!alreadyRecorded) {
+          failedStore.addFailedMessage({
+            localId,
+            tripId: msgVars.tripId,
+            text: msgVars.input.text.trim(),
+            createdBy: user?.id ?? '',
+            createdAt: new Date(mutation.state.submittedAt || Date.now()).toISOString(),
+            sender: user ? { name: user.name, avatar_url: user.avatar_url } : null,
+          });
+        }
       }
-      useToastStore.getState().addToast('error', i18n.t('chat:toast.sendFailed'));
+      if (!alreadyRecorded) {
+        useToastStore.getState().addToast('error', i18n.t('chat:toast.sendFailed'));
+      }
       return;
     }
     useToastStore.getState().addToast('warning', i18n.t('common:offline.mutationFailed'));

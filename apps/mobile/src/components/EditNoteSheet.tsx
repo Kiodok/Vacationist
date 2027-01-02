@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
-import { colors, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
+import { colors, ThemedIcon, useResolvedTheme, useThemeColors } from '@vacationist/ui';
 import { noteContentSchema, type NoteContentInput } from '@vacationist/types';
 import type { NoteSheetNamespace } from './CreateNoteSheet';
 import { SwipeToDismiss } from './SwipeToDismiss';
@@ -41,6 +41,7 @@ export function EditNoteSheet({
   const { t } = useTranslation(namespace);
   const { t: tCommon } = useTranslation('common');
   const theme = useResolvedTheme();
+  const tc = useThemeColors();
   const isColorful = theme === 'colorful';
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -98,7 +99,7 @@ export function EditNoteSheet({
                     render={({ field: { onChange, onBlur, value } }) => (
                       <TextInput
                         className="bg-surface border border-border rounded-sm px-md py-sm text-text-primary text-body"
-                        placeholderTextColor="#5C5C5C"
+                        placeholderTextColor={tc.textMuted}
                         placeholder={t('placeholder.content')}
                         value={value}
                         onChangeText={onChange}
@@ -157,7 +158,7 @@ export function EditNoteSheet({
                         disabled={isDeletePending}
                       >
                         {isDeletePending ? (
-                          <ActivityIndicator size="small" color="#fff" />
+                          <ActivityIndicator size="small" color={tc.surface} />
                         ) : (
                           <Text className="text-body text-white font-semibold">{tCommon('button.delete')}</Text>
                         )}

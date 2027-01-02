@@ -1,77 +1,38 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
-
-// Authenticated browser/mobile Edge Function that fetches public Open Graph /
-// HTML metadata for an https:// URL pasted into an activity or accommodation.
-// Strictly SSRF-hardened: https:// only, port 443 only, no credentials, DNS
-// resolution check rejecting private/loopback/link-local/CGNAT/metadata IPs on
-// the initial request and every manual redirect hop (max 3), 5s timeout,
-// 256 KB head read cap, and per-user rate limit (30 / 10 min).
+import { corsHeaders, handleCorsPreflight, isOriginAllowed } from '../_shared/cors.ts';
+import {
+  extractClientIp,
+  getServiceRoleKey,
+  getSupabaseUrl,
+  getVisitorHashSalt,
+  readBoundedText,
+} from '../_shared/env.ts';
 
 const MAX_BODY_BYTES = 4_096;
 const MAX_URL_LENGTH = 2_048;
 const MAX_REDIRECTS = 3;
-const MAX_HTML_BYTES = 262_144; // 256 KB
+const MAX_HTML_BYTES = 262_144;
 const FETCH_TIMEOUT_MS = 5_000;
 const RATE_LIMIT_MAX_REQUESTS = 30;
 const RATE_LIMIT_WINDOW_SECONDS = 600;
+const ANON_IP_RATE_LIMIT_MAX = 20;
 
 const TITLE_MAX_LEN = 200;
 const DESC_MAX_LEN = 300;
 const SITE_NAME_MAX_LEN = 100;
 
-const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const IS_DEV_PROJECT = SUPABASE_URL.includes('aejywkbkcwyanhyzhrle');
-
-const ALLOWED_ORIGINS = new Set([
-  'https://web.vacationist.app',
-  'https://vacationist.app',
-  ...(IS_DEV_PROJECT
-    ? [
-        'http://localhost:3000',
-        'http://localhost:3001',
-        'http://localhost:8081',
-        'http://127.0.0.1:8081',
-      ]
-    : []),
-]);
-
-function getSecretKey(): string {
-  const raw = Deno.env.get('SUPABASE_SECRET_KEYS');
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw) as Record<string, string | undefined>;
-      if (parsed.default) return parsed.default;
-    } catch {
-      // fall through to SUPABASE_SERVICE_ROLE_KEY
-    }
-  }
-  return Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
-}
-
 const supabase = createClient(
-  SUPABASE_URL,
-  getSecretKey(),
+  getSupabaseUrl(),
+  getServiceRoleKey(),
   { auth: { persistSession: false } },
 );
 
-function corsHeaders(origin: string | null): HeadersInit {
-  const headers: Record<string, string> = {
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-    Vary: 'Origin',
-  };
-  if (origin && ALLOWED_ORIGINS.has(origin)) {
-    headers['Access-Control-Allow-Origin'] = origin;
-  }
-  return headers;
-}
-
-function jsonResponse(body: unknown, status: number, origin: string | null): Response {
+function jsonResponse(body: unknown, status: number, req: Request): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       'Content-Type': 'application/json',
-      ...corsHeaders(origin),
+      ...corsHeaders(req),
     },
   });
 }
@@ -101,7 +62,6 @@ function isBlockedHostname(hostname: string): boolean {
   ) {
     return true;
   }
-  // Must look like a public domain with at least one dot.
   if (!h.includes('.')) return true;
   return false;
 }
@@ -118,25 +78,24 @@ function isBlockedIpv4(ip: string): boolean {
   const oct = parseIpv4(ip);
   if (!oct) return true;
   const [a, b, c] = oct;
-  if (a === 0) return true;                          // 0.0.0.0/8
-  if (a === 10) return true;                         // 10.0.0.0/8
-  if (a === 100 && b >= 64 && b <= 127) return true; // 100.64.0.0/10 CGNAT
-  if (a === 127) return true;                        // 127.0.0.0/8 loopback
-  if (a === 169 && b === 254) return true;           // 169.254.0.0/16 link-local / metadata
-  if (a === 172 && b >= 16 && b <= 31) return true;  // 172.16.0.0/12
-  if (a === 192 && b === 0 && c === 0) return true;  // 192.0.0.0/24
-  if (a === 192 && b === 0 && c === 2) return true;  // 192.0.2.0/24 TEST-NET-1
-  if (a === 192 && b === 168) return true;           // 192.168.0.0/16
-  if (a === 198 && (b === 18 || b === 19)) return true; // 198.18.0.0/15 benchmark
-  if (a === 198 && b === 51 && c === 100) return true;  // 198.51.100.0/24 TEST-NET-2
-  if (a === 203 && b === 0 && c === 113) return true;   // 203.0.113.0/24 TEST-NET-3
-  if (a >= 224) return true;                         // 224.0.0.0/4 multicast + 240.0.0.0/4 reserved
+  if (a === 0) return true;
+  if (a === 10) return true;
+  if (a === 100 && b >= 64 && b <= 127) return true;
+  if (a === 127) return true;
+  if (a === 169 && b === 254) return true;
+  if (a === 172 && b >= 16 && b <= 31) return true;
+  if (a === 192 && b === 0 && c === 0) return true;
+  if (a === 192 && b === 0 && c === 2) return true;
+  if (a === 192 && b === 168) return true;
+  if (a === 198 && (b === 18 || b === 19)) return true;
+  if (a === 198 && b === 51 && c === 100) return true;
+  if (a === 203 && b === 0 && c === 113) return true;
+  if (a >= 224) return true;
   return false;
 }
 
 function expandIpv6(ip: string): number[] | null {
   const cleaned = ip.toLowerCase().replace(/^\[|\]$/g, '').split('%')[0];
-  // Handle IPv4-mapped suffix like ::ffff:127.0.0.1
   let ipv4Part: number[] | null = null;
   let headStr = cleaned;
   const lastColon = cleaned.lastIndexOf(':');
@@ -174,28 +133,15 @@ function expandIpv6(ip: string): number[] | null {
   return [...left, ...new Array<number>(missing).fill(0), ...rightAll];
 }
 
+// Strict Global Unicast allowlist (2000::/3 minus special-purpose sub-ranges).
 function isBlockedIpv6(ip: string): boolean {
   const groups = expandIpv6(ip);
   if (!groups) return true;
-  const allZero = groups.every((g) => g === 0);
-  if (allZero) return true; // ::
-  const isLoopback = groups.slice(0, 7).every((g) => g === 0) && groups[7] === 1;
-  if (isLoopback) return true; // ::1
-  const first = groups[0];
-  if ((first & 0xfe00) === 0xfc00) return true; // fc00::/7 ULA
-  if ((first & 0xffc0) === 0xfe80) return true; // fe80::/10 link-local
-  if ((first & 0xff00) === 0xff00) return true; // ff00::/8 multicast
-  // IPv4-mapped ::ffff:0:0/96
-  const isV4Mapped = groups.slice(0, 5).every((g) => g === 0) && groups[5] === 0xffff;
-  if (isV4Mapped) {
-    const v4 = `${(groups[6] >> 8) & 0xff}.${groups[6] & 0xff}.${(groups[7] >> 8) & 0xff}.${groups[7] & 0xff}`;
-    return isBlockedIpv4(v4);
-  }
-  // 64:ff9b::/96 NAT64
-  if (groups[0] === 0x0064 && groups[1] === 0xff9b && groups.slice(2, 6).every((g) => g === 0)) {
-    const v4 = `${(groups[6] >> 8) & 0xff}.${groups[6] & 0xff}.${(groups[7] >> 8) & 0xff}.${groups[7] & 0xff}`;
-    return isBlockedIpv4(v4);
-  }
+  const [g0, g1] = groups;
+  if ((g0 & 0xe000) !== 0x2000) return true; // must be in 2000::/3
+  if (g0 === 0x2001 && (g1 & 0xfe00) === 0x0000) return true; // 2001::/23 IETF protocol assignments (includes Teredo 2001::/32 & benchmarking 2001:2::/48)
+  if (g0 === 0x2001 && g1 === 0x0db8) return true; // 2001:db8::/32 documentation
+  if (g0 === 0x2002) return true; // 2002::/16 6to4 (can embed private IPv4)
   return false;
 }
 
@@ -214,17 +160,27 @@ function validateUrlSyntax(raw: string): URL | null {
   return parsed;
 }
 
+async function resolveWithTimeout(hostname: string, type: 'A' | 'AAAA', ms: number): Promise<string[]> {
+  let timer: number | undefined;
+  const timeout = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => reject(new Error('dns_timeout')), ms);
+  });
+  try {
+    return await Promise.race([Deno.resolveDns(hostname, type), timeout]);
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
 async function assertPublicDns(hostname: string): Promise<boolean> {
   const [aRes, aaaaRes] = await Promise.allSettled([
-    Deno.resolveDns(hostname, 'A'),
-    Deno.resolveDns(hostname, 'AAAA'),
+    resolveWithTimeout(hostname, 'A', FETCH_TIMEOUT_MS),
+    resolveWithTimeout(hostname, 'AAAA', FETCH_TIMEOUT_MS),
   ]);
   const v4 = aRes.status === 'fulfilled' ? aRes.value : [];
   const v6 = aaaaRes.status === 'fulfilled' ? aaaaRes.value : [];
 
-  if (v4.length === 0 && v6.length === 0) {
-    return false;
-  }
+  if (v4.length === 0 && v6.length === 0) return false;
   for (const ip of v4) {
     if (isBlockedIpv4(ip)) return false;
   }
@@ -234,22 +190,31 @@ async function assertPublicDns(hostname: string): Promise<boolean> {
   return true;
 }
 
+// Single-pass HTML entity decoder to avoid double-decoding (e.g. &amp;lt; -> &lt;, not <).
 function decodeHtmlEntities(input: string): string {
-  return input
-    .replace(/&#x([0-9a-fA-F]+);/g, (_m, hex: string) => {
-      const code = Number.parseInt(hex, 16);
-      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
-    })
-    .replace(/&#(\d+);/g, (_m, dec: string) => {
-      const code = Number.parseInt(dec, 10);
-      return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
-    })
-    .replace(/&amp;/gi, '&')
-    .replace(/&lt;/gi, '<')
-    .replace(/&gt;/gi, '>')
-    .replace(/&quot;/gi, '"')
-    .replace(/&apos;|&#0?39;/gi, "'")
-    .replace(/&nbsp;/gi, ' ');
+  return input.replace(
+    /&(#x[0-9a-fA-F]+|#\d+|amp|lt|gt|quot|apos|nbsp);/gi,
+    (match, entity: string) => {
+      const lower = entity.toLowerCase();
+      if (lower.startsWith('#x')) {
+        const code = Number.parseInt(lower.slice(2), 16);
+        return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+      }
+      if (lower.startsWith('#')) {
+        const code = Number.parseInt(lower.slice(1), 10);
+        return Number.isFinite(code) && code > 0 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+      }
+      switch (lower) {
+        case 'amp': return '&';
+        case 'lt': return '<';
+        case 'gt': return '>';
+        case 'quot': return '"';
+        case 'apos': return "'";
+        case 'nbsp': return ' ';
+        default: return match;
+      }
+    },
+  );
 }
 
 function cleanText(raw: string | null | undefined, maxLen: number): string | null {
@@ -305,7 +270,6 @@ function sanitizeImageUrl(raw: string | undefined, baseUrl: URL): string | null 
 async function readHeadChunk(res: Response): Promise<string> {
   const reader = res.body?.getReader();
   if (!reader) return '';
-  const chunks: Uint8Array[] = [];
   let total = 0;
   const decoder = new TextDecoder('utf-8', { fatal: false });
   let combined = '';
@@ -316,12 +280,9 @@ async function readHeadChunk(res: Response): Promise<string> {
       if (done || !value) break;
       const remaining = MAX_HTML_BYTES - total;
       const slice = value.byteLength > remaining ? value.slice(0, remaining) : value;
-      chunks.push(slice);
       total += slice.byteLength;
       combined += decoder.decode(slice, { stream: true });
-      if (/<\/head\s*>/i.test(combined)) {
-        break;
-      }
+      if (/<\/head\s*>/i.test(combined)) break;
     }
   } finally {
     await reader.cancel().catch(() => {});
@@ -358,9 +319,7 @@ async function fetchMetadataWithSsrfGuard(rawUrl: string, initialUrl: URL): Prom
   try {
     for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
       const isPublic = await assertPublicDns(currentUrl.hostname);
-      if (!isPublic) {
-        return 'blocked';
-      }
+      if (!isPublic) return 'blocked';
 
       const res = await fetch(currentUrl.toString(), {
         method: 'GET',
@@ -386,9 +345,7 @@ async function fetchMetadataWithSsrfGuard(rawUrl: string, initialUrl: URL): Prom
           return 'blocked';
         }
         const validatedNext = validateUrlSyntax(nextUrl.toString());
-        if (!validatedNext) {
-          return 'blocked';
-        }
+        if (!validatedNext) return 'blocked';
         currentUrl = validatedNext;
         continue;
       }
@@ -440,52 +397,50 @@ async function fetchMetadataWithSsrfGuard(rawUrl: string, initialUrl: URL): Prom
 }
 
 Deno.serve(async (req: Request) => {
-  const origin = req.headers.get('origin');
-  if (origin && !ALLOWED_ORIGINS.has(origin)) {
-    return jsonResponse({ error: 'forbidden_origin' }, 403, origin);
-  }
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: corsHeaders(origin) });
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
+
+  if (!isOriginAllowed(req.headers.get('Origin'))) {
+    return jsonResponse({ error: 'forbidden_origin' }, 403, req);
   }
   if (req.method !== 'POST') {
-    return jsonResponse({ error: 'method_not_allowed' }, 405, origin);
+    return jsonResponse({ error: 'method_not_allowed' }, 405, req);
   }
 
   const authHeader = req.headers.get('authorization') ?? '';
   const match = /^Bearer\s+(.+)$/i.exec(authHeader);
   if (!match) {
-    return jsonResponse({ error: 'unauthorized' }, 401, origin);
+    return jsonResponse({ error: 'unauthorized' }, 401, req);
   }
   const token = match[1].trim();
   const { data: userData, error: authError } = await supabase.auth.getUser(token);
   if (authError || !userData?.user) {
-    return jsonResponse({ error: 'unauthorized' }, 401, origin);
+    return jsonResponse({ error: 'unauthorized' }, 401, req);
   }
 
-  let rawBody: string;
-  try {
-    rawBody = await req.text();
-  } catch {
-    return jsonResponse({ error: 'invalid_body' }, 400, origin);
-  }
-  if (new TextEncoder().encode(rawBody).byteLength > MAX_BODY_BYTES) {
-    return jsonResponse({ error: 'payload_too_large' }, 413, origin);
+  const bodyResult = await readBoundedText(req, MAX_BODY_BYTES);
+  if (!bodyResult.ok) {
+    return jsonResponse(
+      { error: bodyResult.reason === 'too_large' ? 'payload_too_large' : 'invalid_body' },
+      bodyResult.reason === 'too_large' ? 413 : 400,
+      req,
+    );
   }
 
   let parsedBody: { url?: unknown };
   try {
-    parsedBody = JSON.parse(rawBody) as { url?: unknown };
+    parsedBody = JSON.parse(bodyResult.text) as { url?: unknown };
   } catch {
-    return jsonResponse({ error: 'invalid_json' }, 400, origin);
+    return jsonResponse({ error: 'invalid_json' }, 400, req);
   }
 
   if (typeof parsedBody.url !== 'string') {
-    return jsonResponse({ error: 'invalid_url' }, 400, origin);
+    return jsonResponse({ error: 'invalid_url' }, 400, req);
   }
   const rawUrl = parsedBody.url.trim();
   const initialUrl = validateUrlSyntax(rawUrl);
   if (!initialUrl) {
-    return jsonResponse({ error: 'invalid_url' }, 400, origin);
+    return jsonResponse({ error: 'invalid_url' }, 400, req);
   }
 
   const { data: allowed, error: rlError } = await supabase.rpc('check_link_preview_rate_limit', {
@@ -495,16 +450,37 @@ Deno.serve(async (req: Request) => {
   });
   if (rlError) {
     console.error('fetch-link-preview: rate limit rpc error', rlError.message);
-    return jsonResponse({ error: 'server_error' }, 500, origin);
+    return jsonResponse({ error: 'server_error' }, 500, req);
   }
   if (allowed === false) {
-    return jsonResponse({ error: 'rate_limited' }, 429, origin);
+    return jsonResponse({ error: 'rate_limited' }, 429, req);
+  }
+
+  // Secondary IP rate limit for anonymous/guest users so spinning up guest accounts cannot bypass caps.
+  if (userData.user.is_anonymous) {
+    const salt = getVisitorHashSalt() ?? 'lp-fallback';
+    const ip = extractClientIp(req);
+    const day = new Date().toISOString().split('T')[0];
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`lp|${ip}|${salt}|${day}`));
+    const ipHash = 'lp:' + Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+    const { data: ipAllowed, error: ipRlError } = await supabase.rpc('check_restore_rate_limit', {
+      p_ip_hash: ipHash,
+      p_max_requests: ANON_IP_RATE_LIMIT_MAX,
+      p_window_seconds: RATE_LIMIT_WINDOW_SECONDS,
+    });
+    if (ipRlError) {
+      console.error('fetch-link-preview: anon IP rate limit error', ipRlError.message);
+      return jsonResponse({ error: 'server_error' }, 500, req);
+    }
+    if (ipAllowed === false) {
+      return jsonResponse({ error: 'rate_limited' }, 429, req);
+    }
   }
 
   const result = await fetchMetadataWithSsrfGuard(rawUrl, initialUrl);
   if (result === 'blocked') {
-    return jsonResponse({ error: 'invalid_url' }, 400, origin);
+    return jsonResponse({ error: 'invalid_url' }, 400, req);
   }
 
-  return jsonResponse({ preview: result }, 200, origin);
+  return jsonResponse({ preview: result }, 200, req);
 });

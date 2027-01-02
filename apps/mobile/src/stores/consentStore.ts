@@ -1,10 +1,11 @@
+import { Platform } from 'react-native';
 import { create } from 'zustand';
 import { storage } from '../utils/mmkvStorage';
 
-// web.vacationist.app only — the native app has no cookies/pixels to gate. Mirrors
-// marketing/site/consent.js's storage shape (schema-versioned decision + timestamp) so both
-// surfaces behave identically, but is a separate decision from the marketing site: they are
-// different origins and localStorage does not cross that boundary.
+// Used on web.vacationist.app (cookie/pixel + first-party analytics consent) and Android
+// (optional one-time Reddit CAPI sign-up attribution consent). iOS never fires Reddit
+// attribution and never prompts. Mirrors marketing/site/consent.js's storage shape
+// (schema-versioned decision + timestamp).
 export type ConsentDecision = 'granted' | 'denied' | null;
 
 interface ConsentState {
@@ -13,7 +14,7 @@ interface ConsentState {
   decline: () => void;
 }
 
-const STORAGE_KEY = 'web_consent'; // -> localStorage 'mmkv:web_consent' via mmkvStorage.web.ts
+const STORAGE_KEY = Platform.OS === 'web' ? 'web_consent' : 'android_attribution_consent';
 const SCHEMA = 1;
 
 function loadPersistedConsent(): ConsentDecision {

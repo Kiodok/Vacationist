@@ -19,7 +19,7 @@ describe('web and native reminder navigation', () => {
   it.each(['doc_expiry_trip_expired', 'doc_expiry_trip_during', 'doc_expiry_trip_window',
     'doc_expiry_standalone_expired', 'doc_expiry_standalone_soon', 'activity_reminder',
     'expense_reminder', 'voting_deadline_activity', 'voting_deadline_accommodation',
-    'voting_deadline_flight', 'trip'])('routes %s consistently', (relatedType) => {
+    'voting_deadline_flight', 'guest_upgrade_nudge', 'sleeper_nudge', 'trip'])('routes %s consistently', (relatedType) => {
     const tripId = relatedType.includes('standalone') ? null : TRIP;
     const native = resolveNotificationPath({ type: 'reminder', trip_id: tripId, related_type: relatedType });
     if (relatedType.startsWith('doc_expiry_')) expect(native).toBe('/(tabs)/profile');

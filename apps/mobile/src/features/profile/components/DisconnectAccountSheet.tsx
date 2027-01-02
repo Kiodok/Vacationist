@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useThemeColors } from '@vacationist/ui';
 import { useUnlinkIdentity } from '../../auth/hooks/useUnlinkIdentity';
 import { SwipeToDismiss } from '../../../components/SwipeToDismiss';
+import { isMutationBusy } from '../../../utils/mutationStatus';
 import type { UserIdentity } from '@supabase/supabase-js';
 
 interface DisconnectAccountSheetProps {
@@ -24,6 +25,7 @@ export function DisconnectAccountSheet({ visible, identity, onClose, onDisconnec
   const { t: tCommon } = useTranslation('common');
   const tc = useThemeColors();
   const unlink = useUnlinkIdentity();
+  const isUnlinkBusy = isMutationBusy(unlink);
 
   function handleClose() {
     onClose();
@@ -74,18 +76,18 @@ export function DisconnectAccountSheet({ visible, identity, onClose, onDisconnec
 
         <View className="flex-row gap-sm">
           <TouchableOpacity
-            disabled={unlink.isPending}
+            disabled={isUnlinkBusy}
             onPress={handleClose}
-            style={{ flex: 1, minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: tc.border, alignItems: 'center', justifyContent: 'center', opacity: unlink.isPending ? 0.5 : 1 }}
+            style={{ flex: 1, minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: tc.border, alignItems: 'center', justifyContent: 'center', opacity: isUnlinkBusy ? 0.5 : 1 }}
           >
             <Text className="text-body text-text-secondary">{tCommon('button.cancel')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            disabled={unlink.isPending || !identity}
+            disabled={isUnlinkBusy || !identity}
             onPress={handleConfirm}
-            style={{ flex: 1, minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: tc.danger, alignItems: 'center', justifyContent: 'center', opacity: unlink.isPending || !identity ? 0.5 : 1 }}
+            style={{ flex: 1, minHeight: 48, borderRadius: 12, borderWidth: 1, borderColor: tc.danger, alignItems: 'center', justifyContent: 'center', opacity: isUnlinkBusy || !identity ? 0.5 : 1 }}
           >
-            {unlink.isPending ? (
+            {isUnlinkBusy ? (
               <ActivityIndicator size="small" color={tc.danger} />
             ) : (
               <Text className="text-body text-danger font-semibold">{tCommon('button.confirm')}</Text>

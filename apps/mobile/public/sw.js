@@ -78,6 +78,8 @@ function resolvePath(data) {
       if (relatedType === 'voting_deadline_activity') return '/trip/' + tripId + '?tab=Activities' + highlight;
       if (relatedType === 'voting_deadline_accommodation') return '/trip/' + tripId + '?tab=Base' + highlight;
       if (relatedType === 'voting_deadline_flight') return '/trip/' + tripId + '?tab=Transfer' + highlight;
+      if (relatedType === 'guest_upgrade_nudge') return '/profile';
+      if (relatedType === 'sleeper_nudge') return '/trip/create';
       return '/trip/' + tripId;
     case 'document_access_request':
       return '/profile';
@@ -105,7 +107,9 @@ self.addEventListener('notificationclick', function (event) {
         var client = clientList[i];
         if ('focus' in client) {
           if ('navigate' in client) {
-            client.navigate(path);
+            return client.navigate(path).then(function (navigated) {
+              return (navigated || client).focus();
+            });
           }
           return client.focus();
         }

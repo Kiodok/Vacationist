@@ -1,90 +1,30 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
-
-// Stage-2 email notification for the Vacationist Public Roadmap:
-// Sends the requester a direct link (https://web.vacationist.app/roadmap/feature/<id>)
-// once their feature request has been approved/added to the public board.
-//
-// verify_jwt = false because this function supports BOTH:
-//   1. Admin web UI calls carrying a Supabase user JWT for tdkiodok@gmail.com
-//      (verified email, non-anonymous).
-//   2. CLI / agent-skill calls carrying the project's secret/service-role key.
+import { constantTimeEqual } from '../_shared/constantTimeEqual.ts';
+import { corsHeaders, handleCorsPreflight, isOriginAllowed } from '../_shared/cors.ts';
+import { getAllowedSecretKeys, getSupabaseUrl, readBoundedText } from '../_shared/env.ts';
 
 const RESEND_API_URL = 'https://api.resend.com/emails';
 const ROADMAP_FROM_ADDRESS = 'Vacationist Roadmap <roadmap@vacationist.app>';
 const ADMIN_EMAIL = 'tdkiodok@gmail.com';
 const ROADMAP_FEATURE_BASE_URL = 'https://web.vacationist.app/roadmap/feature';
 
-const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
-const IS_DEV_PROJECT = SUPABASE_URL.includes('aejywkbkcwyanhyzhrle');
-
-const ALLOWED_ORIGINS = new Set([
-  'https://web.vacationist.app',
-  'https://vacationist.app',
-  ...(IS_DEV_PROJECT
-    ? [
-        'http://localhost:3000',
-        'http://localhost:3001',
-        'http://localhost:8081',
-        'http://127.0.0.1:8081',
-      ]
-    : []),
-]);
-
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-function getAllowedSecretKeys(): string[] {
-  const keys: string[] = [];
-  const raw = Deno.env.get('SUPABASE_SECRET_KEYS');
-  if (raw) {
-    try {
-      const parsed = JSON.parse(raw) as Record<string, string | undefined>;
-      if (parsed.default) keys.push(parsed.default);
-    } catch {
-      // ignore malformed JSON
-    }
-  }
-  const legacy = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
-  if (legacy && !keys.includes(legacy)) keys.push(legacy);
-  return keys;
-}
+const MAX_BODY_BYTES = 4_096;
 
 const secretKeys = getAllowedSecretKeys();
-
 const supabase = createClient(
-  SUPABASE_URL,
+  getSupabaseUrl(),
   secretKeys[0]!,
   { auth: { persistSession: false } },
 );
 
-function constantTimeEqual(a: string, b: string): boolean {
-  const enc = new TextEncoder();
-  const ab = enc.encode(a);
-  const bb = enc.encode(b);
-  if (ab.length !== bb.length) return false;
-  let diff = 0;
-  for (let i = 0; i < ab.length; i++) diff |= ab[i] ^ bb[i];
-  return diff === 0;
-}
-
-function corsHeaders(origin: string | null): HeadersInit {
-  const headers: Record<string, string> = {
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-    Vary: 'Origin',
-  };
-  if (origin && ALLOWED_ORIGINS.has(origin)) {
-    headers['Access-Control-Allow-Origin'] = origin;
-  }
-  return headers;
-}
-
-function jsonResponse(body: unknown, status: number, origin: string | null): Response {
+function jsonResponse(body: unknown, status: number, req: Request): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: {
       'Content-Type': 'application/json',
-      ...corsHeaders(origin),
+      ...corsHeaders(req),
     },
   });
 }
@@ -105,7 +45,7 @@ async function authorizeRequest(req: Request): Promise<'ok' | 'missing' | 'forbi
   if (!token) return 'missing';
 
   for (const key of secretKeys) {
-    if (constantTimeEqual(token, key)) return 'ok';
+    if (await constantTimeEqual(token, key)) return 'ok';
   }
 
   const { data: { user }, error } = await supabase.auth.getUser(token);
@@ -200,37 +140,42 @@ function buildRequesterEmail(feature: FeatureRow, featureUrl: string, locale: 'e
 }
 
 Deno.serve(async (req: Request) => {
-  const origin = req.headers.get('Origin');
+  const preflight = handleCorsPreflight(req);
+  if (preflight) return preflight;
 
-  if (origin && !ALLOWED_ORIGINS.has(origin)) {
-    return new Response('Forbidden', { status: 403 });
+  if (!isOriginAllowed(req.headers.get('Origin'))) {
+    return new Response('Forbidden', { status: 403, headers: corsHeaders(req) });
   }
-
-  if (req.method === 'OPTIONS') {
-    return new Response(null, { status: 204, headers: corsHeaders(origin) });
-  }
-
   if (req.method !== 'POST') {
-    return jsonResponse({ error: 'method_not_allowed' }, 405, origin);
+    return jsonResponse({ error: 'method_not_allowed' }, 405, req);
   }
 
   const authStatus = await authorizeRequest(req);
   if (authStatus === 'missing') {
-    return jsonResponse({ error: 'unauthorized' }, 401, origin);
+    return jsonResponse({ error: 'unauthorized' }, 401, req);
   }
   if (authStatus === 'forbidden') {
-    return jsonResponse({ error: 'forbidden' }, 403, origin);
+    return jsonResponse({ error: 'forbidden' }, 403, req);
+  }
+
+  const bodyResult = await readBoundedText(req, MAX_BODY_BYTES);
+  if (!bodyResult.ok) {
+    return jsonResponse(
+      { error: bodyResult.reason === 'too_large' ? 'payload_too_large' : 'invalid_body' },
+      bodyResult.reason === 'too_large' ? 413 : 400,
+      req,
+    );
   }
 
   let body: Record<string, unknown>;
   try {
-    const parsed = await req.json();
+    const parsed = JSON.parse(bodyResult.text);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-      return jsonResponse({ error: 'invalid_body' }, 400, origin);
+      return jsonResponse({ error: 'invalid_body' }, 400, req);
     }
     body = parsed as Record<string, unknown>;
   } catch {
-    return jsonResponse({ error: 'invalid_json' }, 400, origin);
+    return jsonResponse({ error: 'invalid_json' }, 400, req);
   }
 
   const featureId = typeof body.feature_id === 'string' ? body.feature_id.trim() : '';
@@ -239,13 +184,19 @@ Deno.serve(async (req: Request) => {
   const requestId = typeof body.request_id === 'string' ? body.request_id.trim() : '';
 
   if (!UUID_REGEX.test(featureId)) {
-    return jsonResponse({ error: 'invalid_feature_id' }, 400, origin);
+    return jsonResponse({ error: 'invalid_feature_id' }, 400, req);
   }
   if (!requesterEmail || requesterEmail.length > 254 || !EMAIL_REGEX.test(requesterEmail)) {
-    return jsonResponse({ error: 'invalid_email' }, 400, origin);
+    return jsonResponse({ error: 'invalid_email' }, 400, req);
   }
   if (requestId && !UUID_REGEX.test(requestId)) {
-    return jsonResponse({ error: 'invalid_request_id' }, 400, origin);
+    return jsonResponse({ error: 'invalid_request_id' }, 400, req);
+  }
+
+  const apiKey = Deno.env.get('RESEND_API_KEY');
+  if (!apiKey) {
+    console.error('notify-roadmap-requester: RESEND_API_KEY missing');
+    return jsonResponse({ error: 'email_not_configured' }, 500, req);
   }
 
   const { data: feature, error: featureErr } = await supabase
@@ -256,10 +207,57 @@ Deno.serve(async (req: Request) => {
 
   if (featureErr) {
     console.error('notify-roadmap-requester: feature lookup failed', featureErr.message);
-    return jsonResponse({ error: 'internal_error' }, 500, origin);
+    return jsonResponse({ error: 'internal_error' }, 500, req);
   }
   if (!feature) {
-    return jsonResponse({ error: 'feature_not_found' }, 404, origin);
+    return jsonResponse({ error: 'feature_not_found' }, 404, req);
+  }
+
+  // Prevent duplicate notification emails when a request has already been approved/notified.
+  if (requestId) {
+    const { data: existingReq, error: reqErr } = await supabase
+      .from('roadmap_feature_requests')
+      .select('id, status')
+      .eq('id', requestId)
+      .maybeSingle();
+    if (reqErr) {
+      console.error('notify-roadmap-requester: request lookup failed', reqErr.message);
+      return jsonResponse({ error: 'internal_error' }, 500, req);
+    }
+    if (!existingReq) {
+      return jsonResponse({ error: 'request_not_found' }, 404, req);
+    }
+    if (existingReq.status === 'approved') {
+      return jsonResponse({ error: 'already_notified' }, 409, req);
+    }
+  }
+
+  const featureUrl = `${ROADMAP_FEATURE_BASE_URL}/${feature.id}`;
+  const { subject, html } = buildRequesterEmail(feature as FeatureRow, featureUrl, locale);
+
+  // Send email FIRST before marking the request approved so failed sends remain retryable.
+  try {
+    const res = await fetch(RESEND_API_URL, {
+      method: 'POST',
+      signal: AbortSignal.timeout(10_000),
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: ROADMAP_FROM_ADDRESS,
+        to: [requesterEmail],
+        subject,
+        html,
+      }),
+    });
+    if (!res.ok) {
+      console.error('notify-roadmap-requester: Resend failed', res.status, await res.text());
+      return jsonResponse({ error: 'email_send_failed' }, 502, req);
+    }
+  } catch (err) {
+    console.error('notify-roadmap-requester: Resend threw', err);
+    return jsonResponse({ error: 'email_send_failed' }, 502, req);
   }
 
   if (requestId) {
@@ -275,37 +273,5 @@ Deno.serve(async (req: Request) => {
     }
   }
 
-  const apiKey = Deno.env.get('RESEND_API_KEY');
-  if (!apiKey) {
-    console.error('notify-roadmap-requester: RESEND_API_KEY missing');
-    return jsonResponse({ error: 'email_not_configured' }, 500, origin);
-  }
-
-  const featureUrl = `${ROADMAP_FEATURE_BASE_URL}/${feature.id}`;
-  const { subject, html } = buildRequesterEmail(feature as FeatureRow, featureUrl, locale);
-
-  try {
-    const res = await fetch(RESEND_API_URL, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiKey}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        from: ROADMAP_FROM_ADDRESS,
-        to: [requesterEmail],
-        subject,
-        html,
-      }),
-    });
-    if (!res.ok) {
-      console.error('notify-roadmap-requester: Resend failed', res.status, await res.text());
-      return jsonResponse({ error: 'email_send_failed' }, 502, origin);
-    }
-  } catch (err) {
-    console.error('notify-roadmap-requester: Resend threw', err);
-    return jsonResponse({ error: 'email_send_failed' }, 502, origin);
-  }
-
-  return jsonResponse({ sent: true, feature_url: featureUrl }, 200, origin);
+  return jsonResponse({ sent: true, feature_url: featureUrl }, 200, req);
 });

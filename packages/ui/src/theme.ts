@@ -108,9 +108,9 @@ export const lightColors: Colors = {
 };
 
 export const colorfulColors: Colors = {
-  primary: '#8c6196',
+  primary: '#6B3A75',
   primaryLight: '#A47AB0',
-  primaryMuted: 'rgba(140, 97, 150, 0.15)',
+  primaryMuted: 'rgba(107, 58, 117, 0.15)',
   background: '#FDA444',
   surface: '#FECE8A',
   surfaceElevated: '#FEE0AD',

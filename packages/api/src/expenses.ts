@@ -1,5 +1,5 @@
 import { supabase, freshChannel } from './client';
-import { trustEmptyList } from './session';
+import { looksSessionValid, trustEmptyList } from './session';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import type { Json } from './database.types';
 import type { ExpenseSplit, ExpenseWithSplits, MemberBalance, ExpenseCategoryTotal, CreateExpenseInput, UpdateExpenseWithSplitsInput, UpdateExpenseMetadataInput, SettlementReceipt, BusinessExpensePdfInput } from '@vacationist/types';
@@ -80,7 +80,11 @@ export async function hasBusinessCosts(tripId: string): Promise<boolean> {
       return count ?? 0;
     }),
   );
-  return counts.some((c) => c > 0);
+  const result = counts.some((c) => c > 0);
+  if (!result && !(await looksSessionValid())) {
+    throw new Error('Empty business costs check while session validity is unverified');
+  }
+  return result;
 }
 
 /** Calls the render-business-expense-pdf Edge Function and returns the PDF as a base64 string.

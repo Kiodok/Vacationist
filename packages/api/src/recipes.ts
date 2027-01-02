@@ -1,5 +1,5 @@
 import { supabase, freshChannel } from './client';
-import { getUserIdOfflineSafe, trustEmptyList } from './session';
+import { getUserIdOfflineSafe, looksSessionValid, trustEmptyList } from './session';
 import { broadcastShoppingItemsRemoved } from './shopping';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import type {
@@ -259,7 +259,7 @@ async function propagateIngredientAddToList(
     .single();
 
   if (orphaned) {
-    await supabase
+    const { error: updateErr } = await supabase
       .from('shopping_items')
       .update({
         title: ingredient.title,
@@ -268,6 +268,7 @@ async function propagateIngredientAddToList(
         source_ingredient_id: ingredient.id,
       })
       .eq('id', orphaned.id);
+    if (updateErr) throw updateErr;
   } else {
     const { data: maxRow } = await supabase
       .from('shopping_items')
@@ -280,7 +281,7 @@ async function propagateIngredientAddToList(
 
     const nextPosition = (maxRow?.position ?? -1) + 1;
 
-    await supabase.from('shopping_items').insert({
+    const { error: insertErr } = await supabase.from('shopping_items').insert({
       shopping_list_id: listId,
       title: ingredient.title,
       quantity: scaledQty,
@@ -290,6 +291,7 @@ async function propagateIngredientAddToList(
       source_ingredient_id: ingredient.id,
       created_by: userId,
     });
+    if (insertErr) throw insertErr;
   }
 }
 
@@ -410,7 +412,7 @@ async function propagateIngredientUpdate(
       const scaledQty =
         ingredient.quantity != null ? ingredient.quantity * scale : null;
 
-      await supabase
+      const { error: updateErr } = await supabase
         .from('shopping_items')
         .update({
           title: ingredient.title,
@@ -419,6 +421,7 @@ async function propagateIngredientUpdate(
           source_ingredient_id: ingredient.id,
         })
         .eq('id', item.id);
+      if (updateErr) throw updateErr;
     }),
   );
 }
@@ -443,10 +446,11 @@ async function propagateIngredientDelete(ingredientId: string): Promise<void> {
   const now = new Date().toISOString();
   const ids = linkedItems.map((i) => i.id);
 
-  await supabase
+  const { error: deleteErr } = await supabase
     .from('shopping_items')
     .update({ deleted_at: now })
     .in('id', ids);
+  if (deleteErr) throw deleteErr;
 
   const listIds = [...new Set(linkedItems.map((i) => i.shopping_list_id))];
   for (const listId of listIds) {
@@ -487,6 +491,9 @@ export async function getRecipeShoppingStatus(
     if (!map[recipeId].some((l) => l.id === listId)) {
       map[recipeId].push({ id: listId, title: listTitle });
     }
+  }
+  if (Object.keys(map).length === 0 && !(await looksSessionValid())) {
+    throw new Error('Empty recipe shopping status while session validity is unverified');
   }
   return map;
 }
@@ -550,18 +557,21 @@ export async function addRecipeToShoppingList(
           ? match.quantity + scaledQty
           : scaledQty ?? match.quantity;
 
+      // Never tag pre-existing manual items or overwrite another recipe's source_recipe_id —
+      // otherwise deleting a recipe ingredient could soft-delete a user's manual item or
+      // hijack ownership from another recipe.
       const { error: updateErr } = await supabase
         .from('shopping_items')
         .update({
           quantity: newQty,
-          ...(!match.source_recipe_id ? { source_recipe_id: recipeId } : {}),
         })
         .eq('id', match.id);
 
       if (updateErr) throw updateErr;
+      match.quantity = newQty;
       merged++;
     } else {
-      const { error: insertErr } = await supabase
+      const { data: inserted, error: insertErr } = await supabase
         .from('shopping_items')
         .insert({
           shopping_list_id: shoppingListId,
@@ -572,9 +582,14 @@ export async function addRecipeToShoppingList(
           source_recipe_id: recipeId,
           source_ingredient_id: ingredient.id,
           created_by: user.id,
-        });
+        })
+        .select()
+        .single();
 
       if (insertErr) throw insertErr;
+      if (inserted) {
+        existing.push(inserted as unknown as ShoppingItem);
+      }
       added++;
     }
   }

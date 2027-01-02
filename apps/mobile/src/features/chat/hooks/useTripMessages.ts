@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { onlineManager, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { getTripMessages, createMessage } from '@vacationist/api';
 import type {
   MessageSender,
@@ -76,36 +76,49 @@ export function useCreateMessage() {
       return { optimisticId, createdAt: now, createdBy, text, sender };
     },
     onError: (_err, { tripId }, context) => {
+      let alreadyRecorded = false;
       if (context) {
-        // Targeted removal preserves any realtime messages received while the send was in flight.
         queryClient.setQueryData<MessagesData>(
           ['trips', tripId, 'messages'],
           (old) => old && removeMessage(old, context.optimisticId),
         );
-        // Never discard failed messages — surface them with single-tap retry.
-        useFailedChatMessagesStore.getState().addFailedMessage({
-          localId: context.optimisticId,
-          tripId,
-          text: context.text,
-          createdBy: context.createdBy,
-          createdAt: context.createdAt,
-          sender: context.sender,
-        });
+        const failedStore = useFailedChatMessagesStore.getState();
+        alreadyRecorded = (failedStore.byTripId[tripId] ?? []).some(
+          (m) => m.localId === context.optimisticId,
+        );
+        if (!alreadyRecorded) {
+          failedStore.addFailedMessage({
+            localId: context.optimisticId,
+            tripId,
+            text: context.text,
+            createdBy: context.createdBy,
+            createdAt: context.createdAt,
+            sender: context.sender,
+          });
+        }
       }
-      addToast('error', i18n.t('chat:toast.sendFailed'));
+      if (!alreadyRecorded) {
+        addToast('error', i18n.t('chat:toast.sendFailed'));
+      }
     },
   });
 }
 
-// Non-persisted retry: fails fast when still offline so the user gets honest
-// feedback and the message stays in the red failed state until connection returns.
+// Non-persisted retry: networkMode 'always' ensures offline taps fail fast instead
+// of pausing silently and leaving the message stuck in 'retrying'.
 export function useRetryFailedMessage() {
   const queryClient = useQueryClient();
   const addToast = useToastStore((s) => s.addToast);
 
   return useMutation<TripMessageWithSender, Error, FailedChatMessage>({
+    networkMode: 'always',
     retry: false,
-    mutationFn: async (failed) => createMessage(failed.tripId, { text: failed.text }),
+    mutationFn: async (failed) => {
+      if (!onlineManager.isOnline()) {
+        throw new Error('Offline');
+      }
+      return createMessage(failed.tripId, { text: failed.text });
+    },
     onMutate: (failed) => {
       useFailedChatMessagesStore.getState().markRetrying(failed.tripId, failed.localId);
     },

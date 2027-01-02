@@ -3,27 +3,32 @@ import { onlineManager } from '@tanstack/react-query';
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { reconnectRealtime } from '@vacationist/api';
 import { resolveOnline, getInitialOnlineStatus } from '../hooks/netInfoUtils';
+import { subscribeTransientOffline } from '../utils/queryClient';
 import { refreshAndResumeMutations } from '../utils/replayQueue';
 
-// null = status not yet determined (first render before async check completes)
-// true = online; false = offline
 const NetworkContext = createContext<boolean | null>(null);
+const RECOVERY_PROBE_DELAYS_MS = [5_000, 15_000, 30_000] as const;
 
 export function NetworkProvider({ children }: { children: ReactNode }) {
   const [isConnected, setIsConnected] = useState<boolean | null>(null);
-  // Tracks the last known connectivity so we can fire reconnect work exactly on
-  // an offline→online edge (not on every NetInfo event, which can be chatty).
   const wasOnlineRef = useRef<boolean | null>(null);
   const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const recoveryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const recoveryAttemptRef = useRef(0);
 
   useEffect(() => {
+    function clearRecoveryTimer() {
+      if (recoveryTimerRef.current) {
+        clearTimeout(recoveryTimerRef.current);
+        recoveryTimerRef.current = null;
+      }
+      recoveryAttemptRef.current = 0;
+    }
+
     function handleReconnect() {
-      // Debounce against a flapping connection.
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
       reconnectTimerRef.current = setTimeout(() => {
         reconnectRealtime();
-        // Refresh the session, replay queued writes so they land before the refetch, then bring
-        // every cached query up to date — in that order (see replayQueue.ts).
         void refreshAndResumeMutations('always');
       }, 1000);
     }
@@ -33,31 +38,59 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
       wasOnlineRef.current = online;
       setIsConnected(online);
       onlineManager.setOnline(online);
-      if (online && prev === false) handleReconnect();
+      if (online) {
+        clearRecoveryTimer();
+        if (prev === false) handleReconnect();
+      }
     }
 
-    // On Android, NetInfo.addEventListener fires immediately (before the
-    // getInitialOnlineStatus promise resolves), so we track whether the
-    // listener has already provided a value. If it has, we skip the promise
-    // result to avoid overwriting a more-recent status with a stale one.
+    function scheduleRecoveryProbe() {
+      if (recoveryTimerRef.current) return;
+      const attempt = recoveryAttemptRef.current;
+      if (attempt >= RECOVERY_PROBE_DELAYS_MS.length) return;
+      const delay = RECOVERY_PROBE_DELAYS_MS[attempt]!;
+      recoveryAttemptRef.current = attempt + 1;
+      recoveryTimerRef.current = setTimeout(() => {
+        recoveryTimerRef.current = null;
+        void NetInfo.fetch()
+          .then((state) => {
+            if (resolveOnline(state)) {
+              applyOnline(true);
+            } else {
+              scheduleRecoveryProbe();
+            }
+          })
+          .catch(() => {
+            scheduleRecoveryProbe();
+          });
+      }, delay);
+    }
+
+    const unsubscribeTransient = subscribeTransientOffline(() => {
+      // Flip edge detector so the next online NetInfo event (or recovery probe)
+      // genuinely fires handleReconnect() instead of stalling offline forever.
+      wasOnlineRef.current = false;
+      setIsConnected(false);
+      scheduleRecoveryProbe();
+    });
+
     let listenerFired = false;
 
     getInitialOnlineStatus().then((online) => {
       if (!listenerFired) applyOnline(online);
     }).catch(() => {});
 
-    // Single shared subscription for both UI (OfflineBanner / Toast) and
-    // TanStack Query's onlineManager.
     const unsubscribe = NetInfo.addEventListener((state) => {
       listenerFired = true;
       applyOnline(resolveOnline(state));
     });
 
     return () => {
+      unsubscribeTransient();
       unsubscribe();
+      clearRecoveryTimer();
       if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
     };
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return <NetworkContext.Provider value={isConnected}>{children}</NetworkContext.Provider>;

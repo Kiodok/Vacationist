@@ -13,19 +13,15 @@ import type {
   UpdateLostFoundCaseInput,
 } from '@vacationist/types';
 
-// Tables not yet in generated types — cast through any until next type regeneration.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = supabase as any;
-
 // ─── Packing Categories ───────────────────────────────────────────────────────
 
 export async function getPackingCategories(): Promise<PackingCategory[]> {
-  const { data, error } = await db
+  const { data, error } = await supabase
     .from('packing_categories')
     .select('*')
     .order('sort_order', { ascending: true });
   if (error) throw error;
-  return (data ?? []) as PackingCategory[];
+  return (data ?? []) as unknown as PackingCategory[];
 }
 
 // ─── Private Packing Items ────────────────────────────────────────────────────
@@ -33,7 +29,7 @@ export async function getPackingCategories(): Promise<PackingCategory[]> {
 export async function getPackingItems(tripId: string): Promise<PackingItem[]> {
   const userId = await getUserIdOfflineSafe();
 
-  const { data, error } = await db
+  const { data, error } = await supabase
     .from('packing_items')
     .select('*')
     .eq('trip_id', tripId)
@@ -44,13 +40,13 @@ export async function getPackingItems(tripId: string): Promise<PackingItem[]> {
     .order('created_at', { ascending: true });
 
   if (error) throw error;
-  return trustEmptyList((data ?? []) as PackingItem[]);
+  return trustEmptyList((data ?? []) as unknown as PackingItem[]);
 }
 
 export async function createPackingItem(tripId: string, input: CreatePackingItemInput): Promise<PackingItem> {
   const userId = await getUserIdOfflineSafe();
 
-  const { data, error } = await db
+  const { data, error } = await supabase
     .from('packing_items')
     .insert({
       trip_id: tripId,
@@ -63,11 +59,11 @@ export async function createPackingItem(tripId: string, input: CreatePackingItem
     .single();
 
   if (error) throw error;
-  return data as PackingItem;
+  return data as unknown as PackingItem;
 }
 
 export async function updatePackingItem(itemId: string, input: UpdatePackingItemInput): Promise<PackingItem> {
-  const { data, error } = await db
+  const { data, error } = await supabase
     .from('packing_items')
     .update(input)
     .eq('id', itemId)
@@ -75,16 +71,16 @@ export async function updatePackingItem(itemId: string, input: UpdatePackingItem
     .single();
 
   if (error) throw error;
-  return data as PackingItem;
+  return data as unknown as PackingItem;
 }
 
 export async function softDeletePackingItem(itemId: string): Promise<void> {
-  const { error } = await db.rpc('soft_delete_packing_item', { p_item_id: itemId });
+  const { error } = await supabase.rpc('soft_delete_packing_item', { p_item_id: itemId });
   if (error) throw error;
 }
 
 export async function copyPackingListToTrip(sourceTripId: string, targetTripId: string): Promise<number> {
-  const { data, error } = await db.rpc('copy_packing_list_to_trip', {
+  const { data, error } = await supabase.rpc('copy_packing_list_to_trip', {
     p_source_trip_id: sourceTripId,
     p_target_trip_id: targetTripId,
   });
@@ -95,7 +91,7 @@ export async function copyPackingListToTrip(sourceTripId: string, targetTripId: 
 // ─── Shared Packing Items ─────────────────────────────────────────────────────
 
 export async function getSharedPackingItems(tripId: string): Promise<SharedPackingItem[]> {
-  const { data, error } = await db
+  const { data, error } = await supabase
     .from('shared_packing_items')
     .select('*')
     .eq('trip_id', tripId)
@@ -104,7 +100,7 @@ export async function getSharedPackingItems(tripId: string): Promise<SharedPacki
     .order('created_at', { ascending: false });
 
   if (error) throw error;
-  return trustEmptyList((data ?? []) as SharedPackingItem[]);
+  return trustEmptyList((data ?? []) as unknown as SharedPackingItem[]);
 }
 
 export async function createSharedPackingItem(tripId: string, input: CreateSharedPackingItemInput): Promise<SharedPackingItem> {
@@ -112,7 +108,7 @@ export async function createSharedPackingItem(tripId: string, input: CreateShare
 
   const is_resolved = input.item_type !== 'who_has';
 
-  const { data, error } = await db
+  const { data, error } = await supabase
     .from('shared_packing_items')
     .insert({
       trip_id: tripId,
@@ -126,11 +122,11 @@ export async function createSharedPackingItem(tripId: string, input: CreateShare
     .single();
 
   if (error) throw error;
-  return data as SharedPackingItem;
+  return data as unknown as SharedPackingItem;
 }
 
 export async function updateSharedPackingItem(itemId: string, input: UpdateSharedPackingItemInput): Promise<SharedPackingItem> {
-  const { data, error } = await db
+  const { data, error } = await supabase
     .from('shared_packing_items')
     .update(input)
     .eq('id', itemId)
@@ -138,28 +134,28 @@ export async function updateSharedPackingItem(itemId: string, input: UpdateShare
     .single();
 
   if (error) throw error;
-  return data as SharedPackingItem;
+  return data as unknown as SharedPackingItem;
 }
 
 export async function claimSharedPackingItem(itemId: string): Promise<void> {
-  const { error } = await db.rpc('claim_shared_packing_item', { p_item_id: itemId });
+  const { error } = await supabase.rpc('claim_shared_packing_item', { p_item_id: itemId });
   if (error) throw error;
 }
 
 export async function unclaimSharedPackingItem(itemId: string): Promise<void> {
-  const { error } = await db.rpc('unclaim_shared_packing_item', { p_item_id: itemId });
+  const { error } = await supabase.rpc('unclaim_shared_packing_item', { p_item_id: itemId });
   if (error) throw error;
 }
 
 export async function softDeleteSharedPackingItem(itemId: string): Promise<void> {
-  const { error } = await db.rpc('soft_delete_shared_packing_item', { p_item_id: itemId });
+  const { error } = await supabase.rpc('soft_delete_shared_packing_item', { p_item_id: itemId });
   if (error) throw error;
 }
 
 // ─── Lost & Found Cases ───────────────────────────────────────────────────────
 
 export async function getLostFoundCases(tripId: string): Promise<LostFoundCase[]> {
-  const { data, error } = await db
+  const { data, error } = await supabase
     .from('lost_found_cases')
     .select('*')
     .eq('trip_id', tripId)
@@ -167,13 +163,13 @@ export async function getLostFoundCases(tripId: string): Promise<LostFoundCase[]
     .order('created_at', { ascending: false });
 
   if (error) throw error;
-  return trustEmptyList((data ?? []) as LostFoundCase[]);
+  return trustEmptyList((data ?? []) as unknown as LostFoundCase[]);
 }
 
 export async function createLostFoundCase(tripId: string, input: CreateLostFoundCaseInput): Promise<LostFoundCase> {
   const userId = await getUserIdOfflineSafe();
 
-  const { data, error } = await db
+  const { data, error } = await supabase
     .from('lost_found_cases')
     .insert({
       trip_id: tripId,
@@ -187,31 +183,31 @@ export async function createLostFoundCase(tripId: string, input: CreateLostFound
     .single();
 
   if (error) throw error;
-  return data as LostFoundCase;
+  return data as unknown as LostFoundCase;
 }
 
 export async function updateLostFoundCase(caseId: string, input: UpdateLostFoundCaseInput): Promise<LostFoundCase> {
-  const { data, error } = await db
+  const { data, error } = await supabase
     .from('lost_found_cases')
     .update(input)
     .eq('id', caseId)
     .select()
     .single();
   if (error) throw error;
-  return data as LostFoundCase;
+  return data as unknown as LostFoundCase;
 }
 
 export async function resolveLostFoundCase(caseId: string): Promise<void> {
-  const { error } = await db.rpc('resolve_lost_found_case', { p_case_id: caseId });
+  const { error } = await supabase.rpc('resolve_lost_found_case', { p_case_id: caseId });
   if (error) throw error;
 }
 
 export async function unresolveLostFoundCase(caseId: string): Promise<void> {
-  const { error } = await db.rpc('unresolve_lost_found_case', { p_case_id: caseId });
+  const { error } = await supabase.rpc('unresolve_lost_found_case', { p_case_id: caseId });
   if (error) throw error;
 }
 
 export async function deleteLostFoundCase(caseId: string): Promise<void> {
-  const { error } = await db.rpc('delete_lost_found_case', { p_case_id: caseId });
+  const { error } = await supabase.rpc('delete_lost_found_case', { p_case_id: caseId });
   if (error) throw error;
 }

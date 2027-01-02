@@ -8,6 +8,29 @@
   - **Prod project ref:** `fsfsqghbejwvgxujoyne` (`eu-central-2`, Zurich)
 - **Chronological layout note:** This log is split-ordered: the top section (`2026-12-15` security hardening down through `2026-06-15`) runs reverse-chronologically, while the lower marketing/infra/recent section (starting around line 5874, `2026-08-06` through `2026-12-15`) runs forward-chronologically. Always check both the top and the tail when looking for the latest entries.
 
+## 2027-01-02 (dev and production) — `cover_split` Mutual-Cycle Fix (1 migration, discovered via Quint)
+
+- **Migration `20270102190000_fix_cover_split_cycle.sql`:**
+  - Discovered by formal model checking (`verification/quint/expense_splits_settlement.qnt`, invariant `invCoveredConsistent`) and reproduced live on dev (`aejywkbkcwyanhyzhrle`): Carol covers Bob (30 EUR) -> Bob covers Carol (60 EUR) -> Carol uncovers Bob deleted Carol's row and reset Bob to 30 EUR, losing 30 EUR from a 90 EUR expense.
+  - Updated `public.cover_split(uuid)` (same signature, zero overloads) to reject covering a target who is already covering another split on the same expense, and reject a caller whose own split is already covered on the same expense.
+  - Verified prod had `0` existing cover chains/cycles across all 126 covered rows before deploying. Verified both guards reject cycle/chain attempts on dev and ledger version `20270102190000` matches on dev and prod.
+
+## 2027-01-02 (dev and production) — Full Security Audit Hardening (2 migrations + 14 Edge Functions)
+
+- **Migration `20270102170000_security_audit_privileges_and_rls.sql`:**
+  - Hardened function `EXECUTE` grants: revoked `merge_account_data`, `get_recipe_linked_lists`, legacy `toggle_roadmap_upvote`, and `consume_restore_credential_challenge` from `anon`/public; restricted `find_user_by_oauth_identity` strictly to `service_role`.
+  - Tightened `trip_members` and `expenses` INSERT policies so direct client inserts are blocked and mutations go strictly through validated RPCs (`create_expense_with_splits`, `redeem_invite_token`, `invite_users_to_trip`, etc.).
+  - Enforced `auth.uid()` and membership checks inside `get_recipe_linked_lists`.
+  - Locked down `search_path` across security-definer functions (`function_search_path_mutable: 0` on dev and prod).
+- **Migration `20270102180000_security_audit_concurrency_and_integrity.sql`:**
+  - Hardened concurrency, idempotency, and integrity across balances, restore credential challenges, and expense/member flows; reconciled drifted trip balances (`drifted_trips: 27 -> 0` on prod).
+  - Verified zero duplicate function overloads (`duplicate_overloads: 0`) and identical ledger entries (`20270102170000`, `20270102180000`) on dev (`aejywkbkcwyanhyzhrle`) and prod (`fsfsqghbejwvgxujoyne`).
+- **Edge Functions (3 shared helpers + 14 functions hardened & deployed identically to dev + prod):**
+  - Added `supabase/functions/_shared/{constantTimeEqual,env,cors}.ts` (SHA-256 constant-time comparison, bounded body reads, strict prod origin allowlist excluding `localhost`).
+  - Redeployed `track-event`, `toggle-roadmap-upvote`, `notify-roadmap-requester`, `submit-feature-request`, `fetch-exchange-rates`, `fetch-link-preview`, `restore-credential`, `create-example-trip`, `push-notification` (`verify_jwt: false`), and `revoke-apple-token`, `apple-token-exchange`, `attribution-capi`, `link-existing-account` (`npm:jose@5` JWKS verification + read-only `find_user_by_oauth_identity`), `render-business-expense-pdf` (`npm:pdf-lib@1.17.1` + `PDFHexString.fromText`) (`verify_jwt: true`).
+  - Live smoke tests passed 14/14 on dev & prod; `get_advisors(type='security')` reports `function_search_path_mutable: 0` and only the 4 allowlisted `anon` `SECURITY DEFINER` RPCs (`get_roadmap_feature`, `get_roadmap_features`, `is_current_user_roadmap_admin`, `preview_invite_token`).
+- **Types regenerated:** `packages/api/src/database.types.ts` regenerated from dev.
+
 ## 2027-01-02 (dev and production) — `get_monthly_active_users_report` read-only MAU RPC (1 migration)
 
 - **Migration `20270102160000_get_monthly_active_users_report.sql`:**

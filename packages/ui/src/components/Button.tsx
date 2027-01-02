@@ -1,4 +1,4 @@
-import { Pressable, Text, ActivityIndicator } from 'react-native';
+import { Platform, Pressable, Text, ActivityIndicator } from 'react-native';
 import { useResolvedTheme } from '../themeContext';
 import { useThemeColors } from '../theme';
 
@@ -14,21 +14,18 @@ interface ButtonProps {
   className?: string;
 }
 
-const variantStyles: Record<ButtonVariant, { container: string; text: string; spinner: string }> = {
+const variantStyles: Record<ButtonVariant, { container: string; text: string }> = {
   primary: {
     container: 'bg-primary',
     text: 'font-semibold',
-    spinner: '#FFFFFF',
   },
   secondary: {
     container: 'bg-transparent border border-primary',
     text: 'text-primary font-semibold',
-    spinner: '#6C63FF',
   },
   ghost: {
     container: 'bg-transparent',
     text: 'text-primary',
-    spinner: '#6C63FF',
   },
 };
 
@@ -45,27 +42,46 @@ export function Button({
   const colors = useThemeColors();
   const styles = variantStyles[variant];
   const isDisabled = disabled || loading;
+  const isColorful = theme === 'colorful';
 
-  // In colorful mode, bg-primary is #8c6196 — white text has poor contrast.
-  // Use colors.surface (#FECE8A) for text and spinner on primary buttons.
-  const isPrimaryColorful = variant === 'primary' && theme === 'colorful';
-  const spinnerColor = isPrimaryColorful ? colors.surface : styles.spinner;
+  // In colorful mode, bg-primary is #6B3A75 — use brighter surfaceElevated (#FEE0AD) for
+  // primary text/spinner, and surface pill + textPrimary (#690F0C) for secondary/ghost so
+  // contrast passes comfortably against both #FDA444 and #FECE8A.
+  const webShadow = isColorful && Platform.OS === 'web' ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : undefined;
+  const containerStyle = isColorful
+    ? variant === 'primary'
+      ? webShadow
+      : variant === 'secondary'
+        ? {
+            backgroundColor: colors.surface,
+            borderWidth: 2,
+            borderColor: colors.primary,
+            ...webShadow,
+          }
+        : undefined
+    : undefined;
+
+  const textColor = isColorful
+    ? variant === 'primary'
+      ? colors.surfaceElevated
+      : colors.textPrimary
+    : variant === 'primary'
+      ? '#FFFFFF'
+      : colors.primary;
 
   return (
     <Pressable
       onPress={onPress}
       disabled={isDisabled}
       className={`min-h-[48px] rounded-md px-lg items-center justify-center flex-row gap-sm ${styles.container} ${isDisabled ? 'opacity-50' : ''} ${className}`}
+      style={containerStyle}
     >
       {loading ? (
-        <ActivityIndicator color={spinnerColor} />
+        <ActivityIndicator color={textColor} />
       ) : (
         <>
           {icon}
-          <Text
-            className={`text-body ${styles.text}`}
-            style={isPrimaryColorful ? { color: colors.surface } : variant === 'primary' ? { color: '#FFFFFF' } : undefined}
-          >
+          <Text className={`text-body ${styles.text}`} style={{ color: textColor }}>
             {label}
           </Text>
         </>

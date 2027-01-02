@@ -1,8 +1,10 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { constantTimeEqual } from '../_shared/constantTimeEqual.ts';
+import { getServiceRoleKey, getSupabaseUrl, readBoundedText } from '../_shared/env.ts';
 
 const supabase = createClient(
-  Deno.env.get('SUPABASE_URL')!,
-  JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!)['default'],
+  getSupabaseUrl(),
+  getServiceRoleKey(),
   { auth: { persistSession: false } }
 );
 
@@ -34,39 +36,48 @@ Deno.serve(async (req: Request) => {
     return new Response('Method Not Allowed', { status: 405 });
   }
 
-  // This function is meant to be called only by private.trigger_create_example_trip()
-  // (server-to-server, via pg_net) — not by any mobile/web client. Require the same
-  // shared-secret Bearer header fetch-exchange-rates/push-notification use, since
-  // verify_jwt=false here means the platform does no caller check at all otherwise.
+  // Shared-secret Bearer header auth — uses SHA-256 constant-time compare to avoid length leakage.
   const authHeader = req.headers.get('Authorization');
   const exampleTripSecret = Deno.env.get('CREATE_EXAMPLE_TRIP_SECRET');
-  if (!authHeader || !exampleTripSecret || !constantTimeEqual(authHeader, `Bearer ${exampleTripSecret}`)) {
+  if (!authHeader || !exampleTripSecret || !(await constantTimeEqual(authHeader, `Bearer ${exampleTripSecret}`))) {
     return new Response('Unauthorized', { status: 401 });
+  }
+
+  const bodyResult = await readBoundedText(req, 4_096);
+  if (!bodyResult.ok) {
+    return new Response(bodyResult.reason === 'too_large' ? 'Payload Too Large' : 'Bad Request', {
+      status: bodyResult.reason === 'too_large' ? 413 : 400,
+    });
   }
 
   let userId: string;
   try {
-    const body = await req.json();
-    userId = body.user_id;
+    const body = JSON.parse(bodyResult.text);
+    userId = typeof body?.user_id === 'string' ? body.user_id.trim() : '';
     if (!userId) throw new Error('missing user_id');
   } catch {
     return new Response('Bad Request', { status: 400 });
   }
 
   // Guard: skip if the user already has a trip (e.g. re-trigger after account link)
-  const { count } = await supabase
+  const { count, error: countErr } = await supabase
     .from('trips')
     .select('id', { count: 'exact', head: true })
     .eq('created_by', userId)
     .is('deleted_at', null);
+  if (countErr) {
+    console.error('[create-example-trip] existing trip count failed:', countErr.message);
+    return new Response('Internal Server Error', { status: 500 });
+  }
   if ((count ?? 0) > 0) {
     return new Response('Already has trips', { status: 200 });
   }
 
-  // Dates: example trip starts ~3 months from now, lasts 7 days
+  // Dates: example trip starts on the 1st of the month 3 months from now, lasts 7 days.
+  // setDate(1) MUST run before setMonth() to avoid month-end overflow (e.g. Nov 30 + 3mo -> Mar 2).
   const start = new Date();
-  start.setMonth(start.getMonth() + 3);
   start.setDate(1);
+  start.setMonth(start.getMonth() + 3);
   const end = new Date(start);
   end.setDate(end.getDate() + 6);
   const startStr = start.toISOString().split('T')[0];

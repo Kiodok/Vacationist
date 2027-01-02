@@ -11,15 +11,15 @@ import {
 } from '@vacationist/api';
 import type { User } from '@vacationist/types';
 import { useAuthStore } from '../../../stores/authStore';
-import { saveUserToCache, loadUserFromCache, clearUserCache } from '../../../utils/userCache';
-import { storage } from '../../../utils/mmkvStorage';
+import { saveUserToCache, loadUserFromCache } from '../../../utils/userCache';
 import { getInitialOnlineStatus } from '../../../hooks/netInfoUtils';
 import { persistLocale, SUPPORTED_LOCALES } from '@vacationist/i18n';
 import { setSentryUser, clearSentryUser } from '../../../utils/sentry';
 import type { SupportedLocale } from '@vacationist/types';
 import { maybeTrackSignUp } from '../../consent/utils/trackSignUp';
 import { attemptRestoreSignIn, ensureRestoreKey } from '../utils/restoreCredential';
-import { markVerified, offlineWindowState, clearAuthSnapshot } from '../utils/authSnapshot';
+import { markVerified, offlineWindowState } from '../utils/authSnapshot';
+import { clearLocalAuthArtifacts } from '../utils/clearLocalAuthArtifacts';
 import { migrateKeychainAccessibility } from '../utils/keychainAccessibilityMigration';
 import { trackFeatureEvent } from '../../../utils/trackFeatureEvent';
 import { usePostUpgradeCtaStore } from '../../../stores/postUpgradeCtaStore';
@@ -266,11 +266,7 @@ export function useAuthInit() {
           // still there. Only the genuinely-empty case is a real sign-out.
           if (storageUnavailable) return;
           if (!localSession && mounted) {
-            clearUserCache();
-            clearSentryUser();
-            queryClient.clear();
-            storage.remove('REACT_QUERY_CACHE_v2');
-            void clearAuthSnapshot();
+            clearLocalAuthArtifacts(queryClient);
             reset();
           }
         }).catch(() => {
@@ -279,6 +275,10 @@ export function useAuthInit() {
         return;
       }
 
+      const currentUserId = useAuthStore.getState().user?.id;
+      if (currentUserId && currentUserId !== session.user.id) {
+        clearLocalAuthArtifacts(queryClient);
+      }
       setHasSession(true);
       setOfflineReauthRequired(false);
       const wasGuestBeforeChange = useAuthStore.getState().user?.is_guest;

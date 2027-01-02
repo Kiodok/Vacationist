@@ -207,11 +207,14 @@ import {
 // its own family. The scope survives persistence — dehydrate() writes it into the queue entry.
 const SHOPPING_SCOPE = { id: 'shopping' } as const;
 const EXPENSES_SCOPE = { id: 'expenses' } as const;
+const CHAT_SCOPE = { id: 'chat' } as const;
+const VOTING_SCOPE = { id: 'voting' } as const;
 
 queryClient.setMutationDefaults(['createActivity'], {
   mutationFn: ({ tripId, input }: CreateActivityVariables) => createActivity(tripId, input),
   onSuccess: (_data: Activity, { tripId }: CreateActivityVariables) => {
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activities'] });
+    queryClient.invalidateQueries({ queryKey: ['global-calendar-activities'] });
     addSentryBreadcrumb('activity', 'Activity created', { tripId });
     useToastStore.getState().addToast('success', i18n.t('activities:toast.created'));
   },
@@ -231,11 +234,13 @@ queryClient.setMutationDefaults(['deleteActivity'], {
   mutationFn: ({ activityId }: DeleteActivityVariables) => softDeleteActivity(activityId),
   onSuccess: (_data: void, { tripId }: DeleteActivityVariables) => {
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activities'] });
+    queryClient.invalidateQueries({ queryKey: ['global-calendar-activities'] });
     useToastStore.getState().addToast('success', i18n.t('activities:toast.deleted'));
   },
 });
 
 queryClient.setMutationDefaults(['closeActivityVoting'], {
+  scope: VOTING_SCOPE,
   mutationFn: ({ activityId }: CloseActivityVotingVariables) => closeActivityVoting(activityId),
   onSuccess: (_data: void, { activityId, tripId }: CloseActivityVotingVariables) => {
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activities'] });
@@ -249,15 +254,19 @@ queryClient.setMutationDefaults(['closeActivityVoting'], {
 });
 
 queryClient.setMutationDefaults(['reopenActivityVoting'], {
+  scope: VOTING_SCOPE,
   mutationFn: ({ activityId }: ReopenActivityVotingVariables) => reopenActivityVoting(activityId),
   onSuccess: (_data: void, { activityId, tripId }: ReopenActivityVotingVariables) => {
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'activities'] });
     queryClient.invalidateQueries({ queryKey: ['activities', activityId, 'votes'] });
+    queryClient.invalidateQueries({ queryKey: ['activity-votes-batch'] });
+    queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
     useToastStore.getState().addToast('success', i18n.t('activities:toast.votingReopened'));
   },
 });
 
 queryClient.setMutationDefaults(['castActivityVote'], {
+  scope: VOTING_SCOPE,
   mutationFn: ({ vote, activityId }: CastActivityVoteVariables) => castActivityVote(activityId, vote),
   onSuccess: (_data: ActivityVote, { activityId, tripId }: CastActivityVoteVariables) => {
     queryClient.invalidateQueries({ queryKey: ['activities', activityId, 'votes'] });
@@ -271,6 +280,7 @@ queryClient.setMutationDefaults(['castActivityVote'], {
 });
 
 queryClient.setMutationDefaults(['castAccommodationVote'], {
+  scope: VOTING_SCOPE,
   mutationFn: ({ vote, accommodationId }: CastAccommodationVoteVariables) =>
     castAccommodationVote(accommodationId, vote),
   onSuccess: (_data: AccommodationVote, { accommodationId, tripId }: CastAccommodationVoteVariables) => {
@@ -282,6 +292,7 @@ queryClient.setMutationDefaults(['castAccommodationVote'], {
 });
 
 queryClient.setMutationDefaults(['castTransferFlightVote'], {
+  scope: VOTING_SCOPE,
   mutationFn: ({ vote, flightId }: CastTransferFlightVoteVariables) =>
     castTransferFlightVote(flightId, vote),
   onSuccess: (_data: TransferFlightVote, { flightId, tripId }: CastTransferFlightVoteVariables) => {
@@ -291,6 +302,7 @@ queryClient.setMutationDefaults(['castTransferFlightVote'], {
 });
 
 queryClient.setMutationDefaults(['removeActivityVote'], {
+  scope: VOTING_SCOPE,
   mutationFn: ({ activityId }: RemoveActivityVoteVariables) => removeActivityVote(activityId),
   onSuccess: (_data: void, { activityId, tripId }: RemoveActivityVoteVariables) => {
     queryClient.invalidateQueries({ queryKey: ['activities', activityId, 'votes'] });
@@ -303,6 +315,7 @@ queryClient.setMutationDefaults(['removeActivityVote'], {
 });
 
 queryClient.setMutationDefaults(['removeAccommodationVote'], {
+  scope: VOTING_SCOPE,
   mutationFn: ({ accommodationId }: RemoveAccommodationVoteVariables) =>
     removeAccommodationVote(accommodationId),
   onSuccess: (_data: void, { accommodationId, tripId }: RemoveAccommodationVoteVariables) => {
@@ -313,6 +326,7 @@ queryClient.setMutationDefaults(['removeAccommodationVote'], {
 });
 
 queryClient.setMutationDefaults(['removeTransferFlightVote'], {
+  scope: VOTING_SCOPE,
   mutationFn: ({ flightId }: RemoveTransferFlightVoteVariables) => removeTransferFlightVote(flightId),
   onSuccess: (_data: void, { flightId, tripId }: RemoveTransferFlightVoteVariables) => {
     queryClient.invalidateQueries({ queryKey: ['transfer-flights', flightId, 'votes'] });
@@ -607,6 +621,7 @@ queryClient.setMutationDefaults(['unbookAccommodation'], {
 });
 
 queryClient.setMutationDefaults(['closeAccommodationVoting'], {
+  scope: VOTING_SCOPE,
   mutationFn: ({ accommodationId }: CloseAccommodationVotingVariables) =>
     closeAccommodationVoting(accommodationId),
   onSuccess: (_data: void, { accommodationId, tripId }: CloseAccommodationVotingVariables) => {
@@ -618,11 +633,13 @@ queryClient.setMutationDefaults(['closeAccommodationVoting'], {
 });
 
 queryClient.setMutationDefaults(['reopenAccommodationVoting'], {
+  scope: VOTING_SCOPE,
   mutationFn: ({ accommodationId }: ReopenAccommodationVotingVariables) =>
     reopenAccommodationVoting(accommodationId),
   onSuccess: (_data: void, { accommodationId, tripId }: ReopenAccommodationVotingVariables) => {
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'accommodations'] });
     queryClient.invalidateQueries({ queryKey: ['accommodations', accommodationId, 'votes'] });
+    queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'blind-vote-counts'] });
     useToastStore.getState().addToast('success', i18n.t('accommodations:toast.votingReopened'));
   },
 });
@@ -655,6 +672,7 @@ queryClient.setMutationDefaults(['deleteTransferFlight'], {
 });
 
 queryClient.setMutationDefaults(['closeTransferFlightVoting'], {
+  scope: VOTING_SCOPE,
   mutationFn: ({ flightId }: CloseTransferFlightVotingVariables) => closeTransferFlightVoting(flightId),
   onSuccess: (_data: void, { flightId, tripId }: CloseTransferFlightVotingVariables) => {
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'transfer-flights'] });
@@ -664,6 +682,7 @@ queryClient.setMutationDefaults(['closeTransferFlightVoting'], {
 });
 
 queryClient.setMutationDefaults(['reopenTransferFlightVoting'], {
+  scope: VOTING_SCOPE,
   mutationFn: ({ flightId }: ReopenTransferFlightVotingVariables) => reopenTransferFlightVoting(flightId),
   onSuccess: (_data: void, { flightId, tripId }: ReopenTransferFlightVotingVariables) => {
     queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'transfer-flights'] });
@@ -902,6 +921,7 @@ queryClient.setMutationDefaults(['toggleTripNoteDone'], {
 // high-frequency.
 
 queryClient.setMutationDefaults(['createTripMessage'], {
+  scope: CHAT_SCOPE,
   mutationFn: ({ tripId, input }: CreateTripMessageVariables) => createMessage(tripId, input),
   onSuccess: (message: TripMessageWithSender, { tripId, localId }: CreateTripMessageVariables) => {
     queryClient.setQueryData<MessagesData>(
@@ -915,6 +935,7 @@ queryClient.setMutationDefaults(['createTripMessage'], {
 });
 
 queryClient.setMutationDefaults(['updateTripMessage'], {
+  scope: CHAT_SCOPE,
   mutationFn: ({ messageId, input }: UpdateTripMessageVariables) => updateMessage(messageId, input),
   onSuccess: (message: TripMessageWithSender, { tripId }: UpdateTripMessageVariables) => {
     queryClient.setQueryData<MessagesData>(
@@ -925,6 +946,7 @@ queryClient.setMutationDefaults(['updateTripMessage'], {
 });
 
 queryClient.setMutationDefaults(['deleteTripMessage'], {
+  scope: CHAT_SCOPE,
   mutationFn: ({ messageId }: DeleteTripMessageVariables) => deleteMessage(messageId),
   onSuccess: (_data: void, { messageId, tripId }: DeleteTripMessageVariables) => {
     queryClient.setQueryData<MessagesData>(
@@ -960,6 +982,7 @@ queryClient.setMutationDefaults(['deleteNotification'], {
   mutationFn: ({ notificationId }: DeleteNotificationVariables) => deleteNotification(notificationId),
   onSuccess: (_data: void, { tripId }: DeleteNotificationVariables) => {
     queryClient.invalidateQueries({ queryKey: ['notifications'] });
+    queryClient.invalidateQueries({ queryKey: ['notifications', 'unread-count'] });
     if (tripId) {
       queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'notifications'] });
       queryClient.invalidateQueries({ queryKey: ['trips', tripId, 'notifications', 'unread-count'] });

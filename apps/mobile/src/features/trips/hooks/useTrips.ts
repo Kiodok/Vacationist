@@ -1,4 +1,4 @@
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { onlineManager, useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef } from 'react';
 import { getTrips, getTrip, getTripTabContent, getTripTabUnread, markTripTabSeen, getMyTripsUnreadSummary, EMPTY_TRIP_TAB_UNREAD, createTrip, createTripFromCalculator, type TripCalculatorImport, softDeleteTrip, TripNotFoundError, looksSessionValid } from '@vacationist/api';
 import type { CreateTripInput, Trip, TripTabKey, TripTabUnread, TripUnreadSummary, UpdateTripVariables } from '@vacationist/types';
@@ -99,13 +99,17 @@ export function useMyTripsUnreadSummary() {
 }
 
 // Non-persisted, silent best-effort watermark sync: browsing tabs offline must
-// never queue warning toasts.
+// never pause in the cache or spam warning toasts.
 export function useMarkTripTabSeen() {
   const queryClient = useQueryClient();
 
   return useMutation<void, Error, { tripId: string; tabKey: TripTabKey }>({
+    networkMode: 'always',
     retry: false,
-    mutationFn: ({ tripId, tabKey }) => markTripTabSeen(tripId, tabKey),
+    mutationFn: async ({ tripId, tabKey }) => {
+      if (!onlineManager.isOnline()) return;
+      await markTripTabSeen(tripId, tabKey);
+    },
     onMutate: ({ tripId, tabKey }) => {
       let nextUnread: TripTabUnread | undefined;
       queryClient.setQueryData<TripTabUnread>(

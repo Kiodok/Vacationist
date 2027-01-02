@@ -2,12 +2,10 @@ import { useCallback } from 'react';
 import { Platform } from 'react-native';
 import { signOut, deletePushToken } from '@vacationist/api';
 import { useAuthStore } from '../../../stores/authStore';
-import { clearUserCache } from '../../../utils/userCache';
-import { clearSentryUser } from '../../../utils/sentry';
 import { queryClient } from '../../../utils/queryClient';
-import { storage } from '../../../utils/mmkvStorage';
 import { unregisterWebPushAsync } from '../../notifications/utils/unregisterWebPush';
 import { clearRestoreKey } from '../utils/restoreCredential';
+import { clearLocalAuthArtifacts } from '../utils/clearLocalAuthArtifacts';
 
 type GoogleSigninType =
   typeof import('@react-native-google-signin/google-signin').GoogleSignin;
@@ -29,7 +27,6 @@ export function useSignOut(): SignOutResult {
   const reset = useAuthStore((s) => s.reset);
 
   const handleSignOut = useCallback(() => {
-    // All network calls are fire-and-forget so nothing can hang the sign-out.
     if (Platform.OS !== 'web' && GoogleSignin) {
       GoogleSignin.signOut().catch(() => {});
     }
@@ -37,18 +34,13 @@ export function useSignOut(): SignOutResult {
       setPushToken(null);
       deletePushToken(pushToken).catch(() => {});
     }
-    // Both the web-push subscription delete and the restore-credential row delete need the
-    // Supabase session that signOut() is about to clear — chained (not raced) so they run while
-    // the session that authorizes them is still valid. Still fire-and-forget from the caller's
-    // perspective: reset() below runs immediately, unaffected by this chain's completion.
-    Promise.allSettled([unregisterWebPushAsync(), clearRestoreKey()])
-      .finally(() => {
-        signOut().catch(() => {});
-      });
-    clearUserCache();
-    clearSentryUser();
-    queryClient.clear();
-    storage.remove('REACT_QUERY_CACHE_v2');
+    // Bound pre-sign-out cleanup so an offline/slow clearRestoreKey() never stalls signOut().
+    const preCleanup = Promise.allSettled([unregisterWebPushAsync(), clearRestoreKey()]);
+    const timeout = new Promise<void>((resolve) => setTimeout(resolve, 3_000));
+    void Promise.race([preCleanup, timeout]).finally(() => {
+      signOut().catch(() => {});
+    });
+    clearLocalAuthArtifacts(queryClient);
     reset();
   }, [pushToken, setPushToken, reset]);
 

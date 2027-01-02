@@ -3197,6 +3197,14 @@ export type Database = {
         }
         Returns: boolean
       }
+      check_restore_rate_limit: {
+        Args: {
+          p_ip_hash: string
+          p_max_requests?: number
+          p_window_seconds?: number
+        }
+        Returns: boolean
+      }
       claim_shared_packing_item: {
         Args: { p_item_id: string }
         Returns: undefined
@@ -3212,6 +3220,16 @@ export type Database = {
       close_transfer_flight_voting: {
         Args: { p_flight_id: string }
         Returns: undefined
+      }
+      consume_restore_challenge: {
+        Args: { p_challenge: string; p_purpose: string; p_user_id?: string }
+        Returns: {
+          challenge: string
+          expires_at: string
+          id: string
+          purpose: string
+          user_id: string
+        }[]
       }
       copy_packing_list_to_trip: {
         Args: { p_source_trip_id: string; p_target_trip_id: string }
@@ -3363,6 +3381,10 @@ export type Database = {
       finalize_guest_account_upgrade: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      find_user_by_oauth_identity: {
+        Args: { p_provider: string; p_provider_sub: string }
+        Returns: string
       }
       get_chat_push_preview: { Args: { p_message_id: string }; Returns: string }
       get_latest_exchange_rates: {
@@ -3699,6 +3721,16 @@ export type Database = {
       }
       reopen_transfer_flight_voting: {
         Args: { p_flight_id: string }
+        Returns: undefined
+      }
+      replace_restore_credential: {
+        Args: {
+          p_aaguid?: string
+          p_credential_id: string
+          p_public_key: string
+          p_sign_count?: number
+          p_user_id: string
+        }
         Returns: undefined
       }
       reset_all_prework_preferences: {

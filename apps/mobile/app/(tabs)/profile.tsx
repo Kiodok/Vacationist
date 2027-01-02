@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Platform, View, Text, Pressable, TouchableOpacity, ActivityIndicator, AppState } from 'react-native';
+import { Platform, View, Text, Pressable, TouchableOpacity, ActivityIndicator, AppState, Switch } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import type { AppStateStatus } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -35,6 +35,7 @@ import { ConnectAccountSheet } from '../../src/features/profile/components/Conne
 import { DisconnectAccountSheet } from '../../src/features/profile/components/DisconnectAccountSheet';
 import { useLinkedIdentities } from '../../src/features/auth/hooks/useUnlinkIdentity';
 import { useThemeStore } from '../../src/stores/themeStore';
+import { useConsentStore } from '../../src/stores/consentStore';
 import { useToastStore } from '../../src/stores/toastStore';
 import { InviteFriendRow } from '../../src/features/profile/components/InviteFriendRow';
 import { NotificationPermissionBanner } from '../../src/features/notifications/components/NotificationPermissionBanner';
@@ -127,6 +128,10 @@ function SignInMethodRow({ providerKey, identity, isCurrent, canDisconnect, onCo
 export default function ProfileScreen() {
   const { t } = useTranslation('profile');
   const { t: tCommon } = useTranslation("common");
+  const { t: tConsent } = useTranslation('consent');
+  const consentDecision = useConsentStore((s) => s.decision);
+  const acceptConsent = useConsentStore((s) => s.accept);
+  const declineConsent = useConsentStore((s) => s.decline);
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const addToast = useToastStore((s) => s.addToast);
@@ -451,6 +456,47 @@ export default function ProfileScreen() {
                 canDisconnect={canDisconnectAny}
                 onConnect={() => openConnect('apple')}
                 onDisconnect={() => appleIdentity && openDisconnect(appleIdentity)}
+              />
+            </View>
+          </View>
+        )}
+
+        {/* Privacy — Android attribution opt-in & web cookie consent */}
+        {(Platform.OS === 'android' || Platform.OS === 'web') && (
+          <View className="gap-sm">
+            <Text className="text-label text-text-muted uppercase">{tConsent('privacy.sectionTitle')}</Text>
+            <View
+              style={{
+                flexDirection: 'row',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+                minHeight: 56,
+                borderRadius: 12,
+                borderWidth: isColorful ? 2 : 1,
+                borderColor: tc.border,
+                backgroundColor: tc.surface,
+                paddingHorizontal: 12,
+                paddingVertical: 10,
+                ...(isColorful && Platform.OS === 'web' ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : {}),
+              }}
+            >
+              <View style={{ flex: 1 }}>
+                <Text className="text-body text-text-primary">
+                  {Platform.OS === 'web' ? tConsent('privacy.webLabel') : tConsent('privacy.androidLabel')}
+                </Text>
+                <Text className="text-body-small text-text-muted">
+                  {Platform.OS === 'web' ? tConsent('privacy.webDesc') : tConsent('privacy.androidDesc')}
+                </Text>
+              </View>
+              <Switch
+                value={consentDecision === 'granted'}
+                onValueChange={(enabled) => {
+                  if (enabled) acceptConsent();
+                  else declineConsent();
+                }}
+                trackColor={{ false: tc.border, true: colors.primary }}
+                thumbColor={colors.surface}
               />
             </View>
           </View>

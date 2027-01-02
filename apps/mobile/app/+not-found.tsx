@@ -1,17 +1,38 @@
 import { Stack, Link } from 'expo-router';
-import { View, Text, StyleSheet } from 'react-native';
+import { Platform, View, Text, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { colors } from '@vacationist/ui';
+import { useThemeColors, useResolvedTheme } from '@vacationist/ui';
 
 export default function NotFoundScreen() {
   const { t } = useTranslation('common');
+  const tc = useThemeColors();
+  const isColorful = useResolvedTheme() === 'colorful';
+
   return (
     <>
       <Stack.Screen options={{ title: 'Not Found' }} />
-      <View style={styles.container}>
-        <Text style={styles.title}>{t('notFound.title')}</Text>
-        <Link href="/" style={styles.link}>
-          <Text style={styles.linkText}>{t('notFound.link')}</Text>
+      <View style={[styles.container, { backgroundColor: tc.background }]}>
+        <Text style={[styles.title, { color: tc.textPrimary }]}>{t('notFound.title')}</Text>
+        <Link
+          href="/"
+          style={[
+            styles.link,
+            isColorful
+              ? {
+                  backgroundColor: tc.surface,
+                  borderColor: tc.primary,
+                  borderWidth: 2,
+                  borderRadius: 12,
+                  paddingHorizontal: 20,
+                  paddingVertical: 12,
+                  ...(Platform.OS === 'web' ? { boxShadow: '0 1px 4px rgba(0,0,0,0.12)' } : {}),
+                }
+              : undefined,
+          ]}
+        >
+          <Text style={[styles.linkText, { color: isColorful ? tc.textPrimary : tc.primary }]}>
+            {t('notFound.link')}
+          </Text>
         </Link>
       </View>
     </>
@@ -23,13 +44,11 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#0F0F0F',
     padding: 16,
   },
   title: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#F2F2F2',
   },
   link: {
     marginTop: 16,
@@ -37,6 +56,6 @@ const styles = StyleSheet.create({
   },
   linkText: {
     fontSize: 15,
-    color: colors.primary,
+    fontWeight: '600',
   },
 });

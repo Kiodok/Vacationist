@@ -1,4 +1,5 @@
 import { supabase, freshChannel } from './client';
+import type { Database } from './database.types';
 import { getUserIdOfflineSafe, trustEmptyList, trustNullResult } from './session';
 import type { RealtimeChannel } from '@supabase/supabase-js';
 import type {
@@ -13,12 +14,8 @@ import type {
 // Topics
 // ---------------------------------------------------------------------------
 
-// TODO: remove cast after running `supabase gen types` — prework_topics not in generated schema yet
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-const db = supabase as any;
-
 export async function getPreworkTopics(tripId: string): Promise<PreworkTopic[]> {
-  const { data, error } = await db
+  const { data, error } = await supabase
     .from('prework_topics')
     .select('*')
     .eq('trip_id', tripId)
@@ -26,7 +23,7 @@ export async function getPreworkTopics(tripId: string): Promise<PreworkTopic[]> 
     .order('created_at', { ascending: true });
 
   if (error) throw error;
-  return trustEmptyList(data as PreworkTopic[]);
+  return trustEmptyList(data as unknown as PreworkTopic[]);
 }
 
 export async function createPreworkTopic(
@@ -35,12 +32,12 @@ export async function createPreworkTopic(
 ): Promise<PreworkTopic> {
   const userId = await getUserIdOfflineSafe();
 
-  const { count } = await db
+  const { count } = await supabase
     .from('prework_topics')
     .select('id', { count: 'exact', head: true })
     .eq('trip_id', tripId);
 
-  const { data, error } = await db
+  const { data, error } = await supabase
     .from('prework_topics')
     .insert({
       trip_id: tripId,
@@ -49,7 +46,7 @@ export async function createPreworkTopic(
       seeded_labels: input.seeded_labels ?? [],
       position: count ?? 0,
       created_by: userId,
-    } as never)
+    })
     .select()
     .single();
 
@@ -61,12 +58,12 @@ export async function updatePreworkTopic(
   topicId: string,
   input: UpdatePreworkTopicInput
 ): Promise<PreworkTopic> {
-  const update: Record<string, unknown> = {};
+  const update: Database['public']['Tables']['prework_topics']['Update'] = {};
   if (input.title !== undefined) update.title = input.title.trim();
   if (input.description !== undefined) update.description = input.description?.trim() || null;
   if (input.seeded_labels !== undefined) update.seeded_labels = input.seeded_labels;
 
-  const { data, error } = await db
+  const { data, error } = await supabase
     .from('prework_topics')
     .update(update)
     .eq('id', topicId)
@@ -74,11 +71,11 @@ export async function updatePreworkTopic(
     .single();
 
   if (error) throw error;
-  return data as PreworkTopic;
+  return data as unknown as PreworkTopic;
 }
 
 export async function deletePreworkTopic(topicId: string): Promise<void> {
-  const { error } = await db.rpc('delete_prework_topic', { p_topic_id: topicId });
+  const { error } = await supabase.rpc('delete_prework_topic', { p_topic_id: topicId });
   if (error) throw error;
 }
 
@@ -87,20 +84,20 @@ export async function deletePreworkTopic(topicId: string): Promise<void> {
 // ---------------------------------------------------------------------------
 
 export async function getTopicPreferences(topicId: string): Promise<PreworkPreferences[]> {
-  const { data, error } = await db
+  const { data, error } = await supabase
     .from('prework_preferences')
     .select('*')
     .eq('topic_id', topicId)
     .order('updated_at', { ascending: false });
 
   if (error) throw error;
-  return trustEmptyList(data as PreworkPreferences[]);
+  return trustEmptyList(data as unknown as PreworkPreferences[]);
 }
 
 export async function getMyTopicPreferences(topicId: string): Promise<PreworkPreferences | null> {
   const userId = await getUserIdOfflineSafe();
 
-  const { data, error } = await db
+  const { data, error } = await supabase
     .from('prework_preferences')
     .select('*')
     .eq('topic_id', topicId)
@@ -108,7 +105,7 @@ export async function getMyTopicPreferences(topicId: string): Promise<PreworkPre
     .maybeSingle();
 
   if (error) throw error;
-  return trustNullResult(data as PreworkPreferences | null);
+  return trustNullResult(data as unknown as PreworkPreferences | null);
 }
 
 export async function upsertTopicPreferences(
@@ -118,14 +115,14 @@ export async function upsertTopicPreferences(
 ): Promise<PreworkPreferences> {
   const userId = await getUserIdOfflineSafe();
 
-  const { data, error } = await db
+  const { data, error } = await supabase
     .from('prework_preferences')
     .upsert(
       {
         topic_id: topicId,
         trip_id: tripId,
         user_id: userId,
-        filters: input.filters,
+        filters: input.filters as unknown as Database['public']['Tables']['prework_preferences']['Insert']['filters'],
       },
       { onConflict: 'topic_id,user_id' }
     )
@@ -133,13 +130,13 @@ export async function upsertTopicPreferences(
     .single();
 
   if (error) throw error;
-  return data as PreworkPreferences;
+  return data as unknown as PreworkPreferences;
 }
 
 export async function deleteTopicPreferences(topicId: string): Promise<void> {
   const userId = await getUserIdOfflineSafe();
 
-  const { error } = await db
+  const { error } = await supabase
     .from('prework_preferences')
     .delete()
     .eq('topic_id', topicId)
@@ -149,7 +146,7 @@ export async function deleteTopicPreferences(topicId: string): Promise<void> {
 }
 
 export async function resetTopicPreferences(topicId: string): Promise<void> {
-  const { error } = await db.rpc('reset_topic_preferences', { p_topic_id: topicId });
+  const { error } = await supabase.rpc('reset_topic_preferences', { p_topic_id: topicId });
   if (error) throw error;
 }
 

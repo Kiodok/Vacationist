@@ -89,10 +89,10 @@ export function RentalCard({ rental, onPress, detail, highlight }: RentalCardPro
           )}
         </View>
 
-        {rental.external_url && (
+        {rental.external_url && /^https:\/\//i.test(rental.external_url.trim()) && (
           <TouchableOpacity
             activeOpacity={0.7}
-            onPress={() => Linking.openURL(rental.external_url!)}
+            onPress={() => Linking.openURL(rental.external_url!.trim())}
             className="flex-row items-center gap-xs self-start max-w-full"
           >
             <ThemedIcon name="link-outline" size={14} color={colors.primary} />

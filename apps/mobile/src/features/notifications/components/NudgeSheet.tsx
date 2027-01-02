@@ -8,6 +8,7 @@ import { useSendNudge } from '../hooks/useSendNudge';
 import { colors, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
 import { SwipeToDismiss } from '../../../components/SwipeToDismiss';
 import { SheetScrollArea } from '../../../components/SheetScrollArea';
+import { isMutationBusy } from '../../../utils/mutationStatus';
 
 interface NudgeSheetProps {
   tripId: string;
@@ -20,7 +21,9 @@ export function NudgeSheet({ tripId, tripName, visible, onClose }: Readonly<Nudg
   const insets = useSafeAreaInsets();
   const { t } = useTranslation('notifications');
   const { t: tCommon } = useTranslation('common');
-  const { mutate: sendNudge, isPending } = useSendNudge(tripId);
+  const sendNudgeMutation = useSendNudge(tripId);
+  const { mutate: sendNudge } = sendNudgeMutation;
+  const isPending = isMutationBusy(sendNudgeMutation);
   const isColorful = useResolvedTheme() === 'colorful';
   // Alert.alert is a documented no-op on react-native-web, so an inline per-row confirm is used
   // instead — same pattern as ExpenseDocumentsSection / TicketsSection. Without this the sheet

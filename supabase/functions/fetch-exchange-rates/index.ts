@@ -1,28 +1,11 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
+import { constantTimeEqual } from '../_shared/constantTimeEqual.ts';
+import { getServiceRoleKey, getSupabaseUrl } from '../_shared/env.ts';
 
-// Primary source: free, no-API-key, no-rate-limit, ECB-sourced. See engineering/supabase.md
-// for the verification that landed this choice (Phase 15, multi-currency support). Rates are
-// always EUR-relative; /latest?base=EUR omits EUR itself (it's the base), so EUR=1 is
-// inserted explicitly below rather than relying on the response to include it.
 const FRANKFURTER_LATEST_URL = 'https://api.frankfurter.dev/v1/latest?base=EUR';
 const FRANKFURTER_CURRENCIES_URL = 'https://api.frankfurter.dev/v1/currencies';
-
-// Secondary source (Phase 15b): fills in currencies Frankfurter/ECB doesn't price at all
-// (Balkans, Eastern Europe, Caucasus) — verified live to cover all 12 gap currencies,
-// including the ones least likely to be tracked (BYN, AZN, GEL, AMD). Free, no API key,
-// once-daily usage is explicitly within their free-tier terms (matches our cadence exactly).
-// Frankfurter always wins when both sources price a currency — this is a gap-filler only,
-// never a replacement for the primary source, so none of the 13 already-working currencies
-// change provenance or risk an unexplained rate jump between runs.
-// Attribution required by their terms: "Rates By Exchange Rate API" — surfaced in the app's
-// CurrencyPickerSheet / SettlementsModal footers, not just here.
 const EXCHANGERATE_API_URL = 'https://open.er-api.com/v6/latest/EUR';
-
 const RESEND_API_URL = 'https://api.resend.com/emails';
-
-// A currency missing from today's feed only alerts after this many consecutive daily misses
-// (the cron runs once/day — see 20260809100008_create_fetch_exchange_rates_cron.sql) to
-// avoid alerting on a single transient API hiccup.
 const MISSING_GRACE_HOURS = 20;
 
 interface FrankfurterLatest {
@@ -57,23 +40,23 @@ interface RateRow {
   source: 'ecb' | 'exchangerate-api';
 }
 
-// Single client reused across all invocations — created once on cold start.
 const supabase = createClient(
-  Deno.env.get('SUPABASE_URL')!,
-  JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!)['default'],
+  getSupabaseUrl(),
+  getServiceRoleKey(),
   { auth: { persistSession: false } },
 );
 
-// Constant-time string comparison — same helper as push-notification/index.ts, prevents a
-// timing oracle on the shared secret.
-function constantTimeEqual(a: string, b: string): boolean {
-  const enc = new TextEncoder();
-  const ab = enc.encode(a);
-  const bb = enc.encode(b);
-  if (ab.length !== bb.length) return false;
-  let diff = 0;
-  for (let i = 0; i < ab.length; i++) diff |= ab[i] ^ bb[i];
-  return diff === 0;
+function escapeHtml(value: string): string {
+  return value
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+function isValidRate(rate: unknown): rate is number {
+  return typeof rate === 'number' && Number.isFinite(rate) && rate > 0;
 }
 
 function jsonResponse(data: unknown, status = 200): Response {
@@ -83,17 +66,15 @@ function jsonResponse(data: unknown, status = 200): Response {
   });
 }
 
-// Best-effort secondary fetch — a failure here must never take down the primary Frankfurter
-// update. Returns null (not a throw) on any failure; the caller just proceeds without it.
 async function fetchExchangeRateApi(): Promise<Record<string, number> | null> {
   try {
-    const res = await fetch(EXCHANGERATE_API_URL);
+    const res = await fetch(EXCHANGERATE_API_URL, { signal: AbortSignal.timeout(10_000) });
     if (!res.ok) {
       console.error('ExchangeRate-API request failed', res.status);
       return null;
     }
     const data = (await res.json()) as ExchangeRateApiLatest;
-    if (data.result !== 'success' || !data.rates) {
+    if (data.result !== 'success' || !data.rates || typeof data.rates !== 'object') {
       console.error('ExchangeRate-API returned an unexpected payload', data.result);
       return null;
     }
@@ -104,12 +85,14 @@ async function fetchExchangeRateApi(): Promise<Record<string, number> | null> {
   }
 }
 
-async function sendDriftAlertEmail(events: DriftEvent[]): Promise<void> {
+async function sendDriftAlertEmail(events: DriftEvent[]): Promise<boolean> {
   const apiKey = Deno.env.get('RESEND_API_KEY');
   const alertEmail = Deno.env.get('FX_ALERT_EMAIL');
-  if (!apiKey || !alertEmail || events.length === 0) return;
+  if (!apiKey || !alertEmail || events.length === 0) return false;
 
-  const lines = events.map((e) => `- [${e.change_type.toUpperCase()}] ${e.currency_code}: ${e.details}`);
+  const lines = events.map((e) =>
+    `- [${escapeHtml(e.change_type.toUpperCase())}] ${escapeHtml(e.currency_code)}: ${escapeHtml(e.details)}`,
+  );
   const html = `
     <h2>Vacationist — currency feed change detected</h2>
     <p>The daily FX rate fetch found ${events.length} change(s):</p>
@@ -120,6 +103,7 @@ async function sendDriftAlertEmail(events: DriftEvent[]): Promise<void> {
   try {
     const res = await fetch(RESEND_API_URL, {
       method: 'POST',
+      signal: AbortSignal.timeout(10_000),
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'Content-Type': 'application/json',
@@ -133,16 +117,19 @@ async function sendDriftAlertEmail(events: DriftEvent[]): Promise<void> {
     });
     if (!res.ok) {
       console.error('Resend email failed', res.status, await res.text());
+      return false;
     }
+    return true;
   } catch (err) {
     console.error('Resend email threw', err);
+    return false;
   }
 }
 
 async function handleFetch(): Promise<Response> {
   const [latestRes, currenciesRes, secondaryRates] = await Promise.all([
-    fetch(FRANKFURTER_LATEST_URL),
-    fetch(FRANKFURTER_CURRENCIES_URL),
+    fetch(FRANKFURTER_LATEST_URL, { signal: AbortSignal.timeout(10_000) }),
+    fetch(FRANKFURTER_CURRENCIES_URL, { signal: AbortSignal.timeout(10_000) }),
     fetchExchangeRateApi(),
   ]);
 
@@ -153,36 +140,45 @@ async function handleFetch(): Promise<Response> {
   const latest = (await latestRes.json()) as FrankfurterLatest;
   const allTrackedCurrencies = (await currenciesRes.json()) as Record<string, string>;
 
+  if (!latest?.rates || typeof latest.rates !== 'object' || typeof latest.date !== 'string') {
+    return jsonResponse({ error: 'Invalid upstream FX payload' }, 502);
+  }
+
   const { data: catalog, error: catalogErr } = await supabase
     .from('currency_catalog')
     .select('code, is_rate_available, missing_since');
 
-  if (catalogErr) {
-    return jsonResponse({ error: catalogErr.message }, 500);
+  if (catalogErr || !catalog) {
+    console.error('currency_catalog select failed:', catalogErr?.message);
+    return jsonResponse({ error: 'Internal error' }, 500);
   }
 
   const trackedCodes = new Set((catalog as CurrencyCatalogRow[]).map((c) => c.code));
+  const frankfurterCodes = new Set<string>(['EUR']);
 
-  // ── 1. Build today's rate rows — Frankfurter primary, ExchangeRate-API fills gaps only ──
-  const frankfurterCodes = new Set<string>(['EUR', ...Object.keys(latest.rates)]);
+  const rows: RateRow[] = [{ currency: 'EUR', rate: 1, as_of: latest.date, source: 'ecb' }];
 
-  const rows: RateRow[] = [
-    { currency: 'EUR', rate: 1, as_of: latest.date, source: 'ecb' },
-    ...Object.entries(latest.rates).map(
-      ([currency, rate]): RateRow => ({ currency, rate, as_of: latest.date, source: 'ecb' }),
-    ),
-  ];
+  for (const [currency, rate] of Object.entries(latest.rates)) {
+    if (!isValidRate(rate)) {
+      console.warn('Skipping invalid Frankfurter rate for', currency);
+      continue;
+    }
+    frankfurterCodes.add(currency);
+    rows.push({ currency, rate, as_of: latest.date, source: 'ecb' });
+  }
 
   if (secondaryRates) {
     for (const [currency, rate] of Object.entries(secondaryRates)) {
-      if (frankfurterCodes.has(currency)) continue; // Frankfurter already covers it — skip
+      if (frankfurterCodes.has(currency)) continue;
+      if (!isValidRate(rate)) {
+        console.warn('Skipping invalid ExchangeRate-API rate for', currency);
+        continue;
+      }
       rows.push({ currency, rate, as_of: latest.date, source: 'exchangerate-api' });
     }
   }
 
-  // "Available today" = whatever either source actually returned, restricted to what we track.
   const todaysCodes = new Set<string>(rows.map((r) => r.currency));
-
   const rowsToInsert = rows.filter((r) => trackedCodes.has(r.currency));
 
   if (rowsToInsert.length > 0) {
@@ -190,11 +186,11 @@ async function handleFetch(): Promise<Response> {
       .from('exchange_rates')
       .upsert(rowsToInsert, { onConflict: 'currency,as_of' });
     if (upsertErr) {
-      return jsonResponse({ error: upsertErr.message }, 500);
+      console.error('exchange_rates upsert failed:', upsertErr.message);
+      return jsonResponse({ error: 'Internal error' }, 500);
     }
   }
 
-  // ── 2. Drift detection ──────────────────────────────────────────────────────
   const driftEvents: DriftEvent[] = [];
   const nowIso = new Date().toISOString();
 
@@ -202,21 +198,22 @@ async function handleFetch(): Promise<Response> {
     const availableToday = todaysCodes.has(entry.code);
 
     if (entry.is_rate_available && !availableToday) {
-      // Was priced, isn't today.
       if (!entry.missing_since) {
-        await supabase
+        const { error: missErr } = await supabase
           .from('currency_catalog')
           .update({ missing_since: nowIso })
           .eq('code', entry.code);
-        continue; // first miss — grace period, no alert yet
+        if (missErr) console.error('currency_catalog missing_since update failed:', entry.code, missErr.message);
+        continue;
       }
       const missingSinceMs = new Date(entry.missing_since).getTime();
       const hoursMissing = (Date.now() - missingSinceMs) / (1000 * 60 * 60);
       if (hoursMissing >= MISSING_GRACE_HOURS) {
-        await supabase
+        const { error: lostErr } = await supabase
           .from('currency_catalog')
           .update({ is_rate_available: false })
           .eq('code', entry.code);
+        if (lostErr) console.error('currency_catalog lost update failed:', entry.code, lostErr.message);
         driftEvents.push({
           currency_code: entry.code,
           change_type: 'lost',
@@ -224,35 +221,33 @@ async function handleFetch(): Promise<Response> {
         });
       }
     } else if (!entry.is_rate_available && availableToday) {
-      // Newly priced.
       const sourceLabel = frankfurterCodes.has(entry.code) ? 'Frankfurter/ECB' : 'ExchangeRate-API';
-      await supabase
+      const { error: gainedErr } = await supabase
         .from('currency_catalog')
         .update({ is_rate_available: true, missing_since: null })
         .eq('code', entry.code);
+      if (gainedErr) console.error('currency_catalog gained update failed:', entry.code, gainedErr.message);
       driftEvents.push({
         currency_code: entry.code,
         change_type: 'gained',
         details: `Now priced by ${sourceLabel} as of ${latest.date}. Auto-conversion and "Show in X" are now available for this currency.`,
       });
     } else if (entry.is_rate_available && availableToday && entry.missing_since) {
-      // Was mid-grace-period, reappeared — clear the flag, no alert (never actually lost).
-      await supabase
+      const { error: clearErr } = await supabase
         .from('currency_catalog')
         .update({ missing_since: null })
         .eq('code', entry.code);
+      if (clearErr) console.error('currency_catalog clear missing_since failed:', entry.code, clearErr.message);
     }
   }
 
-  // Currencies Frankfurter tracks that we don't know about at all — informational only,
-  // never auto-added (adding a currency to the catalog is a Tech Lead decision). Reported
-  // once ever per code, not on every run — Frankfurter's ~200-currency universe includes
-  // ~17 major non-European currencies (AUD, JPY, CAD, ...) that are "new" on literally every
-  // daily run with no dedup, which would otherwise spam the alert email forever.
-  const { data: previouslyReported } = await supabase
+  const { data: previouslyReported, error: prevErr } = await supabase
     .from('currency_drift_alerts')
     .select('currency_code')
     .eq('change_type', 'new_unknown');
+  if (prevErr) {
+    console.error('currency_drift_alerts select failed:', prevErr.message);
+  }
   const alreadyReportedCodes = new Set((previouslyReported ?? []).map((r: { currency_code: string }) => r.currency_code));
 
   for (const code of Object.keys(allTrackedCurrencies)) {
@@ -266,15 +261,16 @@ async function handleFetch(): Promise<Response> {
   }
 
   if (driftEvents.length > 0) {
-    await supabase.from('currency_drift_alerts').insert(
+    const emailSent = await sendDriftAlertEmail(driftEvents);
+    const { error: alertErr } = await supabase.from('currency_drift_alerts').insert(
       driftEvents.map((e) => ({
         currency_code: e.currency_code,
         change_type: e.change_type,
         details: e.details,
-        emailed_at: nowIso,
+        emailed_at: emailSent ? nowIso : null,
       })),
     );
-    await sendDriftAlertEmail(driftEvents);
+    if (alertErr) console.error('currency_drift_alerts insert failed:', alertErr.message);
   }
 
   return jsonResponse({
@@ -292,7 +288,7 @@ Deno.serve(async (req: Request) => {
 
   const authHeader = req.headers.get('Authorization');
   const fxSecret = Deno.env.get('FX_RATES_SECRET');
-  if (!authHeader || !fxSecret || !constantTimeEqual(authHeader, `Bearer ${fxSecret}`)) {
+  if (!authHeader || !fxSecret || !(await constantTimeEqual(authHeader, `Bearer ${fxSecret}`))) {
     return new Response('Unauthorized', { status: 401 });
   }
 

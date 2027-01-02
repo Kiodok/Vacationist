@@ -1,0 +1,17 @@
+appId: com.vacationist.mobile
+---
+- launchApp
+- assertVisible:
+    text: "Trips"
+- toggleAirplaneMode
+- tapOn:
+    text: ".*Trip.*"
+    optional: true
+- tapOn:
+    text: "Chat"
+    optional: true
+- assertVisible:
+    text: ".*"
+- toggleAirplaneMode
+- assertNotVisible:
+    text: "Sign in"

@@ -11,6 +11,7 @@ interface ChatDraftStore {
   draftsByTripId: Record<string, string>;
   setDraft: (tripId: string, text: string) => void;
   clearDraft: (tripId: string) => void;
+  clearAll: () => void;
 }
 
 export const useChatDraftStore = create<ChatDraftStore>((set) => ({
@@ -27,4 +28,6 @@ export const useChatDraftStore = create<ChatDraftStore>((set) => ({
       const { [tripId]: _removed, ...rest } = state.draftsByTripId;
       return { draftsByTripId: rest };
     }),
+
+  clearAll: () => set({ draftsByTripId: {} }),
 }));

@@ -33,7 +33,7 @@ export type OfflineWindowState = 'valid' | 'needs-extend' | 'no-credentials';
 
 async function read(): Promise<AuthSnapshot | null> {
   try {
-    const raw = await SecureStore.getItemAsync(KEY);
+    const raw = await SecureStore.getItemAsync(KEY, SECURE_STORE_OPTIONS);
     if (!raw) return null;
     const parsed = JSON.parse(raw) as AuthSnapshot;
     if (!parsed.userId || typeof parsed.lastVerifiedAt !== 'number') return null;
@@ -71,7 +71,7 @@ export async function extendOfflineWindow(userId: string): Promise<void> {
 
 export async function clearAuthSnapshot(): Promise<void> {
   try {
-    await SecureStore.deleteItemAsync(KEY);
+    await SecureStore.deleteItemAsync(KEY, SECURE_STORE_OPTIONS);
   } catch {
     // ignore
   }
@@ -95,11 +95,14 @@ export async function offlineWindowState(): Promise<OfflineWindowState> {
   const snap = await read();
   const now = Date.now();
 
-  // No snapshot but a real session on disk (e.g. upgraded from a pre-Phase-19
-  // build): treat "now" as the baseline rather than locking the user out.
+  // No snapshot (or snapshot belonged to a previous account) with a real session on disk:
+  // treat "now" as the baseline for a missing snapshot, or require re-auth on user mismatch.
   if (!snap) {
     await markVerified(stored.userId);
     return 'valid';
+  }
+  if (snap.userId !== stored.userId) {
+    return 'needs-extend';
   }
 
   if (now - snap.lastVerifiedAt < OFFLINE_TRUST_WINDOW_MS) return 'valid';

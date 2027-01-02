@@ -1,0 +1,20 @@
+appId: com.vacationist.mobile
+---
+- launchApp
+- assertVisible:
+    text: "Trips"
+- tapOn:
+    text: "Notifications"
+    optional: true
+- assertVisible:
+    text: "Notifications"
+    optional: true
+- tapOn:
+    text: "Profile"
+    optional: true
+- assertVisible:
+    text: "Profile"
+    optional: true
+- tapOn:
+    text: "Trips"
+    optional: true

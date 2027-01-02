@@ -73,6 +73,7 @@ export {
   castActivityVote,
   removeActivityVote,
   subscribeToMysteryChanges,
+  unsubscribeFromMysteryChanges,
   subscribeToActivityVotingRealtime,
   unsubscribeFromActivityVoting,
   getActivitiesForTrips,

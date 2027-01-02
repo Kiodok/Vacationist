@@ -5,50 +5,31 @@ import {
   generateAuthenticationOptions,
   verifyAuthenticationResponse,
 } from 'jsr:@simplewebauthn/server@13';
-
-// Phase 17 — Android Zero-Tap Sign-In (Google Play technical-quality requirement, enforced
-// April 2027). The Android Restore Credentials API is WebAuthn: this function issues the
-// registration/authentication option blobs the native Credential Manager needs, and verifies
-// the responses server-side before minting a Supabase session.
-//
-// action dispatch:
-//   register-options  (auth)   → PublicKeyCredentialCreationOptionsJSON
-//   register-verify   (auth)   → stores public key in public.restore_credentials
-//   auth-options      (NO auth)→ PublicKeyCredentialRequestOptionsJSON
-//   auth-verify       (NO auth)→ verifies assertion, returns a magic-link token hash
-//
-// verify_jwt is false (see supabase/config.toml) because auth-* run on a brand-new device
-// with no session at all. The unauthenticated half is gated instead by a single-use,
-// 2-minute, server-issued challenge row plus full ES256 assertion-signature verification.
-// register-* re-derive identity with auth.getUser(jwt) — verify_jwt=false alone would pass a
-// request bearing only the publishable/anon key.
-//
-// No CORS layer: this function is only ever called from the native Android app (isSupported()
-// is false on web/iOS, so the client never invokes it there). A native request carries no
-// Origin header, so an origin allowlist like track-event's would wrongly reject it.
+import {
+  extractClientIp,
+  getServiceRoleKey,
+  getSupabaseUrl,
+  getVisitorHashSalt,
+  readBoundedText,
+} from '../_shared/env.ts';
 
 const supabase = createClient(
-  Deno.env.get('SUPABASE_URL')!,
-  JSON.parse(Deno.env.get('SUPABASE_SECRET_KEYS')!)['default'],
+  getSupabaseUrl(),
+  getServiceRoleKey(),
   { auth: { persistSession: false } },
 );
 
 const RP_ID = 'vacationist.app';
 const RP_NAME = 'Vacationist';
 const CHALLENGE_TTL_MS = 2 * 60 * 1000;
+const MAX_BODY_BYTES = 32 * 1024;
+const AUTH_RATE_LIMIT_MAX = 20;
+const AUTH_RATE_LIMIT_WINDOW_SECONDS = 600;
 
-// Android WebAuthn origin is `android:apk-key-hash:<base64url(SHA-256(signing cert))>`, NOT an
-// https origin. The default is the Play App Signing certificate hash (same fingerprint as
-// docs/.well-known/assetlinks.json) — it covers production + the internal-testing track, both
-// re-signed by Google Play. Additional hashes (e.g. an EAS upload keystore for direct-install
-// preview APKs) can be added via the RESTORE_EXTRA_APK_KEY_HASHES secret (comma-separated
-// base64url hashes, without the `android:apk-key-hash:` prefix).
-// base64url (no padding) is what current Android emits; the padded/standard forms are listed
-// too, defensively, since the exact encoding has varied by platform version historically.
 const DEFAULT_APK_KEY_HASHES = [
-  'FOizwfJx0qKH82cPicZt7WotWIJ7bx_37fC96H9TtIk',      // base64url, no padding (expected)
-  'FOizwfJx0qKH82cPicZt7WotWIJ7bx/37fC96H9TtIk',      // standard base64, no padding
-  'FOizwfJx0qKH82cPicZt7WotWIJ7bx/37fC96H9TtIk=',     // standard base64, padded
+  'FOizwfJx0qKH82cPicZt7WotWIJ7bx_37fC96H9TtIk',
+  'FOizwfJx0qKH82cPicZt7WotWIJ7bx/37fC96H9TtIk',
+  'FOizwfJx0qKH82cPicZt7WotWIJ7bx/37fC96H9TtIk=',
 ];
 const EXPECTED_ORIGINS = [
   ...DEFAULT_APK_KEY_HASHES,
@@ -58,7 +39,6 @@ const EXPECTED_ORIGINS = [
     .filter(Boolean),
 ].map((h) => `android:apk-key-hash:${h}`);
 
-// ── base64url helpers ───────────────────────────────────────────────────────
 function bytesToB64url(bytes: Uint8Array): string {
   let bin = '';
   for (let i = 0; i < bytes.byteLength; i++) bin += String.fromCharCode(bytes[i]);
@@ -103,13 +83,37 @@ async function requireUser(req: Request) {
   return user;
 }
 
-// ────────────────────────────────────────────────────────────────────────────
+async function checkIpRateLimit(req: Request): Promise<boolean> {
+  const salt = getVisitorHashSalt() ?? 'restore-fallback';
+  const ip = extractClientIp(req);
+  const day = new Date().toISOString().split('T')[0];
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`rc|${ip}|${salt}|${day}`));
+  const ipHash = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('');
+  const { data: allowed, error } = await supabase.rpc('check_restore_rate_limit', {
+    p_ip_hash: ipHash,
+    p_max_requests: AUTH_RATE_LIMIT_MAX,
+    p_window_seconds: AUTH_RATE_LIMIT_WINDOW_SECONDS,
+  });
+  if (error) {
+    console.error('[restore-credential] rate limit RPC failed:', error.message);
+    return false;
+  }
+  return allowed !== false;
+}
+
 Deno.serve(async (req: Request) => {
   if (req.method !== 'POST') return new Response('Method Not Allowed', { status: 405 });
 
+  const bodyResult = await readBoundedText(req, MAX_BODY_BYTES);
+  if (!bodyResult.ok) {
+    return new Response(bodyResult.reason === 'too_large' ? 'Payload Too Large' : 'Bad Request', {
+      status: bodyResult.reason === 'too_large' ? 413 : 400,
+    });
+  }
+
   let body: Record<string, unknown>;
   try {
-    body = await req.json();
+    body = JSON.parse(bodyResult.text);
   } catch {
     return new Response('Bad Request', { status: 400 });
   }
@@ -121,7 +125,6 @@ Deno.serve(async (req: Request) => {
       const user = await requireUser(req);
       if (!user) return new Response('Unauthorized', { status: 401 });
       if (user.is_anonymous || !user.email) {
-        // Guests have no email — generateLink can't restore them later. Nothing to do.
         return json({ error: 'no_email' }, 400);
       }
 
@@ -131,8 +134,7 @@ Deno.serve(async (req: Request) => {
         userName: user.email,
         userID: new TextEncoder().encode(user.id),
         attestationType: 'none',
-        supportedAlgorithmIDs: [-7], // ES256 — the only algorithm Credential Manager issues here
-        // Restore credentials do no user verification; the platform picks the authenticator.
+        supportedAlgorithmIDs: [-7],
         authenticatorSelection: { userVerification: 'discouraged' },
         timeout: CHALLENGE_TTL_MS,
       });
@@ -155,6 +157,9 @@ Deno.serve(async (req: Request) => {
     if (action === 'register-verify') {
       const user = await requireUser(req);
       if (!user) return new Response('Unauthorized', { status: 401 });
+      if (user.is_anonymous || !user.email) {
+        return json({ error: 'no_email' }, 400);
+      }
 
       const raw = typeof body.registrationResponseJson === 'string' ? body.registrationResponseJson : '';
       if (!raw) return new Response('Bad Request', { status: 400 });
@@ -170,16 +175,14 @@ Deno.serve(async (req: Request) => {
         return json({ error: 'bad_client_data' }, 400);
       }
 
-      const { data: challengeRow } = await supabase
-        .from('restore_credential_challenges')
-        .select('id, challenge')
-        .eq('challenge', clientChallenge)
-        .eq('user_id', user.id)
-        .eq('purpose', 'register')
-        .gt('expires_at', new Date().toISOString())
-        .maybeSingle();
-
-      if (!challengeRow) {
+      // Atomically consume the single-use challenge before verification (eliminates replay race).
+      const { data: consumed, error: consumeErr } = await supabase.rpc('consume_restore_challenge', {
+        p_challenge: clientChallenge,
+        p_purpose: 'register',
+        p_user_id: user.id,
+      });
+      const challengeRow = Array.isArray(consumed) ? consumed[0] : consumed;
+      if (consumeErr || !challengeRow) {
         console.error('[restore-credential] register-verify: no matching challenge for user');
         return json({ error: 'no_challenge' }, 400);
       }
@@ -204,24 +207,17 @@ Deno.serve(async (req: Request) => {
       }
 
       const cred = verification.registrationInfo.credential;
-      // Replace any prior credential for this user (re-register on a new device).
-      await supabase.from('restore_credentials').delete().eq('user_id', user.id);
-      const { error: insErr } = await supabase.from('restore_credentials').insert({
-        user_id: user.id,
-        credential_id: cred.id,
-        public_key: bytesToB64url(cred.publicKey),
-        sign_count: cred.counter ?? 0,
-        aaguid: verification.registrationInfo.aaguid ?? null,
+      const { error: repErr } = await supabase.rpc('replace_restore_credential', {
+        p_user_id: user.id,
+        p_credential_id: cred.id,
+        p_public_key: bytesToB64url(cred.publicKey),
+        p_sign_count: cred.counter ?? 0,
+        p_aaguid: verification.registrationInfo.aaguid ?? null,
       });
-      if (insErr) {
-        console.error('[restore-credential] register-verify: insert failed —', insErr.message);
+      if (repErr) {
+        console.error('[restore-credential] register-verify: replace failed —', repErr.message);
         return new Response('Internal Server Error', { status: 500 });
       }
-
-      await supabase
-        .from('restore_credential_challenges')
-        .delete()
-        .eq('id', challengeRow.id);
 
       return new Response(null, { status: 204 });
     }
@@ -236,8 +232,10 @@ Deno.serve(async (req: Request) => {
 
     // ── auth-options (no session) ───────────────────────────────────────────
     if (action === 'auth-options') {
-      // No allowCredentials — there's no session to scope by. The device offers whatever
-      // restore credential it holds; auth-verify then looks it up by credential id.
+      if (!(await checkIpRateLimit(req))) {
+        return json({ error: 'rate_limited' }, 429);
+      }
+
       const options = await generateAuthenticationOptions({
         rpID: RP_ID,
         userVerification: 'discouraged',
@@ -260,17 +258,37 @@ Deno.serve(async (req: Request) => {
 
     // ── auth-verify (no session) ────────────────────────────────────────────
     if (action === 'auth-verify') {
+      if (!(await checkIpRateLimit(req))) {
+        return json({ error: 'rate_limited' }, 429);
+      }
+
       const raw = typeof body.assertionResponseJson === 'string' ? body.assertionResponseJson : '';
       if (!raw) return new Response('Bad Request', { status: 400 });
       let response;
       try {
         response = JSON.parse(raw);
       } catch {
-        return json({ error: 'bad_request' }, 400);
+        return json({ error: 'verification_failed' }, 400);
       }
 
       const credentialId: string = response.id ?? response.rawId ?? '';
-      if (!credentialId) return json({ error: 'no_credential_id' }, 400);
+      if (!credentialId) return json({ error: 'verification_failed' }, 400);
+
+      const clientChallenge = extractChallengeFromClientData(response);
+      if (!clientChallenge) {
+        return json({ error: 'verification_failed' }, 400);
+      }
+
+      // Atomically consume the single-use challenge before verification (eliminates replay race).
+      const { data: consumed, error: consumeErr } = await supabase.rpc('consume_restore_challenge', {
+        p_challenge: clientChallenge,
+        p_purpose: 'authenticate',
+        p_user_id: null,
+      });
+      const challengeRow = Array.isArray(consumed) ? consumed[0] : consumed;
+      if (consumeErr || !challengeRow) {
+        return json({ error: 'verification_failed' }, 400);
+      }
 
       const { data: cred } = await supabase
         .from('restore_credentials')
@@ -279,27 +297,7 @@ Deno.serve(async (req: Request) => {
         .maybeSingle();
 
       if (!cred) {
-        console.error('[restore-credential] auth-verify: unknown credential id');
-        return json({ error: 'unknown_credential' }, 400);
-      }
-
-      // The challenge lives inside clientDataJSON — match it to a live 'authenticate' row.
-      const clientChallenge = extractChallengeFromClientData(response);
-      if (!clientChallenge) {
-        return json({ error: 'bad_client_data' }, 400);
-      }
-
-      const { data: challengeRow } = await supabase
-        .from('restore_credential_challenges')
-        .select('id, challenge')
-        .eq('challenge', clientChallenge)
-        .eq('purpose', 'authenticate')
-        .gt('expires_at', new Date().toISOString())
-        .maybeSingle();
-
-      if (!challengeRow) {
-        console.error('[restore-credential] auth-verify: no valid challenge');
-        return json({ error: 'no_challenge' }, 400);
+        return json({ error: 'verification_failed' }, 400);
       }
 
       let verification;
@@ -322,24 +320,34 @@ Deno.serve(async (req: Request) => {
       }
 
       if (!verification.verified) {
-        console.error('[restore-credential] auth-verify: verification not verified');
         return json({ error: 'verification_failed' }, 400);
       }
 
-      // Consume the challenge and advance the signature counter.
-      await supabase.from('restore_credential_challenges').delete().eq('id', challengeRow.id);
-      await supabase
+      const newCounter = verification.authenticationInfo.newCounter;
+      const { data: updatedCred, error: updErr } = await supabase
         .from('restore_credentials')
         .update({
-          sign_count: verification.authenticationInfo.newCounter,
+          sign_count: newCounter,
           last_used_at: new Date().toISOString(),
         })
-        .eq('id', cred.id);
+        .eq('id', cred.id)
+        .eq('sign_count', cred.sign_count)
+        .select('id')
+        .maybeSingle();
+
+      if (updErr || !updatedCred) {
+        console.error('[restore-credential] auth-verify: concurrent sign_count mismatch');
+        return json({ error: 'verification_failed' }, 400);
+      }
 
       const { data: userData, error: userErr } = await supabase.auth.admin.getUserById(cred.user_id);
-      if (userErr || !userData?.user?.email) {
-        console.error('[restore-credential] auth-verify: user has no email —', userErr?.message ?? 'none');
-        return json({ error: 'no_email' }, 400);
+      if (userErr || !userData?.user?.email || userData.user.is_anonymous) {
+        return json({ error: 'verification_failed' }, 400);
+      }
+
+      const bannedUntil = (userData.user as { banned_until?: string | null }).banned_until;
+      if (bannedUntil && new Date(bannedUntil).getTime() > Date.now()) {
+        return json({ error: 'verification_failed' }, 403);
       }
 
       const { data: linkData, error: linkErr } = await supabase.auth.admin.generateLink({

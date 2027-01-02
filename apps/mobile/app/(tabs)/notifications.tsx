@@ -14,6 +14,7 @@ import { colors } from '@vacationist/ui';
 import { getQueryDisplayState } from '../../src/hooks/useOfflineAwareQuery';
 import { OfflineEmptyState } from '../../src/components/OfflineEmptyState';
 import { QueryErrorState } from '../../src/components/QueryErrorState';
+import { isMutationBusy } from '../../src/utils/mutationStatus';
 
 export default function NotificationsScreen() {
   const { t } = useTranslation('notifications');
@@ -22,9 +23,13 @@ export default function NotificationsScreen() {
   const { data: notifications = [], refetch } = notificationsQuery;
   const ux = getQueryDisplayState(notificationsQuery);
   const { mutate: markRead } = useMarkNotificationRead();
-  const { mutate: markAllRead, isPending: isMarkingAll } = useMarkAllNotificationsRead();
+  const markAllReadMutation = useMarkAllNotificationsRead();
+  const { mutate: markAllRead } = markAllReadMutation;
+  const isMarkingAll = isMutationBusy(markAllReadMutation);
   const { mutate: deleteNotification } = useDeleteNotification();
-  const { mutate: deleteAll, isPending: isDeletingAll } = useDeleteAllNotifications();
+  const deleteAllMutation = useDeleteAllNotifications();
+  const { mutate: deleteAll } = deleteAllMutation;
+  const isDeletingAll = isMutationBusy(deleteAllMutation);
 
   const handlePress = (notification: Notification) => {
     if (!notification.is_read) {

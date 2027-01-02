@@ -9,6 +9,31 @@ import {
   isWebFontNetworkRejection,
 } from './sentryFilters';
 
+let sensitiveScreenDepth = 0;
+
+/**
+ * Marks a screen/sheet containing decrypted PII (e.g. travel documents) active
+ * so Sentry suppresses screenshot attachments while it is visible.
+ */
+export function enterSensitiveScreen(): void {
+  sensitiveScreenDepth += 1;
+}
+
+export function leaveSensitiveScreen(): void {
+  sensitiveScreenDepth = Math.max(0, sensitiveScreenDepth - 1);
+}
+
+export function isSensitiveScreenActive(): boolean {
+  return sensitiveScreenDepth > 0;
+}
+
+const SENSITIVE_PARAM_RE =
+  /([?&#](?:token|access_token|refresh_token|code|turnstile_token)=)[^&#\s]+/gi;
+
+export function redactSensitiveUrl(value: string): string {
+  return value.replace(SENSITIVE_PARAM_RE, '$1REDACTED');
+}
+
 export function initSentry() {
   Sentry.init({
     dsn: process.env.EXPO_PUBLIC_SENTRY_DSN
@@ -87,7 +112,13 @@ export function initSentry() {
       Sentry.feedbackIntegration(),
     ] : [],
 
-    beforeSend(event) {
+    beforeSend(event, hint) {
+      // Strip screenshot attachments while sensitive PII (biometric-unlocked documents) is visible.
+      if (isSensitiveScreenActive() && hint?.attachments) {
+        hint.attachments = hint.attachments.filter(
+          (a) => !String(a.filename ?? '').toLowerCase().includes('screenshot'),
+        );
+      }
       // Safety net (NATIVE ONLY): drop any event where every stack frame is from
       // app:/// — that's an IAB-injected script, not our bundle. On web, app:/// is our
       // OWN exported bundle's URL scheme, so this check would drop nearly all real web
@@ -155,11 +186,24 @@ export function initSentry() {
         event.level = 'info';
       }
 
-      // Strip invite tokens that could appear in fetch breadcrumb URLs.
+      // Strip auth/invite/turnstile secrets from URLs across breadcrumbs and request metadata.
+      if (event.request?.url) {
+        event.request.url = redactSensitiveUrl(String(event.request.url));
+      }
+      if (typeof event.request?.query_string === 'string') {
+        event.request.query_string = redactSensitiveUrl(
+          event.request.query_string.startsWith('?')
+            ? event.request.query_string
+            : `?${event.request.query_string}`,
+        ).replace(/^\?/, '');
+      }
       if (event.breadcrumbs) {
         event.breadcrumbs = event.breadcrumbs.map((bc) => {
-          if (bc.category === 'fetch' && bc.data?.url) {
-            bc.data.url = String(bc.data.url).replace(/token=[^&]+/g, 'token=REDACTED');
+          if ((bc.category === 'fetch' || bc.category === 'xhr') && bc.data?.url) {
+            bc.data.url = redactSensitiveUrl(String(bc.data.url));
+          } else if (bc.category === 'navigation' && bc.data) {
+            if (bc.data.from) bc.data.from = redactSensitiveUrl(String(bc.data.from));
+            if (bc.data.to) bc.data.to = redactSensitiveUrl(String(bc.data.to));
           }
           return bc;
         });

@@ -109,7 +109,7 @@ export function AccommodationNotesSection({
                   activeOpacity={0.7}
                   onPress={() => handleDirectDelete(note.id)}
                   style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 4, backgroundColor: 'rgba(255,92,92,0.15)' }}
-                  disabled={deleteNote.isPending}
+                  disabled={isMutationBusy(deleteNote)}
                 >
                   <Text className="text-body-small text-danger font-semibold">{tCommon('button.delete')}</Text>
                 </TouchableOpacity>

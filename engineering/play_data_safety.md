@@ -25,10 +25,14 @@ plain "collection".
 |---|------|----------|------|------|
 | 1 | Supabase (backend/auth/storage) | `packages/api/src/client.ts`, used throughout `packages/api/src` | Email, name, avatar, trip/activity/expense/shopping content, travel documents (partially encrypted at rest), IP at network level | No — processor, not a third party under Play's definition |
 | 2 | Google Sign-In | `apps/mobile/src/features/auth/hooks/useGoogleSignIn.ts`, plugin in `app.config.ts` | OAuth ID token, email, profile | This is Play's **"OAuth" / sign-in via third-party account** checkbox — tick it |
-| 3 | Sentry | `apps/mobile/src/utils/sentry.ts`, `@sentry/react-native/expo` plugin | Crash logs, stack traces, breadcrumbs (sanitized fetch URLs), session replay (masked, 10% sample + 100% on error), **screenshots on error**, performance traces (20% sample), user id, trip id/role tags, device/app version, locale. Always-on (`enabled: !__DEV__`), no consent gate | **Yes** — Sentry (Functional Software Inc.) is a distinct company processing crash/diagnostic data for its own service delivery |
+| 3 | Sentry | `apps/mobile/src/utils/sentry.ts`, `@sentry/react-native/expo` plugin | Crash logs, stack traces, breadcrumbs (redacted URLs stripping `token`/`access_token`/`refresh_token`/`code`/`turnstile_token`), session replay (`maskAllText: true`, `maskAllImages: true`, 10% session + 20% on-error sample; `tracesSampleRate: 0`, `profilesSampleRate: 0`; **masking confirmed in Sentry Dashboard by Tech Lead on 2027-01-02**), screenshots on error (**stripped automatically while `MemberDocumentsSheet` / decrypted PII is active**), user id, trip id/role tags, device/app version, locale. Always-on (`enabled: !__DEV__`), no consent gate | **Yes** — Sentry (Functional Software Inc.) is a distinct company processing crash/diagnostic data for its own service delivery |
 | 4 | Expo push + Firebase Cloud Messaging | `apps/mobile/src/features/notifications/utils/registerForPushNotifications.ts`, `packages/api/src/pushTokens.ts`, `google-services.json` | Device-specific push token | Push delivery infra (Expo/Google) — declare under **Device or other IDs**, not as marketing sharing |
 | 5 | Cloudflare Turnstile | `apps/mobile/src/features/auth/components/TurnstileWidget.tsx` (WebView → `web.vacationist.app/captcha-embed.html`), fallback in `captchaBrowserFallback.ts` | IP address, browser/device challenge signals, sent to Cloudflare during login/signup/join | **Yes** — Cloudflare, purpose: **Fraud prevention, security, and compliance** |
-| 6 | Reddit Conversions API (sign-up attribution) | `apps/mobile/src/features/consent/utils/trackSignUp.ts` → `supabase/functions/attribution-capi` → `ads-api.reddit.com` | Sign-up event, Play Install Referrer-derived `rdt_cid`/UTM params (`installReferrer.ts`), user-agent, a generated conversion ID, first-party user id | **Yes** — Reddit, purpose: **Advertising or marketing**. Server-to-server, but the payload is sourced from the device and reports a real user action, so it counts as sharing |
+| 6 | Reddit Conversions API (sign-up attribution) | `apps/mobile/src/features/consent/utils/trackSignUp.ts` → `supabase/functions/attribution-capi` → `ads-api.reddit.com` | Sign-up event, Play Install Referrer-derived `rdt_cid`/UTM params (`installReferrer.ts`), user-agent, a generated conversion ID, first-party user id. **Gated on explicit in-app opt-in (`ConsentBanner` on Android + Profile → Privacy toggle, implemented 2027-01-02)** | **Yes** — Reddit, purpose: **Advertising or marketing**. Server-to-server, but the payload is sourced from the device and reports a real user action, so it counts as sharing |
+| 7 | Android Restore Credentials (Zero-Tap Sign-In) | `apps/mobile/modules/expo-restore-credentials/`, `apps/mobile/src/features/auth/utils/restoreCredential.ts`, `supabase/functions/restore-credential` | Opaque cryptographic restore key stored in Android Block Store / Google Cloud Backup, bound to user account | No — processor/OS-level credential restore (Supabase + Android OS backup) |
+| 8 | Uploaded receipts, tickets, and activity documents | `apps/mobile/src/features/expenses/`, `transfer/`, `activities/`, Supabase Storage | User-selected PDF/image files attached to trip entities | No — processor (Supabase Storage), RLS-scoped to trip members (and creator-only for unrevealed mystery activities) |
+| 9 | Smart Link Previews | `supabase/functions/fetch-link-preview` | User-submitted `https://` URL fetched server-side for Open Graph title/image/description metadata (SSRF-hardened) | No — server fetches target page directly without sending user PII |
+| 10 | Invite-a-friend attribution | `apps/mobile/src/features/trips/`, `invite_tokens` / `redeem_invite_token` | First-party inviter/trip token association | No — first-party Supabase backend only |
 
 ## Not present in the Android bundle (verify before assuming otherwise)
 
@@ -49,22 +53,11 @@ Minimum categories that must be checked "Yes, collected" (and "Shared" where mar
 - **Device or other IDs** — push token (flow 4); Reddit click ID (flow 6) — **Shared**, purpose *Advertising or marketing*
 - **Sign-in with a third-party account (OAuth)** — tick, per flow 2
 
-## Two judgement calls for the Tech Lead — not resolved by this audit
+## Resolved Tech Lead decisions (2027-01-02)
 
-1. **Sentry session replay / on-error screenshots may capture in-app content.** If a crash or a
-   sampled replay session occurs while the travel-documents screen is open, the replay/screenshot
-   could contain document data even though the field itself is encrypted at rest in Supabase.
-   Either declare replay data as potentially including sensitive personal info, or verify (in the
-   Sentry dashboard's replay privacy config) that sensitive screens are masked/excluded, and note
-   the verification here once done.
-2. **The Reddit CAPI report on native fires with no in-app consent gate.** `ConsentBanner`
-   (`apps/mobile/src/features/consent/components/ConsentBanner.tsx`) is hard-gated to
-   `Platform.OS === 'web'` and never renders on Android; `trackSignUp.ts` carries the original
-   author's inline comment flagging this as unresolved ("native also has no equivalent banner...
-   worth a final legal check if that's not the intended posture"). Declaring the flow honestly in
-   the Data Safety form (as this document does) satisfies *Play's* requirement. Whether firing an
-   advertising-attribution report with no on-device consent mechanism satisfies GDPR for EU users
-   is a separate question, deliberately out of scope for this pass — flagged here so it isn't lost.
+1. **Sentry session replay masking confirmed (2027-01-02):** Tech Lead confirmed in Sentry Dashboard that replay masking is active (`maskAllText: true`, `maskAllImages: true`), matching the client config, and error screenshots are stripped automatically while `MemberDocumentsSheet` (decrypted PII) is open.
+2. **Android Reddit CAPI consent gate — Option B implemented (2027-01-02):** `ConsentBanner.tsx`, `consentStore.ts`, `useConsentPixel.ts`, `trackSignUp.ts`, and `profile.tsx` now prompt Android users with an optional opt-in banner (`"Ad measurement (optional)"`) and expose a **Profile → Privacy** switch. Nothing is claimed or sent to `attribution-capi` unless the user opts in (`decision === 'granted'`). iOS never fires Reddit attribution and never prompts.
+3. **Play Console Data Safety form submitted (2027-01-02):** Submitted in Play Console against this reference. For Apple's parallel reference, see `engineering/app_store_privacy.md`.
 
 ## Play Console steps (Tech Lead action, not covered by this repo)
 

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { View, Text, Pressable, Modal, ScrollView, ActivityIndicator } from 'react-native';
+import { AppState, View, Text, Pressable, Modal, ScrollView, ActivityIndicator } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import type { AccessibleMemberDocument, DocumentType } from '@vacationist/types';
@@ -9,6 +9,8 @@ import { MemberAvatar } from '../../trips/components/MemberAvatar';
 import { useMemberDocumentAccessList, useRevealMemberDocuments } from '../hooks/useMemberDocumentAccessList';
 import { SwipeToDismiss } from '../../../components/SwipeToDismiss';
 import { SheetScrollArea } from '../../../components/SheetScrollArea';
+import { isMutationBusy } from '../../../utils/mutationStatus';
+import { enterSensitiveScreen, leaveSensitiveScreen } from '../../../utils/sentry';
 
 interface MemberDocumentsSheetProps {
   visible: boolean;
@@ -27,9 +29,56 @@ export function MemberDocumentsSheet({ visible, onClose, tripId, isOrganizer }: 
   // sheet closes — never cached (see the 4-Layer PII pattern in the engineering guide).
   const [revealed, setRevealed] = useState<Record<string, AccessibleMemberDocument[]>>({});
 
+  const hasRevealedDocs = Object.keys(revealed).length > 0;
+
   useEffect(() => {
     if (!visible) setRevealed({});
   }, [visible]);
+
+  useEffect(() => {
+    if (!visible || !hasRevealedDocs) return;
+    enterSensitiveScreen();
+    return () => leaveSensitiveScreen();
+  }, [visible, hasRevealedDocs]);
+
+  // Clear decrypted PII immediately when the app leaves the foreground.
+  useEffect(() => {
+    if (!visible || !hasRevealedDocs) return;
+    const sub = AppState.addEventListener('change', (nextState) => {
+      if (nextState !== 'active') setRevealed({});
+    });
+    return () => sub.remove();
+  }, [visible, hasRevealedDocs]);
+
+  // Evict each member's revealed documents the moment their grant expires.
+  useEffect(() => {
+    if (!hasRevealedDocs) return;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const now = Date.now();
+    for (const [memberUserId, docs] of Object.entries(revealed)) {
+      const expiresAt = docs[0]?.grant_expires_at;
+      if (!expiresAt) continue;
+      const ms = new Date(expiresAt).getTime() - now;
+      if (ms <= 0) {
+        setRevealed((prev) => {
+          const next = { ...prev };
+          delete next[memberUserId];
+          return next;
+        });
+      } else {
+        timers.push(
+          setTimeout(() => {
+            setRevealed((prev) => {
+              const next = { ...prev };
+              delete next[memberUserId];
+              return next;
+            });
+          }, ms),
+        );
+      }
+    }
+    return () => timers.forEach(clearTimeout);
+  }, [revealed, hasRevealedDocs]);
 
   const DOC_LABEL: Record<DocumentType, string> = {
     passport: t('memberDocs.passport'),
@@ -96,7 +145,7 @@ export function MemberDocumentsSheet({ visible, onClose, tripId, isOrganizer }: 
               <View className="gap-md pb-md">
                 {members.map((m) => {
                   const isRevealed = !!revealed[m.user_id];
-                  const isRevealing = revealMutation.isPending && revealMutation.variables?.memberUserId === m.user_id;
+                  const isRevealing = isMutationBusy(revealMutation) && revealMutation.variables?.memberUserId === m.user_id;
                   // Plain fromNow, not safeFromNow — these are FUTURE timestamps and safeFromNow
                   // clamps anything after `now` back to `now` (it's a past-only clock-skew guard).
                   const statusText = m.activatedAt && m.expiresAt

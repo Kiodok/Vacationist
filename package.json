@@ -30,6 +30,10 @@
     "supabase:types": "npx supabase gen types typescript --linked > packages/api/src/database.types.ts",
     "supabase:reset": "npx supabase db reset",
     "test": "npm run test --workspace=@vacationist/utils && npm run test --workspace=@vacationist/api && npm run test --workspace=@vacationist/mobile && npm run test:site",
+    "verify:edge": "npx --prefix apps/mobile vitest run verification/edge-functions/helpers.test.ts",
+    "verify:pbt": "npm run test --workspace=@vacationist/utils -- src/verification.pbt.test.ts && npm run test --workspace=@vacationist/api -- src/securityAndWorkflows.pbt.test.ts",
+    "verify:quint": "node verification/scripts/run-quint.mjs",
+    "verify:traces": "npx --prefix apps/mobile vitest run verification/tests/",
     "test:site": "node marketing/site/consent.test.js && node marketing/site/site.test.js",
     "serve:docs": "npx serve docs -p 3001",
     "build:site": "node marketing/site/build.mjs",
@@ -46,7 +50,10 @@
     "appstore:publish": "node scripts/appstore-publish.mjs"
   },
   "devDependencies": {
+    "@firfi/quint-connect": "^2.1.1",
     "@google-cloud/storage": "^8.2.0",
+    "@informalsystems/quint": "^0.35.1",
+    "fast-check": "^5.0.1",
     "marked": "^18.0.6",
     "node-addon-api": "^8.5.0",
     "node-gyp": "^13.2.0",

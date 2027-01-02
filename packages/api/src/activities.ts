@@ -265,17 +265,27 @@ export async function getActivitiesForTrips(tripIds: string[]): Promise<Activity
 }
 
 // RLS suppresses the original event when a row becomes hidden.
+// Scoped per trip so every postgres_changes subscription carries trip_id=eq.<tripId>.
 export function subscribeToMysteryChanges(
-  onChange: (tripId: string, activityId: string) => void,
-  onSubscribed: () => void,
-): () => void {
-  const channel = freshChannel('mystery-changes')
-    .on('postgres_changes', { event: '*', schema: 'public', table: 'activity_changes' },
+  tripId: string,
+  onChange: (activityId: string) => void,
+  onStatus?: (status: string) => void,
+): RealtimeChannel {
+  return freshChannel(`mystery-changes:${tripId}`)
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'activity_changes', filter: `trip_id=eq.${tripId}` },
       ({ new: row }) => {
-        if ('trip_id' in row && 'activity_id' in row) onChange(row.trip_id, row.activity_id);
-      })
-    .subscribe((status) => { if (status === 'SUBSCRIBED') onSubscribed(); });
-  return () => { void supabase.removeChannel(channel); };
+        if (row && typeof row === 'object' && 'activity_id' in row) {
+          onChange(String(row.activity_id));
+        }
+      },
+    )
+    .subscribe((status) => onStatus?.(status));
+}
+
+export function unsubscribeFromMysteryChanges(channel: RealtimeChannel): void {
+  supabase.removeChannel(channel);
 }
 
 export interface CalendarActivityRealtimeCallbacks {

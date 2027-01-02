@@ -1,7 +1,9 @@
+import { useEffect } from 'react';
 import { Platform, View, Text, Pressable, Alert } from 'react-native';
 import * as LocalAuthentication from 'expo-local-authentication';
 import { useTranslation } from 'react-i18next';
 import { colors, ThemedIcon, useResolvedTheme } from '@vacationist/ui';
+import { enterSensitiveScreen, leaveSensitiveScreen } from '../../../utils/sentry';
 
 interface BiometricGateProps {
   children: React.ReactNode;
@@ -13,6 +15,13 @@ export function BiometricGate({ children, unlocked, onUnlocked }: BiometricGateP
   const { t } = useTranslation('profile');
   const theme = useResolvedTheme();
   const verifyTextColor = theme === 'colorful' ? colors.surface : '#ffffff';
+
+  useEffect(() => {
+    if (!unlocked) return;
+    enterSensitiveScreen();
+    return () => leaveSensitiveScreen();
+  }, [unlocked]);
+
   async function handleUnlock() {
     // expo-local-authentication is not available on web — bypass the gate directly.
     if (Platform.OS === 'web') {

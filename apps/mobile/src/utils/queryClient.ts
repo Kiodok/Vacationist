@@ -25,9 +25,30 @@ import { normalizeMutationErrorForSentry } from './sentryFilters';
  * primary mechanism — a real server-side rejection (a business rule, a permission denial) is never
  * network-shaped and always fails fast instead.
  */
+const transientOfflineListeners = new Set<() => void>();
+
+/**
+ * Notify NetworkProvider that a real request failed with a network error even
+ * though NetInfo still thinks the radio is online, so it resets its edge
+ * detector and schedules a bounded recovery probe instead of stalling offline.
+ */
+export function markTemporarilyOffline(): void {
+  onlineManager.setOnline(false);
+  for (const listener of transientOfflineListeners) {
+    listener();
+  }
+}
+
+export function subscribeTransientOffline(listener: () => void): () => void {
+  transientOfflineListeners.add(listener);
+  return () => {
+    transientOfflineListeners.delete(listener);
+  };
+}
+
 function mutationRetry(failureCount: number, error: unknown): boolean {
   if (isNetworkError(error)) {
-    onlineManager.setOnline(false);
+    markTemporarilyOffline();
     return failureCount < 10;
   }
   return false;

@@ -3,5 +3,14 @@
   "banner.body": "Wir nutzen das Reddit-Pixel und eigene einfache Analysen, um zu verstehen, wie Besucher diese App nutzen und wie unsere Anzeigen wirken. Vorher wird nichts aktiviert.",
   "banner.accept": "Akzeptieren",
   "banner.decline": "Ablehnen",
-  "banner.privacy": "Datenschutzerklärung"
+  "banner.privacy": "Datenschutzerklärung",
+  "android.title": "Anzeigenmessung (optional)",
+  "android.body": "Darf Vacationist bei deiner Anmeldung einmalig an Reddit melden, falls du die App über eine Reddit-Anzeige installiert hast? Es gibt keine Werbe-SDKs und kein Tracking in der App. Ohne deine Zustimmung wird nichts gesendet.",
+  "android.accept": "Erlauben",
+  "android.decline": "Ablehnen",
+  "privacy.sectionTitle": "Datenschutz",
+  "privacy.androidLabel": "Anzeigenmessung",
+  "privacy.androidDesc": "Einmalige Anmeldebestätigung an Reddit bei Installation über eine Reddit-Anzeige",
+  "privacy.webLabel": "Analyse- und Werbe-Cookies",
+  "privacy.webDesc": "Reddit-Pixel und einfache Nutzungsanalyse in dieser Web-App erlauben"
 }

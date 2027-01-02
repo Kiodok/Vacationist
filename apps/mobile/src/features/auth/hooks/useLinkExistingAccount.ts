@@ -26,13 +26,9 @@ export interface AccountLinkPreview {
 type LinkState =
   | { phase: 'idle' }
   | { phase: 'needsMerge'; provider: Provider; token: string; nonce?: string; preview: AccountLinkPreview }
+  | { phase: 'needsRelink'; provider: Provider }
   | { phase: 'linked' };
 
-// v1.39.10 — "Connect existing Account". Mirrors useGuestUpgrade.ts's native-auth plumbing
-// (same guards, same getConfiguredGoogleSignin()/performNativeAppleAuth() reuse) but feeds the
-// resulting id token into linkIdentity() instead of a sign-in call. Two outcomes per provider:
-// the identity was never claimed (fast path, done immediately) or it already belongs to a
-// different existing account (phase -> 'needsMerge', confirmMerge() completes it).
 export function useLinkExistingAccount() {
   const [state, setState] = useState<LinkState>({ phase: 'idle' });
   const [isPending, setIsPending] = useState(false);
@@ -40,15 +36,22 @@ export function useLinkExistingAccount() {
   const queryClient = useQueryClient();
 
   const linkWithToken = useCallback(
-    async (provider: Provider, token: string, nonce: string | undefined, captchaToken?: string) => {
+    async (
+      provider: Provider,
+      token: string,
+      nonce: string | undefined,
+      captchaToken?: string,
+      authorizationCode?: string | null,
+    ) => {
       const result = await attemptLinkIdentity({ provider, token, nonce, captchaToken });
       if (result.linked) {
+        if (provider === 'apple' && authorizationCode) {
+          exchangeAppleAuthCode(authorizationCode).catch(() => {});
+        }
         queryClient.invalidateQueries({ queryKey: LINKED_IDENTITIES_QUERY_KEY });
         setState({ phase: 'linked' });
         return;
       }
-      // identity_already_exists — belongs to a different, pre-existing account. Preview it
-      // before doing anything destructive.
       const preview = await previewAccountLink({ provider, token, nonce });
       setState({ phase: 'needsMerge', provider, token, nonce, preview });
     },
@@ -85,7 +88,13 @@ export function useLinkExistingAccount() {
     try {
       const { credential, rawNonce } = await performNativeAppleAuth();
       if (!credential.identityToken) throw new Error('No identity token from Apple');
-      await linkWithToken('apple', credential.identityToken, rawNonce, captchaToken);
+      await linkWithToken(
+        'apple',
+        credential.identityToken,
+        rawNonce,
+        captchaToken,
+        credential.authorizationCode,
+      );
     } catch (e: unknown) {
       if (isAppleSignInCancelled(e)) return;
       setError(e instanceof Error ? e.message : 'Connection failed');
@@ -95,18 +104,8 @@ export function useLinkExistingAccount() {
     }
   }, [linkWithToken]);
 
-  // Merges the previewed source account into the current one, then re-authenticates with the
-  // same provider once more (the identity is unclaimed now, so a fresh token is needed — reusing
-  // the preview's token risks it having gone stale during the confirmation step) and completes
-  // a genuine linkIdentity() call.
-  const confirmMerge = useCallback(async (captchaToken?: string) => {
-    if (state.phase !== 'needsMerge') return;
-    const { provider } = state;
-    setIsPending(true);
-    setError(null);
-    try {
-      await commitAccountLink({ provider, token: state.token, nonce: state.nonce });
-
+  const finishProviderRelink = useCallback(
+    async (provider: Provider, captchaToken?: string) => {
       if (provider === 'google') {
         const GoogleSignin = getConfiguredGoogleSignin();
         if (!GoogleSignin) throw new Error('Google Sign-In unavailable');
@@ -132,13 +131,32 @@ export function useLinkExistingAccount() {
       }
 
       queryClient.invalidateQueries({ queryKey: LINKED_IDENTITIES_QUERY_KEY });
+      queryClient.invalidateQueries({ queryKey: ['trips'] });
       setState({ phase: 'linked' });
+    },
+    [queryClient],
+  );
+
+  const confirmMerge = useCallback(async (captchaToken?: string) => {
+    if (state.phase !== 'needsMerge' && state.phase !== 'needsRelink') return;
+    const { provider } = state;
+    setIsPending(true);
+    setError(null);
+    try {
+      // Only commit once — if the user cancelled the 2nd prompt, phase is already 'needsRelink'.
+      if (state.phase === 'needsMerge') {
+        await commitAccountLink({ provider, token: state.token, nonce: state.nonce });
+        queryClient.invalidateQueries({ queryKey: ['trips'] });
+        setState({ phase: 'needsRelink', provider });
+      }
+      await finishProviderRelink(provider, captchaToken);
     } catch (e: unknown) {
+      if (provider === 'apple' && isAppleSignInCancelled(e)) return;
       setError(e instanceof Error ? e.message : 'Could not combine accounts');
     } finally {
       setIsPending(false);
     }
-  }, [state, queryClient]);
+  }, [state, queryClient, finishProviderRelink]);
 
   const cancelMerge = useCallback(() => setState({ phase: 'idle' }), []);
   const reset = useCallback(() => {
