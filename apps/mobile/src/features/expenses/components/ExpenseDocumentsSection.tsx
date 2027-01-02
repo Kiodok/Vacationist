@@ -6,7 +6,7 @@ import { colors, ThemedIcon } from '@vacationist/ui';
 import { useToastStore } from '../../../stores/toastStore';
 import { isMutationBusy } from '../../../utils/mutationStatus';
 import { downloadRemoteFile } from '../../../utils/share';
-import { pickDocumentFile, pickDocumentFromCamera, readFileAsArrayBuffer, DocumentTooLargeError, CameraPermissionDeniedError } from '../../../utils/documentPicker';
+import { pickDocumentFile, pickDocumentFromCamera, readFileAsArrayBuffer, DocumentTooLargeError, UnsupportedDocumentTypeError, CameraPermissionDeniedError } from '../../../utils/documentPicker';
 import { useExpenseDocuments, useUploadExpenseDocument, useDeleteExpenseDocument } from '../hooks/useExpenseDocuments';
 
 interface ExpenseDocumentsSectionProps {
@@ -40,6 +40,8 @@ export function ExpenseDocumentsSection({ tripId, expenseId, currentUserId, canM
     } catch (err) {
       if (err instanceof DocumentTooLargeError) {
         addToast('error', t('toast.documentTooLarge'));
+      } else if (err instanceof UnsupportedDocumentTypeError) {
+        addToast('error', t('toast.documentUnsupportedType'));
       } else {
         addToast('error', t('toast.documentUploadFailed'));
       }
@@ -55,6 +57,8 @@ export function ExpenseDocumentsSection({ tripId, expenseId, currentUserId, canM
     } catch (err) {
       if (err instanceof DocumentTooLargeError) {
         addToast('error', t('toast.documentTooLarge'));
+      } else if (err instanceof UnsupportedDocumentTypeError) {
+        addToast('error', t('toast.documentUnsupportedType'));
       } else if (err instanceof CameraPermissionDeniedError) {
         addToast('error', t('toast.cameraPermissionDenied'));
       } else {

@@ -1,10 +1,10 @@
 ---
 url: https://vacationist.app/blog/group-trip-receipts-and-expense-reports/
-title: Group Trip Receipts & Expense Reports - A Practical Guide
+title: Group Trip Receipts and Expense Reports Guide
 description: How to keep every receipt on a group trip, split costs fairly, and produce a per-person expense report you can actually file - including work trips.
 lang: en
 published: 2026-09-03
-updated: 2026-09-08
+updated: 2027-01-02
 ---
 
 # Group trip receipts and expense reports: a practical guide

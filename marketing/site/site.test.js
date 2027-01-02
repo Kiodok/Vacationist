@@ -299,5 +299,67 @@ console.log('\nEm dash guard (visitor-facing copy):');
   assert(offenders === 0, `no em dash in visitor-facing HTML text, JSON-LD, or llms.txt/llms-full.txt (${offenders} file(s))`);
 }
 
+/* ── 13. Internal links, asset srcs, and #fragment anchors resolve ── */
+console.log('\nInternal link & anchor integrity:');
+{
+  const htmlFiles = walkHtml(DOCS_DIR);
+  const idsByFile = new Map();
+  for (const file of htmlFiles) {
+    const html = fs.readFileSync(file, 'utf8');
+    const ids = new Set();
+    for (const m of html.matchAll(/\sid=["']([^"']+)["']/g)) ids.add(m[1]);
+    idsByFile.set(file, ids);
+  }
+
+  function resolveLocal(rawUrl, fromFile) {
+    if (/^(mailto:|tel:|javascript:|data:|blob:|#|$)/i.test(rawUrl)) return null;
+    let u = rawUrl.split('#')[0].split('?')[0];
+    if (/^https?:\/\/vacationist\.app(\/|$)/i.test(u)) {
+      u = u.replace(/^https?:\/\/vacationist\.app/i, '') || '/';
+    } else if (/^https?:\/\//i.test(u)) {
+      return null;
+    }
+    const target = u.startsWith('/') ? path.join(DOCS_DIR, u) : path.resolve(path.dirname(fromFile), u);
+    if (fs.existsSync(target) && fs.statSync(target).isFile()) return target;
+    if (fs.existsSync(path.join(target, 'index.html'))) return path.join(target, 'index.html');
+    if (fs.existsSync(target + '.html')) return target + '.html';
+    return false;
+  }
+
+  let broken = 0;
+  for (const file of htmlFiles) {
+    const html = fs.readFileSync(file, 'utf8');
+    const rel = path.relative(ROOT, file).replace(/\\/g, '/');
+    for (const m of html.matchAll(/(?<![\w-])(href|src)=["']([^"']+)["']/g)) {
+      const attr = m[1];
+      const val = m[2];
+      if (val.startsWith('#')) {
+        const frag = val.slice(1);
+        const decoded = decodeURIComponent(frag);
+        const ids = idsByFile.get(file);
+        if (frag && frag !== 'cookie-settings' && !ids.has(frag) && !ids.has(decoded)) {
+          broken++;
+          console.error(`  ! ${rel}: broken local anchor ${val}`);
+        }
+        continue;
+      }
+      const res = resolveLocal(val, file);
+      if (res === false) {
+        broken++;
+        console.error(`  ! ${rel}: broken ${attr}="${val}"`);
+      } else if (res && val.includes('#') && res.endsWith('.html')) {
+        const frag = val.split('#')[1];
+        const decoded = decodeURIComponent(frag);
+        const ids = idsByFile.get(res);
+        if (frag && frag !== 'cookie-settings' && ids && !ids.has(frag) && !ids.has(decoded)) {
+          broken++;
+          console.error(`  ! ${rel}: broken cross-page anchor ${attr}="${val}"`);
+        }
+      }
+    }
+  }
+  assert(broken === 0, `all internal links, assets, and #fragment anchors resolve (${broken} broken)`);
+}
+
 console.log(`\n${failures === 0 ? '✓ All checks passed.' : `✗ ${failures} check(s) failed.`}`);
 process.exit(failures === 0 ? 0 : 1);

@@ -44,6 +44,7 @@
   "toast.stagedDocumentsFailed": "Expense saved, but {{count}} document failed to upload.",
   "toast.stagedDocumentsFailed_other": "Expense saved, but {{count}} documents failed to upload.",
   "toast.documentTooLarge": "File is too large (max 10 MB).",
+  "toast.documentUnsupportedType": "Unsupported file type. Please choose a PDF or image (JPG, PNG, WebP, HEIC).",
   "toast.documentOpenFailed": "Could not open document.",
   "toast.cameraPermissionDenied": "Camera permission denied.",
   "toast.documentDeleted": "Document deleted",

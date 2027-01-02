@@ -1,10 +1,10 @@
 ---
 url: https://vacationist.app/de/blog/family-vacation-coordination-guide/
-title: Familienurlaub über mehrere Haushalte koordinieren (2026)
+title: Familienurlaub über mehrere Haushalte koordinieren (2027)
 description: Großeltern, Geschwister-Familien, Kinder: wie man einen Familienurlaub über mehrere Haushalte plant, mit gemeinsamen Kalendern und fairer Kostenteilung.
 lang: de
 published: 2026-07-21
-updated: 2026-09-20
+updated: 2027-01-02
 ---
 
 # Familienurlaub koordinieren: Reisen über mehrere Haushalte planen

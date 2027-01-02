@@ -2,7 +2,7 @@
 
 > The free group trip planner. Vacationist helps groups plan trips together - voting on activities, splitting travel expenses with receipts attached, managing flights and transfers, sharing packing lists, and keeping everyone in sync in real time.
 
-Last updated: 2026-12-15 · App version: 1.41.0 · Full text of every page: [llms-full.txt](https://vacationist.app/llms-full.txt)
+Last updated: 2027-01-02 · App version: 1.43.3 · Full text of every page: [llms-full.txt](https://vacationist.app/llms-full.txt)
 
 ## TL;DR
 
@@ -33,7 +33,7 @@ Key use cases:
 - **Per-item currency** - every accommodation, flight, rental car and public-transport entry keeps its own currency, independent of later trip-currency changes; conversion uses stored daily exchange rates
 - **Business cost reports** - flag any expense, accommodation, flight, rental car or public-transport cost as a business cost; export a per-person summary (PDF, plus Markdown on the web) that merges all of those sources, itemised by date, category, and payer, with amounts converted across currencies and links to the attached receipts (links valid 30 days); only committed bookings are included - for team offsites and work trips
 - **Group chat** - dedicated real-time chat tab per trip; send, edit, and delete messages; drafts persist across tab switches; organizers can moderate the conversation; paginated message history
-- **Vacation tracker & shared calendar** - visual timeline of activities, transfers, and check-ins, times shown exactly as typed (no timezone conversion); off-calendar view of every day
+- **Trip timeline & shared calendar** - visual timeline of activities, transfers, and check-ins, times shown exactly as typed (no timezone conversion); calendar view of every day
 - **Real-time shared lists** - shopping lists, packing checklists; concurrent updates across all group members; recipe-to-shopping-list sync
 - **Transfer & flight management** - four segments: flights (suggest, vote, book, assign passengers, per-passenger boarding-pass/ticket uploads, round-trip flight numbers), own cars (driver + passengers, who rides with whom), rental cars, and public transport (train/coach/ferry, with passenger join/leave and per-member ticket uploads); everything dated lands on the shared calendar
 - **Encrypted travel documents** - passport and ID details protected by biometric authentication and AES-256 encryption; temporary organiser access that starts counting only on the organiser's first view, expires after the duration the owner set, lapses after a 7-day outer deadline if unused, shows a "Not opened yet" status, and can be revoked at any time
@@ -60,7 +60,7 @@ Key use cases:
 
 ## Keywords
 
-group trip planner, group vacation planning app, split travel expenses, activity voting app, bachelorette trip planning app, family vacation app, group road trip planner, vacation tracker, shared trip organizer, holiday planner group, travel expense splitting, group travel app, trip planning app, van life trip planner, ski trip group budget, stag do planner, group trip receipts, travel expense report, business travel expense report, corporate offsite planner, group flight planning, public transport trip planner, travel spending tracker, trip cost calculator, group trip chat app, encrypted group chat app, multiple trip organizers, round-trip flight tickets app, group trip privacy
+group trip planner, group travel planner, trip planning app for groups, group vacation planning app, split travel expenses, activity voting app, bachelorette trip planning app, family vacation app, group road trip planner, ski trip planning app, shared trip organizer, holiday planner group, travel expense splitting, group travel app, trip planning app, van life trip planner, ski trip group budget, stag do planner, group trip receipts, travel expense report, business travel expense report, corporate offsite planner, group flight planning, public transport trip planner, travel spending tracker, trip cost calculator, group trip chat app, encrypted group chat app, multiple trip organizers, round-trip flight tickets app, group trip privacy
 
 ## Product
 
@@ -125,7 +125,7 @@ group trip planner, group vacation planning app, split travel expenses, activity
 - [Blog RSS feed](https://vacationist.app/blog/feed.xml): RSS feed for the English blog.
 - [How to plan a group trip](https://vacationist.app/blog/how-to-plan-a-group-trip/): Step-by-step group trip planning guide.
 - [How to split travel expenses](https://vacationist.app/blog/how-to-split-travel-expenses/): Guide to splitting costs fairly in a group.
-- [Best group travel apps 2026](https://vacationist.app/blog/best-group-travel-apps-2026/): Comparison of group travel planning apps.
+- [Best group travel apps 2027](https://vacationist.app/blog/best-group-travel-apps-2026/): Comparison of group travel planning apps.
 - [Bachelorette trip planning guide](https://vacationist.app/blog/bachelorette-trip-planning-guide/): End-to-end bachelorette trip planning guide.
 - [Family vacation coordination guide](https://vacationist.app/blog/family-vacation-coordination-guide/): Coordinating a family vacation across generations.
 - [Travel document safety guide](https://vacationist.app/blog/travel-document-safety-guide/): Keeping passports and IDs safe while traveling.

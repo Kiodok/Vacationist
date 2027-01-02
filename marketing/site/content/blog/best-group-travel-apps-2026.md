@@ -1,20 +1,20 @@
 ---
-title: The 8 Best Group Travel Apps in 2026 - Honestly Compared
-description: The best apps for group trips in 2026, honestly compared - Vacationist, Splitwise, Wanderlog, TripIt, Tricount, Polarsteps, and more, by actual use case.
+title: The 8 Best Group Travel Apps in 2027 - Honestly Compared
+description: The best apps for group trips in 2027, honestly compared - Vacationist, Splitwise, Wanderlog, TripIt, Tricount, Polarsteps, and more, by actual use case.
 path: /blog/best-group-travel-apps-2026/
 lang: en
 type: article
 schema: BlogPosting
 date: 2026-07-17
-updated: 2026-09-08
+updated: 2027-01-02
 altPath: /de/blog/best-group-travel-apps-2026/
-keywords: best group travel app, group vacation planning app, best trip planning apps 2026, travel app for groups of friends
+keywords: best group travel app, group vacation planning app, best trip planning apps 2027, travel app for groups of friends
 blogIndex: true
 related: /vs/splitwise/, /vs/wanderlog/, /blog/how-to-plan-a-group-trip/
 breadcrumbLabel: Best group travel apps
 ---
 
-# The 8 best group travel apps in 2026, honestly compared
+# The 8 best group travel apps in 2027, honestly compared
 
 <p class="lede">Most "best travel apps" lists are affiliate-link farms that recommend twelve apps for one trip. This one is different in two ways: it's organized by the actual job you need done, and it's written by the makers of one of the apps on it - so we've been careful to tell you honestly what each competitor does better than we do.</p>
 

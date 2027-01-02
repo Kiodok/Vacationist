@@ -7,14 +7,14 @@ type: landing
 schema: WebPage
 appLd: true
 date: 2026-12-15
-updated: 2026-12-15
+updated: 2027-01-02
 altPath: /split-travel-expenses/
 keywords: Reisekosten aufteilen App, Kosten auf Reise teilen, Gruppenreise Kosten aufteilen, Reisekosten mehrere Währungen teilen
 related: /de/features/expenses/, /de/split-calculator/, /de/blog/how-to-split-travel-expenses/
 breadcrumbLabel: Reisekosten aufteilen
 ---
 
-# Reisekosten in der Gruppe aufteilen - so geht's
+# Reisekosten in der Gruppe aufteilen: So geht's
 
 <p class="lede">Eine einzelne Rechnung aufzuteilen ist einfach - das kann jeder Rechner. Eine ganze Reise ist schwieriger: ein Dutzend Kosten über mehrere Tage, in zwei oder drei Währungen, von verschiedenen Personen bezahlt, ein Teil davon geschäftlich und der Rest privat. So lässt sich das lösen, ohne am letzten Abend alles aus dem Gedächtnis zu rekonstruieren.</p>
 

@@ -120,12 +120,12 @@ function ratingProofText(lang) {
 const APP_LD = {
   en: {
     description: 'The free group trip planning app. Vote on activities, split travel expenses with receipts attached, flag business costs on bookings and transport, track what each trip cost you across every trip, share packing lists, manage accommodations and transfers, keep flights and tickets with the trip, work for a week offline with no connection, and keep the whole group in sync - from the first idea to the last flight home.',
-    featureList: 'Group activity voting, Travel expense splitting, Expense receipts and documents, Business cost reports across expenses, bookings and transport, Cross-trip spending analytics, Per-item currencies with daily exchange rates, Expense category breakdown, Group chat, Shared packing lists, Shared shopping lists, Vacation tracker, Shared calendar, Flight, rental car and public transport management, Flight ticket and boarding pass storage, Encrypted travel documents, Real-time sync, Works offline for a week without a connection, Zero-tap sign-in on Android, Guest access without account',
+    featureList: 'Group activity voting, Travel expense splitting, Expense receipts and documents, Business cost reports across expenses, bookings and transport, Cross-trip spending analytics, Per-item currencies with daily exchange rates, Expense category breakdown, Group chat, Shared packing lists, Shared shopping lists, Trip timeline, Shared calendar, Flight, rental car and public transport management, Flight ticket and boarding pass storage, Encrypted travel documents, Real-time sync, Works offline for a week without a connection, Zero-tap sign-in on Android, Guest access without account',
     siteDescription: 'The free group trip planner - vote on activities, split travel expenses and attach receipts, share packing lists, and keep everyone in sync, online or offline.',
   },
   de: {
     description: 'Die kostenlose Gruppenreise-App: Aktivitäten abstimmen, Reisekosten teilen und Belege anhängen, Geschäftskosten bei Buchungen und Transport markieren, über alle Reisen hinweg verfolgen, was dich jede Reise gekostet hat, Packlisten teilen, Unterkünfte und Transfers verwalten, Flugtickets bei der Reise behalten, eine Woche lang offline weiterarbeiten und die ganze Gruppe synchron halten, von der ersten Idee bis zum letzten Heimflug.',
-    featureList: 'Aktivitäten-Abstimmung, Reisekosten teilen, Belege und Dokumente zu Ausgaben, Geschäftskosten-Berichte über Ausgaben, Buchungen und Transport, Ausgaben-Analyse über alle Reisen, Eigene Währung pro Posten mit Tageskursen, Ausgaben-Kategorienübersicht, Gruppenchat, Geteilte Packlisten, Geteilte Einkaufslisten, Urlaubsverfolgung, Gemeinsamer Kalender, Verwaltung von Flügen, Mietwagen und öffentlichen Verkehrsmitteln, Flugticket- und Bordkarten-Ablage, Verschlüsselte Reisedokumente, Echtzeit-Synchronisierung, Eine Woche lang offline nutzbar, Zero-Tap-Anmeldung auf Android, Gastzugang ohne Konto',
+    featureList: 'Aktivitäten-Abstimmung, Reisekosten teilen, Belege und Dokumente zu Ausgaben, Geschäftskosten-Berichte über Ausgaben, Buchungen und Transport, Ausgaben-Analyse über alle Reisen, Eigene Währung pro Posten mit Tageskursen, Ausgaben-Kategorienübersicht, Gruppenchat, Geteilte Packlisten, Geteilte Einkaufslisten, Reisezeitplan, Gemeinsamer Kalender, Verwaltung von Flügen, Mietwagen und öffentlichen Verkehrsmitteln, Flugticket- und Bordkarten-Ablage, Verschlüsselte Reisedokumente, Echtzeit-Synchronisierung, Eine Woche lang offline nutzbar, Zero-Tap-Anmeldung auf Android, Gastzugang ohne Konto',
     siteDescription: 'Der kostenlose Gruppenreise-Planer: über Aktivitäten abstimmen, Reisekosten teilen und Belege anhängen, Packlisten teilen und alle synchron halten, online wie offline.',
   },
 };
@@ -398,7 +398,7 @@ function webSiteLd(lang) {
    #home-updated <time> injected into both homepages (see syncEnglishHomepageAppLd
    / renderGermanHome). Previously two independently hardcoded dates that only
    stayed in sync by discipline — collapsed into one constant here. */
-const HOME_LASTMOD = '2026-12-19';
+const HOME_LASTMOD = '2027-01-02';
 const DE_HOME_LASTMOD = HOME_LASTMOD;
 
 /* ── Hand-authored pages included in the sitemap (not generated here) ── */
@@ -411,7 +411,7 @@ const STATIC_SITEMAP_ENTRIES = [
       { hreflang: 'x-default', href: `${SITE}/` },
     ],
   },
-  { loc: `${SITE}/scan/android-qr/`, lastmod: '2026-08-17', changefreq: 'monthly', priority: '0.6' },
+  { loc: `${SITE}/scan/android-qr/`, lastmod: '2027-01-02', changefreq: 'monthly', priority: '0.6' },
   {
     loc: `${SITE}/privacy-policy.html`, lastmod: '2026-09-08', changefreq: 'yearly', priority: '0.4',
     alternates: [
@@ -453,7 +453,7 @@ const STR = {
     related: 'Keep reading',
     footerTagline: 'The free group trip planner - vote on activities, split expenses with receipts, share lists, and keep everyone in sync.',
     footerProduct: 'Product', footerCompare: 'Compare', footerResources: 'Resources', footerLegal: 'Legal',
-    footerCopy: '© 2026 Vacationist · Gary Lude, Switzerland',
+    footerCopy: '© 2027 Vacationist · Gary Lude, Switzerland',
     blogIndexTitle: 'Vacationist Blog - Group Travel Planning Guides',
     blogIndexDesc: 'Practical guides on planning group trips, splitting travel expenses, and coordinating friends, families, and teams - from the makers of Vacationist.',
     blogIndexH1: 'The Vacationist blog',
@@ -469,7 +469,7 @@ const STR = {
     related: 'Weiterlesen',
     footerTagline: 'Der kostenlose Gruppenreise-Planer - über Aktivitäten abstimmen, Kosten teilen und Belege anhängen, Listen gemeinsam führen.',
     footerProduct: 'Produkt', footerCompare: 'Vergleiche', footerResources: 'Ressourcen', footerLegal: 'Rechtliches',
-    footerCopy: '© 2026 Vacationist · Gary Lude, Schweiz',
+    footerCopy: '© 2027 Vacationist · Gary Lude, Schweiz',
     blogIndexTitle: 'Vacationist Blog - Guides für Gruppenreisen',
     blogIndexDesc: 'Praktische Guides rund um Gruppenreisen: Planung, Kostenteilung, Abstimmungen und Koordination - auf Deutsch und Englisch.',
     blogIndexH1: 'Der Vacationist-Blog',
@@ -1269,6 +1269,9 @@ function blogIndexPage(lang) {
   return {
     title: t.blogIndexTitle,
     description: t.blogIndexDesc,
+    keywords: lang === 'de'
+      ? 'Gruppenreise Blog, Gruppenreise planen Ratgeber, Reisekosten teilen Tipps, Gruppenurlaub Guides'
+      : 'group travel blog, group trip planning guides, travel expense splitting tips, group vacation guides',
     path: lang === 'de' ? '/de/blog/' : '/blog/',
     lang,
     type: 'blog-index',

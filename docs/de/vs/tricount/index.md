@@ -1,10 +1,10 @@
 ---
 url: https://vacationist.app/de/vs/tricount/
-title: Vacationist vs. Tricount im Vergleich (2026)
+title: Vacationist vs. Tricount im Vergleich (2027)
 description: Vacationist und Tricount im Vergleich. Tricount ist ein schneller Kostenteiler; Vacationist bietet zusätzlich Reiseplanung, Abstimmungen und Listen.
 lang: de
 published: 2026-08-05
-updated: 2026-09-08
+updated: 2027-01-02
 ---
 
 # Vacationist vs. Tricount: Was ist besser für Gruppenreisen?

@@ -4,7 +4,7 @@ import * as Linking from 'expo-linking';
 import { useQueryClient } from '@tanstack/react-query';
 import {
   getSession,
-  ensureUserProfile,
+  ensureUserProfileWithStatus,
   onAuthStateChange,
   setSessionFromUrl,
   readStoredSessionResult,
@@ -94,14 +94,14 @@ export function useAuthInit() {
         }
 
         const wasGuest = useAuthStore.getState().user?.is_guest;
-        const profile = await ensureUserProfile(session);
+        const { profile, upgradedFromGuest } = await ensureUserProfileWithStatus(session);
         if (!mounted) return;
         setUser(profile);
         saveUserToCache(profile);
         // Guest Conversion batch (v1.40.0) — finalizeGuestAccountUpgrade runs inside
-        // ensureUserProfile; this just makes the UI reflect it immediately (role gates on
-        // already-mounted trip screens are cached per trip and won't otherwise refetch).
-        if (wasGuest && !profile.is_guest) {
+        // ensureUserProfileWithStatus; this makes the UI reflect it immediately even on
+        // cold web OAuth/Magic Link returns where authStore.user wasn't hydrated yet.
+        if (upgradedFromGuest || (wasGuest && !profile.is_guest)) {
           queryClient.invalidateQueries({ queryKey: ['trips'] });
           trackFeatureEvent('guest_upgrade_succeeded');
           // Growth Loop batch (v1.41.0), Item 2.1 — one-time "create your own trip" banner.
@@ -282,12 +282,12 @@ export function useAuthInit() {
       setHasSession(true);
       setOfflineReauthRequired(false);
       const wasGuestBeforeChange = useAuthStore.getState().user?.is_guest;
-      ensureUserProfile(session)
-        .then((profile) => {
+      ensureUserProfileWithStatus(session)
+        .then(({ profile, upgradedFromGuest }) => {
           if (mounted) {
             setUser(profile);
             saveUserToCache(profile);
-            if (wasGuestBeforeChange && !profile.is_guest) {
+            if (upgradedFromGuest || (wasGuestBeforeChange && !profile.is_guest)) {
               queryClient.invalidateQueries({ queryKey: ['trips'] });
               trackFeatureEvent('guest_upgrade_succeeded');
               if (!hasShownPostUpgradeCta(profile.id)) {

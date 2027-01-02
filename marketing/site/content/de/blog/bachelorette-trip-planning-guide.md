@@ -1,12 +1,12 @@
 ---
-title: Junggesellinnenabschied für die Gruppe planen (2026)
+title: Junggesellinnenabschied für die Gruppe planen (2027)
 description: Der komplette Guide für Trauzeuginnen: 12 Leute zur Zusage bringen, ohne Drama über Pläne abstimmen, Kosten fair teilen und die Braut glücklich machen.
 path: /de/blog/bachelorette-trip-planning-guide/
 lang: de
 type: article
 schema: BlogPosting
 date: 2026-07-21
-updated: 2026-09-20
+updated: 2027-01-02
 altPath: /blog/bachelorette-trip-planning-guide/
 keywords: Junggesellinnenabschied planen App, JGA planen, JGA Reise organisieren, Junggesellenabschied planen
 blogIndex: true

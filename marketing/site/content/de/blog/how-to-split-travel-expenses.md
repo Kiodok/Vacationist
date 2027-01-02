@@ -1,12 +1,12 @@
 ---
-title: Reisekosten fair teilen - der komplette Guide (2026)
+title: Reisekosten fair teilen: Der komplette Guide (2027)
 description: Der komplette Guide zur Kostenteilung in der Gruppe: was als gemeinsam zählt, faire Methoden bei ungleichen Situationen - und Abrechnen ohne Peinlichkeit.
 path: /de/blog/how-to-split-travel-expenses/
 lang: de
 type: article
 schema: BlogPosting
 date: 2026-07-21
-updated: 2026-12-15
+updated: 2027-01-02
 altPath: /blog/how-to-split-travel-expenses/
 keywords: Reisekosten teilen, Kosten teilen Urlaub, Reisekosten aufteilen Gruppe, Gruppenreise Kosten
 blogIndex: true

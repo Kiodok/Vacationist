@@ -7,7 +7,7 @@ window.VACATIONIST_I18N = {
   'meta.og_description': 'Die kostenlose Gruppenreise-App. Aktivitäten abstimmen, Reisekosten teilen, Packlisten teilen, Unterkünfte verwalten, alles an einem Ort. Kein Konto zum Beitreten nötig.',
   'meta.twitter_title': 'Gruppenreise-Planer App - Ausgaben teilen | Vacationist',
   'meta.twitter_description': 'Der kostenlose Gruppenreise-Planer. Aktivitäten abstimmen, Kosten teilen, Packlisten: perfekt für Gruppenurlaub, Roadtrips und Junggesellinnenabschiede.',
-  'meta.keywords': 'Gruppenreise planen App, Reise App Gruppe, Urlaubsplaner App Gruppe, Reisekosten teilen App, Kosten teilen Urlaub App, Gruppenreise-Planer, Reiseplaner Gruppe, Packliste App, Junggesellinnenabschied planen App',
+  'meta.keywords': 'Gruppenreise planen App, Reise App Gruppe, Urlaubsplaner App Gruppe, Reisekosten teilen App, Gruppenreise-Planer, Reiseplaner Gruppe, Packliste App',
 
   // Nav
   'nav.roadmap': 'Roadmap',
@@ -94,8 +94,8 @@ window.VACATIONIST_I18N = {
   'feat.4.desc': 'Über Flüge abstimmen, Mietwagen und öffentliche Verkehrsmittel verwalten, festlegen wer mit wem fährt, und jede Bordkarte und jedes Ticket bei der Reise behalten.',
   'feat.5.title': 'Verschlüsselte Reisedokumente',
   'feat.5.desc': 'Reisepass- und Ausweisdaten verschlüsselt gespeichert und gesichert durch biometrische Authentifizierung. Temporären Organisatorzugriff gewähren und jederzeit widerrufen.',
-  'feat.6.title': 'Urlaubsverfolgung & Kalender',
-  'feat.6.desc': 'Eine visuelle Zeitleiste aller geplanten Aktivitäten, Transfers und Check-ins: deine Urlaubsverfolgung, Uhrzeiten genau so wie eingetragen. Jeden freien Tag auf einen Blick.',
+  'feat.6.title': 'Reiseplan & gemeinsamer Kalender',
+  'feat.6.desc': 'Eine visuelle Zeitleiste aller geplanten Aktivitäten, Transfers und Check-ins, mit Uhrzeiten genau so wie eingetragen. Jeden Reisetag auf einen Blick.',
   'feat.7.title': 'Gruppenchat',
   'feat.7.desc': 'Ein eigener Chat-Tab für jede Reise: schreib der ganzen Gruppe, bearbeite oder lösche eigene Nachrichten und bleib mit Echtzeit-Zustellung immer auf dem neuesten Stand. Organisatoren können die Unterhaltung moderieren.',
   'feat.8.title': 'Belege, Tickets & Ausgabenberichte',
@@ -195,8 +195,8 @@ window.VACATIONIST_I18N = {
   'faq.4.a': 'Vacationist vereint Aktivitätsabstimmung, Ausgabenteilung, geteilte Packlisten und Echtzeit-Zusammenarbeit in einer App, die speziell für Gruppenreisen entwickelt wurde. Anders als bei allgemeinen Apps ist alles auf den Gruppenreise-Workflow ausgelegt: vom Vorschlagen und Abstimmen über Aktivitäten bis zur Kostenteilung und Reisedokumentenverwaltung. Und alle können ohne Konto beitreten.',
   'faq.5.q': 'Kann ich es für Timeshare oder Ferienunterkünfte nutzen?',
   'faq.5.a': 'Ja. Viele Vacationist-Nutzer koordinieren Timeshare-Aufenthalte, Ferienunterkünfte und gemeinsame Urlaubsimmobilien. Verfolgen, wer wann ankommt, laufende Kosten unter Miteigentümern aufteilen, gemeinsame Einkaufslisten für das Objekt verwalten und Reisedokumente für den Check-in zugänglich halten.',
-  'faq.6.q': 'Wie funktionieren Urlaubsverfolgung und Teilen mit der Gruppe?',
-  'faq.6.a': 'Jede Reise in Vacationist ist ein gemeinsamer Arbeitsbereich. Per Link einladen: alle treten sofort bei, kein Konto zum Mitmachen nötig. Die Urlaubsübersicht zeigt die gesamte Reise-Zeitleiste, alle Termine außerhalb des Kalenders und Ausgaben auf einen Blick. Änderungen synchronisieren sich in Echtzeit, sodass alle immer auf dem neuesten Stand sind.',
+  'faq.6.q': 'Wie funktionieren Reiseplan und Teilen mit der Gruppe?',
+  'faq.6.a': 'Jede Reise in Vacationist ist ein gemeinsamer Arbeitsbereich. Per Link einladen: alle treten sofort bei, kein Konto zum Mitmachen nötig. Die Reiseübersicht und der Kalender zeigen die gesamte Reise-Zeitleiste, ungeplante Aktivitäten und Ausgaben auf einen Blick. Änderungen synchronisieren sich in Echtzeit, sodass alle immer auf dem neuesten Stand sind.',
   'faq.7.q': 'Kann ich Belege anhängen und eine Geschäftsreise abrechnen?',
   'faq.7.a': 'Ja. Häng ein Foto oder PDF als Beleg an jede Ausgabe, es bleibt privat für die Mitglieder deiner Reise. Für Geschäftsreisen markierst du Geschäftskosten unterwegs (Ausgaben, Hotels, Flüge, Transport) und exportierst einen Bericht pro Person als PDF, aufgeschlüsselt nach Datum und Kategorie, mit Links zu den Belegen.',
   'faq.8.q': 'Ist Vacationist kostenlos?',
@@ -347,7 +347,7 @@ window.VACATIONIST_I18N = {
   'pricing.href': '/de/pricing/',
 
   // Footer
-  'footer.copy': '© 2026 Vacationist · Gary Lude, Schweiz',
+  'footer.copy': '© 2027 Vacationist · Gary Lude, Schweiz',
   'footer.roadmap': 'Roadmap',
   'footer.features': 'Funktionen',
   'footer.blog': 'Blog',

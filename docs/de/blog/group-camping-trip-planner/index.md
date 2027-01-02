@@ -1,10 +1,10 @@
 ---
 url: https://vacationist.app/de/blog/group-camping-trip-planner/
-title: Camping mit der Gruppe planen (2026)
+title: Camping mit der Gruppe planen (2027)
 description: Der komplette Gruppen-Camping-Planer: gemeinsame Ausrüstungslisten, Essensplanung als Einkaufsliste, faire Kostenteilung und Koordination ganz ohne Netz.
 lang: de
 published: 2026-07-21
-updated: 2026-09-03
+updated: 2027-01-02
 ---
 
 # Der Gruppen-Camping-Planer: Ausrüstung, Essen und Geld für die ganze Crew

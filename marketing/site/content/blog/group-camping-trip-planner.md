@@ -1,12 +1,12 @@
 ---
-title: Group Camping Trip Planning - Gear, Food, and Costs (2026)
+title: Group Camping Trip Planning - Gear, Food, and Costs (2027)
 description: The complete group camping trip planner: shared gear lists, meal planning that becomes a shopping list, fair cost splitting, and offline coordination.
 path: /blog/group-camping-trip-planner/
 lang: en
 type: article
 schema: BlogPosting
 date: 2026-07-17
-updated: 2026-09-03
+updated: 2027-01-02
 altPath: /de/blog/group-camping-trip-planner/
 keywords: group camping trip planner, group camping checklist, camping meal planning group, plan camping trip with friends
 blogIndex: true

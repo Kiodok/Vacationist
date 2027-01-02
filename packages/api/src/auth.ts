@@ -144,32 +144,61 @@ export async function revokeAppleToken(): Promise<void> {
 }
 
 export async function linkGuestWithApple(idToken: string, nonce: string, captchaToken?: string) {
-  // signInWithIdToken while an anonymous session is active: Supabase server
-  // merges the anonymous identity into the Apple-linked user when the Apple
-  // account is new. If the Apple account already exists the user is signed
-  // into that account instead (the anonymous session is superseded).
-  const { data, error } = await supabase.auth.signInWithIdToken({
+  // Link the Apple identity directly onto the active anonymous session so the
+  // guest UUID, trip memberships, and guest_upgraded_at are preserved.
+  const { error } = await supabase.auth.linkIdentity({
     provider: 'apple',
     token: idToken,
     nonce,
     ...(captchaToken ? { options: { captchaToken } } : {}),
   });
-  if (error) throw error;
-  return data;
+  if (!error) {
+    // Refresh so the JWT's is_anonymous claim flips to false before
+    // finalize_guest_account_upgrade() runs on onAuthStateChange.
+    const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
+    if (refreshError) throw refreshError;
+    return refreshed;
+  }
+  if (error.code === 'identity_already_exists') {
+    // Fallback: Apple account already exists — sign into that existing account.
+    const { data, error: signInError } = await supabase.auth.signInWithIdToken({
+      provider: 'apple',
+      token: idToken,
+      nonce,
+      ...(captchaToken ? { options: { captchaToken } } : {}),
+    });
+    if (signInError) throw signInError;
+    return data;
+  }
+  throw error;
 }
 
 export async function linkGuestWithGoogle(idToken: string, captchaToken?: string) {
-  // signInWithIdToken while an anonymous session is active: Supabase server
-  // merges the anonymous identity into the Google-linked user when the Google
-  // account is new. If the Google account already exists the user is signed
-  // into that account instead (the anonymous session is superseded).
-  const { data, error } = await supabase.auth.signInWithIdToken({
+  // Link the Google identity directly onto the active anonymous session so the
+  // guest UUID, trip memberships, and guest_upgraded_at are preserved.
+  const { error } = await supabase.auth.linkIdentity({
     provider: 'google',
     token: idToken,
     ...(captchaToken ? { options: { captchaToken } } : {}),
   });
-  if (error) throw error;
-  return data;
+  if (!error) {
+    // Refresh so the JWT's is_anonymous claim flips to false before
+    // finalize_guest_account_upgrade() runs on onAuthStateChange.
+    const { data: refreshed, error: refreshError } = await supabase.auth.refreshSession();
+    if (refreshError) throw refreshError;
+    return refreshed;
+  }
+  if (error.code === 'identity_already_exists') {
+    // Fallback: Google account already exists — sign into that existing account.
+    const { data, error: signInError } = await supabase.auth.signInWithIdToken({
+      provider: 'google',
+      token: idToken,
+      ...(captchaToken ? { options: { captchaToken } } : {}),
+    });
+    if (signInError) throw signInError;
+    return data;
+  }
+  throw error;
 }
 
 export async function linkGuestWithMagicLink(email: string, redirectTo: string) {

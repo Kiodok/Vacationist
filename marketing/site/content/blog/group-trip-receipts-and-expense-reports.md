@@ -1,12 +1,12 @@
 ---
-title: Group Trip Receipts & Expense Reports - A Practical Guide
+title: Group Trip Receipts and Expense Reports Guide
 description: How to keep every receipt on a group trip, split costs fairly, and produce a per-person expense report you can actually file - including work trips.
 path: /blog/group-trip-receipts-and-expense-reports/
 lang: en
 type: article
 schema: BlogPosting
 date: 2026-09-03
-updated: 2026-09-08
+updated: 2027-01-02
 altPath: /de/blog/group-trip-receipts-and-expense-reports/
 keywords: group trip receipts, travel expense report, business travel expense report, how to expense a work trip, keep travel receipts
 blogIndex: true

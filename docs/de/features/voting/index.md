@@ -4,7 +4,7 @@ title: Über Reise-Aktivitäten abstimmen | Vacationist
 description: Vacationists fünfstufige Aktivitäten-Abstimmung lässt die ganze Gruppe entscheiden, von Muss sein bis Gruppen-Blocker. Schluss mit endlosen Chat-Debatten.
 lang: de
 published: 2026-07-21
-updated: 2026-12-15
+updated: 2027-01-02
 ---
 
 # Über Aktivitäten abstimmen. Schluss mit dem Streit im Gruppenchat.

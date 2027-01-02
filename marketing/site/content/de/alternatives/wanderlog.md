@@ -1,19 +1,19 @@
 ---
-title: Die 6 besten Wanderlog-Alternativen für Gruppenreisen (2026)
+title: Die 6 besten Wanderlog-Alternativen für Gruppenreisen (2027)
 description: Wanderlog-Alternativen, die Gruppenkoordination wirklich beherrschen, im ehrlichen Vergleich für gemeinsames Reiseplanen.
 path: /de/alternatives/wanderlog/
 lang: de
 type: listicle
 schema: Article
 date: 2026-07-21
-updated: 2026-09-20
+updated: 2027-01-02
 altPath: /alternatives/wanderlog/
-keywords: Wanderlog Alternative, Wanderlog Alternativen 2026, Apps wie Wanderlog, Gruppenreise planen App
+keywords: Wanderlog Alternative, Wanderlog Alternativen 2027, Apps wie Wanderlog, Gruppenreise-Planungs-App
 related: /de/vs/wanderlog/, /de/features/voting/, /de/blog/best-group-travel-apps-2026/, /de/alternatives/tripit/
 breadcrumbLabel: Wanderlog-Alternativen
 ---
 
-# Die 6 besten Wanderlog-Alternativen für Gruppenreisen 2026
+# Die 6 besten Wanderlog-Alternativen für Gruppenreisen 2027
 
 <p class="lede">Wanderlog ist ein wirklich guter Reiseplan-Builder - starke Karten, polierte Tagespläne, Orts-Entdeckung mit Bewertungen. Warum also nach einer Alternative suchen? Meist aus einem von drei Gründen: Die Zusammenarbeit ist oberflächlicher, als sie aussieht, die Kostenteilung ist ein Nachgedanke, oder der Offline-Zugriff sitzt hinter der Pro-Paywall. Hier ist das ehrliche Feld.</p>
 

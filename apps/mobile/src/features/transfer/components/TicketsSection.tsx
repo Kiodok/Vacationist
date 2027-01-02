@@ -5,7 +5,7 @@ import type { UseMutationResult } from '@tanstack/react-query';
 import { colors, ThemedIcon } from '@vacationist/ui';
 import { useToastStore } from '../../../stores/toastStore';
 import { isMutationBusy } from '../../../utils/mutationStatus';
-import { pickDocumentFile, readFileAsArrayBuffer, DocumentTooLargeError } from '../../../utils/documentPicker';
+import { pickDocumentFile, readFileAsArrayBuffer, DocumentTooLargeError, UnsupportedDocumentTypeError } from '../../../utils/documentPicker';
 
 // `leg` (v1.39.6) is only meaningful for flight tickets — ActivityDocument and public-transport
 // uploads never set it, so their mutationFns simply ignore the extra property.
@@ -87,6 +87,8 @@ export function TicketsSection<TDoc extends DocumentLike>({ documents, uploadMut
       setBusyUserId(null);
       if (err instanceof DocumentTooLargeError) {
         addToast('error', t('toast.documentTooLarge'));
+      } else if (err instanceof UnsupportedDocumentTypeError) {
+        addToast('error', t('toast.documentUnsupportedType'));
       } else {
         addToast('error', t('toast.documentUploadFailed'));
       }

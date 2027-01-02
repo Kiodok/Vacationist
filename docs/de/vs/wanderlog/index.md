@@ -1,10 +1,10 @@
 ---
 url: https://vacationist.app/de/vs/wanderlog/
-title: Vacationist vs. Wanderlog - Der Vergleich (2026)
+title: Vacationist vs. Wanderlog: Der Vergleich (2027)
 description: Ein ehrlicher Vergleich von Vacationist und Wanderlog: Wanderlog bei Reiseplan-Recherche und Karten, Vacationist bei Gruppenentscheidungen und Kostenteilung.
 lang: de
 published: 2026-07-21
-updated: 2026-09-20
+updated: 2027-01-02
 ---
 
 # Vacationist vs. Wanderlog: der ehrliche Vergleich

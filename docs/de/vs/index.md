@@ -4,7 +4,7 @@ title: Vacationist im Vergleich mit anderen Gruppenreise-Apps
 description: Ehrliche Vergleiche von Vacationist mit Splitwise, Wanderlog, TripIt, Tricount und Troupe - wo jede App stärker ist und welche für eure Gruppenreise passt.
 lang: de
 published: 2026-09-20
-updated: 2026-09-20
+updated: 2027-01-02
 ---
 
 # Vacationist im Vergleich mit den Apps, die du gerade abwägst
@@ -40,7 +40,7 @@ Beide sind auf Gruppen ausgerichtete Apps zur Reiseplanung, mit Umfragen und Kos
 - **Du bist allein unterwegs und willst eine Reiseübersicht aus Bestätigungsmails?** Das erledigt [TripIt](/de/vs/tripit/) automatisch.
 - **Eine Gruppe muss gemeinsam entscheiden, fair bezahlen und auf dem gleichen Stand bleiben?** Dafür ist [Vacationist](/de/features/) gebaut.
 
-Du schwankst zwischen mehr als zwei Apps? Der Ratgeber [Die besten Gruppenreise-Apps 2026](/de/blog/best-group-travel-apps-2026/) sortiert sie nach Einsatzzweck, und die [Alternativen-Übersichten](/de/alternatives/) decken jeden großen Namen ab.
+Du schwankst zwischen mehr als zwei Apps? Der Ratgeber [Die besten Gruppenreise-Apps 2027](/de/blog/best-group-travel-apps-2026/) sortiert sie nach Einsatzzweck, und die [Alternativen-Übersichten](/de/alternatives/) decken jeden großen Namen ab.
 
 ## Häufige Fragen
 

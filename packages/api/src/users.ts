@@ -15,7 +15,9 @@ export async function getUserProfile(userId: string): Promise<User> {
   return data as User;
 }
 
-export async function ensureUserProfile(session: Session): Promise<User> {
+export async function ensureUserProfileWithStatus(
+  session: Session,
+): Promise<{ profile: User; upgradedFromGuest: boolean }> {
   const { data: existing } = await supabase
     .from('users')
     .select('*')
@@ -35,13 +37,20 @@ export async function ensureUserProfile(session: Session): Promise<User> {
     if (existing.is_guest && !(session.user.is_anonymous ?? false)) {
       try {
         await finalizeGuestAccountUpgrade();
-        return { ...existing, is_guest: false } as User;
+        return {
+          profile: {
+            ...existing,
+            is_guest: false,
+            email: existing.email ?? session.user.email ?? null,
+          } as User,
+          upgradedFromGuest: true,
+        };
       } catch {
-        // Leave existing as-is; the next ensureUserProfile call (next launch, next
+        // Leave existing as-is; the next ensureUserProfileWithStatus call (next launch, next
         // auth-state change) retries.
       }
     }
-    return existing as User;
+    return { profile: existing as User, upgradedFromGuest: false };
   }
 
   const metadata = session.user.user_metadata;
@@ -58,7 +67,12 @@ export async function ensureUserProfile(session: Session): Promise<User> {
     .single();
 
   if (error) throw error;
-  return data as User;
+  return { profile: data as User, upgradedFromGuest: false };
+}
+
+export async function ensureUserProfile(session: Session): Promise<User> {
+  const { profile } = await ensureUserProfileWithStatus(session);
+  return profile;
 }
 
 // Atomically claims "we have not reported this account's sign-up attribution

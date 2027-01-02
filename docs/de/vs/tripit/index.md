@@ -1,10 +1,10 @@
 ---
 url: https://vacationist.app/de/vs/tripit/
-title: Vacationist vs. TripIt im Vergleich (2026)
+title: Vacationist vs. TripIt im Vergleich (2027)
 description: Vacationist und TripIt im Vergleich. TripIt organisiert Bestätigungs-E-Mails für Einzelreisende; Vacationist gewinnt bei Gruppenabstimmungen und Kostenteilung.
 lang: de
 published: 2026-08-05
-updated: 2026-09-08
+updated: 2027-01-02
 ---
 
 # Vacationist vs. TripIt: Was ist besser für Gruppenreisen?

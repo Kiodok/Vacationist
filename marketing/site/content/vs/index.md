@@ -7,7 +7,7 @@ type: comparison-index
 schema: CollectionPage
 appLd: true
 date: 2026-09-20
-updated: 2026-09-20
+updated: 2027-01-02
 altPath: /de/vs/
 keywords: vacationist vs splitwise, group trip app comparison, splitwise vs wanderlog, best group travel app comparison
 related: /blog/best-group-travel-apps-2026/, /alternatives/, /features/
@@ -47,7 +47,7 @@ Both are group-first trip coordination apps with polls and expense splitting. Va
 - **One traveler who wants an itinerary built from confirmation emails?** [TripIt](/vs/tripit/) does that automatically.
 - **A group that has to decide together, pay fairly and stay in sync?** That's the job [Vacationist](/features/) is built for.
 
-Still deciding between more than two? The [best group travel apps of 2026](/blog/best-group-travel-apps-2026/) guide ranks them by use case, and the [alternatives lists](/alternatives/) cover each big name.
+Still deciding between more than two? The [best group travel apps of 2027](/blog/best-group-travel-apps-2026/) guide ranks them by use case, and the [alternatives lists](/alternatives/) cover each big name.
 
 <!--CTA-->
 

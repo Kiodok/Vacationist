@@ -155,6 +155,7 @@
   "toast.documentUploaded": "Ticket uploaded",
   "toast.documentUploadFailed": "Failed to upload ticket.",
   "toast.documentTooLarge": "File is too large (max 10 MB).",
+  "toast.documentUnsupportedType": "Unsupported file type. Please choose a PDF or image (JPG, PNG, WebP, HEIC).",
   "toast.documentOpenFailed": "Could not open document.",
   "toast.documentDeleted": "Ticket deleted",
   "toast.documentDeleteFailed": "Failed to delete ticket.",

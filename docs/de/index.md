@@ -3,7 +3,7 @@ url: https://vacationist.app/de/
 title: Gruppenreise-Planer App - Ausgaben teilen | Vacationist
 description: Gruppenreisen gemeinsam planen: über Aktivitäten abstimmen, Kosten teilen und Packlisten führen. Kostenlos, Beitritt ohne Konto.
 lang: de
-updated: 2026-12-19
+updated: 2027-01-02
 ---
 
 # Reisen gemeinsam planen.
@@ -29,8 +29,8 @@ Einkaufslisten, Packlisten: alles, was die Gruppe verfolgt. Alle fügen Artikel 
 ### Verschlüsselte Reisedokumente
 Reisepass- und Ausweisdaten verschlüsselt gespeichert und gesichert durch biometrische Authentifizierung. Temporären Organisatorzugriff gewähren und jederzeit widerrufen.
 
-### Urlaubsverfolgung & Kalender
-Eine visuelle Zeitleiste aller geplanten Aktivitäten, Transfers und Check-ins: deine Urlaubsverfolgung, Uhrzeiten genau so wie eingetragen. Jeden freien Tag auf einen Blick.
+### Reiseplan & gemeinsamer Kalender
+Eine visuelle Zeitleiste aller geplanten Aktivitäten, Transfers und Check-ins, mit Uhrzeiten genau so wie eingetragen. Jeden Reisetag auf einen Blick.
 
 ### Gruppenchat
 Ein eigener Chat-Tab für jede Reise: schreib der ganzen Gruppe, bearbeite oder lösche eigene Nachrichten und bleib mit Echtzeit-Zustellung immer auf dem neuesten Stand. Organisatoren können die Unterhaltung moderieren.
@@ -135,8 +135,8 @@ Vacationist vereint Aktivitätsabstimmung, Ausgabenteilung, geteilte Packlisten 
 ### Kann ich es für Timeshare oder Ferienunterkünfte nutzen?
 Ja. Viele Vacationist-Nutzer koordinieren Timeshare-Aufenthalte, Ferienunterkünfte und gemeinsame Urlaubsimmobilien. Verfolgen, wer wann ankommt, laufende Kosten unter Miteigentümern aufteilen, gemeinsame Einkaufslisten für das Objekt verwalten und Reisedokumente für den Check-in zugänglich halten.
 
-### Wie funktionieren Urlaubsverfolgung und Teilen mit der Gruppe?
-Jede Reise in Vacationist ist ein gemeinsamer Arbeitsbereich. Per Link einladen: alle treten sofort bei, kein Konto zum Mitmachen nötig. Die Urlaubsübersicht zeigt die gesamte Reise-Zeitleiste, alle Termine außerhalb des Kalenders und Ausgaben auf einen Blick. Änderungen synchronisieren sich in Echtzeit, sodass alle immer auf dem neuesten Stand sind.
+### Wie funktionieren Reiseplan und Teilen mit der Gruppe?
+Jede Reise in Vacationist ist ein gemeinsamer Arbeitsbereich. Per Link einladen: alle treten sofort bei, kein Konto zum Mitmachen nötig. Die Reiseübersicht und der Kalender zeigen die gesamte Reise-Zeitleiste, ungeplante Aktivitäten und Ausgaben auf einen Blick. Änderungen synchronisieren sich in Echtzeit, sodass alle immer auf dem neuesten Stand sind.
 
 ### Kann ich Belege anhängen und eine Geschäftsreise abrechnen?
 Ja. Häng ein Foto oder PDF als Beleg an jede Ausgabe, es bleibt privat für die Mitglieder deiner Reise. Für Geschäftsreisen markierst du Geschäftskosten unterwegs (Ausgaben, Hotels, Flüge, Transport) und exportierst einen Bericht pro Person als PDF, aufgeschlüsselt nach Datum und Kategorie, mit Links zu den Belegen.

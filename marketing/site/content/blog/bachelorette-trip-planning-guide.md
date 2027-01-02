@@ -1,14 +1,14 @@
 ---
-title: How to Plan a Bachelorette Trip for a Big Group (2026)
+title: How to Plan a Bachelorette Trip for a Big Group (2027)
 description: The maid of honor's guide to planning a bachelorette trip: getting people to commit, voting on plans without drama, and splitting costs fairly.
 path: /blog/bachelorette-trip-planning-guide/
 lang: en
 type: article
 schema: BlogPosting
 date: 2026-07-17
-updated: 2026-09-03
+updated: 2027-01-02
 altPath: /de/blog/bachelorette-trip-planning-guide/
-keywords: bachelorette trip planning app, bach trip planner, how to plan a bachelorette trip, bachelor party planning
+keywords: how to plan a bachelorette trip, bachelorette weekend guide, bach trip planner, bachelor party planning
 blogIndex: true
 related: /blog/how-to-split-travel-expenses/, /features/voting/, /blog/how-to-plan-a-group-trip/
 breadcrumbLabel: Bachelorette trip guide

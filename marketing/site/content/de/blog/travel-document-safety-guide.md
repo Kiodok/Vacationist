@@ -1,12 +1,12 @@
 ---
 title: Musst du dein Passfoto wirklich in den Gruppenchat schicken?
-description: Der übliche Weg, wie Gruppenreisen Reisedokumente teilen, Chat-Screenshots, Fotoalben, ist der unsicherste. So funktioniert Verschlüsselung „at rest" wirklich.
+description: Reisedokumente über Chat-Screenshots oder Fotoalben zu teilen ist unsicher. So schützt echte Verschlüsselung beim Speichern deine Pässe und Ausweise.
 path: /de/blog/travel-document-safety-guide/
 lang: de
 type: article
 schema: BlogPosting
 date: 2026-08-05
-updated: 2026-09-24
+updated: 2027-01-02
 altPath: /blog/travel-document-safety-guide/
 citations: NIST FIPS 197 - Advanced Encryption Standard::https://csrc.nist.gov/pubs/fips/197/final|DSGVO Art. 32 - Sicherheit der Verarbeitung::https://eur-lex.europa.eu/eli/reg/2016/679/oj/deu|DSGVO Art. 17 - Recht auf Löschung::https://eur-lex.europa.eu/eli/reg/2016/679/oj/deu|Supabase - Verfügbare Regionen::https://supabase.com/docs/guides/platform/regions
 keywords: Reisedokumente sicher teilen, verschlüsselte Passspeicherung, Reisedokument App, Passfoto Gruppenchat Risiko

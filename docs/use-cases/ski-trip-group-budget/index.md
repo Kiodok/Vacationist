@@ -4,7 +4,7 @@ title: Vacationist for Ski Trips - Free Group Trip Budget Planner
 description: Plan a ski trip group budget without the chalet math headache. Split lift passes, gear rental, and the chalet fairly, and vote on rest days versus resort days.
 lang: en
 published: 2026-08-05
-updated: 2026-09-08
+updated: 2027-01-02
 ---
 
 # Plan a ski trip group budget without the chalet math headache

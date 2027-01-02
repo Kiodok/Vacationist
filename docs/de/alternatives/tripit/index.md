@@ -1,13 +1,13 @@
 ---
 url: https://vacationist.app/de/alternatives/tripit/
-title: Die 6 besten TripIt-Alternativen für Gruppenreisen (2026)
+title: Die 6 besten TripIt-Alternativen für Gruppenreisen (2027)
 description: TripIt-Alternative für die Gruppe gesucht? Ein ehrlicher Vergleich von 6 Apps, mit echten Stärken und Schwächen.
 lang: de
 published: 2026-08-05
-updated: 2026-09-20
+updated: 2027-01-02
 ---
 
-# Die 6 besten TripIt-Alternativen für Gruppenreisen 2026
+# Die 6 besten TripIt-Alternativen für Gruppenreisen 2027
 
 TripIt ist wirklich gut in einer Sache: eine Bestätigungs-E-Mail weiterleiten, und daraus wird automatisch ein sauberer Reiseplan. Warum also eine Alternative suchen? Meist, weil die eigene Reise nicht nur der Reiseplan einer Person ist - sondern eine Gruppe, die gemeinsam entscheiden und Kosten teilen muss. Für beides wurde TripIt nie gebaut.
 

@@ -44,7 +44,7 @@ export {
   unlinkProviderIdentity,
 } from './auth';
 
-export { getUserProfile, ensureUserProfile, claimSignupAttribution, updateUserProfile, uploadAvatar, getUsersByIds } from './users';
+export { getUserProfile, ensureUserProfile, ensureUserProfileWithStatus, claimSignupAttribution, updateUserProfile, uploadAvatar, getUsersByIds } from './users';
 
 export { getTrips, getTrip, getTripTabContent, createTrip, createTripFromCalculator, updateTrip, softDeleteTrip, TripNotFoundError, subscribeToTripRealtime, unsubscribeFromTrip, getTripCostSummary, getMyTripCostShares } from './trips';
 export type { TripRealtimeCallbacks, TripCalculatorImport } from './trips';

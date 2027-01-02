@@ -6,6 +6,7 @@ import {
   pickDocumentFile,
   pickDocumentFromCamera,
   DocumentTooLargeError,
+  UnsupportedDocumentTypeError,
   CameraPermissionDeniedError,
   type PickedDocumentFile,
 } from '../../../utils/documentPicker';
@@ -31,7 +32,13 @@ export function StagedDocumentsField({ files, onChange }: StagedDocumentsFieldPr
       const file = await pickDocumentFile();
       if (file) onChange([...files, file]);
     } catch (err) {
-      addToast('error', err instanceof DocumentTooLargeError ? t('toast.documentTooLarge') : t('toast.documentUploadFailed'));
+      if (err instanceof DocumentTooLargeError) {
+        addToast('error', t('toast.documentTooLarge'));
+      } else if (err instanceof UnsupportedDocumentTypeError) {
+        addToast('error', t('toast.documentUnsupportedType'));
+      } else {
+        addToast('error', t('toast.documentUploadFailed'));
+      }
     }
   };
 
@@ -41,6 +48,7 @@ export function StagedDocumentsField({ files, onChange }: StagedDocumentsFieldPr
       if (file) onChange([...files, file]);
     } catch (err) {
       if (err instanceof DocumentTooLargeError) addToast('error', t('toast.documentTooLarge'));
+      else if (err instanceof UnsupportedDocumentTypeError) addToast('error', t('toast.documentUnsupportedType'));
       else if (err instanceof CameraPermissionDeniedError) addToast('error', t('toast.cameraPermissionDenied'));
       else addToast('error', t('toast.documentUploadFailed'));
     }

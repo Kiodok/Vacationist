@@ -155,6 +155,7 @@
   "toast.documentUploaded": "Ticket hochgeladen",
   "toast.documentUploadFailed": "Ticket konnte nicht hochgeladen werden.",
   "toast.documentTooLarge": "Datei ist zu groß (max. 10 MB).",
+  "toast.documentUnsupportedType": "Dateiformat nicht unterstützt. Bitte wähle ein PDF oder ein Bild (JPG, PNG, WebP, HEIC).",
   "toast.documentOpenFailed": "Dokument konnte nicht geöffnet werden.",
   "toast.documentDeleted": "Ticket gelöscht",
   "toast.documentDeleteFailed": "Ticket konnte nicht gelöscht werden.",

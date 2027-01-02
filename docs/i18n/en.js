@@ -7,7 +7,7 @@ window.VACATIONIST_I18N = {
   'meta.og_description': 'The free group trip planning app. Vote on activities, split travel expenses, share packing lists, manage accommodations - all in one place. No account needed to join.',
   'meta.twitter_title': 'Group Trip Planner - Vote & Split Expenses | Vacationist',
   'meta.twitter_description': 'The free group trip planner. Vote on activities, split expenses, share packing lists - perfect for group vacations, road trips, and bachelorette trips.',
-  'meta.keywords': 'group trip planner, group vacation planning app, trip planning app, group travel app, split travel expenses, activity voting app, bachelorette trip planning app, family vacation app, group road trip planner, vacation tracker, expense splitting app, shared trip organizer, holiday planner group',
+  'meta.keywords': 'group trip planner, group travel planner, trip planning app for groups, group vacation planning app, trip planning app, group travel app, split travel expenses, activity voting app, family vacation app, group road trip planner, expense splitting app, shared trip organizer, holiday planner group',
 
   // Nav
   'nav.roadmap': 'Roadmap',
@@ -94,8 +94,8 @@ window.VACATIONIST_I18N = {
   'feat.4.desc': 'Vote on flights, manage rental cars and public transport, assign who rides with whom, and keep every boarding pass and ticket attached to the trip.',
   'feat.5.title': 'Encrypted travel documents',
   'feat.5.desc': 'Passport and ID details encrypted at rest and protected by biometric authentication. Share temporary organiser access and revoke it any time.',
-  'feat.6.title': 'Vacation tracker & calendar',
-  'feat.6.desc': 'A visual timeline of all planned activities, transfers, and check-ins - your vacation tracker, times shown exactly as typed. See every day off at a glance.',
+  'feat.6.title': 'Trip timeline & shared calendar',
+  'feat.6.desc': 'A visual timeline of all planned activities, transfers, and check-ins - times shown exactly as typed. See every day of your trip at a glance.',
   'feat.7.title': 'Group chat',
   'feat.7.desc': 'A dedicated chat tab for every trip - message the whole group, edit or delete your own messages, and catch up instantly with real-time delivery. Organizers can moderate the conversation.',
   'feat.8.title': 'Receipts, tickets & expense reports',
@@ -195,8 +195,8 @@ window.VACATIONIST_I18N = {
   'faq.4.a': 'Vacationist combines activity voting, expense splitting, shared packing lists, and real-time collaboration in a single app designed specifically for group travel. Unlike general-purpose apps, everything is built around the group trip workflow - from suggesting activities and voting as a team to splitting costs and managing travel documents. And anyone can join without creating an account.',
   'faq.5.q': 'Can I use it for timeshare or vacation rental coordination?',
   'faq.5.a': 'Yes. Many Vacationist users coordinate timeshare stays, vacation rentals, and shared holiday properties. Track who\'s arriving when, split running costs among co-owners, manage shared shopping lists for the property, and keep everyone\'s travel documents accessible for check-in.',
-  'faq.6.q': 'How does vacation tracking and group sharing work?',
-  'faq.6.a': 'Each trip in Vacationist acts as a shared workspace. Invite anyone via a single link - they join instantly, no account needed to participate. The vacation tracker view shows your full trip timeline, off-calendar events, and spending at a glance. Changes sync in real time so everyone stays up to date.',
+  'faq.6.q': 'How do the trip timeline and group sharing work?',
+  'faq.6.a': 'Each trip in Vacationist acts as a shared workspace. Invite anyone via a single link - they join instantly, no account needed to participate. The trip calendar and overview show your full trip timeline, unscheduled events, and spending at a glance. Changes sync in real time so everyone stays up to date.',
   'faq.7.q': 'Can I attach receipts and expense a work trip?',
   'faq.7.a': 'Yes. Attach a photo or PDF receipt to any expense - it stays private to your trip\'s members. For work trips, flag business costs as you go - expenses, hotels, flights, transport - and export a per-person report as a PDF, itemised by date and category, with links to the receipts.',
   'faq.8.q': 'Is Vacationist free to use?',
@@ -347,7 +347,7 @@ window.VACATIONIST_I18N = {
   'pricing.href': './pricing/',
 
   // Footer
-  'footer.copy': '© 2026 Vacationist · Gary Lude, Switzerland',
+  'footer.copy': '© 2027 Vacationist · Gary Lude, Switzerland',
   'footer.roadmap': 'Roadmap',
   'footer.features': 'Features',
   'footer.blog': 'Blog',

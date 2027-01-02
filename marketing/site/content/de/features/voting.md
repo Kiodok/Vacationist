@@ -6,9 +6,9 @@ lang: de
 type: feature
 schema: WebPage
 date: 2026-07-21
-updated: 2026-12-15
+updated: 2027-01-02
 altPath: /features/voting/
-keywords: Aktivitäten abstimmen App, Gruppenentscheidung Reise, Reiseplaner Gruppe Abstimmung, Gruppenreise planen App
+keywords: Aktivitäten abstimmen App, Gruppenentscheidung Reise, Reiseplaner Gruppe Abstimmung
 related: /de/features/expenses/, /de/features/transfers/, /de/features/chat/, /de/blog/how-to-plan-a-group-trip/, /de/vs/wanderlog/
 breadcrumbLabel: Aktivitäten-Voting
 ---

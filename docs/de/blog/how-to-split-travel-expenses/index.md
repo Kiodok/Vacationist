@@ -1,10 +1,10 @@
 ---
 url: https://vacationist.app/de/blog/how-to-split-travel-expenses/
-title: Reisekosten fair teilen - der komplette Guide (2026)
+title: Reisekosten fair teilen: Der komplette Guide (2027)
 description: Der komplette Guide zur Kostenteilung in der Gruppe: was als gemeinsam zählt, faire Methoden bei ungleichen Situationen - und Abrechnen ohne Peinlichkeit.
 lang: de
 published: 2026-07-21
-updated: 2026-12-15
+updated: 2027-01-02
 ---
 
 # Reisekosten fair teilen (und Freunde bleiben)

@@ -1,12 +1,12 @@
 ---
-title: Camping mit der Gruppe planen (2026)
+title: Camping mit der Gruppe planen (2027)
 description: Der komplette Gruppen-Camping-Planer: gemeinsame Ausrüstungslisten, Essensplanung als Einkaufsliste, faire Kostenteilung und Koordination ganz ohne Netz.
 path: /de/blog/group-camping-trip-planner/
 lang: de
 type: article
 schema: BlogPosting
 date: 2026-07-21
-updated: 2026-09-03
+updated: 2027-01-02
 altPath: /blog/group-camping-trip-planner/
 keywords: Camping Gruppe planen, Camping Checkliste Gruppe, Camping Essensplanung Gruppe, Campingausflug mit Freunden planen
 blogIndex: true

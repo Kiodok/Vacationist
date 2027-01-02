@@ -1,12 +1,12 @@
 ---
-title: Vacationist vs. TripIt Compared (2026)
+title: Vacationist vs. TripIt Compared (2027)
 description: Vacationist and TripIt compared. TripIt organizes one traveler's itinerary from confirmation emails; Vacationist wins at group voting and expense splitting.
 path: /vs/tripit/
 lang: en
 type: comparison
 schema: Article
 date: 2026-08-05
-updated: 2026-09-08
+updated: 2027-01-02
 altPath: /de/vs/tripit/
 keywords: vacationist vs tripit, tripit alternative for groups, tripit for group travel
 related: /alternatives/splitwise/, /features/voting/, /blog/best-group-travel-apps-2026/

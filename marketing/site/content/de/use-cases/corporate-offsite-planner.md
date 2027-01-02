@@ -1,5 +1,5 @@
 ---
-title: Firmen-Offsite planen - Teamreise koordinieren & abrechnen
+title: Firmen-Offsite planen: Teamreise koordinieren und abrechnen
 description: Ein Team-Offsite ohne Tabelle planen: über die Agenda abstimmen, Kosten teilen und pro Person einen Ausgabenbericht exportieren.
 path: /de/use-cases/corporate-offsite-planner/
 lang: de
@@ -7,7 +7,7 @@ type: use-case
 schema: WebPage
 appLd: true
 date: 2026-09-03
-updated: 2026-09-20
+updated: 2027-01-02
 altPath: /use-cases/corporate-offsite-planner/
 keywords: Firmen-Offsite planen, Team-Retreat App, Reisekostenabrechnung Geschäftsreise, Firmenreise koordinieren App
 related: /de/features/expenses/, /de/features/voting/, /de/features/transfers/, /de/for/event-organizers/

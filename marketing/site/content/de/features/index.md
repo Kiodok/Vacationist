@@ -6,9 +6,9 @@ lang: de
 type: features-index
 schema: WebPage
 date: 2026-07-21
-updated: 2026-12-15
+updated: 2027-01-02
 altPath: /features/
-keywords: Gruppenreise planen App, Gruppenreise App Funktionen, Reiseplaner Gruppe, Urlaubsplaner App Gruppe
+keywords: Gemeinschaftsreise App, Gruppenreise App Funktionen, Reiseplaner Gruppe, Urlaubsplaner App Gruppe
 related: /de/blog/how-to-plan-a-group-trip/, /de/vs/splitwise/, /de/vs/wanderlog/
 breadcrumbLabel: Funktionen
 ---

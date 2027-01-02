@@ -44,6 +44,7 @@
   "toast.stagedDocumentsFailed": "Ausgabe gespeichert, aber {{count}} Dokument konnte nicht hochgeladen werden.",
   "toast.stagedDocumentsFailed_other": "Ausgabe gespeichert, aber {{count}} Dokumente konnten nicht hochgeladen werden.",
   "toast.documentTooLarge": "Datei ist zu groß (max. 10 MB).",
+  "toast.documentUnsupportedType": "Dateiformat nicht unterstützt. Bitte wähle ein PDF oder ein Bild (JPG, PNG, WebP, HEIC).",
   "toast.documentOpenFailed": "Dokument konnte nicht geöffnet werden.",
   "toast.cameraPermissionDenied": "Kamerazugriff verweigert.",
   "toast.documentDeleted": "Dokument gelöscht",

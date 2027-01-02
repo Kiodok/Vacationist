@@ -1,12 +1,12 @@
 ---
-title: Vacationist vs. Troupe - Welche App passt zu dir? (2026)
+title: Vacationist vs. Troupe: Welche App passt zu dir? (2027)
 description: Ein ehrlicher Vergleich von Vacationist und Troupe, zwei Apps für die Koordination von Gruppenreisen. Hier liegen die echten Unterschiede.
 path: /de/vs/troupe/
 lang: de
 type: comparison
 schema: Article
 date: 2026-08-05
-updated: 2026-09-20
+updated: 2027-01-02
 altPath: /vs/troupe/
 keywords: Vacationist vs Troupe, Troupe Travel Alternative, Troupe App für Gruppenreisen
 related: /de/vs/wanderlog/, /de/features/expenses/, /de/blog/best-group-travel-apps-2026/

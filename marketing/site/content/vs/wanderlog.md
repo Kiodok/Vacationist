@@ -1,12 +1,12 @@
 ---
-title: Vacationist vs. Wanderlog Compared (2026)
+title: Vacationist vs. Wanderlog Compared (2027)
 description: An honest comparison of Vacationist and Wanderlog. Wanderlog wins at itinerary research and maps; Vacationist wins at group decisions and expense splitting.
 path: /vs/wanderlog/
 lang: en
 type: comparison
 schema: Article
 date: 2026-07-17
-updated: 2026-09-08
+updated: 2027-01-02
 altPath: /de/vs/wanderlog/
 keywords: vacationist vs wanderlog, wanderlog alternative, wanderlog comparison
 related: /alternatives/wanderlog/, /features/voting/, /blog/best-group-travel-apps-2026/

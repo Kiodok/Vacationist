@@ -8,6 +8,14 @@
   - **Prod project ref:** `fsfsqghbejwvgxujoyne` (`eu-central-2`, Zurich)
 - **Chronological layout note:** This log is split-ordered: the top section (`2026-12-15` security hardening down through `2026-06-15`) runs reverse-chronologically, while the lower marketing/infra/recent section (starting around line 5874, `2026-08-06` through `2026-12-15`) runs forward-chronologically. Always check both the top and the tail when looking for the latest entries.
 
+## 2027-01-02 (dev and production) — `guest_upgraded_at` email sync, self-update guard, and backfill (1 migration)
+
+- **Migration `20270102120000_guest_upgrade_email_sync_and_guard.sql`:**
+  - Replaced `public.finalize_guest_account_upgrade()` (same zero-arg signature, carried forward from `20261212110000_guest_upgraded_at_sleeper_nudge.sql`): now also copies `email`, placeholder `name`, and missing `avatar_url` from `auth.users` onto `public.users`, preserving existing `guest_upgraded_at` via `COALESCE(guest_upgraded_at, NOW())`.
+  - Replaced `public.restrict_user_self_update()` (carried forward from `20260523195339_fix_is_guest_self_elevation.sql`): now guards `guest_upgraded_at` from user self-updates alongside `is_guest`.
+  - Idempotent backfill block: synced missing `public.users.email` on already-upgraded guests (`e687f604-859f-4106-8973-c6a7c73e98d2` in prod) and healed pre-v1.40.0 users stuck at `is_guest = true` with real auth identities (`93e2d605-4f26-4863-af0e-18111c9663e5` in prod — flipped `is_guest = false`, populated `email`, set `guest_upgraded_at = 2026-09-02T18:06:26.868747Z` from earliest `auth.identities.created_at`, and upgraded both `trip_members` rows from `'guest'` to `'participant'`).
+- **Applied & Verified:** Applied to dev (`aejywkbkcwyanhyzhrle`) then prod (`fsfsqghbejwvgxujoyne`) via Supabase MCP with matching `20270102120000` ledger entries on both projects (290/290 parity with local migrations). Verified zero stuck guest rows in prod, single non-overloaded RPC signatures, and no type/schema shape changes (`database.types.ts` unchanged).
+
 ## 2026-12-29 (dev and production) — Mystery activity protection and atomic calculator imports
 
 - Applied `20261229120000_protect_mystery_activity_reads.sql` and `20261229130000_atomic_calculator_import.sql` to dev and production. The production dry run contained only these two migrations. Both projects now match all 289 local migration versions and have identical definitions for the nine affected functions and five policies. Verified the four triggers, Realtime publication and authenticated-only access for both new RPCs. The CLI remains linked to dev.

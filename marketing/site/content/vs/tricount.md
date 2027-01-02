@@ -1,12 +1,12 @@
 ---
-title: Vacationist vs. Tricount Compared (2026)
+title: Vacationist vs. Tricount Compared (2027)
 description: Vacationist and Tricount compared. Tricount is a fast expense splitter; Vacationist adds trip planning, voting, and lists on top of splitting costs.
 path: /vs/tricount/
 lang: en
 type: comparison
 schema: Article
 date: 2026-08-05
-updated: 2026-09-08
+updated: 2027-01-02
 altPath: /de/vs/tricount/
 keywords: vacationist vs tricount, tricount alternative for travel, tricount for group trips
 related: /alternatives/splitwise/, /features/expenses/, /blog/how-to-split-travel-expenses/

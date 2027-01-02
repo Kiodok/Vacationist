@@ -1,10 +1,10 @@
 ---
 url: https://vacationist.app/de/vs/splitwise/
-title: Vacationist vs. Splitwise im Vergleich (2026)
+title: Vacationist vs. Splitwise im Vergleich (2027)
 description: Vacationist und Splitwise im Vergleich. Splitwise gewinnt beim reinen Schulden-Tracking; Vacationist bietet zusätzlich Reiseplanung, Abstimmungen und Listen.
 lang: de
 published: 2026-07-21
-updated: 2026-12-15
+updated: 2027-01-02
 ---
 
 # Vacationist vs. Splitwise: Was ist besser für Gruppenreisen?

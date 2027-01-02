@@ -1,13 +1,13 @@
 ---
 url: https://vacationist.app/de/alternatives/splitwise/
-title: Die 7 besten Splitwise-Alternativen für Gruppenreisen (2026)
+title: Die 7 besten Splitwise-Alternativen für Gruppenreisen (2027)
 description: Splitwise-Alternative gesucht? Ein ehrlicher Vergleich von 7 Apps für die Kostenteilung im Urlaub, mit echten Stärken und Schwächen.
 lang: de
 published: 2026-07-17
-updated: 2026-07-27
+updated: 2027-01-02
 ---
 
-# Die 7 besten Splitwise-Alternativen für Gruppenreisen 2026
+# Die 7 besten Splitwise-Alternativen für Gruppenreisen 2027
 
 Splitwise ist die Standard-Antwort auf „Wie teilen wir die Kosten?" - über 50 Millionen Nutzer, ausgereift, bewährt. Wenn du trotzdem hier bist, passt irgendetwas nicht: die Limits der Gratis-Version, die Werbung, der eine Freund, der partout kein Konto anlegen will - oder die Erkenntnis, dass eine Gruppenreise mehr braucht als ein Schuldenbuch. Hier sind sieben echte Alternativen, ehrlich verglichen.
 

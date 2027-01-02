@@ -7,7 +7,7 @@ type: comparison-index
 schema: CollectionPage
 appLd: true
 date: 2026-09-20
-updated: 2026-09-20
+updated: 2027-01-02
 altPath: /vs/
 keywords: Vacationist vs Splitwise, Gruppenreise App Vergleich, Splitwise oder Wanderlog, beste Gruppenreise-App
 related: /de/blog/best-group-travel-apps-2026/, /de/alternatives/, /de/features/
@@ -47,7 +47,7 @@ Beide sind auf Gruppen ausgerichtete Apps zur Reiseplanung, mit Umfragen und Kos
 - **Du bist allein unterwegs und willst eine Reiseübersicht aus Bestätigungsmails?** Das erledigt [TripIt](/de/vs/tripit/) automatisch.
 - **Eine Gruppe muss gemeinsam entscheiden, fair bezahlen und auf dem gleichen Stand bleiben?** Dafür ist [Vacationist](/de/features/) gebaut.
 
-Du schwankst zwischen mehr als zwei Apps? Der Ratgeber [Die besten Gruppenreise-Apps 2026](/de/blog/best-group-travel-apps-2026/) sortiert sie nach Einsatzzweck, und die [Alternativen-Übersichten](/de/alternatives/) decken jeden großen Namen ab.
+Du schwankst zwischen mehr als zwei Apps? Der Ratgeber [Die besten Gruppenreise-Apps 2027](/de/blog/best-group-travel-apps-2026/) sortiert sie nach Einsatzzweck, und die [Alternativen-Übersichten](/de/alternatives/) decken jeden großen Namen ab.
 
 <!--CTA-->
 

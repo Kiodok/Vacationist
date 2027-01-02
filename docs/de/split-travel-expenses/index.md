@@ -4,10 +4,10 @@ title: Reisekosten in der Gruppe aufteilen | Vacationist
 description: Reisekosten über eine ganze Reise hinweg aufteilen, nicht nur eine Rechnung - mehrere Währungen, Belege, Ausgleich am Ende. Kostenlos, ohne Konto.
 lang: de
 published: 2026-12-15
-updated: 2026-12-15
+updated: 2027-01-02
 ---
 
-# Reisekosten in der Gruppe aufteilen - so geht's
+# Reisekosten in der Gruppe aufteilen: So geht's
 
 Eine einzelne Rechnung aufzuteilen ist einfach - das kann jeder Rechner. Eine ganze Reise ist schwieriger: ein Dutzend Kosten über mehrere Tage, in zwei oder drei Währungen, von verschiedenen Personen bezahlt, ein Teil davon geschäftlich und der Rest privat. So lässt sich das lösen, ohne am letzten Abend alles aus dem Gedächtnis zu rekonstruieren.
 

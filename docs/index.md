@@ -3,7 +3,7 @@ url: https://vacationist.app/
 title: Group Trip Planner - Vote & Split Expenses | Vacationist
 description: Plan group trips together: vote on activities, split travel expenses, and share packing lists. Free, and no account needed to join.
 lang: en
-updated: 2026-12-19
+updated: 2027-01-02
 ---
 
 # Plan trips together, effortlessly.
@@ -29,8 +29,8 @@ Vote on flights, manage rental cars and public transport, assign who rides with 
 ### Encrypted travel documents
 Passport and ID details encrypted at rest and protected by biometric authentication. Share temporary organiser access and revoke it any time.
 
-### Vacation tracker & calendar
-A visual timeline of all planned activities, transfers, and check-ins - your vacation tracker, times shown exactly as typed. See every day off at a glance.
+### Trip timeline & shared calendar
+A visual timeline of all planned activities, transfers, and check-ins - times shown exactly as typed. See every day of your trip at a glance.
 
 ### Group chat
 A dedicated chat tab for every trip - message the whole group, edit or delete your own messages, and catch up instantly with real-time delivery. Organizers can moderate the conversation.
@@ -135,8 +135,8 @@ Vacationist combines activity voting, expense splitting, shared packing lists, a
 ### Can I use it for timeshare or vacation rental coordination?
 Yes. Many Vacationist users coordinate timeshare stays, vacation rentals, and shared holiday properties. Track who's arriving when, split running costs among co-owners, manage shared shopping lists for the property, and keep everyone's travel documents accessible for check-in.
 
-### How does vacation tracking and group sharing work?
-Each trip in Vacationist acts as a shared workspace. Invite anyone via a single link - they join instantly, no account needed to participate. The vacation tracker view shows your full trip timeline, off-calendar events, and spending at a glance. Changes sync in real time so everyone stays up to date.
+### How do the trip timeline and group sharing work?
+Each trip in Vacationist acts as a shared workspace. Invite anyone via a single link - they join instantly, no account needed to participate. The trip calendar and overview show your full trip timeline, unscheduled events, and spending at a glance. Changes sync in real time so everyone stays up to date.
 
 ### Can I attach receipts and expense a work trip?
 Yes. Attach a photo or PDF receipt to any expense - it stays private to your trip's members. For work trips, flag business costs as you go - expenses, hotels, flights, transport - and export a per-person report as a PDF, itemised by date and category, with links to the receipts.

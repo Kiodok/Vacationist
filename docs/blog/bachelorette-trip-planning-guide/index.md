@@ -1,10 +1,10 @@
 ---
 url: https://vacationist.app/blog/bachelorette-trip-planning-guide/
-title: How to Plan a Bachelorette Trip for a Big Group (2026)
+title: How to Plan a Bachelorette Trip for a Big Group (2027)
 description: The maid of honor's guide to planning a bachelorette trip: getting people to commit, voting on plans without drama, and splitting costs fairly.
 lang: en
 published: 2026-07-17
-updated: 2026-09-03
+updated: 2027-01-02
 ---
 
 # How to plan a bachelorette trip for a big group (without losing the plot)

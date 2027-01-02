@@ -1,10 +1,10 @@
 ---
 url: https://vacationist.app/blog/family-vacation-coordination-guide/
-title: Family Vacation Coordination Across Households (2026)
+title: Family Vacation Coordination Across Households (2027)
 description: How to coordinate a family vacation across households - grandparents, in-laws, kids and all - with shared calendars and fair cost splitting.
 lang: en
 published: 2026-07-17
-updated: 2026-09-03
+updated: 2027-01-02
 ---
 
 # Family vacation coordination: planning trips across multiple households

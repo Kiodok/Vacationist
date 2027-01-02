@@ -4,7 +4,7 @@ title: Group Trip App Alternatives - Splitwise, Wanderlog, TripIt
 description: Looking for an alternative to Splitwise, Wanderlog or TripIt for a group trip? Three honest ranked lists of the best options, with strengths and weaknesses.
 lang: en
 published: 2026-09-20
-updated: 2026-09-20
+updated: 2027-01-02
 ---
 
 # Alternatives to the apps you already know

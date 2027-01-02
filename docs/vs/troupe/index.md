@@ -1,10 +1,10 @@
 ---
 url: https://vacationist.app/vs/troupe/
-title: Vacationist vs. Troupe - Which Is Right for You? (2026)
+title: Vacationist vs. Troupe - Which Is Right for You? (2027)
 description: An honest comparison of Vacationist and Troupe, two apps for group trip coordination. Both cover polls and expense splitting - here's where they differ.
 lang: en
 published: 2026-08-05
-updated: 2026-09-08
+updated: 2027-01-02
 ---
 
 # Vacationist vs. Troupe: which group trip app is right for you?

@@ -1,10 +1,10 @@
 ---
 url: https://vacationist.app/de/use-cases/corporate-offsite-planner/
-title: Firmen-Offsite planen - Teamreise koordinieren & abrechnen
+title: Firmen-Offsite planen: Teamreise koordinieren und abrechnen
 description: Ein Team-Offsite ohne Tabelle planen: über die Agenda abstimmen, Kosten teilen und pro Person einen Ausgabenbericht exportieren.
 lang: de
 published: 2026-09-03
-updated: 2026-09-20
+updated: 2027-01-02
 ---
 
 # Das Offsite planen - und dann sauber abrechnen

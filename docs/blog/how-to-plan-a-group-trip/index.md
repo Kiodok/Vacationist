@@ -1,10 +1,10 @@
 ---
 url: https://vacationist.app/blog/how-to-plan-a-group-trip/
-title: How to Plan a Group Trip Without Losing Your Mind (2026)
+title: How to Plan a Group Trip Without Losing Your Mind (2027)
 description: The definitive guide to planning a group trip: picking dates, choosing a destination, deciding without arguments, and splitting costs fairly.
 lang: en
 published: 2026-07-17
-updated: 2026-09-20
+updated: 2027-01-02
 ---
 
 # How to plan a group trip without losing your mind
@@ -16,7 +16,7 @@ It's a long guide, because group trips have a lot of failure points. Use the sec
 1. [Why group trips fail (and the one principle that fixes them)](#why-group-trips-fail-and-the-one-principle-that-fixes-them)
 2. [Phase 1: From idea to commitment](#phase-1-from-idea-to-commitment)
 3. [Phase 2: Dates and destination](#phase-2-dates-and-destination)
-4. [Phase 3: Budget - the conversation everyone avoids](#phase-3-budget-the-conversation-everyone-avoids)
+4. [Phase 3: Budget - the conversation everyone avoids](#phase-3-budget---the-conversation-everyone-avoids)
 5. [Phase 4: Booking accommodation and transport](#phase-4-booking-accommodation-and-transport)
 6. [Phase 5: Planning activities without arguments](#phase-5-planning-activities-without-arguments)
 7. [Phase 6: The week before departure](#phase-6-the-week-before-departure)

@@ -60,18 +60,19 @@ export default ({ config }: ConfigContext): ExpoConfig => ({
     [
       'expo-splash-screen',
       {
-        // Android's native SplashScreen API (12+) only supports a solid background
-        // color plus a small centered icon — no full-bleed image — so it gets a
-        // glyph-only asset. iOS's storyboard has no such limit, so it gets the
-        // full gradient background from play-store/icon.svg for a true full-bleed look.
+        // Both platforms use the transparent V glyph asset on the solid #18162D
+        // background. Modern expo-splash-screen defaults enableFullScreenImage_legacy
+        // to false and imageWidth to 100, which previously shrank the portrait
+        // splash-icon-ios.png into a tiny 100pt box on iOS.
         android: {
           image: './assets/images/splash-icon-android.png',
           resizeMode: 'contain',
           backgroundColor: '#18162D',
         },
         ios: {
-          image: './assets/images/splash-icon-ios.png',
-          resizeMode: 'cover',
+          image: './assets/images/splash-icon-android.png',
+          resizeMode: 'contain',
+          imageWidth: 200,
           backgroundColor: '#18162D',
         },
       },

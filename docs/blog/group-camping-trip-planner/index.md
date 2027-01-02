@@ -1,10 +1,10 @@
 ---
 url: https://vacationist.app/blog/group-camping-trip-planner/
-title: Group Camping Trip Planning - Gear, Food, and Costs (2026)
+title: Group Camping Trip Planning - Gear, Food, and Costs (2027)
 description: The complete group camping trip planner: shared gear lists, meal planning that becomes a shopping list, fair cost splitting, and offline coordination.
 lang: en
 published: 2026-07-17
-updated: 2026-09-03
+updated: 2027-01-02
 ---
 
 # The group camping trip planner: gear, food, and money for the whole crew

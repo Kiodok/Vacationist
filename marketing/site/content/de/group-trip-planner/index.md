@@ -1,5 +1,5 @@
 ---
-title: Gruppenreise planen - Schritt für Schritt | Vacationist
+title: Gruppenreise planen: Schritt für Schritt | Vacationist
 description: So plant ihr eine Reise als Gruppe statt allein - ein Einladungslink, Abstimmungen statt Diskussionen, Kosten direkt im Blick. Kostenlos, ohne Konto.
 path: /de/group-trip-planner/
 lang: de
@@ -7,7 +7,7 @@ type: landing
 schema: WebPage
 appLd: true
 date: 2026-12-15
-updated: 2026-12-15
+updated: 2027-01-02
 altPath: /group-trip-planner/
 keywords: Gruppenreise planen App, Gruppenreise online planen, Reiseplaner für Gruppen, Reise-Itinerar App Gruppe
 related: /de/features/voting/, /de/features/expenses/, /de/use-cases/

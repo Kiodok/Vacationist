@@ -89,6 +89,7 @@
   "toast.documentUploaded": "Document uploaded",
   "toast.documentUploadFailed": "Failed to upload document.",
   "toast.documentTooLarge": "File is too large (max 10 MB).",
+  "toast.documentUnsupportedType": "Unsupported file type. Please choose a PDF or image (JPG, PNG, WebP, HEIC).",
   "toast.documentOpenFailed": "Failed to open document.",
   "toast.documentDeleted": "Document deleted",
   "toast.documentDeleteFailed": "Failed to delete document.",
